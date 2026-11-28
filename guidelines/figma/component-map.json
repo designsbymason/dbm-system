@@ -4022,7 +4022,7 @@
       ],
       "deviations": [
         "a plain item is drawn at the default state only, because the code gives hover, focus, selected and disabled styling to an interactive item only; selected with disabled, or with focus, is a recipe",
-        "the bullet or number is the List's, not the item's, so it is not drawn; the List molecule is not drawn yet",
+        "the bullet or number is the List's, not the item's, so it is not drawn; the List molecule draws it as text",
         "the text size is inherited in the code; the set draws Body/base, and other sizes are a recipe",
         "the icon takes its colour from the tone default (icon/default), where the code draws it in the text's colour through currentColor, which no icon tone matches",
         "the row is drawn 280 px wide; in the code it takes the width of its list",
@@ -4333,6 +4333,76 @@
       ],
       "coverage": {
         "exception": "Narrowed and widened: size xs is drawn, beyond the default of sm, md and lg, because it is the size the group and dense menus use; xl is undrawn with a recipe. There is no state axis (the group has none of its own), and the colorful tones, the square shape and other counts of avatars are recipes. 8 variants: four sizes, stacked and spaced."
+      }
+    },
+    "List": {
+      "tier": "molecule",
+      "category": "Typography",
+      "storybook": "molecules-typography-list",
+      "figma": {
+        "set": "List",
+        "spec": "Spec: List",
+        "page": "Typography"
+      },
+      "variants": 3,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-27",
+        "approved": "2026-11-27"
+      },
+      "properties": {
+        "marker": {
+          "kind": "variant",
+          "default": "disc",
+          "values": {
+            "disc": {
+              "props": {
+                "marker": "disc"
+              },
+              "note": "a bullet before each item; the code default for a ul"
+            },
+            "decimal": {
+              "props": {
+                "marker": "decimal"
+              },
+              "note": "1. 2. 3. before each item; the code default for an ol, so as is ol"
+            },
+            "none": {
+              "props": {
+                "marker": "none"
+              },
+              "note": "no marker and no start padding"
+            }
+          },
+          "also": [
+            "as",
+            "children"
+          ]
+        }
+      },
+      "notModelled": [
+        "className",
+        "data-testid",
+        "id",
+        "reversed",
+        "spacing",
+        "start",
+        "style",
+        "type"
+      ],
+      "deviations": [
+        "a list of five ListItem instances is drawn, the fourth and fifth hidden, because a Figma property on the list cannot set a nested instance: the items are exposed (first to fifth), so each keeps its own label, icon, trailing content and state, and a designer shows a fourth or fifth item by unhiding its row on the instance",
+        "the marker is drawn as text in a box space/6 wide, right-aligned with space/2 of padding on its right, where the browser draws its own marker outside the item: a bullet is the character •, and a number is its text; the place is close to the browser but not pixel exact",
+        "as is not a Figma property: marker disc is a ul and marker decimal an ol, and an ol with disc or a ul with decimal is the other variant of the marker",
+        "spacing is not modelled: the gap is bound to space/2, the code default, and any other step is the gap bound to that variable",
+        "type, start and reversed change the marker text only, so each is a recipe: retype the marker texts",
+        "the list is drawn 320 px wide with the items filling it; the code takes the width of its container, and a ListItem alone is 280 px",
+        "an item with an icon has no marker in code; in Figma hide that row Marker by hand; each row is centred vertically, so the marker stays level with an interactive item, whose padding makes it taller than the marker",
+        "the responsive spacing map is not drawn: the designer picks one gap per frame",
+        "a nested list is a recipe: a List instance below the item row, indented by space/6"
+      ],
+      "coverage": {
+        "exception": "Narrowed: the list has no tone, size or state of its own (item states are ListItem), so the one axis is marker. 3 variants, all drawn, each with five items of which the last two are hidden; type, start, reversed, spacing, one or two or six or more items, and nesting are recipes."
       }
     }
   }

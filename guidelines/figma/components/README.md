@@ -43,6 +43,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [AvatarGroup](./AvatarGroup.md) | molecule | Data Display | 8 | approved | 2026-11-27 | 2026-11-27 |
 | [ButtonGroup](./ButtonGroup.md) | molecule | Inputs | 120 | approved | 2026-11-27 | 2026-11-27 |
 | [Card](./Card.md) | molecule | Data Display | 72 | approved | 2026-11-22 | 2026-11-23 |
+| [List](./List.md) | molecule | Typography | 3 | approved | 2026-11-27 | 2026-11-27 |
 <!-- figma-status:end -->
 
 ## Molecule build order (Phase 6)
