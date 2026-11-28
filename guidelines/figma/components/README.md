@@ -40,8 +40,25 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [Tag](./Tag.md) | atom | Data Display | 315 | approved | 2026-11-25 | 2026-11-25 |
 | [Textarea](./Textarea.md) | atom | Inputs | 36 | approved | 2026-11-23 | 2026-11-23 |
 | [Tooltip](./Tooltip.md) | atom | Overlay | 12 | approved | 2026-11-26 | 2026-11-26 |
+| [ButtonGroup](./ButtonGroup.md) | molecule | Inputs | 120 | approved | 2026-11-27 | 2026-11-27 |
 | [Card](./Card.md) | molecule | Data Display | 72 | approved | 2026-11-22 | 2026-11-23 |
 <!-- figma-status:end -->
+
+## Molecule build order (Phase 6)
+
+Agreed with the maintainer 2026-11-27. The order is dependency first, then by how much each build teaches the next, so a review gate falls at the end of each batch rather than at each category page. Each plan (`/plan-figma-component`) confirms the component's dependencies before it is built, and a component that is not drawn in the Figma file yet is not started. FormField and FieldGroup are drawable in the counts but are the likeliest to turn out a recipe of drawn parts (as in [ADR-0250](../../adr/0250-five-molecules-are-not-drawn-and-are-recipes-built-from-drawn-parts-or-a-plain-frame-over-drawing-them-as-components.md)), which would need a new ADR, so decide that at their plan.
+
+| Batch | Components, in order | Why |
+|---|---|---|
+| A. Simple, atom-only | ButtonGroup, AvatarGroup, List, Breadcrumb, Alert, Stat, EmptyState, PageHeader | Sets the molecule pattern cheaply; Breadcrumb creates the Navigation page; PageHeader composes Breadcrumb and Button |
+| B. Field family | FormField, FieldGroup, SearchInput, PasswordInput, NumberInput, Select, TagsInput, EditableText, PinInput | Shared dependencies (Input, FieldLabel, FieldHelperText, FieldError); FormField settles the wrapper pattern; Select is the first trigger-plus-open-list static state |
+| C. Controls | Slider, RangeSlider, RatingInput, ToggleGroup, Toolbar | RangeSlider builds on Slider; Toolbar reuses ButtonGroup and ToggleGroup |
+| D. Overlays | Popover, HoverCard, Accordion | Static open states |
+| E. Data display | DescriptionList, Pagination, TableToolbar, Table | Pagination reuses ButtonGroup and IconButton; TableToolbar reuses SearchInput and ButtonGroup; Table last because it reuses the most |
+| F. Navigation | Tabs, TableOfContents | |
+| G. Heaviest | CodeBlock, TimePicker, Calendar | Likeliest to need new text styles (CodeBlock, the Roboto Mono stand-in) or a recorded variant-budget exception (Calendar); Calendar is needed later by DatePicker and DateRangePicker |
+
+That is 34 molecules, and with Card the 35 drawable ones. Grid and the five not-drawn molecules (CheckboxGroup, RadioGroup, TimeRangePicker, ScrollArea, Splitter) are not in the list.
 
 ## What a component's file holds
 

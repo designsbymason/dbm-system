@@ -15,8 +15,8 @@
  * `--write` rewrites the status table in `guidelines/figma/components/README.md`. Needs the built manifest (`pnpm build`).
  * Run from the repository root: `pnpm check-figma-map`.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -186,10 +186,12 @@ function main() {
     const dir = dirname(join(root, "packages", "components", manifest.source ?? ""));
     const typesFile = existsSync(dir) ? readdirSync(dir).find((f) => f.endsWith(".types.ts")) : null;
     const ownTypes = typesFile ? readFileSync(join(dir, typesFile), "utf8") : "";
-    // a type imported from a sibling component (Spinner's `IconTone` is Icon's) is read from that component's types file
-    const siblingTypes = [...ownTypes.matchAll(/from "\.\.\/(\w+)(?:\/[\w.]+)?"/g)]
-      .map((m) => join(dir, "..", m[1]))
-      .filter((d) => existsSync(d))
+    // a type imported from another component (Spinner's `IconTone` is Icon's, ButtonGroup's `ButtonVariant` is Button's, from
+    // another tier's folder) is read from that component's types file
+    const siblingTypes = [...ownTypes.matchAll(/from "(\.\.?\/[^"]+)"/g)]
+      .map((m) => resolve(dir, m[1]))
+      .map((p) => [p, dirname(p)].find((d) => existsSync(d) && statSync(d).isDirectory() && d !== dir))
+      .filter(Boolean)
       .map((d) => {
         const f = readdirSync(d).find((name) => name.endsWith(".types.ts"));
         return f ? readFileSync(join(d, f), "utf8") : "";

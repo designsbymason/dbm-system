@@ -4029,6 +4029,198 @@
         "the focus ring's size (the row plus a 4 px offset and a 2 px edge) is a number, at radius/lg as the Button's is, where the code's outline follows the row's own radius",
         "the selected row's semibold text needs its own style, Components/ListItemSelected/base, because Label/base has a tighter line height"
       ]
+    },
+    "ButtonGroup": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-buttongroup",
+      "figma": {
+        "set": "ButtonGroup",
+        "spec": "Spec: ButtonGroup",
+        "page": "Inputs"
+      },
+      "variants": 120,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-27",
+        "approved": "2026-11-27"
+      },
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "primary",
+          "values": {
+            "primary": {
+              "props": {
+                "variant": "primary"
+              }
+            },
+            "secondary": {
+              "props": {
+                "variant": "secondary"
+              }
+            },
+            "tertiary": {
+              "props": {
+                "variant": "tertiary"
+              }
+            },
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              }
+            },
+            "destructive": {
+              "props": {
+                "variant": "destructive"
+              }
+            }
+          }
+        },
+        "tone": {
+          "kind": "variant",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "tone": "brand"
+              }
+            }
+          },
+          "undrawn": {
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              },
+              "recipe": "Apply the Button neutral recipe to each of the three buttons. The tertiary rule between them is border/neutral-subtle (border/brand-subtle in brand) and the ghost rule is border/neutral (border/focus in brand); the primary hairline and the secondary shared border are the same in both tones. Name the instance ButtonGroup (tone=neutral)."
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the size of each exposed Button by the Button recipe for xs; the corners and the separators stay. Name the instance ButtonGroup (size=xs)."
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the size of each exposed Button to xl, which Button draws; the corners and the separators stay. Name the instance ButtonGroup (size=xl)."
+            }
+          }
+        },
+        "rounded": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "rounded": false
+              }
+            },
+            "true": {
+              "props": {
+                "rounded": true
+              },
+              "note": "the outer corners of the first and last button are full; the corners where buttons meet stay square when attached"
+            }
+          }
+        },
+        "attached": {
+          "kind": "variant",
+          "default": "true",
+          "values": {
+            "true": {
+              "props": {
+                "attached": true
+              },
+              "note": "corners squared where buttons meet, one separator, no gap"
+            },
+            "false": {
+              "props": {
+                "attached": false
+              },
+              "note": "the buttons keep their own corners and are spaced by space/2"
+            }
+          }
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              }
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              }
+            }
+          }
+        },
+        "middleButton": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "shows the middle button; turn it off for a group of two. The three buttons are Button instances (first, middle, last) exposed on the group, each with its own label, icons and state"
+          }
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "data-testid",
+        "disabled",
+        "fullWidth",
+        "id",
+        "style"
+      ],
+      "deviations": [
+        "a group of three Button instances is drawn, because a Figma property on the group cannot set the variant of a nested instance: variant, size and rounded are set on each variant of the group, and the buttons are exposed so each keeps its own label, icons and state",
+        "the buttons are exposed instances (first, middle, last), not three text properties: Figma cannot link a text property to a layer inside a nested instance",
+        "the group has no state of its own: its stylesheet draws none, hover and focus are each button own, and disabled is every button disabled; set the state on each exposed Button",
+        "disabled is not modelled: set every exposed Button to its disabled state",
+        "fullWidth is set by making the instance fill its container and each button fill its share (a row) or the width (a column)",
+        "orientation can change by breakpoint in code; Figma draws each orientation and the designer picks one per frame",
+        "a spaced row wraps onto more lines in code when it does not fit; the set draws one line, and a wrapping row is an auto layout that wraps",
+        "the hairline between solid buttons (primary, destructive) is a 1 px rectangle filled with bg/surface in a frame around each button after the first, because a bg variable cannot be bound to a stroke; the tertiary and ghost rules are a one-sided stroke bound to border/brand-subtle and border/focus; the secondary buttons overlap by one border width, drawn as a spacing of -1, a derived value left unbound",
+        "an icon-only or mixed group is a recipe: swap each exposed Button for the IconButton of the same variant and size, in place",
+        "one button, or four or more: turn middleButton off for two, duplicate the middle segment for more",
+        "the focus ring of a focused button is drawn over its neighbour in code; in Figma bring that instance to the front",
+        "the focus ring over a neighbouring solid fill (1.1 to 1.6:1) and the tertiary rule (1.08 to 1.24:1) are known contrast limits of the Finalized component, recorded in its review file"
+      ],
+      "coverage": {
+        "exception": "Narrowed: the neutral tone and the sizes xs and xl are not drawn, there is no state axis (the group has none of its own), and an icon-only group and other counts of buttons are recipes. 120 variants: five variants, three sizes, rounded off and on, attached and spaced, horizontal and vertical."
+      }
     }
   }
 }
