@@ -5650,6 +5650,171 @@
       "coverage": {
         "exception": "None needed: every look, state and orientation is drawn at sizes sm, md and lg, which makes 54 variants; xs and xl, columns, the gap steps, the legend size and an error and disabled group are recipes."
       }
+    },
+    "SearchInput": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-searchinput",
+      "figma": {
+        "set": "SearchInput",
+        "spec": "Spec: SearchInput",
+        "page": "Inputs"
+      },
+      "variants": 72,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the Input inside is set to md too, with a 20 px magnifier or spinner"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the Input inside is set to sm, with a 16 px magnifier or spinner"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the Input inside is set to lg, with a 24 px magnifier or spinner"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30) and the leading icon or spinner to icon-size/xs; name the instance SearchInput (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59), the magnifier to icon-size/xl and the spinner ring to 32 px; name the instance SearchInput (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-within, no prop"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              }
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with CSS :focus-within"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              }
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "empty: the placeholder shows"
+            },
+            "true": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "or defaultValue"
+            }
+          }
+        },
+        "isLoading": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "the leading icon is the magnifier (tone secondary)"
+            },
+            "true": {
+              "props": {
+                "isLoading": true
+              },
+              "note": "the leading icon is a Spinner (tone default), swapped in place on the Input's prefix"
+            }
+          }
+        },
+        "Input": {
+          "kind": "exposed",
+          "via": "Input",
+          "props": {
+            "suffix": "<provided>",
+            "onClear": "<provided>",
+            "value": "<provided>",
+            "defaultValue": "<provided>"
+          },
+          "note": "the Input, a nested instance exposed on the instance: its placeholder, value, suffix and clearable are set on it; leave its prefix on and its count off"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoComplete",
+        "autoFocus",
+        "className",
+        "data-testid",
+        "debounceMs",
+        "form",
+        "id",
+        "inputMode",
+        "maxLength",
+        "minLength",
+        "name",
+        "onChange",
+        "onSearch",
+        "pattern",
+        "readOnly",
+        "required",
+        "style"
+      ],
+      "deviations": [
+        "the field is pre-composed with an Input instance, because a Figma property cannot reach text or a variant inside a nested instance: the placeholder, value, trailing icon and clear button are edited on the exposed Input, and each variant sets the Input's size, state and filled",
+        "isLoading is a variant property, not a boolean, because it swaps the Input's leading icon for a Spinner in place, which a show-or-hide boolean cannot do; it combines with every state",
+        "filled is a variant property with no code prop of its own: it only changes the text colour (placeholder or value)",
+        "the exposed Input also offers prefix and showCount, which SearchInput does not: the code reserves the leading slot for the magnifier or spinner and has no count, so they stay as the variant sets them",
+        "the Figma variants are 280 px wide by default with a minimum of 224 px (field-group/field-min-width) where the code takes the width of its container; the height per size is the Input's",
+        "the magnifier is drawn at the library's default icon weight (bold), as the Input's prefix is; error and disabled together, hover on error or disabled, readOnly, xs and xl are not drawn"
+      ],
+      "coverage": {
+        "exception": "None needed: sizes sm, md and lg, every state at every size, empty or filled and loading or not make 72 variants; xs, xl and an error and disabled field are recipes."
+      }
     }
   }
 }
