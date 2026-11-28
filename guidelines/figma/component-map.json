@@ -5815,6 +5815,170 @@
       "coverage": {
         "exception": "None needed: sizes sm, md and lg, every state at every size, empty or filled and loading or not make 72 variants; xs, xl and an error and disabled field are recipes."
       }
+    },
+    "PasswordInput": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-passwordinput",
+      "figma": {
+        "set": "PasswordInput",
+        "spec": "Spec: PasswordInput",
+        "page": "Inputs"
+      },
+      "variants": 72,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the Input inside is set to md too, with a 20 px eye icon"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the Input inside is set to sm, with a 16 px eye icon"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the Input inside is set to lg, with a 24 px eye icon"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30) and the eye icon to icon-size/xs; name the instance PasswordInput (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59) and the eye icon to icon-size/xl; name the instance PasswordInput (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-within, no prop"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              }
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with CSS :focus-within"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the field and its toggle are disabled together"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "empty: the placeholder shows"
+            },
+            "true": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "or defaultValue; the text is masked as bullets unless visible"
+            }
+          }
+        },
+        "visible": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "the toggle is the eye (Show password) and a filled value is masked as bullets, type password"
+            },
+            "true": {
+              "props": {},
+              "note": "the toggle is the eye with a slash (Hide password) and the value shows as text, type text"
+            }
+          }
+        },
+        "Input": {
+          "kind": "exposed",
+          "via": "Input",
+          "props": {
+            "prefix": "<provided>",
+            "onClear": "<provided>",
+            "showCount": true,
+            "value": "<provided>",
+            "defaultValue": "<provided>"
+          },
+          "note": "the Input, a nested instance exposed on the instance: its placeholder, value, prefix, clearable and showCount are set on it; leave its suffix on"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoComplete",
+        "autoFocus",
+        "className",
+        "data-testid",
+        "form",
+        "formatNumber",
+        "id",
+        "inputMode",
+        "maxLength",
+        "minLength",
+        "name",
+        "pattern",
+        "readOnly",
+        "required",
+        "style"
+      ],
+      "deviations": [
+        "the field is pre-composed with an Input instance, because a Figma property cannot reach text or a variant inside a nested instance: the placeholder, value, leading icon, clear button and count are edited on the exposed Input, and each variant sets the Input's size, state and filled",
+        "visible is a variant property with no code prop: whether the text shows is internal state in the code, toggled by the eye button; it is a variant, not a boolean, because it swaps the Input's trailing icon in place (Eye or EyeSlash, tone default) and the masked text",
+        "a masked value is drawn as bullets in the Input's text, set on the exposed Input's value; a designer who edits the value on a masked variant types their own bullets",
+        "filled is a variant property with no code prop of its own: it only changes the text colour (placeholder or value)",
+        "the code's suffix is reserved for the toggle, so the exposed Input's suffix stays on; the toggle's hover fill, padded hit area and focus ring are not drawn",
+        "the Figma variants are 280 px wide by default with a minimum of 224 px (field-group/field-min-width) where the code takes the width of its container; the height per size is the Input's",
+        "error and disabled together, readOnly, xs and xl are not drawn"
+      ],
+      "coverage": {
+        "exception": "None needed: sizes sm, md and lg, every state at every size, empty or filled and hidden or visible make 72 variants; xs, xl and an error and disabled field are recipes."
+      }
     }
   }
 }
