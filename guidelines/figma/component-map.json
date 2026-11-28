@@ -4574,6 +4574,208 @@
       "coverage": {
         "exception": "Narrowed: sizes sm, md and lg are drawn and xs and xl are recipes, because Link has no xs; only the info tone is drawn, and brand and neutral are recipes; both underline modes and both separators are drawn, in three layouts (the trail, collapsed and compact), which makes 36 variants. The 12 compact variants come in 6 identical pairs, one for each separator, to keep the set from being sparse. Link states, an icon, other counts of levels and truncation are recipes."
       }
+    },
+    "Alert": {
+      "tier": "molecule",
+      "category": "Feedback",
+      "storybook": "molecules-feedback-alert",
+      "figma": {
+        "set": "Alert",
+        "spec": "Spec: Alert",
+        "page": "Feedback"
+      },
+      "variants": 45,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "subtle",
+          "values": {
+            "subtle": {
+              "props": {
+                "variant": "subtle"
+              }
+            },
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              }
+            },
+            "solid": {
+              "props": {
+                "variant": "solid"
+              }
+            }
+          }
+        },
+        "tone": {
+          "kind": "variant",
+          "default": "info",
+          "values": {
+            "info": {
+              "props": {
+                "tone": "info"
+              }
+            },
+            "success": {
+              "props": {
+                "tone": "success"
+              }
+            },
+            "warning": {
+              "props": {
+                "tone": "warning"
+              }
+            },
+            "danger": {
+              "props": {
+                "tone": "danger"
+              }
+            },
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              }
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Use Components/AlertTitle/xs and Body/xs, the padding space/2 and space/3, the gap space/2, the icon size xs and the Button recipe for xs. Name the instance Alert (size=xs)."
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Use Components/AlertTitle/lg and Body/md, the padding space/5 and space/6, the gap space/4, the icon size xl and the Button at xl. Name the instance Alert (size=xl)."
+            }
+          }
+        },
+        "icon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "icon": "<provided>"
+            },
+            "note": "the tone icon; icon=false hides it, and a node replaces it by swapping the exposed icon in place"
+          }
+        },
+        "dismissible": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "dismissible": true
+            },
+            "note": "the dismiss button, Icon/X in a 24 px frame"
+          }
+        },
+        "showTitle": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Alert.Title part"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Alert.Description part"
+          }
+        },
+        "showActions": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Alert.Actions part, with two Alert.Action buttons"
+          }
+        },
+        "title": {
+          "kind": "text",
+          "default": "Payment failed",
+          "maps": "children"
+        },
+        "description": {
+          "kind": "text",
+          "default": "Your card was declined. Update it to keep your plan.",
+          "maps": "children"
+        }
+      },
+      "notModelled": [
+        "actionsPlacement",
+        "align",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "banner",
+        "className",
+        "data-testid",
+        "defaultOpen",
+        "dir",
+        "id",
+        "labels",
+        "onOpenChange",
+        "open",
+        "role",
+        "scrollContainerRef",
+        "sticky",
+        "stickyOffset",
+        "style"
+      ],
+      "deviations": [
+        "the alert is pre-composed with a tone icon, an optional title and description, two Button instances and a dismiss button, because a Figma property on the alert cannot set a nested instance: the icon, the dismiss icon and the two buttons are exposed on the instance, and the code Alert.Action recolouring is set on each variant",
+        "the two Buttons are the brand-tone Button set with their fills, strokes and label colours overridden to the tone and variant (primary filled with the tone, secondary outlined, inverted on solid); changing a Button variant on an instance does not recolour it, and a tertiary action is a recipe",
+        "actionsPlacement, align and banner are not drawn: the layouts are recipes in the spec frame, and the banner is an override on the instance (the side strokes 0 and the radii radius/none), while the inline and centred layouts need the instance detached, because Figma cannot change an auto layout direction or a fixed width on a nested layer of an instance",
+        "the centred layout, when drawn by the recipe, has the icon at the start of the group and a fixed 400 px message, where the code puts the icon inline with the first line of the text, and the code adds padding on both sides of a dismissible one",
+        "the dismiss button is a 24 px frame with Icon/X, built from an Icon and not the CloseButton atom, as in the code, which builds it locally to take the tone colour; the code pulls it back with a negative margin so the glyph lines up with the text, which is not drawn, and hover and focus are recipes",
+        "the solid alert border is the tone border colour, which equals its fill in all four themes, so the edge is a real bound stroke; the code uses a bg variable for it",
+        "the title is one text style for each size, Components/AlertTitle, and the description reuses Body at the same sizes",
+        "the icon box is one title line tall, a derived number left unbound, as the code uses 1lh",
+        "the alert is 560 px wide where the code takes the width of its container",
+        "sticky, its offset and the stuck shadow are not drawn; the shadow is a recipe",
+        "role, open, defaultOpen and onOpenChange have no look; RTL is deferred"
+      ],
+      "coverage": {
+        "exception": "Narrowed: sizes sm, md and lg are drawn and xs and xl are recipes, all five tones and three variants are drawn, and the layouts (actionsPlacement, align and banner) are recipes, which makes 45 variants (the maintainer dropped the layout property after the first build of 48). The alert has no state of its own; the dismiss button states, a tertiary action, other counts of actions and the stuck shadow are recipes."
+      }
     }
   }
 }
