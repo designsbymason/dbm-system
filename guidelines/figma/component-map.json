@@ -4221,6 +4221,119 @@
       "coverage": {
         "exception": "Narrowed: the neutral tone and the sizes xs and xl are not drawn, there is no state axis (the group has none of its own), and an icon-only group and other counts of buttons are recipes. 120 variants: five variants, three sizes, rounded off and on, attached and spaced, horizontal and vertical."
       }
+    },
+    "AvatarGroup": {
+      "tier": "molecule",
+      "category": "Data Display",
+      "storybook": "molecules-data-display-avatargroup",
+      "figma": {
+        "set": "AvatarGroup",
+        "spec": "Spec: AvatarGroup",
+        "page": "Data Display"
+      },
+      "variants": 8,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-27",
+        "approved": "2026-11-27"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            },
+            "xs": {
+              "props": {
+                "size": "xs"
+              }
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              }
+            }
+          },
+          "undrawn": {
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set each exposed Avatar to the Avatar xl recipe; the ring frames follow it. Name the instance AvatarGroup (size=xl)."
+            }
+          }
+        },
+        "stacked": {
+          "kind": "variant",
+          "default": "true",
+          "values": {
+            "true": {
+              "props": {
+                "stacked": true
+              },
+              "note": "the avatars overlap by one spacing step with a bg/surface ring between them, the first on top"
+            },
+            "false": {
+              "props": {
+                "stacked": false
+              },
+              "note": "the avatars are apart, spaced by space/2"
+            }
+          }
+        },
+        "overflow": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "max": "<provided>"
+            },
+            "note": "shows the +N tile, which stands for the avatars max cuts off; total sets its number. The tile is the fourth exposed Avatar, with the initials +3"
+          },
+          "also": [
+            "total",
+            "children"
+          ]
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "colorful",
+        "data-testid",
+        "formatNumber",
+        "id",
+        "labels",
+        "onOverflowClick",
+        "shape",
+        "style"
+      ],
+      "deviations": [
+        "a group of three Avatar instances and an optional +N tile is drawn, because a Figma property on the group cannot set the size of a nested instance: size is set on each variant of the group, and the avatars are exposed so each keeps its own content, initials, state and status",
+        "the avatars are exposed instances (first, second, third, overflow), not text properties: Figma cannot link a text property to a layer inside a nested instance",
+        "the ring between stacked avatars is a bg/surface frame around each avatar (border-width/2 of padding, radius/full), because a bg variable cannot be bound to a stroke and a shadow spread is not a layer; the frame adds 4 px to the group width, and the overlap is drawn as a spacing of -12 (the 8 px overlap less the ring), a derived value left unbound",
+        "the first avatar is on top (itemReverseZIndex), as the code layers it; a focused avatar rises above the rest in code and is brought to the front in Figma",
+        "the group has no state of its own: hover, focus and disabled are each Avatar own, set on the exposed instance",
+        "max and total are not numbers in Figma: overflow shows the +N tile, and its number is the tile Avatar initials",
+        "a spaced group wraps in code when it does not fit; the set draws one line",
+        "colorful and shape are not modelled, as for Avatar: only the brand tone and the circle are drawn, and the other tones and the square are recipes",
+        "the ring colour is bg/surface; the code lets --avatar-group-ring-color change it, and in Figma the ring frames are filled by hand",
+        "one or two avatars, or four or more, are a recipe: hide or duplicate an item"
+      ],
+      "coverage": {
+        "exception": "Narrowed and widened: size xs is drawn, beyond the default of sm, md and lg, because it is the size the group and dense menus use; xl is undrawn with a recipe. There is no state axis (the group has none of its own), and the colorful tones, the square shape and other counts of avatars are recipes. 8 variants: four sizes, stacked and spaced."
+      }
     }
   }
 }
