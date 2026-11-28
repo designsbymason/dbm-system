@@ -124,8 +124,15 @@ export function validateEntry(name, entry, ctx) {
       if (prop.maps && prop.maps !== "children" && props.get(prop.maps) && props.get(prop.maps).type === "boolean") fail(`${where}: maps to a boolean`);
     } else if (prop.kind === "slot") {
       const parts = new Set((ctx.manifest.parts ?? []).map((p) => p.name));
-      if (!parts.has(prop.maps)) fail(`${where}: "${prop.maps}" is not a part in the manifest (${[...parts].join(", ") || "none"})`);
-    } else fail(`${where}: kind must be variant, boolean, text or slot`);
+      // A slot that is the render prop itself (FormField's control) has no part: it maps to `children`.
+      if (prop.maps !== "children" && !parts.has(prop.maps)) fail(`${where}: "${prop.maps}" is not a part in the manifest (${[...parts].join(", ") || "none"})`);
+    } else if (prop.kind === "exposed") {
+      // A prop set on a nested atom instance that the component exposes (FormField's label, helper text and error message), because a
+      // Figma text property cannot reach text inside a nested instance. `via` names the exposed instance; `props` are the code props it sets.
+      if (!prop.via) fail(`${where}: an exposed property needs via, the name of the exposed instance`);
+      if (!Object.keys(prop.props ?? {}).length) fail(`${where}: an exposed property needs props`);
+      for (const [cp, cv] of Object.entries(prop.props ?? {})) checkProp(cp, cv, where);
+    } else fail(`${where}: kind must be variant, boolean, text, slot or exposed`);
     for (const a of prop.also ?? []) {
       if (!props.has(a)) fail(`${where}: also "${a}" is not a prop in the manifest`);
       else mapped.add(a);

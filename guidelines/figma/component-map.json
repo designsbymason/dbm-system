@@ -5335,6 +5335,128 @@
       "coverage": {
         "exception": "None needed: every value of size and bordered is drawn, which makes 6 variants. The wrapped layout comes from resizing the instance, and other counts of parts are recipes."
       }
+    },
+    "FormField": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-formfield",
+      "figma": {
+        "set": "FormField",
+        "spec": "Spec: FormField",
+        "page": "Inputs"
+      },
+      "variants": 9,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the label at md; the Input in the slot is set to md too"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the label at sm; the Input in the slot is set to sm too"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the label at lg; the Input in the slot is set to lg too"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the exposed label to the Components/FieldLabel/xs style (see FieldLabel) and the Input in the slot to a smaller one by hand; name the instance FormField (size=xs)."
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the exposed label to the Components/FieldLabel/lg style on an lg label (see FieldLabel) and the Input to match by hand; name the instance FormField (size=xl)."
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {},
+              "note": "the label, the control and the helper text at rest"
+            },
+            "error": {
+              "props": {
+                "error": "<provided>"
+              },
+              "note": "the FieldError replaces the helper text and the control is invalid"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the label, the control and the helper text are dimmed"
+            }
+          }
+        },
+        "showHelperText": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "helperText": "<provided>"
+            },
+            "note": "the FieldHelperText below the control; an error replaces it"
+          }
+        },
+        "Control": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "a slot holding an Input at the variant size and state; the code passes any control through the render prop"
+        },
+        "label, helper text, error": {
+          "kind": "exposed",
+          "via": "label, helper text, error",
+          "props": {
+            "label": "<provided>",
+            "required": true,
+            "helperText": "<provided>",
+            "error": "<provided>"
+          },
+          "note": "the FieldLabel, the FieldHelperText and the FieldError, three nested instances exposed on the instance"
+        }
+      },
+      "notModelled": [
+        "className",
+        "data-testid",
+        "id",
+        "name",
+        "style",
+        "validate"
+      ],
+      "deviations": [
+        "the field is pre-composed with a FieldLabel, an Input in a slot and a FieldHelperText or FieldError, because a Figma property cannot reach text or a variant inside a nested instance: the label, the helper text and the error message are edited on the exposed instances, and the state sets all of them together",
+        "the control is a slot that holds an Input at the variant size and state; the code takes any control through a render prop and hands it hasError, disabled and required, which a designer sets by hand on a control swapped into the slot",
+        "the code sizes only the label (it does not cascade the size to the control outside a FieldGroup); each variant also sets the Input to the same size so the pair looks right",
+        "an error replaces the helper text, as in the code, so the error state draws the FieldError and no helper text; a field that is both in error and disabled is a recipe",
+        "the field is 320 px wide by default with a minimum of 224 px (field-group/field-min-width) where the code takes the width of its container"
+      ],
+      "coverage": {
+        "exception": "None needed: sizes sm, md and lg and every state the field has are drawn, which makes 9 variants; xs and xl, a field that is both in error and disabled, and a control other than an Input are recipes."
+      }
     }
   }
 }

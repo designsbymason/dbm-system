@@ -34,6 +34,7 @@ The component manifest (`@dbm-system/components/manifest.json`) lists every prop
 | An icon (`leadingIcon`, `trailingIcon`) | A **boolean** to show it; the icon is swapped **in place** on the nested instance, with its **`tone`** set as a variant property on each variant (no instance-swap property, which has one default for the whole set) ([ADR-0238](../adr/0238-an-icon-set-has-a-tone-variant-over-a-contextual-colour-collection-an-overridden-fill-or-a-mask.md)) |
 | Text that appears on screen (a label, title, description, placeholder, the text of `children`) | A **text property** |
 | An open content area (a Card body, Dialog content, Table cells, Tabs panels) | A **slot** |
+| A prop of a nested atom that a molecule hands through (a field's label, helper text, error message and `required`) | An **exposed nested instance**, set on the instance (a text property cannot reach text inside a nested instance); the map records it as an `exposed` property with the instance's name (`via`) and the code props it sets |
 | A number that changes the look (`value` on Progress, Slider or Rating; a Badge count) | **Not a property**: two or three representative values are drawn as variants or examples |
 | Native passthrough, `className`, `style`, `id`, `data-*`, `aria-*`, `as`, `asChild`, event handlers, refs | **Not modelled** |
 | A controlled value or behaviour (`value`, `open`, `defaultOpen`, `onChange`, `loop`, `announce`, `inputMode`, `enterKeyHint`, `labels`, formatters) | **Not modelled**, except where the value is itself a state worth drawing |
