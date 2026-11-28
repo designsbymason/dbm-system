@@ -5979,6 +5979,177 @@
       "coverage": {
         "exception": "None needed: sizes sm, md and lg, every state at every size, empty or filled and hidden or visible make 72 variants; xs, xl and an error and disabled field are recipes."
       }
+    },
+    "NumberInput": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-numberinput",
+      "figma": {
+        "set": "NumberInput",
+        "spec": "Spec: NumberInput",
+        "page": "Inputs"
+      },
+      "variants": 66,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the Input inside is set to md, with a 20 px stepper"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the Input inside is set to sm, with a 16 px stepper"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the Input inside is set to lg, with a 24 px stepper"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30) and scale the stepper to the 30 px field with icon-size/xs carets; name the instance NumberInput (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59) and scale the stepper to the field with icon-size/sm carets; name the instance NumberInput (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-within, no prop"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              }
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with CSS :focus-within"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the field and both stepper buttons are disabled; drawn with limit none only"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "empty: the placeholder shows"
+            },
+            "true": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "or defaultValue"
+            }
+          }
+        },
+        "limit": {
+          "kind": "variant",
+          "default": "none",
+          "values": {
+            "none": {
+              "props": {},
+              "note": "both stepper buttons are enabled"
+            },
+            "max": {
+              "props": {
+                "max": "<provided>"
+              },
+              "note": "the value is at max: the increase button is disabled; drawn only when filled"
+            },
+            "min": {
+              "props": {
+                "min": "<provided>"
+              },
+              "note": "the value is at min: the decrease button is disabled; drawn only when filled"
+            }
+          }
+        },
+        "Input": {
+          "kind": "exposed",
+          "via": "Input",
+          "props": {
+            "prefix": "<provided>",
+            "onClear": "<provided>",
+            "value": "<provided>",
+            "defaultValue": "<provided>"
+          },
+          "note": "the Input, a nested instance exposed on the instance: its placeholder, value, prefix and clearable are set on it; leave its suffix on"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoComplete",
+        "autoFocus",
+        "className",
+        "data-testid",
+        "form",
+        "id",
+        "inputMode",
+        "name",
+        "onChange",
+        "onValueChange",
+        "readOnly",
+        "required",
+        "step",
+        "style"
+      ],
+      "deviations": [
+        "the field is pre-composed with an Input instance, because a Figma property cannot reach text or a variant inside a nested instance: the placeholder, value, leading icon and clear button are edited on the exposed Input, and each variant sets the Input's size, state and filled",
+        "the stepper is its own part, .NumberInput/Stepper (size md, sm, lg and disabled none, increase, decrease or both, 12 variants, in the same Section), swapped in place on the Input's suffix; the code builds it inside NumberInput and it has no Storybook page of its own",
+        "the stepper takes the Input's suffix slot size, a 20, 16 or 24 px square, because a size override on a nested instance does not take: its buttons are 10, 8 and 12 px tall where the code's are 9, 7.5 and 11, and at sm it is 16 px wide where the code's is 20",
+        "limit is a variant property named for what it shows: the code's min and max are numbers, and a button is disabled when the value is at one; it is drawn only when filled, and disabled only with limit none, since a limit needs a value and a disabled field disables both buttons",
+        "filled is a variant property with no code prop of its own: it only changes the text colour (placeholder or value)",
+        "the code's suffix is reserved for the stepper, so the exposed Input's suffix stays on; the buttons' hover fill, padded hit area and focus ring are not drawn",
+        "the Figma variants are 280 px wide by default with a minimum of 224 px (field-group/field-min-width) where the code takes the width of its container; the height per size is the Input's",
+        "error and disabled together, readOnly (both stepper buttons disabled), xs and xl are not drawn"
+      ],
+      "coverage": {
+        "exception": "Narrowed: limit max and min are drawn only when filled, and disabled only with limit none, which makes 66 variants where the full rectangle is 108; sizes sm, md and lg and every state at every size are drawn; xs, xl, readOnly and an error and disabled field are recipes."
+      }
     }
   }
 }
