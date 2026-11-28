@@ -342,6 +342,8 @@ const ROLES = [
   { role: "Link", group: "Components", family: "primary", weight: "regular", lh: "normal", ls: "normal", sizes: ["sm", "base", "md", "lg"], decoration: "underline", note: "The label of a link in Nunito, regular weight with the normal line height, underlined as a link is by default" },
   { role: "Default", group: "Components/IconButton", family: "primary", weight: "medium", lh: "tight", ls: "normal", sizes: ["xs", "sm"], note: "The caption under an icon button's icon in Nunito, medium weight with the tight line height" },
   { role: "Pressed", group: "Components/IconButton", family: "primary", weight: "bold", lh: "tight", ls: "normal", sizes: ["xs", "sm"], note: "The caption under a pressed icon button's icon in Nunito, bold, so the same box holds it" },
+  { role: "Default", group: "Components/SelectOption", family: "primary", weight: "regular", lh: "auto", ls: "normal", sizes: ["base"], note: "The text of an option in an open select in Nunito, regular weight with the browser's own normal line height, which the option sets none of" },
+  { role: "Selected", group: "Components/SelectOption", family: "primary", weight: "semibold", lh: "auto", ls: "normal", sizes: ["base"], note: "The text of the chosen option in an open select in Nunito, semibold, with the browser's own normal line height" },
   { role: "Overline", family: "primary", weight: "semibold", lh: "snug", ls: "wide", sizes: ["sm", "xs"], upper: true, note: "Small upper-case captions and table headings in Nunito" },
 ];
 // The mono token is a system font stack (ui-monospace, Menlo, Consolas...) that Figma has no font for, so its text styles use Roboto Mono as a

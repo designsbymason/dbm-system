@@ -6150,6 +6150,182 @@
       "coverage": {
         "exception": "Narrowed: limit max and min are drawn only when filled, and disabled only with limit none, which makes 66 variants where the full rectangle is 108; sizes sm, md and lg and every state at every size are drawn; xs, xl, readOnly and an error and disabled field are recipes."
       }
+    },
+    "Select": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-select",
+      "figma": {
+        "set": "Select",
+        "spec": "Spec: Select",
+        "page": "Inputs"
+      },
+      "variants": 60,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the Input inside is set to md, with a 20 px caret"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the Input inside is set to sm, with a 16 px caret"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the Input inside is set to lg, with a 24 px caret"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30) and the caret to icon-size/xs; name the instance Select (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59) and the caret to icon-size/xl; name the instance Select (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-visible, no prop"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              }
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with CSS :focus-visible"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              }
+            },
+            "open": {
+              "props": {
+                "open": true,
+                "defaultOpen": true
+              },
+              "note": "open or defaultOpen: the trigger at rest and the list below it; drawn empty and filled, with no clear button"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "empty: the placeholder shows"
+            },
+            "true": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "or defaultValue: the chosen option shows"
+            }
+          }
+        },
+        "clearable": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "the caret"
+            },
+            "true": {
+              "props": {
+                "onClear": "<provided>"
+              },
+              "note": "the X replaces the caret; drawn only when filled"
+            }
+          }
+        },
+        "Input": {
+          "kind": "exposed",
+          "via": "Input",
+          "props": {
+            "placeholder": "<provided>",
+            "value": "<provided>",
+            "defaultValue": "<provided>"
+          },
+          "note": "the trigger, an Input exposed on the instance: its placeholder and value are set on it; leave its suffix on (the caret) unless clearable"
+        },
+        "options": {
+          "kind": "slot",
+          "maps": "Select.Option",
+          "note": "a slot of .Select/Option instances in the open state, four by default; its preferred component is .Select/Option"
+        }
+      },
+      "notModelled": [
+        "align",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "asChild",
+        "autoComplete",
+        "className",
+        "data-testid",
+        "dir",
+        "form",
+        "id",
+        "name",
+        "onOpenChange",
+        "onValueChange",
+        "required",
+        "side",
+        "style",
+        "trigger"
+      ],
+      "deviations": [
+        "the trigger is an Input instance, exposed on the instance, with the caret (Icon CaretDown, tone secondary) swapped in on its suffix; the code styles a button to match Input, so the chrome and heights are the Input's, and the code reserves extra end padding for the clear button, which the Input does not",
+        "the open state draws the list in flow, below the trigger with a gap of space/1 (the code's 4 px side offset), so the variant is taller; in code the list floats over the page and is as wide as the trigger or its widest option",
+        "the options are a slot of .Select/Option instances, a visible part of its own (state default, highlighted, selected, selected-highlighted and disabled, with a label text property); the code declares them as Select.Option children",
+        "the open list is drawn on the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme; a recipe switches the style",
+        "side and align (where the list opens), scroll buttons on a long list, a custom trigger and a custom option row are recipes",
+        "filled is a variant property with no code prop of its own: it only changes the text colour (the placeholder or the chosen option); clearable is drawn only when filled, and open only without a clear button",
+        "the Figma variants are 280 px wide by default with a minimum of 224 px (field-group/field-min-width) where the code takes the width of its container; the height per size is the Input's",
+        "error and disabled together, xs and xl, and the clear button's hover fill and focus ring are not drawn"
+      ],
+      "coverage": {
+        "exception": "Narrowed: clearable is drawn only when filled and open only without a clear button, which makes 60 variants (3 sizes, six states at every size with empty, filled and clearable, and open empty and filled); xs, xl, side, align and an error and disabled field are recipes."
+      }
     }
   }
 }
