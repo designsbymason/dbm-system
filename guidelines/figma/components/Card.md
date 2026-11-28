@@ -31,4 +31,4 @@ See `deviations` in the map: the combined `layout`, states at the stacked layout
 
 2026-11-28 (the maintainer's direction, not a reopened review): the header, body, footer and media slots offer preferred components (Badge, Avatar, IconButton and Tag; Image, List, Stat, Badge and Tag; Button, ButtonGroup, IconButton and Link; Image).
 
-2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants that have them change to `hover` while hovering and to `pressed` while pressing. Read back; not played, since the API cannot run a prototype.
+2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants that have them change to `hover` while hovering and to `pressed` while pressing, and the `hover` variants change to `pressed` while pressing (a hovered card is showing `hover`). Read back; not played, since the API cannot run a prototype.
