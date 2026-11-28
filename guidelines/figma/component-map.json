@@ -5457,6 +5457,199 @@
       "coverage": {
         "exception": "None needed: sizes sm, md and lg and every state the field has are drawn, which makes 9 variants; xs and xl, a field that is both in error and disabled, and a control other than an Input are recipes."
       }
+    },
+    "FieldGroup": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-fieldgroup",
+      "figma": {
+        "set": "FieldGroup",
+        "spec": "Spec: FieldGroup",
+        "page": "Inputs"
+      },
+      "variants": 54,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "ghost",
+          "values": {
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              },
+              "note": "no box"
+            },
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "a 1 px edge in border/default round space/6 of padding"
+            },
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "note": "the bg/neutral-subtle fill round space/6 of padding"
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the legend at md and the FormFields at md"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the legend at base and the FormFields at sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the legend at lg and the FormFields at lg"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the legend to Label/sm and replace each FormField by a FormField at that size (see FormField); name the instance FieldGroup (size=xs)."
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the legend to Heading/xl and replace each FormField by a FormField at that size (see FormField); name the instance FieldGroup (size=xl)."
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {},
+              "note": "the legend, description and fields at rest"
+            },
+            "error": {
+              "props": {
+                "error": "<provided>"
+              },
+              "note": "the FieldError below the fields replaces the description; border/danger on the boxed edge, or a 4 px accent in the gutter of the plain group"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the legend, the description and the fields are dimmed"
+            }
+          }
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "vertical",
+          "values": {
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "the fields stacked, 480 px wide"
+            },
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "the fields side by side, wrapping when narrower than 224 px each, 720 px wide"
+            }
+          }
+        },
+        "showLegend": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "hideLegend": false
+            },
+            "note": "the legend shown; hidden keeps it for assistive technology only"
+          }
+        },
+        "required": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "required": true
+            },
+            "note": "the red marker after the legend"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "description": "<provided>"
+            },
+            "note": "the FieldHelperText under the legend; an error replaces it"
+          }
+        },
+        "legend": {
+          "kind": "text",
+          "default": "Shipping address",
+          "maps": "legend"
+        },
+        "Fields": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "three FormFields at the group size and state, which a designer adds to or removes from"
+        },
+        "description, error": {
+          "kind": "exposed",
+          "via": "description, error",
+          "props": {
+            "description": "<provided>",
+            "error": "<provided>"
+          },
+          "note": "the FieldHelperText and the FieldError, nested instances exposed on the instance"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "className",
+        "columnGap",
+        "columns",
+        "data-testid",
+        "form",
+        "gap",
+        "id",
+        "legendSize",
+        "name",
+        "style"
+      ],
+      "deviations": [
+        "the group is pre-composed with a legend, a FieldHelperText, three FormFields in a slot and a FieldError, because a Figma property cannot reach text or a variant inside a nested instance: the description and the error message are edited on the exposed instances, and the three FormFields are set to the group size and state by each variant (a field a designer adds takes its size and state by hand)",
+        "the group is 480 px wide stacked and 720 px wide side by side by default, resizable from a minimum of 224 px (field-group/field-min-width) where the code takes the width of its container; side by side the fields wrap, each at least 224 px, as the code does",
+        "the boxed looks are a 1 px padding (bound to border-width/1) round a content frame with space/6 of padding, so a transparent edge does not change the size; an error draws border/danger as an inside stroke that does not count in the layout",
+        "the plain group has no edge, so its error is a 4 px accent in the gutter beside the group, an absolute layer outside the frame, as the code draws it",
+        "the legend has its own text styles (Components/FieldGroupLegend: semibold at the normal line height) because Label has the snug one",
+        "the group-level error and disabled together, columns, gap, columnGap and legendSize are recipes; the group sets the FormFields to its size and state, where the code hands them down through a context"
+      ],
+      "coverage": {
+        "exception": "None needed: every look, state and orientation is drawn at sizes sm, md and lg, which makes 54 variants; xs and xl, columns, the gap steps, the legend size and an error and disabled group are recipes."
+      }
     }
   }
 }
