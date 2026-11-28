@@ -15,7 +15,8 @@ Two agents can meet at this library without meeting each other: one designs a sc
 3. **Bind everything to variables and styles.** No raw colour, spacing, radius or type value. A variable's name is its token (`bg/brand-hover` is `--dbm-bg-brand-hover`), and its code syntax says so.
 4. **Pick the Semantic mode and the Viewport mode on the frame, not on the parts.** A theme is a mode, not a second set of colours.
 5. **Leave the spec frames and the "Matrix labels" frames alone.** They document the library; they are not part of a design.
-6. **A component that is not drawn** (listed on the Components page's table of what is not drawn, or absent from the map) is not an instance: build it from its recipe in that table, with the drawn parts it names or a plain frame, and note the code component by its Storybook name. A component that is only planned has no recipe yet: use a labelled placeholder.
+6. **A parent that holds other components** (a button group, an avatar group, a list, a breadcrumb) exposes them: the nested Button, Avatar, ListItem or Link instances are exposed on the parent instance, so set a label, an icon or a state on the exposed instance (`first`, `second`, `home`), not by editing a layer. A row hidden by default (a List's fourth and fifth items) is shown by unhiding its layer; the parent's own properties (`variant`, `size`, `layout`) change every nested instance at once.
+7. **A component that is not drawn** (listed on the Components page's table of what is not drawn, or absent from the map) is not an instance: build it from its recipe in that table, with the drawn parts it names or a plain frame, and note the code component by its Storybook name. A component that is only planned has no recipe yet: use a labelled placeholder.
 
 ## Building from a design
 
@@ -25,6 +26,8 @@ Two agents can meet at this library without meeting each other: one designs a sc
 4. **Use the library's component.** Do not rebuild its styles from the layers. Use tokens (`var(--dbm-…)`, from the variables' code syntax) only for the layout around components.
 5. **Read the component's `deviations` in the map** before trusting a size or a shape: a Figma width is often a drawing choice, not a rule (an Input is 280 px wide in the set and `width: 100%` in code).
 6. **If something is missing or disagrees, stop and say so.** Do not invent a prop or a value; the map or the file is wrong, and the maintainer decides which.
+
+- A ButtonGroup instance with `variant=secondary, size=md, attached=true` and three exposed Buttons labelled Copy, Paste and Cut is `<ButtonGroup aria-label="Document actions" variant="secondary"><Button>Copy</Button><Button>Paste</Button><Button>Cut</Button></ButtonGroup>`: the group's properties are the group's props, the exposed instances are its children, and the code's `aria-label` is not in Figma.
 
 ## Values that are not drawn
 
