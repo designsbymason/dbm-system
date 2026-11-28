@@ -523,7 +523,7 @@
       ],
       "deviations": [
         "filled is a variant property with no code prop of its own: it only changes the text colour (placeholder or value)",
-        "the Figma variants are 280 px wide and a fixed height per size; the code is width 100% and its height comes from the line height and padding",
+        "the Figma variants are 280 px wide by default (a minimum of 224 px, the field-group/field-min-width variable) and a fixed height per size; the code is width 100% and its height comes from the line height and padding",
         "the clear button is drawn as its icon only: its hover fill and hit area are not drawn",
         "disabled together with error, and hover on error or disabled, are not drawn"
       ],
@@ -761,7 +761,7 @@
       "deviations": [
         "layout is one Figma property for orientation, mediaPosition and whether Card.Media is used; a card without media looks the same in both orientations",
         "an elevated card is drawn with the light elevation styles; effect styles cannot switch with a theme, so a dark theme applies Elevation/dark/* and border/default by hand",
-        "the variants are 320 px wide (560 px beside the media) with a height that hugs the content; the code is as wide as its container",
+        "the variants are 320 px wide by default (560 px beside the media) with a height that hugs the content, and a minimum width (240 px, 420 px beside the media); the code is as wide as its container, and the dividers fill the card",
         "orientation can change by breakpoint in code; Figma draws each layout and the designer picks one per frame",
         "Card.Footer's align and the other part props are layout inside the slot content, not modelled",
         "in a side layout the footer follows the body; the code pins it to the bottom when the media is taller",
@@ -935,7 +935,7 @@
       ],
       "deviations": [
         "filled is a variant property with no code prop of its own: it only changes the text colour (placeholder or value)",
-        "the Figma variants are 280 px wide and three lines tall (rows is 3); the code is width 100% and its height comes from rows, minRows, maxRows or autoResize",
+        "the Figma variants are 280 px wide by default (a minimum of 224 px, the field-group/field-min-width variable) and three lines tall (rows is 3); the code is width 100% and its height comes from rows, minRows, maxRows or autoResize",
         "the text uses the Components/Textarea styles, which have an Auto line height because a textarea falls back to the browser's normal line height, unlike Input's tight one",
         "the clear button is drawn as its icon in a 4 px ring, with no hover fill, and the text's end padding is not reserved for it (the code reserves space-8 whenever onClear is given)",
         "the corner drag handle that resize shows is a browser control and is not drawn",
@@ -2341,7 +2341,7 @@
         "a subtle or outlined tag has a 1 px edge that counts in its size and a solid tag has none, so a solid tag is 2 px shorter, as in the code",
         "a selected solid tag's halo is two ring layers drawn outside the tag, standing for the code's two box-shadow layers",
         "hover on a selected tag, a disabled selected tag, the remove glyph's own hover and focus, and the mount and press motion are not drawn",
-        "a label longer than the room the tag is in is shortened with an ellipsis in code (the tag has a maximum width of its container); the set hugs its text and has no maximum width, so no shortening is drawn"
+        "a label longer than the room the tag is in is shortened with an ellipsis in code (the tag has a maximum width of its container); the set hugs its text, and the label fills the tag and is shortened with an ellipsis when an instance is narrower than the text"
       ],
       "coverage": {
         "exception": "All three looks, all seven tones, sizes sm, md and lg and all five states are drawn: a tag's tone is a feedback colour, as a badge's is, and every state is drawn at every size and tone, so the set is not sparse (3 x 7 x 3 x 5 = 315). The icon and remove booleans and the label are not multiplied. xs and xl are undrawn, with a recipe."
@@ -2671,7 +2671,7 @@
         "the indeterminate bar is drawn as a still of its sliding fill (20% in, 60% wide); the animation is not drawn",
         "only the brand tone is drawn: tone is not modelled, and the info, success, warning and danger fills are a recipe in the spec frame",
         "the sm track is 6 px, drawn as a number, because the code derives it as 1.5 times space.1",
-        "the fill widths are shares of the 240 px drawn track and scale with it through the fill's constraints, so a resized instance keeps the share",
+        "the fill widths are shares of the 240 px drawn track (the bar has a minimum width of 120 px) and scale with it through the fill's constraints, so a resized instance keeps the share",
         "the value label's text is typed per variant (0%, 50% and 100%) where the code derives it from value and max, and formatValueLabel is not modelled: the text is edited on the instance",
         "the empty track, bg/track, is the code's documented low-contrast exception"
       ],
@@ -2924,7 +2924,7 @@
         "the dashed and dotted patterns are numbers (3 on and 2 off, and 1 on and 1 off at 1 px), measured from Chromium, because the browser draws them",
         "the responsive map of orientation is not drawn: orientation is the two single values",
         "the forced-colors line, drawn in CanvasText, is not drawn",
-        "the horizontal frame is 240 px wide and the vertical one 160 px tall, placeholders for a divider that fills its container (a width and height of 100% in code)",
+        "the horizontal frame is 240 px wide and the vertical one 160 px tall by default, with a minimum of 24 px (120 px horizontal and 80 px vertical with a label), placeholders for a divider that fills its container (a width and height of 100% in code)",
         "a double line's emphasis steps a bar from 1 px to 2 px at the thin weight; the steps at the other weights are a recipe"
       ],
       "coverage": {
@@ -3918,7 +3918,7 @@
         "style"
       ],
       "deviations": [
-        "a block takes the width of its parent in the code; the set draws the default at 480 px and the pull quote at 640 px, and an instance is resized",
+        "a block takes the width of its parent in the code; the set draws the default at 480 px and the pull quote at 640 px, with a minimum width of 240 px and a maximum of 800 px (the code has none), and the text wraps as the instance is resized",
         "the attribution is a dash layer and a citation layer in a row, so a long citation wraps inside its own box and not under the dash, where the code wraps them as one line of text",
         "the quote's two styles are italic, which no variable holds, so Components/Blockquote/Main/md and 2xl bind their size and family but not their weight",
         "the quote mark overlaps the text by 8 px through a negative gap, drawn as a number because a negative of a variable cannot be bound",
@@ -4025,7 +4025,7 @@
         "the bullet or number is the List's, not the item's, so it is not drawn; the List molecule draws it as text",
         "the text size is inherited in the code; the set draws Body/base, and other sizes are a recipe",
         "the icon takes its colour from the tone default (icon/default), where the code draws it in the text's colour through currentColor, which no icon tone matches",
-        "the row is drawn 280 px wide; in the code it takes the width of its list",
+        "the row is drawn 280 px wide with a minimum of 160 px; in the code it takes the width of its list",
         "the focus ring's size (the row plus a 4 px offset and a 2 px edge) is a number, at radius/lg as the Button's is, where the code's outline follows the row's own radius",
         "the selected row's semibold text needs its own style, Components/ListItemSelected/base, because Label/base has a tighter line height"
       ]
@@ -4211,7 +4211,7 @@
         "disabled is not modelled: set every exposed Button to its disabled state",
         "fullWidth is set by making the instance fill its container and each button fill its share (a row) or the width (a column)",
         "orientation can change by breakpoint in code; Figma draws each orientation and the designer picks one per frame",
-        "a spaced row wraps onto more lines in code when it does not fit; the set draws one line, and a wrapping row is an auto layout that wraps",
+        "a spaced row wraps onto more lines in code when it does not fit, and the spaced horizontal variants wrap in Figma when an instance is narrower (an attached group never wraps, in code or here)",
         "the hairline between solid buttons (primary, destructive) is a 1 px rectangle filled with bg/surface in a frame around each button after the first, because a bg variable cannot be bound to a stroke; the tertiary and ghost rules are a one-sided stroke bound to border/brand-subtle and border/focus; the secondary buttons overlap by one border width, drawn as a spacing of -1, a derived value left unbound",
         "an icon-only or mixed group is a recipe: swap each exposed Button for the IconButton of the same variant and size, in place",
         "one button, or four or more: turn middleButton off for two, duplicate the middle segment for more",
@@ -4326,7 +4326,7 @@
         "the first avatar is on top (itemReverseZIndex), as the code layers it; a focused avatar rises above the rest in code and is brought to the front in Figma",
         "the group has no state of its own: hover, focus and disabled are each Avatar own, set on the exposed instance",
         "max and total are not numbers in Figma: overflow shows the +N tile, and its number is the tile Avatar initials",
-        "a spaced group wraps in code when it does not fit; the set draws one line",
+        "a spaced group wraps in code when it does not fit, and the spaced variants wrap in Figma when an instance is narrower (a stacked group never wraps, in code or here)",
         "colorful and shape are not modelled, as for Avatar: only the brand tone and the circle are drawn, and the other tones and the square are recipes",
         "the ring colour is bg/surface; the code lets --avatar-group-ring-color change it, and in Figma the ring frames are filled by hand",
         "one or two avatars, or four or more, are a recipe: hide or duplicate an item"
@@ -4396,7 +4396,7 @@
         "as is not a Figma property: marker disc is a ul and marker decimal an ol, and an ol with disc or a ul with decimal is the other variant of the marker",
         "spacing is not modelled: the gap is bound to space/2, the code default, and any other step is the gap bound to that variable",
         "type, start and reversed change the marker text only, so each is a recipe: retype the marker texts",
-        "the list is drawn 320 px wide with the items filling it; the code takes the width of its container, and a ListItem alone is 280 px",
+        "the list is drawn 320 px wide by default, with a minimum of 200 px and the items (all five, hidden or not) filling it; the code takes the width of its container, and a ListItem alone is 280 px",
         "an item with an icon has no marker in code; in Figma hide that row Marker by hand; each row is centred vertically, so the marker stays level with an interactive item, whose padding makes it taller than the marker",
         "the responsive spacing map is not drawn: the designer picks one gap per frame",
         "a nested list is a recipe: a List instance below the item row, indented by space/6"
@@ -4568,7 +4568,7 @@
         "the \u2026 button is the drawn IconButton at size sm (39 px) in the tertiary variant with the DotsThree icon swapped in place, where the code uses xs (30 px), which is not drawn: a collapsed trail is about 9 px taller than the code",
         "the slash is a character in Body text and text/secondary, which has the value of icon/default in all four themes, because an icon variable cannot fill text",
         "the current page is a text layer in a Components/BreadcrumbPage style, semibold at the normal line height, where the code sets semibold on a span",
-        "separators are drawn between every pair of items, and the code wraps a long trail onto more lines and can truncate; neither is drawn, and truncate is a recipe",
+        "separators are drawn between every pair of items, and the code can truncate a trail to one line, which is a recipe; the trail layout wraps onto more lines as the code does when an instance is narrower (the collapsed and compact layouts stay on one line)",
         "a leading icon on a link or the page, a custom separator, hover, focus and disabled states, and dir (right-to-left) are not drawn; RTL is deferred"
       ],
       "coverage": {
@@ -4769,7 +4769,7 @@
         "the solid alert border is the tone border colour, which equals its fill in all four themes, so the edge is a real bound stroke; the code uses a bg variable for it",
         "the title is one text style for each size, Components/AlertTitle, and the description reuses Body at the same sizes",
         "the icon box is one title line tall, a derived number left unbound, as the code uses 1lh",
-        "the alert is 560 px wide where the code takes the width of its container",
+        "the alert is 560 px wide by default where the code takes the width of its container; it has a minimum width of 280 px and its actions wrap under the message when it is narrower, so an instance set to fill or resized behaves as the code does",
         "sticky, its offset and the stuck shadow are not drawn; the shadow is a recipe",
         "role, open, defaultOpen and onOpenChange have no look; RTL is deferred"
       ],
@@ -4986,7 +4986,7 @@
         "the stat is pre-composed with a badge or glyph icon, a label, a value with a trend, and a description, because a Figma property on the stat cannot set a nested instance: the icon and the trend arrow are exposed on the instance, and the parts are shown by booleans and their text by text properties",
         "the trend is drawn in the positive look only (the arrow up, the number and arrow in text/success and the success icon tone): a negative or flat trend, and goodDirection, are recipes, since Stat.Trend takes a signed value and decides the look from it",
         "the edge is a 1 px padding (bound to border-width/1) round a content frame with the padding of the size, and the outlined edge is an inside stroke that does not count in the layout, so every variant is the same size and the ghost and filled variants keep the transparent border the code draws",
-        "the stat is 280 px wide (340 px at lg, so the value and its trend fit) where the code takes the width of its container",
+        "the stat is 280 px wide by default (340 px at lg, so the value and its trend fit) where the code takes the width of its container; its minimum width keeps the value and its trend inside (224, 256 and 304 px at sm, md and lg)",
         "the badge glyph is the Users icon as a placeholder, to be swapped in place for any icon; the code takes any icon",
         "in the horizontal orientation the glyph is sized to the label font-size variable, as the code sizes it to 1em",
         "the label is upper case in its text style (Components/Stat/Label), where the code does it in CSS; the neutral label is text/tertiary and the toned ones text/<tone>",
@@ -5182,7 +5182,7 @@
         "the media is a slot that holds an Image instance (16:9) as wide as the size cap and is hidden by default, where the code takes any image or illustration and scales a larger one down to the cap",
         "the edge is a 1 px padding (bound to border-width/1) round a content frame with the padding of the size, so every variant is the same size; only the ghost look is drawn, and the outlined and dashed edges (inside strokes that do not count in the layout, the dash pattern 3 and 3 where a browser picks its own) and the filled fill are recipes",
         "only the brand badge is drawn, so tone has no Figma property and the drawn tone is brand where the code default is neutral; every tone, neutral included, is a recipe: fill the badge with bg/<tone>-subtle and set the exposed glyph tone (bg/surface on filled for neutral)",
-        "the empty state is 560 px wide where the code takes the width of its container, and the description is capped at the empty-state/content-max-width variable, as the code caps it",
+        "the empty state is 560 px wide by default with a minimum width of 240 px, where the code takes the width of its container; the actions wrap when it is narrower, and the description is capped at the empty-state/content-max-width variable, as the code caps it",
         "the badge glyph is the Tray icon as a placeholder, to be swapped in place for any icon; the code takes any icon",
         "the actions are a primary and a secondary Button (brand, size md) as placeholders with their labels edited on the instance; the code takes any children, and stacks the actions in a column on a phone, which is a recipe",
         "lg is drawn with its roomy padding (space/12), the value from the sm breakpoint up; the smaller padding on a phone is a recipe",
@@ -5191,6 +5191,149 @@
       ],
       "coverage": {
         "exception": "Narrowed: only the ghost look and the brand badge are drawn, with sizes sm, md and lg and both alignments, which makes 6 variants; the outlined, dashed and filled looks, every tone, xs and xl are recipes, as are the phone padding, an image in the media slot and other counts of actions. An empty state has no state of its own."
+      }
+    },
+    "PageHeader": {
+      "tier": "molecule",
+      "category": "Layout",
+      "storybook": "molecules-layout-pageheader",
+      "figma": {
+        "set": "PageHeader",
+        "spec": "Spec: PageHeader",
+        "page": "Layout"
+      },
+      "variants": 6,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the title at 2xl and the description at base"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the title at xl, the description at sm and a tighter gap to the actions"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the title at 3xl, the description at md and roomier lines"
+            }
+          }
+        },
+        "bordered": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "bordered": false
+              },
+              "note": "no line under the header"
+            },
+            "true": {
+              "props": {
+                "bordered": true
+              },
+              "note": "a 1 px line under the header in border/default, with space/4 of padding above it"
+            }
+          }
+        },
+        "showBreadcrumbs": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the PageHeader.Breadcrumbs part"
+          }
+        },
+        "showTitle": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the PageHeader.Title part"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the PageHeader.Description part"
+          }
+        },
+        "showMeta": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the PageHeader.Meta part"
+          }
+        },
+        "showActions": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the PageHeader.Actions part"
+          }
+        },
+        "title": {
+          "kind": "text",
+          "default": "Invoices",
+          "maps": "children"
+        },
+        "description": {
+          "kind": "text",
+          "default": "Review, send and track every invoice.",
+          "maps": "children"
+        },
+        "meta": {
+          "kind": "text",
+          "default": "Updated 3 days ago",
+          "maps": "children"
+        }
+      },
+      "notModelled": [
+        "as",
+        "className",
+        "data-testid",
+        "id",
+        "style"
+      ],
+      "deviations": [
+        "the header is pre-composed with a Breadcrumb, a title, a description, a meta row (a Badge and a text) and two Buttons, because a Figma property on the header cannot set a nested instance: the trail, the Badge and the Buttons are exposed on the instance, and the parts are shown by booleans and their text by text properties",
+        "the header is 960 px wide by default where the code takes the width of its container; it wraps as the code does (the text column has a minimum width of 375 px, set by the maintainer, where the code uses a flex basis of two space/32 steps), so resizing an instance narrower puts the actions under the text",
+        "bordered is a variant property (a 1 px bottom stroke counted in the layout and space/4 of padding), where the code takes a boolean",
+        "the title is Lora bold in the Components/PageHeaderTitle styles at the step of the size, as the Heading atom draws it by default",
+        "the meta row is a Badge and a text as an example; the code takes any children there",
+        "as has no look and is not drawn"
+      ],
+      "coverage": {
+        "exception": "None needed: every value of size and bordered is drawn, which makes 6 variants. The wrapped layout comes from resizing the instance, and other counts of parts are recipes."
       }
     }
   }
