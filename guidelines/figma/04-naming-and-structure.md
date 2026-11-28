@@ -19,7 +19,7 @@ How things are named, so an agent can find them without a search. The structure 
 | A nested instance exposed on its parent | Named for its place, `first`, `second`, `third`, or for what it is, `home`, `expand`; a frame around it is `<name> item`, `<name> row` or `<name> segment` | `first`, `middle row`, `last segment` |
 | An icon set | `Icon/` and the Phosphor name; properties `weight` and `tone` | `Icon/MagnifyingGlass` |
 | A variable | A path whose slashes become hyphens in the CSS custom property | `bg/brand-hover` is `--dbm-bg-brand-hover` |
-| A text style | A role and a size; a style for one component or family sits under `Components/` | `Body/md`, `Components/Field/md` |
+| A text style | A role and a size; a style for one component or family sits under `Components/`, and a component with several styles of its own has a folder named for it, its roles named without the component's name | `Body/md`, `Components/Field/md`, `Components/Stat/Value/4xl` |
 | An effect or grid style | `Elevation/light/md`, `Grid/desktop` | |
 
 - **Axis order** is `variant`, `tone`, `size`, `state`, then any others, and the default of each axis comes first, so the default variant is the set's top-left cell.

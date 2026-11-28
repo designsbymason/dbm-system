@@ -1671,7 +1671,7 @@
               "props": {
                 "size": "xl"
               },
-              "recipe": "Box 61 px (icon-button/size/xl), icon icon-size/xl, label padding space/2 and space/3 with the Components/IconButton/sm style; name the instance IconButton (size=xl)"
+              "recipe": "Box 61 px (icon-button/size/xl), icon icon-size/xl, label padding space/2 and space/3 with the Components/IconButton/Default/sm style; name the instance IconButton (size=xl)"
             }
           }
         },
@@ -3920,9 +3920,9 @@
       "deviations": [
         "a block takes the width of its parent in the code; the set draws the default at 480 px and the pull quote at 640 px, and an instance is resized",
         "the attribution is a dash layer and a citation layer in a row, so a long citation wraps inside its own box and not under the dash, where the code wraps them as one line of text",
-        "the quote's two styles are italic, which no variable holds, so Components/Blockquote/md and 2xl bind their size and family but not their weight",
+        "the quote's two styles are italic, which no variable holds, so Components/Blockquote/Main/md and 2xl bind their size and family but not their weight",
         "the quote mark overlaps the text by 8 px through a negative gap, drawn as a number because a negative of a variable cannot be bound",
-        "the quote mark's line height of 1 has no token, so Components/BlockquoteMark/6xl sets it as 100%",
+        "the quote mark's line height of 1 has no token, so Components/Blockquote/Mark/6xl sets it as 100%",
         "the text/brand quote mark is below 3:1 on the dark canvas (3.16:1 and 3.63:1), as decoration that is aria-hidden"
       ]
     },
@@ -4775,6 +4775,227 @@
       ],
       "coverage": {
         "exception": "Narrowed: sizes sm, md and lg are drawn and xs and xl are recipes, all five tones and three variants are drawn, and the layouts (actionsPlacement, align and banner) are recipes, which makes 45 variants (the maintainer dropped the layout property after the first build of 48). The alert has no state of its own; the dismiss button states, a tertiary action, other counts of actions and the stuck shadow are recipes."
+      }
+    },
+    "Stat": {
+      "tier": "molecule",
+      "category": "Data Display",
+      "storybook": "molecules-data-display-stat",
+      "figma": {
+        "set": "Stat",
+        "spec": "Spec: Stat",
+        "page": "Data Display"
+      },
+      "variants": 108,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "ghost",
+          "values": {
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              },
+              "note": "no surface"
+            },
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "a 1 px edge, border/default or the tone border/<tone>-subtle"
+            },
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "note": "the tone subtle fill and a solid badge"
+            }
+          }
+        },
+        "tone": {
+          "kind": "variant",
+          "default": "neutral",
+          "values": {
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              }
+            },
+            "brand": {
+              "props": {
+                "tone": "brand"
+              }
+            },
+            "info": {
+              "props": {
+                "tone": "info"
+              }
+            },
+            "success": {
+              "props": {
+                "tone": "success"
+              }
+            },
+            "warning": {
+              "props": {
+                "tone": "warning"
+              }
+            },
+            "danger": {
+              "props": {
+                "tone": "danger"
+              }
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Use Components/Stat/Value/2xl, Components/Stat/Label/sm, Body/xs and Components/Stat/Trend/xs, the padding space/3, the gap space/1, the badge space/8 and the icon size sm. Name the instance Stat (size=xs)."
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Use Components/Stat/Value/6xl, Components/Stat/Label/md, Body/base and Components/Stat/Trend/md, the padding space/8, the gap space/3, the badge space/20 and the icon size 2xl. Name the instance Stat (size=xl)."
+            }
+          }
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "vertical",
+          "values": {
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "the icon in a round badge above the label"
+            },
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "a plain icon before the label, both the size of the label text"
+            }
+          },
+          "also": [
+            "children"
+          ]
+        },
+        "showIcon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Stat.Icon part"
+          }
+        },
+        "showLabel": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Stat.Label part"
+          }
+        },
+        "showTrend": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Stat.Trend part beside the value"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Stat.Description part"
+          }
+        },
+        "label": {
+          "kind": "text",
+          "default": "Active users",
+          "maps": "children"
+        },
+        "value": {
+          "kind": "text",
+          "default": "12,480",
+          "maps": "children"
+        },
+        "change": {
+          "kind": "text",
+          "default": "+4.2",
+          "maps": "children"
+        },
+        "description": {
+          "kind": "text",
+          "default": "vs. last month",
+          "maps": "children"
+        }
+      },
+      "notModelled": [
+        "announce",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "data-testid",
+        "fitValue",
+        "id",
+        "role",
+        "style"
+      ],
+      "deviations": [
+        "the stat is pre-composed with a badge or glyph icon, a label, a value with a trend, and a description, because a Figma property on the stat cannot set a nested instance: the icon and the trend arrow are exposed on the instance, and the parts are shown by booleans and their text by text properties",
+        "the trend is drawn in the positive look only (the arrow up, the number and arrow in text/success and the success icon tone): a negative or flat trend, and goodDirection, are recipes, since Stat.Trend takes a signed value and decides the look from it",
+        "the edge is a 1 px padding (bound to border-width/1) round a content frame with the padding of the size, and the outlined edge is an inside stroke that does not count in the layout, so every variant is the same size and the ghost and filled variants keep the transparent border the code draws",
+        "the stat is 280 px wide (340 px at lg, so the value and its trend fit) where the code takes the width of its container",
+        "the badge glyph is the Users icon as a placeholder, to be swapped in place for any icon; the code takes any icon",
+        "in the horizontal orientation the glyph is sized to the label font-size variable, as the code sizes it to 1em",
+        "the label is upper case in its text style (Components/Stat/Label), where the code does it in CSS; the neutral label is text/tertiary and the toned ones text/<tone>",
+        "the value and the trend share a baseline row; the trend is a frame that centres its arrow and number, and the code aligns both to the baseline",
+        "announce and role have no look, and fitValue (a value shrunk to fit its container) is a recipe",
+        "tone does not colour the value or the description, as in the code"
+      ],
+      "coverage": {
+        "exception": "Narrowed: sizes sm, md and lg are drawn and xs and xl are recipes; all six tones, three variants and two orientations are drawn, which makes 108 variants. A stat has no state of its own, and a negative or flat trend, a shrunk value and other counts of parts are recipes."
       }
     }
   }
