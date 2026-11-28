@@ -10,7 +10,7 @@
 - **The trend is drawn in the positive look only.** `Stat.Trend` takes a signed value and picks the arrow and colours from it (up and green, down and red, flat and grey, and `goodDirection` flips which direction is good), so a negative or flat trend is a recipe, shown applied in the spec frame.
 - **The badge is a round frame with a glyph in it.** Light (`bg/<tone>-subtle`, the tone's icon) on `ghost` and `outlined`, solid (`bg/<tone>`, the `on-` icon tone) on `filled`, as the code does it. In the horizontal orientation there is no badge: a plain glyph sized to the label's font-size variable sits before the label, as the code's `1em` does.
 - **The value row aligns on the baseline.** A horizontal auto layout with its children aligned to the text baseline holds the value and the trend; the trend centres its arrow and number inside itself.
-- **`lg` is 340 px wide.** At 280 px the 5xl value and its trend overflow the card; the code overflows too when its container is that narrow, but a spec drawing should fit.
+- **`lg` is 340 px wide by default.** At 280 px the 5xl value and its trend overflow the card; the code overflows too when its container is that narrow, so the minimum width of each size is the narrowest that keeps them inside.
 - **The glyph is the `Users` icon,** the code's own example, as a placeholder to swap in place.
 - **The sizes are `sm`, `md` and `lg`;** `xs` and `xl` are recipes.
 
@@ -25,3 +25,5 @@ See `deviations` in the map: the pre-composed parts, the trend's one look, the p
 ## Review
 
 2026-11-28: reviewed, with no findings. Checked on all 108 variants: every fill, stroke, badge fill, icon tone, label and value colour against the code's variant and tone rules (no mismatch), every padding, gap, radius, badge size and icon size bound to a variable, every text on a style with a bound fill, 108 unique names with the default as the top-left cell, all 216 nested icons exposed, 432 booleans and 432 text properties bound, the sizes (280 wide, 340 at `lg`), the matrix labels, the spec frame's texts, links and Tokens used, the not-modelled line (10 of 15), no matrix instance pointing at a removed variant, the description and documentation link, the Section fill and the Section positions on the page. The negative-trend recipe was read back after it was applied. Code Connect reads back as `Stat` at its source path. Approved by the maintainer 2026-11-28. Not checked: the dark and Emerald themes, a pixel comparison with Storybook, and the recipes.
+
+2026-11-28 (the maintainer's direction, not a reopened review): made resizable under the rule in [02-component-rules.md](../02-component-rules.md): a minimum width on every variant that keeps the value and its trend inside (224, 256 and 304 px at `sm`, `md` and `lg`). The map's width deviation and the spec frame's anatomy are updated; node ids and Code Connect are unchanged.

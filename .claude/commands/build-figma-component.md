@@ -53,6 +53,7 @@ Lessons already paid for, so don't repeat them:
 - A spec frame on another page: clone it on its own page to a page-level node, then move it into the new Section from a call that has the target page current (one page switch per call). Size the grid's columns to the widest variant and check none overlaps its neighbour. When a category page is created, link the other planned rows of that category on the Components page to it, and add its text styles to `scripts/figma-sync.mjs`, sending only those.
 
 When it is built, run `/review-figma-component` on it and report; the component is not done until that review is clean and I say so.
+- Build every component resizable, as the maintainer asked (PageHeader, 2026-11-28): fill or hug widths where the code does, a minimum and maximum width where it has one (`minWidth`, `maxWidth`, a bound variable when one exists), and wrap on a row that wraps in code (`layoutWrap = "WRAP"` with a minimum width on the growing child), so resizing an instance gives the narrow layout and no recipe needs the instance detached.
 
 ## Whose file this is
 

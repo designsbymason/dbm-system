@@ -12,7 +12,7 @@
 - **The dismiss button is built from `Icon/X`,** in a 24 px frame with `radius/full`, as the code builds it (not the CloseButton atom, because it takes the tone's colour). Its hover and focus are recipes, and the code's negative margin that lines the glyph up with the text is not drawn.
 - **The icon box is one title line tall,** a derived number (the title style's size times 1.5) left unbound, as the code uses `1lh`.
 - **The sizes are `sm`, `md` and `lg`;** `xs` and `xl` are recipes.
-- **Width.** 560 px, where the code takes the width of its container.
+- **Width.** 560 px by default with a minimum of 280 px, where the code takes the width of its container; the actions wrap.
 
 ## Differences from the code
 
@@ -25,3 +25,5 @@ See `deviations` in the map: the pre-composed icon and buttons, the recoloured B
 ## Review
 
 2026-11-28: reviewed, with no findings, twice: on the 48-variant set, and again after the maintainer dropped the `layout` property (45 variants). Checked on the 45: every root fill and stroke against the code's tone and variant tables (no mismatch), every title and description fill, every nested Button's fill, stroke and label colour per tone and variant, the tone of every icon and dismiss icon, every padding, gap, radius, stroke weight, icon size and dismiss-frame value bound to a variable, every text on a style, 45 unique names with no `layout` in any, the default as the top-left cell, all 180 nested instances exposed, 225 booleans and 90 text properties bound, the matrix labels, the spec frame's texts, links, Tokens used and not-modelled line (19 of 25), no matrix instance pointing at a removed variant, the description and documentation link, and the Section fill. The solid edge's `border/<tone>` equals its fill in all four themes (measured). The first spec matrix showed the inline and centred layouts as recipes applied on instances; read back, only the banner override had taken effect (Figma accepts an auto layout direction or a fixed width on a nested layer without change), so those two rows were removed and their recipes say to detach the instance. Code Connect reads back as `Alert` at its source path, with the nested action Buttons mapped to `Button`. Approved by the maintainer 2026-11-28. Not checked: the dark and Emerald themes, a pixel comparison with Storybook, and the recipes.
+
+2026-11-28 (the maintainer's direction, not a reopened review): made resizable under the rule in [02-component-rules.md](../02-component-rules.md): a minimum width of 280 px on every variant, and the actions row fills the body and wraps under the message when the alert is narrower. The map's width deviation and the spec frame's anatomy are updated; node ids and Code Connect are unchanged.

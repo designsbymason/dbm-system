@@ -11,7 +11,7 @@
 - **The description is a frame with a bound maximum width** (`empty-state/content-max-width`), since a maximum width cannot be bound on text.
 - **No new text styles.** The title reuses `Heading/md`, `lg` and `xl` and the description `Body/sm` and `base`, which equal the code's values; `xs` and `xl` are in the recipes.
 - **The sizes are `sm`, `md` and `lg`;** `xs` and `xl` are recipes. `lg` is drawn with the padding the code gives from the `sm` breakpoint up (`space/12`); the smaller phone value is a recipe.
-- **Width.** 560 px, where the code takes the width of its container.
+- **Width.** 560 px by default with a minimum of 240 px, where the code takes the width of its container; the actions wrap.
 
 ## Differences from the code
 
@@ -24,3 +24,5 @@ See `deviations` in the map: the pre-composed parts, the media slot and its Imag
 ## Review
 
 2026-11-28: reviewed, with no findings, on the set as it stands (6 variants) after the maintainer dropped the outlined, dashed and filled looks and every tone and the Image instance replaced the placeholder in the media slot. Checked: every badge fill, icon tone, title and description colour, padding, gap, radius, badge size and icon size bound to a variable, every text on a style with a bound fill, 6 unique names with the default as the top-left cell, all 18 nested instances exposed, the booleans, the Media slot and the text properties bound, the matrix labels, the spec frame's texts (no Stat content left), links, Tokens used and not-modelled line (10 of 14), the recipes applied on instances read back, the description and documentation link, and the Section fill. Code Connect reads back as `EmptyState` at its source path, with the nested action Buttons mapped to `Button`. Approved by the maintainer 2026-11-28. Not checked: the dark and Emerald themes, a pixel comparison with Storybook, and the recipes not shown applied.
+
+2026-11-28 (the maintainer's direction, not a reopened review): made resizable under the rule in [02-component-rules.md](../02-component-rules.md): a minimum width of 240 px, and the actions row fills the width and wraps when the empty state is narrower. The map's width deviation and the spec frame's anatomy are updated; node ids and Code Connect are unchanged.
