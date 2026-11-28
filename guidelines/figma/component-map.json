@@ -4392,7 +4392,7 @@
       ],
       "deviations": [
         "a list of five ListItem instances is drawn, the fourth and fifth hidden, because a Figma property on the list cannot set a nested instance: the items are exposed (first to fifth), so each keeps its own label, icon, trailing content and state, and a designer shows a fourth or fifth item by unhiding its row on the instance",
-        "the marker is drawn as text in a box space/6 wide, right-aligned with space/2 of padding on its right, where the browser draws its own marker outside the item: a bullet is the character •, and a number is its text; the place is close to the browser but not pixel exact",
+        "the marker is drawn as text in a box space/6 wide, right-aligned with space/2 of padding on its right, where the browser draws its own marker outside the item: a bullet is the character \u2022, and a number is its text; the place is close to the browser but not pixel exact",
         "as is not a Figma property: marker disc is a ul and marker decimal an ol, and an ol with disc or a ul with decimal is the other variant of the marker",
         "spacing is not modelled: the gap is bound to space/2, the code default, and any other step is the gap bound to that variable",
         "type, start and reversed change the marker text only, so each is a recipe: retype the marker texts",
@@ -4433,7 +4433,7 @@
               "props": {
                 "maxItems": "container"
               },
-              "note": "Home, a tertiary … button, then the last two levels; the code collapses past a number of items or by the width of the trail, and only when two or more levels would hide"
+              "note": "Home, a tertiary \u2026 button, then the last two levels; the code collapses past a number of items or by the width of the trail, and only when two or more levels would hide"
             },
             "compact": {
               "props": {
@@ -4565,7 +4565,7 @@
         "layout is one Figma property for compact and maxItems and for the trail itself, as Card layout is for the media: the code has no such prop, and a collapsed trail is maxItems with at least two hidden levels",
         "underline off is drawn by giving each nested Link label a Body text style, because the Link set draws only the underlined look as a text style; the code underlines on hover only, and hover is a recipe",
         "only the info tone is drawn, which is the Link set's own text/link; the brand and neutral tones are recipes (a text fill on each nested Link label); hover and focus are recipes",
-        "the … button is the drawn IconButton at size sm (39 px) in the tertiary variant with the DotsThree icon swapped in place, where the code uses xs (30 px), which is not drawn: a collapsed trail is about 9 px taller than the code",
+        "the \u2026 button is the drawn IconButton at size sm (39 px) in the tertiary variant with the DotsThree icon swapped in place, where the code uses xs (30 px), which is not drawn: a collapsed trail is about 9 px taller than the code",
         "the slash is a character in Body text and text/secondary, which has the value of icon/default in all four themes, because an icon variable cannot fill text",
         "the current page is a text layer in a Components/BreadcrumbPage style, semibold at the normal line height, where the code sets semibold on a span",
         "separators are drawn between every pair of items, and the code wraps a long trail onto more lines and can truncate; neither is drawn, and truncate is a recipe",
@@ -4996,6 +4996,201 @@
       ],
       "coverage": {
         "exception": "Narrowed: sizes sm, md and lg are drawn and xs and xl are recipes; all six tones, three variants and two orientations are drawn, which makes 108 variants. A stat has no state of its own, and a negative or flat trend, a shrunk value and other counts of parts are recipes."
+      }
+    },
+    "EmptyState": {
+      "tier": "molecule",
+      "category": "Data Display",
+      "storybook": "molecules-data-display-emptystate",
+      "figma": {
+        "set": "EmptyState",
+        "spec": "Spec: EmptyState",
+        "page": "Data Display"
+      },
+      "variants": 6,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "ghost",
+          "values": {
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              },
+              "note": "no surface"
+            }
+          },
+          "undrawn": {
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "recipe": "Add an inside 1 px stroke to the instance in border/default (it does not count in the layout). Name the instance EmptyState (variant=outlined)."
+            },
+            "dashed": {
+              "props": {
+                "variant": "dashed"
+              },
+              "recipe": "Add the same stroke in border/neutral with a dash pattern of 3 and 3. Name the instance EmptyState (variant=dashed)."
+            },
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "recipe": "Fill the instance with bg/neutral-subtle and the badge with bg/surface, and set the exposed glyph tone to default. Name the instance EmptyState (variant=filled)."
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Use the title style Heading/base and the description Body/sm, the padding space/4, the gap space/2, the badge space/8 with an Icon of size sm and the media cap empty-state/media-max-width/xs. Name the instance EmptyState (size=xs)."
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Use the title style Heading/2xl and the description Body/md, the padding space/10 (space/16 from the sm breakpoint up), the gap space/6, the badge space/20 with an Icon of size 2xl and the media cap empty-state/media-max-width/xl. Name the instance EmptyState (size=xl)."
+            }
+          }
+        },
+        "align": {
+          "kind": "variant",
+          "default": "center",
+          "values": {
+            "center": {
+              "props": {
+                "align": "center"
+              },
+              "note": "the parts centred"
+            },
+            "start": {
+              "props": {
+                "align": "start"
+              },
+              "note": "the parts at the start edge, the text left aligned"
+            }
+          }
+        },
+        "showMedia": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the EmptyState.Media part"
+          }
+        },
+        "showIcon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the EmptyState.Icon part"
+          }
+        },
+        "showTitle": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the EmptyState.Title part"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the EmptyState.Description part"
+          }
+        },
+        "showActions": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the EmptyState.Actions part"
+          }
+        },
+        "Media": {
+          "kind": "slot",
+          "maps": "EmptyState.Media",
+          "note": "holds an Image instance as wide as the size cap; shown by showMedia"
+        },
+        "title": {
+          "kind": "text",
+          "default": "No invoices yet",
+          "maps": "children"
+        },
+        "description": {
+          "kind": "text",
+          "default": "Invoices you create will show up here. Create your first one to get paid.",
+          "maps": "children"
+        }
+      },
+      "notModelled": [
+        "announce",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "data-testid",
+        "id",
+        "role",
+        "style",
+        "tone"
+      ],
+      "deviations": [
+        "the empty state is pre-composed with a round icon badge, a title, a description and two Buttons, because a Figma property on the empty state cannot set a nested instance: the glyph and the two Buttons are exposed on the instance, and the parts are shown by booleans and their text by text properties",
+        "the media is a slot that holds an Image instance (16:9) as wide as the size cap and is hidden by default, where the code takes any image or illustration and scales a larger one down to the cap",
+        "the edge is a 1 px padding (bound to border-width/1) round a content frame with the padding of the size, so every variant is the same size; only the ghost look is drawn, and the outlined and dashed edges (inside strokes that do not count in the layout, the dash pattern 3 and 3 where a browser picks its own) and the filled fill are recipes",
+        "only the brand badge is drawn, so tone has no Figma property and the drawn tone is brand where the code default is neutral; every tone, neutral included, is a recipe: fill the badge with bg/<tone>-subtle and set the exposed glyph tone (bg/surface on filled for neutral)",
+        "the empty state is 560 px wide where the code takes the width of its container, and the description is capped at the empty-state/content-max-width variable, as the code caps it",
+        "the badge glyph is the Tray icon as a placeholder, to be swapped in place for any icon; the code takes any icon",
+        "the actions are a primary and a secondary Button (brand, size md) as placeholders with their labels edited on the instance; the code takes any children, and stacks the actions in a column on a phone, which is a recipe",
+        "lg is drawn with its roomy padding (space/12), the value from the sm breakpoint up; the smaller padding on a phone is a recipe",
+        "announce and role have no look and are not drawn",
+        "on filled the neutral badge sits on bg/surface so it does not vanish in the fill, as in the code; it is part of the filled recipe"
+      ],
+      "coverage": {
+        "exception": "Narrowed: only the ghost look and the brand badge are drawn, with sizes sm, md and lg and both alignments, which makes 6 variants; the outlined, dashed and filled looks, every tone, xs and xl are recipes, as are the phone padding, an image in the media slot and other counts of actions. An empty state has no state of its own."
       }
     }
   }
