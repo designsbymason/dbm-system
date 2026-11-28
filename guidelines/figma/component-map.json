@@ -6326,6 +6326,221 @@
       "coverage": {
         "exception": "Narrowed: clearable is drawn only when filled and open only without a clear button, which makes 60 variants (3 sizes, six states at every size with empty, filled and clearable, and open empty and filled); xs, xl, side, align and an error and disabled field are recipes."
       }
+    },
+    "TagsInput": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-tagsinput",
+      "figma": {
+        "set": "TagsInput",
+        "spec": "Spec: TagsInput",
+        "page": "Inputs"
+      },
+      "variants": 24,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-28",
+        "approved": "2026-11-28"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the chips are Tag size sm, the box padding is space/1 and the entry is Components/Field/base"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the chips are Tag size md, the box padding is space/2 and the entry is Components/Field/md"
+            }
+          },
+          "undrawn": {
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the chips to Tag size lg (see Tag), the entry to Components/Field/lg, the box padding to space/2 and the clear X to icon-size/xl; name the instance TagsInput (size=xl)"
+            },
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the chips to Tag size xs (see Tag), the entry to Components/Field/xs and the box padding to space/1; name the instance TagsInput (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Set the chips to Tag size xs (see Tag), the entry to Components/Field/sm and the box padding to space/2; name the instance TagsInput (size=sm)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-within, no prop"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              }
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with CSS :focus-within"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the box is dimmed to 40 per cent"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "empty: the placeholder shows, with no chips"
+            },
+            "true": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "or defaultValue: two chips, then the entry with no placeholder"
+            }
+          }
+        },
+        "tags": {
+          "kind": "exposed",
+          "via": "tags",
+          "props": {
+            "value": "<provided>",
+            "defaultValue": "<provided>",
+            "tone": "brand",
+            "variant": "subtle"
+          },
+          "note": "a slot of Tag instances in the filled variants (the chips, removable, one size step below the field): the values are their labels, and tone and variant are set on each Tag"
+        },
+        "placeholder": {
+          "kind": "text",
+          "default": "Add a tag",
+          "maps": "placeholder",
+          "also": [
+            "inputValue",
+            "defaultInputValue"
+          ],
+          "note": "the text of the entry in the empty variants; the text typed in the entry (inputValue) is typed over it, or into the entry of a filled variant"
+        },
+        "showCount": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showCount": true,
+              "maxTags": "<provided>"
+            },
+            "note": "the count after the entry, with maxTags as its maximum"
+          }
+        },
+        "count": {
+          "kind": "text",
+          "default": "3/5",
+          "derived": "drawn by showCount from the number of tags and maxTags"
+        },
+        "clearable": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "clearable": true
+            },
+            "note": "the clear-all button, shown when there are chips"
+          }
+        },
+        "more": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "maxVisible": "<provided>",
+              "overflow": "collapse"
+            },
+            "note": "the +N more Tag, in the chips' size, when the row is collapsed"
+          }
+        },
+        "message": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "the FieldError under the box that a refused or invalid entry shows; no prop of its own, the text is edited on the exposed FieldError"
+          }
+        }
+      },
+      "notModelled": [
+        "addOnBlur",
+        "allowDuplicates",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoCapitalize",
+        "autoComplete",
+        "className",
+        "data-testid",
+        "enterKeyHint",
+        "form",
+        "formatNumber",
+        "id",
+        "inputMode",
+        "invalidBehavior",
+        "labels",
+        "maxTagLength",
+        "name",
+        "onInputValueChange",
+        "onTagAdd",
+        "onTagRemove",
+        "onValueChange",
+        "readOnly",
+        "required",
+        "separators",
+        "spellCheck",
+        "style",
+        "transform",
+        "validate"
+      ],
+      "deviations": [
+        "the chips are a slot of Tag instances, two by default, because the number of tags is not a property; tone and variant are set on each Tag where the code gives every chip and the +N more tag one tone and variant",
+        "the sizes drawn are md and lg, not sm, md and lg: a chip is one step below the field, and the Tag is drawn at sm, md and lg, so those are the chips of an md, lg and xl field; sm and xs need Tag xs and xl is a recipe (the maintainer dropped it from the drawn sizes, 2026-11-28)",
+        "the entry follows the chips as its own item that fills the rest of its row and is at least 72 px wide, where the code's minimum is 8ch (a unit Figma has no variable for); the chips wrap inside their slot, so the entry shares the last chip row only while it fits",
+        "the box draws the Input's chrome itself, as a wrapping frame with the same border, radius, rings and dimming, since the code builds it as its own box and not from Input",
+        "a collapsed row (overflow collapse or maxVisible) is the more boolean with the chips deleted by hand; the box always wraps",
+        "message is a boolean with no code prop: the message is internal state shown after a refused entry",
+        "a flagged chip, read-only chips, error and disabled together, xs, sm and xl, and the clear button's hover fill and focus ring are not drawn"
+      ],
+      "coverage": {
+        "exception": "Departs from the default sizes: md and lg are drawn because the chips are the Tag's sm and md (24 variants: 2 sizes, six states at every size, empty or filled); xs, sm and xl, tone and variant other than brand and subtle, and the other states are recipes."
+      }
     }
   }
 }
