@@ -27,4 +27,4 @@ Hover on `error` or `disabled`, `disabled` with `error`, the hover edge of a che
 
 2026-11-28 (the maintainer's direction, not a reopened review): made resizable under the rule in [02-component-rules.md](../02-component-rules.md): the label fills the row and wraps on its height when an instance is narrower than the text (it was a fixed-size text). The label is hidden by default, so the change shows with `showLabel` on. The map's deviation is updated; node ids and Code Connect are unchanged.
 
-2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to `hover` while hovering, and a click sets `checked` to `true`. Read back; not played, since the API cannot run a prototype.
+2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to `hover` while hovering, and a click on the `hover` variants sets `checked` to `true`, landing on the resting variant. Read back; not played, since the API cannot run a prototype.
