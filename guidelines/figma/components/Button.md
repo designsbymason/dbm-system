@@ -28,3 +28,5 @@ See `deviations` in the map: `destructive` ignores the tone and only the brand t
 2026-11-22: reviewed; the `size` default (was `xs`, now `md`), a clipped Properties cell, the set's grid layout, a matrix header row and a Type row in Tokens used were fixed. Approved by the maintainer 2026-11-23.
 
 2026-11-23 (later): the loading ring was moved from a hand-drawn ellipse to the Spinner set (40 variants), at the maintainer's direction. Checked afterwards: no ellipse left in the set, every loading variant the same width and height as before, the tone and size per variant, and the spec frame's Built from line and Opacity row. Re-review is not needed for anything else.
+
+2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to their `hover` variant while hovering (120 ms, the code's fast motion on its standard easing). Read back; not played, since the API cannot run a prototype.

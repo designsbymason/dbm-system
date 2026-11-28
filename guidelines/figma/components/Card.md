@@ -30,3 +30,5 @@ See `deviations` in the map: the combined `layout`, states at the stacked layout
 2026-11-28 (the maintainer's direction, not a reopened review): made resizable under the rule in [02-component-rules.md](../02-component-rules.md): a minimum width on every variant (240 px, or 420 px at the 560 px layouts), and the dividers between the sections fill the card instead of staying 100 px wide. The map's width deviation and the spec frame's anatomy are updated; node ids and Code Connect are unchanged.
 
 2026-11-28 (the maintainer's direction, not a reopened review): the header, body, footer and media slots offer preferred components (Badge, Avatar, IconButton and Tag; Image, List, Stat, Badge and Tag; Button, ButtonGroup, IconButton and Link; Image).
+
+2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants that have them change to `hover` while hovering and to `pressed` while pressing. Read back; not played, since the API cannot run a prototype.

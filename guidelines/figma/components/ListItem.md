@@ -27,3 +27,5 @@ The marker, other text sizes, selected together with disabled or focus, and the 
 2026-11-28 (the maintainer's direction, not a reopened review): made resizable under the rule in [02-component-rules.md](../02-component-rules.md): a minimum width of 160 px on every variant. The map's width deviation and the spec frame's anatomy are updated; node ids and Code Connect are unchanged.
 
 2026-11-28 (the maintainer's direction, not a reopened review): the trailing slot offers Badge, Tag, IconButton and Link as preferred components.
+
+2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the interactive `default` variant changes to `hover` while hovering. Read back; not played, since the API cannot run a prototype.

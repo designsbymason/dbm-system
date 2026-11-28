@@ -30,3 +30,5 @@ Hover on `error` or `disabled` (no style in the CSS), `disabled` with `error`, `
 2026-11-22: reviewed; a link text that still said Button and two notes (width, clear button) were fixed. The edge colours are a known accessibility shortfall (`border.default` at rest, about 1.35:1; `border.neutral` on hover, 2.3:1), tracked in [open-items](../../open-items.md). Approved by the maintainer 2026-11-23.
 
 2026-11-28 (the maintainer's direction, not a reopened review): made resizable under the rule in [02-component-rules.md](../02-component-rules.md): a minimum width of 224 px on every variant, bound to the existing `field-group/field-min-width` variable. The map's width deviation and the spec frame's anatomy are updated; node ids and Code Connect are unchanged.
+
+2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to `hover` while hovering. Read back; not played, since the API cannot run a prototype.
