@@ -78,6 +78,8 @@ A component set draws **a core of each property's values** and documents the res
 - **Responsive:** the Viewport modes drive type and spacing; a component that changes shape at a breakpoint gets a `platform` variant property.
 - **Resizable by default (the maintainer's rule, 2026-11-28):** build each component as responsive as Figma allows, so the end user has the least to do: a width that fills or hugs where the code does, minimum and maximum widths where the code has them, and wrapping on a row that wraps in code (PageHeader's text column has a minimum width and its actions wrap under it when the instance is narrower). Resizing an instance then gives the narrow layout, and a recipe that says to detach is a last resort.
 
+- **Slots offer their usual contents, and a fixed ratio stays fixed (2026-11-28):** a slot property lists the components that usually go in it as preferred values (Card header, body, footer and media, ListItem trailing and EmptyState media), and a layer whose proportion the code keeps (Image, the EmptyState media) has its aspect ratio locked, so resizing it by hand keeps the ratio. Preferred values are components of this file; they reach another file when the library is published.
+
 ## 5. The spec frame
 
 Every component has a spec frame, an instance of the Spec frame master, on its category page. It lists the component's properties (§2 rules 3 and 4), its anatomy, the tokens it uses, what it is built from and its accessibility notes. What can be read from the layers or the manifest is generated or checked, and a person writes only the description, the anatomy and the accessibility notes ([01-plan.md](./01-plan.md) §8).

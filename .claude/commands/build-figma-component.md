@@ -54,6 +54,7 @@ Lessons already paid for, so don't repeat them:
 
 When it is built, run `/review-figma-component` on it and report; the component is not done until that review is clean and I say so.
 - Build every component resizable, as the maintainer asked (PageHeader, 2026-11-28): fill or hug widths where the code does, a minimum and maximum width where it has one (`minWidth`, `maxWidth`, a bound variable when one exists), and wrap on a row that wraps in code (`layoutWrap = "WRAP"` with a minimum width on the growing child), so resizing an instance gives the narrow layout and no recipe needs the instance detached.
+- Give each slot property its usual components as preferred values (`editComponentProperty(name, { preferredValues: [{ type: "COMPONENT_SET", key }] })` on the set, with the key of each set), and call `lockAspectRatio()` on a layer whose proportion the code keeps (an Image, a media frame); the API's `resize` ignores the lock, so read `targetAspectRatio` back instead of resizing.
 
 ## Whose file this is
 
