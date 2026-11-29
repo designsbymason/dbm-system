@@ -6541,6 +6541,250 @@
       "coverage": {
         "exception": "Departs from the default sizes: md and lg are drawn because the chips are the Tag's sm and md (24 variants: 2 sizes, six states at every size, empty or filled); xs, sm and xl, tone and variant other than brand and subtle, and the other states are recipes."
       }
+    },
+    "EditableText": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-editabletext",
+      "figma": {
+        "set": "EditableText",
+        "spec": "Spec: EditableText",
+        "page": "Inputs"
+      },
+      "variants": 54,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-29",
+        "approved": "2026-11-29"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the Input's md padding and text, with a 20 px pencil; the open Input and the buttons are md"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the Input's sm padding and text, with a 16 px pencil"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the Input's lg padding and text, with a 24 px pencil"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the text style, the padding and the icon cell to the Input's xs recipe (see Input), and the pencil, spinner and buttons to icon-size/xs; name the instance EditableText (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the text style, the padding and the icon cell to the Input's xl recipe (see Input), and the pencil, spinner and buttons to icon-size/xl; name the instance EditableText (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop: the display fills bg/neutral-subtle and the pencil shows"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-visible, no prop: a 2 px ring and the pencil"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              },
+              "note": "at rest, the display has a border/danger edge"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the display is dimmed to 40 per cent"
+            },
+            "editing": {
+              "props": {
+                "editing": true,
+                "defaultEditing": true
+              },
+              "note": "the open field: an Input, or a Textarea when multiline, in its focus state"
+            },
+            "editing-error": {
+              "props": {
+                "hasError": true,
+                "editing": true,
+                "defaultEditing": true
+              },
+              "note": "the open field in its error-focus state"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "empty: the placeholder shows"
+            },
+            "true": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "or defaultValue: the text, or the draft in the open field"
+            }
+          }
+        },
+        "multiline": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "one line, cut with an ellipsis"
+            },
+            "true": {
+              "props": {
+                "multiline": true
+              },
+              "note": "the text wraps and the open field is a Textarea; drawn at rest (default) and open only"
+            }
+          }
+        },
+        "text": {
+          "kind": "text",
+          "default": "Value",
+          "maps": "value",
+          "also": [
+            "defaultValue"
+          ],
+          "note": "the resting text, in the filled single-line variants"
+        },
+        "placeholder": {
+          "kind": "text",
+          "default": "Add a value",
+          "maps": "placeholder",
+          "note": "the text of the empty variants"
+        },
+        "showEditIcon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showEditIcon": true
+            },
+            "note": "the pencil; it shows only on hover, on focus and when the value is empty, so the default and filled variants draw it at no opacity"
+          }
+        },
+        "isLoading": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "isLoading": true
+            },
+            "note": "a spinner: beside the field when open, and in the icon cell at rest, where it replaces the pencil (turn showEditIcon off too)"
+          }
+        },
+        "showControls": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showControls": true
+            },
+            "note": "the confirm and cancel buttons beside the open field"
+          }
+        },
+        "message": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "the FieldError under the open field that validate or required shows; no prop of its own, the text is edited on the exposed FieldError"
+          }
+        },
+        "Field": {
+          "kind": "exposed",
+          "via": "Field",
+          "props": {
+            "showCount": true
+          },
+          "note": "the open field, an Input or a Textarea exposed on the instance: its draft text, its count (showCount) and its placeholder are set on it; the exposed FieldError is the message"
+        }
+      },
+      "notModelled": [
+        "actionRef",
+        "activation",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoCapitalize",
+        "autoComplete",
+        "blurBehavior",
+        "className",
+        "data-testid",
+        "enterKeyHint",
+        "form",
+        "formatNumber",
+        "id",
+        "inheritFont",
+        "inputMode",
+        "labels",
+        "maxLength",
+        "maxRows",
+        "minLength",
+        "minRows",
+        "name",
+        "onBlur",
+        "onDraftChange",
+        "onEditingChange",
+        "onFocus",
+        "onValueChange",
+        "readOnly",
+        "renderValue",
+        "required",
+        "selectOnFocus",
+        "spellCheck",
+        "style",
+        "validate",
+        "validateOn"
+      ],
+      "deviations": [
+        "at rest the display is its own frame, as the code's is a button: no edge (its transparent 1 px border is padding), the Input's height at each size, a hover fill, a 2 px focus ring that is a layer, and an inside edge for error that does not count in the height",
+        "the open field is an Input instance, or a Textarea when multiline, exposed on the instance in its focus or error-focus state, in a row with the spinner and the confirm and cancel buttons (IconButtons with the Check and X icons swapped in); the Input's width shrinks beside them",
+        "editing and editing-error are values of state, since the open field is one of the component's own modes; the open field in error is drawn with an Input, so a multiline one is a recipe",
+        "multiline is a structure variant, drawn at rest (default) and open only, as Card's layout is; the multiline text here is one longer example, so it is not bound to the text property",
+        "the pencil shows only on hover, on focus and when empty, as the code does, by each variant's opacity, with showEditIcon on top; on a touch device the code always shows it, which is a recipe",
+        "isLoading is one boolean that shows a spinner, but at rest the code's spinner replaces the pencil, which a boolean cannot do: the spec frame says to turn showEditIcon off with it",
+        "message is a boolean with no code prop, the message being the text validate returns",
+        "the padding of the display is the Input's with the border added, so its inline padding is a derived number, unbound",
+        "xs and xl, a read-only value, a custom rendering of the text, a multiline hover, focus and error, and an error and disabled value are recipes"
+      ],
+      "coverage": {
+        "exception": "Narrowed: multiline is a structure variant drawn at rest (default) and open only, which makes 54 variants (single-line is 3 sizes by 7 states by empty or filled, and multiline is 3 sizes by default and editing by empty or filled); xs, xl, the other multiline states and a touch device are recipes."
+      }
     }
   }
 }
