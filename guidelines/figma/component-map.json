@@ -7446,6 +7446,272 @@
       "coverage": {
         "exception": "Widened, as Slider: vertical is drawn at all six states and the three sizes (the default would be the default state only, ADR-0242), which makes 36 variants (3 sizes x 6 states x 2 orientations), well under the budget; xs and xl, other ranges, thumbs close together, inverted and right-to-left are recipes."
       }
+    },
+    "RatingInput": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-ratinginput",
+      "figma": {
+        "set": "RatingInput",
+        "spec": "Spec: RatingInput",
+        "page": "Inputs"
+      },
+      "variants": 144,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-29",
+        "approved": "2026-11-29"
+      },
+      "properties": {
+        "tone": {
+          "kind": "variant",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "tone": "brand"
+              },
+              "note": "the filled stars are icon/brand"
+            },
+            "highlight": {
+              "props": {
+                "tone": "highlight"
+              },
+              "note": "the filled stars are icon/highlight, the yellow"
+            }
+          },
+          "undrawn": {
+            "warning": {
+              "props": {
+                "tone": "warning"
+              },
+              "recipe": "In each Star that is filled, half or previewed, set the Filled star's fill to icon/warning, the Preview fill to bg/warning-subtle and the Preview outline to icon/warning; name the instance RatingInput (tone=warning)"
+            },
+            "success": {
+              "props": {
+                "tone": "success"
+              },
+              "recipe": "In each Star that is filled, half or previewed, set the Filled star's fill to icon/success, the Preview fill to bg/success-subtle and the Preview outline to icon/success; name the instance RatingInput (tone=success)"
+            },
+            "info": {
+              "props": {
+                "tone": "info"
+              },
+              "recipe": "In each Star that is filled, half or previewed, set the Filled star's fill to icon/info, the Preview fill to bg/info-subtle and the Preview outline to icon/info; name the instance RatingInput (tone=info)"
+            },
+            "danger": {
+              "props": {
+                "tone": "danger"
+              },
+              "recipe": "In each Star that is filled, half or previewed, set the Filled star's fill to icon/danger, the Preview fill to bg/danger-subtle and the Preview outline to icon/danger; name the instance RatingInput (tone=danger)"
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "24 px stars in 32 px items, the number in Components/RatingInput/md and the name in Components/Field/base"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "20 px stars in 28 px items, the number in Components/RatingInput/base and the name in Components/Field/sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "32 px stars in 40 px items, the number in Components/RatingInput/lg and the name in Components/Field/md"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Detach each Star and scale its glyphs to 16 px (an item of 24 px), with the number and name in the matching text styles; name the instance RatingInput (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Detach each Star and scale its glyphs to 40 px (an item of 48 px), with the number and name in the matching text styles; name the instance RatingInput (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "the pointer is over the fourth star: the chosen stars stay solid up to it and the rest up to it are previewed (a pale tint under a tone outline); the number reads 4.0"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-visible, no prop: a 2 px border/focus ring on the chosen star (the first when none is chosen)"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              },
+              "note": "the empty stars are icon/danger"
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with the focus ring"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the whole row, labels included, is dimmed to 40 per cent"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "none",
+          "values": {
+            "none": {
+              "props": {},
+              "note": "no rating (the code's value of 0): five empty stars, the number reads a dash"
+            },
+            "partial": {
+              "props": {
+                "value": "<provided>",
+                "defaultValue": "<provided>"
+              },
+              "note": "three of five stars"
+            },
+            "half": {
+              "props": {
+                "value": "<provided>",
+                "defaultValue": "<provided>"
+              },
+              "note": "three and a half: the fourth star is half filled (a half step, or a read-only value)"
+            },
+            "complete": {
+              "props": {
+                "value": "<provided>",
+                "defaultValue": "<provided>"
+              },
+              "note": "all five stars"
+            }
+          }
+        },
+        "showValue": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showValue": true
+            },
+            "note": "the number before the stars"
+          }
+        },
+        "showValueName": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showValueName": true
+            },
+            "note": "the name of the value after the stars"
+          }
+        },
+        "count": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "count": "<provided>"
+            },
+            "note": "how many ratings the value is made of, after the stars, as \"(124)\""
+          }
+        },
+        "showSuffix": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "suffix": "<provided>"
+            },
+            "note": "shows the suffix slot, which is empty until a link or a button is put in it"
+          }
+        },
+        "valueText": {
+          "kind": "text",
+          "default": "–",
+          "maps": "formatValue",
+          "note": "the text of the number: the code writes the value to one decimal, or a dash for none"
+        },
+        "nameText": {
+          "kind": "text",
+          "default": "Good",
+          "maps": "valueNames",
+          "note": "the text of the value's name"
+        },
+        "countText": {
+          "kind": "text",
+          "default": "(124)",
+          "maps": "labels",
+          "note": "the text of the count, from labels.countText"
+        },
+        "stars": {
+          "kind": "exposed",
+          "via": "Star 1 to 5",
+          "props": {
+            "value": "<provided>",
+            "hasError": true,
+            "tone": "highlight"
+          },
+          "note": "the five .RatingInput/Star instances, exposed: each is set to the variant's state (empty, empty-error, preview, filled, half or half-preview) and a star's state is changed on the instance"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "clearable",
+        "data-testid",
+        "dir",
+        "formatNumber",
+        "icon",
+        "id",
+        "max",
+        "name",
+        "onValueChange",
+        "precision",
+        "readOnly",
+        "required",
+        "roundTo",
+        "style"
+      ],
+      "deviations": [
+        "the stars are a hidden part, .RatingInput/Star (36 variants: tone, size and a state of empty, empty-error, preview, filled, half or half-preview, with a focus boolean for the ring), exposed five times on each variant; the code draws them inside RatingInput. The part is drawn from the Star glyph of Icon (its bold and fill shapes), because the hover preview, a pale tint under a tone outline, is not an Icon tone",
+        "the preview's outline and the chosen stars take icon/brand and icon/highlight, where the code takes border/brand and border/highlight for the outline: a border variable cannot fill a shape. They differ only for brand in emerald light (icon/brand is 4.16:1 on the surface, border/brand 6.08:1)",
+        "value is an example, not a property: four fill levels (none, partial, half, complete) show the stars, and the number, name and count are text typed on the instance; a fraction a read-only rating draws exactly is a recipe",
+        "the hover state shows the pointer over the fourth star at every fill level; the code previews up to whichever star is under the pointer, and only for a mouse",
+        "the focus ring is a boolean on each star, set on the chosen star (the first when none is chosen); the code puts it on whichever radio has focus",
+        "the row is 320 px wide and wraps (the number and the stars together, then the name, the count and the suffix), at least as wide as the stars and the number (212, 187 and 258 px at md, sm and lg); the code hugs its content and wraps the stars themselves for a long scale, which a hugging Figma frame cannot, so a long scale is a recipe",
+        "the number's tabular numerals are not drawn, since the plugin API cannot set a font feature; max, a glyph other than the star, right-to-left, half-step targets and the touch behaviour are not drawn either; each has a recipe in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Narrowed: the tones brand and highlight (the colour of the filled stars; the four status tones are recipes), sizes sm, md and lg, every state at every size and four fill levels, which makes 144 variants (2 x 3 x 6 x 4), under the budget; the star part has 36 variants (2 tones x 3 sizes x 6 states); xs, xl, the other tones, other values and scales are recipes."
+      }
     }
   }
 }
