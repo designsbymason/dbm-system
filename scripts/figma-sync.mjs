@@ -346,6 +346,7 @@ const ROLES = [
   { role: "Selected", group: "Components/SelectOption", family: "primary", weight: "semibold", lh: "auto", ls: "normal", sizes: ["base"], note: "The text of the chosen option in an open select in Nunito, semibold, with the browser's own normal line height" },
   { role: "PinInput", group: "Components", family: "primary", weight: "medium", lh: "tight", ls: "normal", sizes: ["base", "lg", "xl"], note: "The character in a code-entry cell in Nunito, medium weight with the tight line height the component uses, one style for each step of the cell's size" },
   { role: "RatingInput", group: "Components", family: "primary", weight: "medium", lh: "tight", ls: "normal", sizes: ["base", "md", "lg"], note: "The number before a rating's icons in Nunito, medium weight with the tight line height the component uses, one style for each step of the value's size" },
+  { role: "ToggleGroup", group: "Components", family: "primary", weight: "medium", lh: "tight", ls: "normal", sizes: ["sm", "base", "md"], note: "An item of a toggle group in Nunito, medium weight with the tight line height the component uses, one style for each step of the group's size" },
   { role: "Overline", family: "primary", weight: "semibold", lh: "snug", ls: "wide", sizes: ["sm", "xs"], upper: true, note: "Small upper-case captions and table headings in Nunito" },
 ];
 // The mono token is a system font stack (ui-monospace, Menlo, Consolas...) that Figma has no font for, so its text styles use Roboto Mono as a

@@ -7712,6 +7712,193 @@
       "coverage": {
         "exception": "Narrowed: the tones brand and highlight (the colour of the filled stars; the four status tones are recipes), sizes sm, md and lg, every state at every size and four fill levels, which makes 144 variants (2 x 3 x 6 x 4), under the budget; the star part has 36 variants (2 tones x 3 sizes x 6 states); xs, xl, the other tones, other values and scales are recipes."
       }
+    },
+    "ToggleGroup": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-togglegroup",
+      "figma": {
+        "set": "ToggleGroup",
+        "spec": "Spec: ToggleGroup",
+        "page": "Inputs"
+      },
+      "variants": 96,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-29",
+        "approved": "2026-11-29"
+      },
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "outlined",
+          "values": {
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "every item has a 1 px border/neutral edge; the chosen item has bg/brand-subtle, a border/brand edge and text/brand"
+            },
+            "solid": {
+              "props": {
+                "variant": "solid"
+              },
+              "note": "every item has the edge; the chosen item is filled bg/brand with text/on-brand"
+            }
+          },
+          "undrawn": {
+            "subtle": {
+              "props": {
+                "variant": "subtle"
+              },
+              "recipe": "On each Item remove the stroke, and give the chosen Item bg/brand-subtle and text/brand with no edge; set the attached group's spacing to 0 (space/0); name the instance ToggleGroup (variant=subtle)"
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "42 px items (icon-button/size/md), padding space/4, label in Components/ToggleGroup/base"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "39 px items, padding space/4, label in Components/ToggleGroup/sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "55 px items, padding space/5, label in Components/ToggleGroup/md"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set each Item to 30 px tall (icon-button/size/xs) with padding space/3 and the label at font-size/xs by hand; name the instance ToggleGroup (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set each Item to 59 px tall (icon-button/size/xl) with padding space/6 and the label at font-size/lg by hand; name the instance ToggleGroup (size=xl)"
+            }
+          }
+        },
+        "attached": {
+          "kind": "variant",
+          "default": "true",
+          "values": {
+            "true": {
+              "props": {
+                "attached": true
+              },
+              "note": "corners squared where items meet, no gap; bordered looks overlap by 1 px"
+            },
+            "false": {
+              "props": {
+                "attached": false
+              },
+              "note": "the items keep their own corners and are spaced by space/2; a row wraps"
+            }
+          }
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "a row"
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "a column whose items all fill its width"
+            }
+          }
+        },
+        "items": {
+          "kind": "variant",
+          "default": "3",
+          "values": {
+            "3": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "three items, the first chosen"
+            },
+            "2": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "two items"
+            },
+            "4": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "four items"
+            },
+            "5": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "five items"
+            }
+          }
+        },
+        "chosen": {
+          "kind": "exposed",
+          "via": "Item 1 to 5",
+          "props": {
+            "value": "<provided>",
+            "defaultValue": "<provided>",
+            "type": "multiple"
+          },
+          "note": "the .ToggleGroup/Item instances, exposed: each item's own chosen property says whether it is chosen (value, defaultValue and type), one in a single group and any number in a multiple one; its state (hover, focus, disabled), icon-only, label and icon are set on it"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "data-testid",
+        "deselectable",
+        "dir",
+        "disabled",
+        "fullWidth",
+        "id",
+        "loop",
+        "onValueChange",
+        "rounded",
+        "rovingFocus",
+        "style"
+      ],
+      "deviations": [
+        "the items are a hidden part, .ToggleGroup/Item (96 variants: variant, size, state of default, hover, focus or disabled, chosen and iconOnly, with a label text property and an icon boolean), exposed on each group variant; the code styles them in the group's stylesheet, so the group has no state of its own and an item's hover, focus and disabled, and whether it is chosen, are set on the item",
+        "the group is drawn with two, three, four or five items (an items property the code does not have, since it takes any number of children), the first chosen, set to the variant's look and size; six or more is a recipe. A slot was tried and dropped: once it is edited, a group stops restyling its items",
+        "an attached group overlaps its items by 1 px with the first on top, drawn as a spacing of -1 left unbound, and the chosen item is raised above its neighbours in the code; here a chosen item that is not the first can show a neighbour's edge on one side of its border",
+        "the corners where attached items meet are bound to radius/none on each item, and the focus ring is drawn outside the item in every group, where the code draws it inside an attached one",
+        "a spaced row wraps and resizes: the group's root has the width it was drawn at, with a minimum of its widest item; an attached group never wraps, as in the code",
+        "the label is each item's text property and the icon its boolean, the placeholder being the Star icon, since the code takes any icon; an icon-only item is a variant, a square of the icon-button size",
+        "rounded, the subtle look, fullWidth, right-to-left, xs and xl are not drawn; each has a recipe in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Narrowed: the looks outlined and solid (subtle is a recipe), the three sizes sm, md and lg, attached and spaced, both orientations and two to five items, which makes 96 variants (2 x 3 x 2 x 2 x 4), under the budget; the item part has 96 variants (2 looks x 3 sizes x 4 states x 2 chosen x 2 icon-only); xs, xl, subtle, rounded, six or more items and fullWidth are recipes."
+      }
     }
   }
 }
