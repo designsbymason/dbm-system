@@ -53,6 +53,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [NumberInput](./NumberInput.md) | molecule | Inputs | 66 | approved | 2026-11-28 | 2026-11-28 |
 | [PageHeader](./PageHeader.md) | molecule | Layout | 6 | approved | 2026-11-28 | 2026-11-28 |
 | [PasswordInput](./PasswordInput.md) | molecule | Inputs | 72 | approved | 2026-11-28 | 2026-11-28 |
+| [PinInput](./PinInput.md) | molecule | Inputs | 72 | approved | 2026-11-29 | 2026-11-29 |
 | [SearchInput](./SearchInput.md) | molecule | Inputs | 72 | approved | 2026-11-28 | 2026-11-28 |
 | [Select](./Select.md) | molecule | Inputs | 60 | approved | 2026-11-28 | 2026-11-28 |
 | [Stat](./Stat.md) | molecule | Data Display | 108 | approved | 2026-11-28 | 2026-11-28 |
@@ -61,7 +62,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 
 ## Molecule build order (Phase 6)
 
-Agreed with the maintainer 2026-11-27. The order is dependency first, then by how much each build teaches the next, so a review gate falls at the end of each batch rather than at each category page. Each plan (`/plan-figma-component`) confirms the component's dependencies before it is built, and a component that is not drawn in the Figma file yet is not started. FormField and FieldGroup are drawable in the counts but are the likeliest to turn out a recipe of drawn parts (as in [ADR-0250](../../adr/0250-five-molecules-are-not-drawn-and-are-recipes-built-from-drawn-parts-or-a-plain-frame-over-drawing-them-as-components.md)), which would need a new ADR, so decide that at their plan. Built and approved so far: ButtonGroup, AvatarGroup, List, Breadcrumb, Alert, Stat, EmptyState and PageHeader (all eight of batch A), then FormField, FieldGroup, SearchInput, PasswordInput, NumberInput, Select, TagsInput and EditableText, the first eight of batch B.
+Agreed with the maintainer 2026-11-27. The order is dependency first, then by how much each build teaches the next, so a review gate falls at the end of each batch rather than at each category page. Each plan (`/plan-figma-component`) confirms the component's dependencies before it is built, and a component that is not drawn in the Figma file yet is not started. FormField and FieldGroup are drawable in the counts but are the likeliest to turn out a recipe of drawn parts (as in [ADR-0250](../../adr/0250-five-molecules-are-not-drawn-and-are-recipes-built-from-drawn-parts-or-a-plain-frame-over-drawing-them-as-components.md)), which would need a new ADR, so decide that at their plan. Built and approved so far: ButtonGroup, AvatarGroup, List, Breadcrumb, Alert, Stat, EmptyState and PageHeader (all eight of batch A), then FormField, FieldGroup, SearchInput, PasswordInput, NumberInput, Select, TagsInput, EditableText and PinInput, all nine of batch B.
 
 | Batch | Components, in order | Why |
 |---|---|---|

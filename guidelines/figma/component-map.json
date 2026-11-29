@@ -6785,6 +6785,222 @@
       "coverage": {
         "exception": "Narrowed: multiline is a structure variant drawn at rest (default) and open only, which makes 54 variants (single-line is 3 sizes by 7 states by empty or filled, and multiline is 3 sizes by default and editing by empty or filled); xs, xl, the other multiline states and a touch device are recipes."
       }
+    },
+    "PinInput": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-pininput",
+      "figma": {
+        "set": "PinInput",
+        "spec": "Spec: PinInput",
+        "page": "Inputs"
+      },
+      "variants": 72,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-29",
+        "approved": "2026-11-29"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "42 px square cells with the character in Components/PinInput/lg"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "39 px square cells with the character in Components/PinInput/base"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "54 px square cells with the character in Components/PinInput/xl"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Resize every cell to 30 px and set the character's size by hand (font-size/sm), with the spinner and button at the xs step; name the instance PinInput (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Resize every cell to 59 px and set the character's size by hand (font-size/2xl), with the spinner and button at the xl step; name the instance PinInput (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover on the field, no prop: every cell's border is border/neutral"
+            },
+            "focus": {
+              "props": {},
+              "note": "the active cell has a border/focus edge and a 2 px ring; the active cell follows the fill"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              },
+              "note": "every cell's border is border/danger"
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with the active cell's danger ring"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the whole field is dimmed to 40 per cent"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "empty",
+          "values": {
+            "empty": {
+              "props": {},
+              "note": "no characters: the first cell is active and shows a caret when focused"
+            },
+            "partial": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "three of six characters, or defaultValue; the fourth cell is active when focused"
+            },
+            "complete": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "all six characters; the last cell is active when focused"
+            }
+          }
+        },
+        "grouped": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "one row of cells"
+            },
+            "true": {
+              "props": {
+                "groups": "<provided>"
+              },
+              "note": "two groups of three with the separator between; drawn at the default state only"
+            }
+          }
+        },
+        "mask": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "the characters show"
+            },
+            "true": {
+              "props": {
+                "mask": true
+              },
+              "note": "the filled cells show a dot; drawn at the default state only"
+            }
+          }
+        },
+        "separator": {
+          "kind": "text",
+          "default": "–",
+          "maps": "separator",
+          "note": "the text between the groups, in the grouped variants"
+        },
+        "revealable": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "revealable": true
+            },
+            "note": "the eye button (a ghost IconButton), with mask"
+          }
+        },
+        "isLoading": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "isLoading": true
+            },
+            "note": "the Spinner after the cells"
+          }
+        },
+        "cells": {
+          "kind": "exposed",
+          "via": "Cell 1 to 6",
+          "props": {
+            "length": "<provided>",
+            "placeholder": "<provided>",
+            "defaultValue": "<provided>",
+            "revealed": true,
+            "defaultRevealed": true
+          },
+          "note": "the six .PinInput/Cell instances exposed on the instance: each cell's character is set on it, a different length is more or fewer cells, a placeholder is a cell's placeholder content, and a revealed code is the characters shown with the eye button pressed"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoComplete",
+        "autoFocus",
+        "className",
+        "data-testid",
+        "id",
+        "labels",
+        "name",
+        "onComplete",
+        "onRevealedChange",
+        "onValueChange",
+        "readOnly",
+        "required",
+        "style",
+        "transform",
+        "type"
+      ],
+      "deviations": [
+        "the cells are a hidden part, .PinInput/Cell (60 variants: size, a state of default, hover, active, error or error-active, and content empty, placeholder, character or masked, with a char text property), exposed six times on each variant; the code draws them inside PinInput",
+        "length is not a property: six cells are drawn, and another length is cells copied or deleted by hand",
+        "grouped and mask are structure variants drawn at the default state only, as Card's layout is, and not combined; other groupings and the two together are recipes",
+        "the active cell, where the next character goes, is a state of the cell that follows the fill (the first cell when empty, the fourth when partial, the last when complete); the code moves it as the user types",
+        "the field hugs its cells (about 312 px at md), as the code's inline-flex does, where the code also shrinks the cells with a narrow row and keeps them square, which an instance cannot do: a narrow field is fewer cells or a smaller size",
+        "the caret is drawn still; the code blinks it",
+        "the revealed state is a recipe: the eye button's pressed variant and the cells' character content",
+        "xs and xl, a placeholder character, other lengths and groupings, and an error and disabled field are recipes"
+      ],
+      "coverage": {
+        "exception": "Narrowed: grouped and mask are structure variants drawn at the default state only, which makes 72 variants (3 sizes, six states at every size with three fill levels, plus grouped and masked at the default state); the cell part has 60 variants; xs, xl, other lengths and groupings are recipes."
+      }
     }
   }
 }
