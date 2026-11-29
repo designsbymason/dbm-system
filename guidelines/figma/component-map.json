@@ -7001,6 +7001,216 @@
       "coverage": {
         "exception": "Narrowed: grouped and mask are structure variants drawn at the default state only, which makes 72 variants (3 sizes, six states at every size with three fill levels, plus grouped and masked at the default state); the cell part has 60 variants; xs, xl, other lengths and groupings are recipes."
       }
+    },
+    "Slider": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-slider",
+      "figma": {
+        "set": "Slider",
+        "spec": "Spec: Slider",
+        "page": "Inputs"
+      },
+      "variants": 36,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-11-29",
+        "approved": "2026-11-29"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "a 20 px thumb on an 8 px track, the value in Body/sm"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "a 16 px thumb on a 6 px track, the value in Body/sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "a 24 px thumb on a 12 px track, the value in Body/base"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Resize the Thumb to 12 px (icon-size/xs), the Control to the same height and the Track to 4 px (space/1), with the tick dots at 0.6 times the track; name the instance Slider (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Resize the Thumb to 32 px (icon-size/xl), the Control to the same height and the Track to 16 px (space/4), with the value in Body/md; name the instance Slider (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover on the thumb, no prop: the thumb takes Elevation/light/md"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-visible on the thumb, no prop: a 2 px border/focus ring at a space/1 gap"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              },
+              "note": "the range is bg/danger and the thumb edge border/danger"
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with the focus ring"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the control (track, range and thumb) is dimmed to 40 per cent; the labels are not"
+            }
+          }
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "a row of the control and the value, with the min and max labels under the track"
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "a column 192 px tall: the max label, the control, the min label and the value, with the range growing from the bottom"
+            }
+          }
+        },
+        "showValue": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showValue": true
+            },
+            "note": "the value label after the track, below it when vertical; a hidden sizer in the min and max row keeps the track's width"
+          }
+        },
+        "showMinMaxLabels": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showMinMaxLabels": true
+            },
+            "note": "the min and max labels under the track, at its ends when vertical"
+          }
+        },
+        "showTicks": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showTicks": true
+            },
+            "note": "three dots at a quarter, a half and three quarters of the track"
+          }
+        },
+        "showValueTooltip": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showValueTooltip": true
+            },
+            "note": "the exposed Value tooltip above the thumb (right of it when vertical), in any state"
+          }
+        },
+        "valueText": {
+          "kind": "text",
+          "default": "50",
+          "maps": "aria-valuetext",
+          "note": "the text of the value label (and the tooltip's, which is set on the exposed instance); the code shows the formatNumber result or aria-valuetext"
+        },
+        "minText": {
+          "kind": "text",
+          "default": "0",
+          "maps": "min",
+          "note": "the min label, as shown"
+        },
+        "maxText": {
+          "kind": "text",
+          "default": "100",
+          "maps": "max",
+          "note": "the max label, as shown"
+        },
+        "tooltip": {
+          "kind": "exposed",
+          "via": "Value tooltip",
+          "props": {
+            "showValueTooltip": true
+          },
+          "note": "the Tooltip instance exposed on the instance: its content is set on it"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoFocus",
+        "className",
+        "data-testid",
+        "defaultValue",
+        "dir",
+        "form",
+        "formatNumber",
+        "id",
+        "inverted",
+        "name",
+        "onValueChange",
+        "onValueCommit",
+        "step",
+        "style",
+        "tickInterval",
+        "value"
+      ],
+      "deviations": [
+        "the fill is drawn at 50 per cent only: value is an example, not a property; the Range scales with the Track and the Thumb is centre-constrained, so a resized instance keeps both at 50 per cent, and other values are a recipe",
+        "the thumb is a hidden part, .Slider/Thumb (15 variants: 3 sizes and the states default, hover, focus, error and error-focus), set in each variant to its size and state; the code draws it inside Slider. A disabled slider uses the default thumb, dimmed with the control",
+        "the value tooltip is shown by a boolean in any state; the code shows it only while the thumb is hovered, dragged or focused",
+        "the value, min and max labels are text properties; the code derives them from the value, min, max, formatNumber and aria-valuetext. A hidden Value sizer, bound to valueText, stands for the width the code reserves for the widest value, so the max label lines up with the end of the track",
+        "a vertical slider's min and max labels sit in the layout flow, above and below the control; the code overlays them outside the root. Its rows are all `space/1` apart, where the code puts the value `space/2` below the control (and clears the min label by a further `space/8` when the labels show). The vertical slider is 192 px tall (the code's documented example, not a default; the code only has a 128 px minimum for the control, space/32, bound here) and a horizontal one 320 px wide with a 120 px minimum",
+        "the ticks are three dots at a quarter, a half and three quarters, in a row between two empty end spacers so they sit as the code places them; the code draws one at every tickInterval except min and max",
+        "the 6 px sm track, the tick dots (0.6 times the track), the focus ring (the thumb plus 12 px) and the tooltip's offset are derived numbers, left unbound; the other track and thumb sizes are bound",
+        "tabular numerals on the labels are not drawn, since the plugin API cannot set a font feature; the sizer holds the width instead",
+        "inverted and right-to-left are not drawn (Figma has no :dir(rtl)); the thumb's 24 px target, the dark shadow and the hover on error and disabled are not drawn either; each has a recipe in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Widened: vertical is drawn at all six states and the three sizes (the default would be the default state only, ADR-0242), which makes 36 variants (3 sizes x 6 states x 2 orientations), well under the budget; the thumb part has 15 variants (3 sizes x 5 states); xs and xl, other values, inverted and right-to-left are recipes."
+      }
     }
   }
 }
