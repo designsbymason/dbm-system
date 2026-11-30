@@ -2940,54 +2940,56 @@
         "spec": "Spec: Icon",
         "page": "Media"
       },
-      "variants": 2958,
+      "variants": 119,
       "status": {
-        "state": "approved",
-        "reviewed": "2026-11-26",
-        "approved": "2026-11-26"
+        "state": "drawn"
       },
       "properties": {
-        "weight": {
+        "size": {
           "kind": "variant",
-          "default": "bold",
+          "default": "md",
           "values": {
-            "bold": {
+            "md": {
               "props": {
-                "weight": "<provided>"
+                "size": "md"
               },
-              "note": "weight bold (IconWeight comes from the icons package, so the checker cannot list its values)"
+              "note": "20 px (icon-size/md), the default"
             },
-            "regular": {
+            "xs": {
               "props": {
-                "weight": "<provided>"
+                "size": "xs"
               },
-              "note": "weight regular (IconWeight comes from the icons package, so the checker cannot list its values)"
+              "note": "12 px (icon-size/xs)"
             },
-            "fill": {
+            "sm": {
               "props": {
-                "weight": "<provided>"
+                "size": "sm"
               },
-              "note": "weight fill (IconWeight comes from the icons package, so the checker cannot list its values)"
-            }
-          },
-          "undrawn": {
-            "thin": {
-              "props": {
-                "weight": "<provided>"
-              },
-              "recipe": "Take the glyph from Phosphor, which the Icons page links, and add it as a variant of the set with the same tone variants; name the instance Icon (weight=thin)"
+              "note": "16 px (icon-size/sm)"
             },
-            "light": {
+            "lg": {
               "props": {
-                "weight": "<provided>"
+                "size": "lg"
               },
-              "recipe": "Take the glyph from Phosphor and add it as a variant of the set with the same tone variants; name the instance Icon (weight=light)"
+              "note": "24 px (icon-size/lg)"
             },
-            "duotone": {
+            "xl": {
               "props": {
-                "weight": "<provided>"
+                "size": "xl"
               },
-              "recipe": "Take the glyph from Phosphor and add it as a variant of the set with the same tone variants; name the instance Icon (weight=duotone)"
+              "note": "32 px (icon-size/xl)"
+            },
+            "2xl": {
+              "props": {
+                "size": "2xl"
+              },
+              "note": "40 px (icon-size/2xl)"
+            },
+            "3xl": {
+              "props": {
+                "size": "3xl"
+              },
+              "note": "48 px (icon-size/3xl)"
             }
           }
         },
@@ -3081,28 +3083,78 @@
               }
             }
           }
+        },
+        "weight": {
+          "kind": "variant",
+          "default": "bold",
+          "values": {
+            "bold": {
+              "props": {
+                "weight": "<provided>"
+              },
+              "note": "weight bold (IconWeight comes from the icons package, so the checker cannot list its values)"
+            },
+            "regular": {
+              "props": {
+                "weight": "<provided>"
+              },
+              "note": "weight regular (IconWeight comes from the icons package, so the checker cannot list its values)"
+            },
+            "fill": {
+              "props": {
+                "weight": "<provided>"
+              },
+              "note": "weight fill (IconWeight comes from the icons package, so the checker cannot list its values)"
+            }
+          },
+          "undrawn": {
+            "thin": {
+              "props": {
+                "weight": "<provided>"
+              },
+              "recipe": "Take the glyph from Phosphor, which the Icons page links, and add it as a variant of the set with the same tone variants; name the instance Icon (weight=thin)"
+            },
+            "light": {
+              "props": {
+                "weight": "<provided>"
+              },
+              "recipe": "Take the glyph from Phosphor and add it as a variant of the set with the same tone variants; name the instance Icon (weight=light)"
+            },
+            "duotone": {
+              "props": {
+                "weight": "<provided>"
+              },
+              "recipe": "Take the glyph from Phosphor and add it as a variant of the set with the same tone variants; name the instance Icon (weight=duotone)"
+            }
+          }
+        },
+        "glyph": {
+          "kind": "exposed",
+          "via": "Glyph",
+          "props": {
+            "icon": "<provided>",
+            "weight": "<provided>"
+          },
+          "note": "the .IconSet instance exposed on Icon: its name (one of the 58 glyphs, the code's icon) and its weight are set on it, and the tone survives a change of either"
         }
       },
       "notModelled": [
         "className",
         "data-testid",
-        "icon",
         "id",
         "label",
         "mirrored",
-        "size",
         "style"
       ],
       "deviations": [
-        "an icon is drawn per glyph, as a component set named Icon/Name (58 of them, on the Icons page): figma.set names the family, and the spec frame is on the Media page",
+        "an icon is one component set, Icon (7 sizes by 17 tones, 119 variants), that holds an exposed Glyph instance of the hidden set .IconSet (58 glyphs in three weights, 174 variants); the glyph is chosen by name on that instance, where the code takes an icon component",
         "tone=default is the file's drawing of an icon with no tone, which in code inherits the surrounding text colour",
-        "size is not a property: the instance is resized and its width and height are bound to an icon-size variable, because seven sizes across 58 sets would be about 20,000 variants",
+        "the tone is a fill on the Glyph's vector, which Figma keeps when the glyph's name or weight changes because every glyph variant has one layer named Vector; a glyph added to .IconSet must keep that",
         "mirrored is a horizontal flip of the instance, not a property",
-        "the icon prop is which set is used, swapped in place on the instance, with no swap property (ADR-0238)",
-        "only the 58 glyphs the components use are drawn"
+        "only the 58 glyphs the components use are drawn, in the weights bold, regular and fill"
       ],
       "coverage": {
-        "exception": "Each of the 58 sets has 51 variants (bold, regular and fill at 17 tones), 2,958 in all, far over the budget; ADR-0238 accepted it. Size is an instance resize and not a property, and the thin, light and duotone weights are recipes."
+        "exception": "Icon draws every size (xs to 3xl) at every tone, 119 variants, and the hidden .IconSet draws 58 glyphs at three weights, 174 variants, both under the budget of about 250 per set; the thin, light and duotone weights, mirroring and any glyph the components do not use are recipes."
       }
     },
     "Image": {

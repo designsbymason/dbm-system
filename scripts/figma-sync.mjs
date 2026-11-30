@@ -560,6 +560,73 @@ return { made: made.length, ids: made };
   }
   flush();
 }
+// The single glyph set (`.IconSet`, hidden): every glyph in the three drawn weights as one component set with `name` and `weight` variant
+// properties and the shape filled with `icon/default`; an `Icon` instance holds one and sets the tone and the size on top of it. This
+// payload builds it from the same Phosphor shapes as the per-glyph sets above, creating the set if it is missing and adding only the
+// glyphs it does not have, so it can be run again after a glyph is added to the source. Each glyph variant must have exactly one layer,
+// named `Vector`, because the tone is a fill override on that layer and Figma keeps an override across a change of `name` or `weight`
+// only by matching the layer.
+// A glyph added later is appended at the end of the set and of the `name` options; to put it in order, move its variants in the set and then
+// rename every `name` value out (a trailing underscore) in one call and back in, in order, in a second call (Figma keeps an option's place
+// until its last variant leaves it).
+{
+  let part = [], size = 0, index = 1;
+  const flushSet = () => {
+    if (!part.length) return;
+    const code = `const D = ${JSON.stringify(part.map((i) => ({ n: i.n, g: i.g, w: i.w })))};
+const WEIGHTS = ["bold", "regular", "fill"];
+const page = figma.root.children.find((p) => p.name.replace(/^[^\\p{L}\\p{N}]+/u, "") === "Icons");
+await figma.setCurrentPageAsync(page);
+const sem = (await figma.variables.getLocalVariableCollectionsAsync()).find((c) => c.name === "Semantic");
+const iconDefault = (await figma.variables.getLocalVariablesAsync()).find((v) => v.variableCollectionId === sem.id && v.name === "icon/default");
+let set = page.children.find((c) => c.type === "COMPONENT_SET" && c.name === ".IconSet");
+const have = new Set(set ? set.children.map((c) => /^name=(\\w+),/.exec(c.name)?.[1]) : []);
+const made = [], created = [], problems = [];
+for (const icon of D) {
+  if (have.has(icon.n)) continue;
+  for (const weight of WEIGHTS) {
+    const c = figma.createComponent();
+    c.name = "name=" + icon.n + ", weight=" + weight;
+    c.resize(24, 24);
+    c.lockAspectRatio();
+    c.fills = [];
+    c.clipsContent = false;
+    const svg = '<svg width="24" height="24" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">' + icon.w[weight].map((d) => '<path d="' + d + '" fill="#000"/>').join("") + "</svg>";
+    const frame = figma.createNodeFromSvg(svg);
+    for (const v of [...frame.children]) {
+      if ("fills" in v) v.fills = [figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: 0, g: 0, b: 0 } }, "color", iconDefault)];
+      if ("constraints" in v) v.constraints = { horizontal: "SCALE", vertical: "SCALE" };
+      c.appendChild(v);
+    }
+    frame.remove();
+    if (c.children.length !== 1 || c.children[0].name !== "Vector") problems.push(c.name + ": " + c.children.length + " layers");
+    page.appendChild(c);
+    if (set) set.appendChild(c); else created.push(c);
+  }
+  made.push(icon.n);
+}
+if (!set && created.length) { set = figma.combineAsVariants(created, page); set.name = ".IconSet"; }
+if (set) {
+  set.layoutMode = "NONE";
+  const names = []; for (const v of set.children) { const g = /^name=(\\w+),/.exec(v.name)[1]; if (!names.includes(g)) names.push(g); }
+  for (const v of set.children) { const m = /^name=(\\w+), weight=(\\w+)$/.exec(v.name); v.x = 240 + WEIGHTS.indexOf(m[2]) * 64; v.y = 64 + names.indexOf(m[1]) * 40; }
+  set.resizeWithoutConstraints(240 + 3 * 64 + 40, 64 + names.length * 40 + 40);
+}
+return { made: made.length, glyphs: made, problems, variants: set ? set.children.length : 0 };
+`;
+    writeFileSync(join(outDir, `07-iconset-${index}.js`), code);
+    written.push(`07-iconset-${index}.js (${part.length} icons, ${code.length} characters)`);
+    index++; part = []; size = 0;
+  };
+  // Alphabetical, ignoring case, so the `name` options read in order: a fresh build creates the glyphs in this order.
+  const alphabetical = [...iconItems].sort((a, b) => (a.n.toLowerCase() < b.n.toLowerCase() ? -1 : 1));
+  for (const item of alphabetical) {
+    const len = JSON.stringify(item).length;
+    if (size + len > ICON_CHUNK && part.length) flushSet();
+    part.push(item); size += len;
+  }
+  flushSet();
+}
 // `tone` variant on every icon set (ADR-0238): each icon set also has one variant per icon tone, so a component can set an icon's
 // colour as a variant property, and the colour survives swapping the icon. Run after the 07 payloads; it skips a set that already has
 // its tones. START and END pick which sets (sorted by name) a call handles, to keep each call short.
