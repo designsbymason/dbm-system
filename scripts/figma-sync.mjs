@@ -459,8 +459,8 @@ written.push(`06-styles.js (${textStyles.length} text, ${effectStyles.length} ef
 
 // ---- Icons (Phase 3) -----------------------------------------------------------------------------------------------
 // The icons the component source imports from `@dbm-system/icons`, drawn from the installed Phosphor package (MIT) in three
-// weights (bold, the library's default, regular and fill). Each becomes a component set `Icon/<Name>` with a `weight`
-// property, its shape filled with the `icon/default` variable and scaling with the instance. Only the used subset is drawn.
+// weights (bold, the library's default, regular and fill). They are the glyphs of the hidden `.IconSet` (see below), one set for all of them
+// (ADR-0251); the public `Icon` component is built on the file's Media page from `.IconSet`. Only the used subset is drawn.
 const ICON_GROUPS = {
   "Arrows and carets": ["ArrowBendDownLeft", "ArrowClockwise", "ArrowCounterClockwise", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowSquareOut", "ArrowUp", "CaretDoubleLeft", "CaretDoubleRight", "CaretDown", "CaretLeft", "CaretRight", "CaretUpDown", "CaretUp"],
   "Status and feedback": ["CheckCircle", "Check", "Circle", "Info", "Warning", "WarningCircle", "WarningOctagon", "TrendDown", "TrendUp", "Star"],
@@ -504,65 +504,9 @@ const ungrouped = used.filter((n) => !grouped.includes(n));
 const missing = grouped.filter((n) => !used.includes(n));
 if (ungrouped.length || missing.length) throw new Error(`Icon groups are out of step with the source. Add a group for: ${ungrouped.join(", ") || "none"}; no longer used: ${missing.join(", ") || "none"}`);
 const iconItems = Object.entries(ICON_GROUPS).flatMap(([group, names]) => names.map((n) => ({ n, g: group, w: iconShapes(n) })));
-{
-  let part = [], size = 0, index = 1;
-  const flush = () => {
-    if (!part.length) return;
-    const code = `const D = ${JSON.stringify(part)};
-const page = figma.root.children.find((p) => p.name.replace(/^[^\\p{L}\\p{N}]+/u, "") === "Icons");
-await figma.setCurrentPageAsync(page);
-const sem = (await figma.variables.getLocalVariableCollectionsAsync()).find((c) => c.name === "Semantic");
-const iconDefault = (await figma.variables.getLocalVariablesAsync()).find((v) => v.variableCollectionId === sem.id && v.name === "icon/default");
-let maxX = 0;
-for (const c of page.children) maxX = Math.max(maxX, c.x + c.width);
-const existing = new Set(page.children.filter((c) => c.type === "COMPONENT_SET").map((c) => c.name));
-const made = [];
-let x = maxX + 400, y = 0;
-for (const icon of D) {
-  if (existing.has("Icon/" + icon.n)) continue;
-  const variants = [];
-  for (const weight of ["bold", "regular", "fill"]) {
-    const c = figma.createComponent();
-    c.name = "weight=" + weight;
-    c.resize(24, 24);
-    c.fills = [];
-    c.clipsContent = false;
-    const svg = '<svg width="24" height="24" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">' + icon.w[weight].map((d) => '<path d="' + d + '" fill="#000"/>').join("") + "</svg>";
-    const frame = figma.createNodeFromSvg(svg);
-    for (const v of [...frame.children]) {
-      if ("fills" in v) v.fills = [figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: 0, g: 0, b: 0 } }, "color", iconDefault)];
-      if ("constraints" in v) v.constraints = { horizontal: "SCALE", vertical: "SCALE" };
-      c.appendChild(v);
-    }
-    frame.remove();
-    page.appendChild(c);
-    variants.push(c);
-  }
-  const set = figma.combineAsVariants(variants, page);
-  set.name = "Icon/" + icon.n;
-  set.description = "Phosphor icon " + icon.n + ", " + icon.g + ". Weight: bold (the library default), regular or fill.";
-  set.layoutMode = "HORIZONTAL"; set.itemSpacing = 16;
-  for (const k of ["paddingLeft", "paddingRight", "paddingTop", "paddingBottom"]) set[k] = 8;
-  set.primaryAxisSizingMode = "AUTO"; set.counterAxisSizingMode = "AUTO";
-  set.x = x; set.y = y; y += 120;
-  made.push([set.id, icon.n]);
-}
-return { made: made.length, ids: made };
-`;
-    writeFileSync(join(outDir, `07-icons-${index}.js`), code);
-    written.push(`07-icons-${index}.js (${part.length} icons, ${code.length} characters)`);
-    index++; part = []; size = 0;
-  };
-  for (const item of iconItems) {
-    const len = JSON.stringify(item).length;
-    if (size + len > ICON_CHUNK && part.length) flush();
-    part.push(item); size += len;
-  }
-  flush();
-}
 // The single glyph set (`.IconSet`, hidden): every glyph in the three drawn weights as one component set with `name` and `weight` variant
 // properties and the shape filled with `icon/default`; an `Icon` instance holds one and sets the tone and the size on top of it. This
-// payload builds it from the same Phosphor shapes as the per-glyph sets above, creating the set if it is missing and adding only the
+// payload builds it from the Phosphor shapes, creating the set if it is missing and adding only the
 // glyphs it does not have, so it can be run again after a glyph is added to the source. Each glyph variant must have exactly one layer,
 // named `Vector`, because the tone is a fill override on that layer and Figma keeps an override across a change of `name` or `weight`
 // only by matching the layer.
@@ -627,43 +571,6 @@ return { made: made.length, glyphs: made, problems, variants: set ? set.children
   }
   flushSet();
 }
-// `tone` variant on every icon set (ADR-0238): each icon set also has one variant per icon tone, so a component can set an icon's
-// colour as a variant property, and the colour survives swapping the icon. Run after the 07 payloads; it skips a set that already has
-// its tones. START and END pick which sets (sorted by name) a call handles, to keep each call short.
-const ICON_TONES = ["default", "secondary", "disabled", "brand", "danger", "warning", "success", "info", "highlight", "on-brand", "on-danger", "on-warning", "on-success", "on-info", "on-highlight", "on-neutral", "white"];
-writeFileSync(
-  join(outDir, "08-icon-tones.js"),
-  `const START = 0, END = 20;
-const TONES = ${JSON.stringify(ICON_TONES)};
-const page = figma.root.children.find((p) => p.name.replace(/^[^\\p{L}\\p{N}]+/u, "") === "Icons");
-await figma.setCurrentPageAsync(page);
-const sem = (await figma.variables.getLocalVariableCollectionsAsync()).find((c) => c.name === "Semantic");
-const vars = await figma.variables.getLocalVariablesAsync();
-const V = (n) => vars.find((v) => v.variableCollectionId === sem.id && v.name === n);
-const paint = (t) => figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: 0, g: 0, b: 0 } }, "color", V("icon/" + t));
-const all = page.findAllWithCriteria({ types: ["COMPONENT_SET"] }).filter((s) => s.name.startsWith("Icon/")).sort((a, b) => a.name.localeCompare(b.name));
-let sets = 0, variants = 0;
-for (const set of all.slice(START, END)) {
-  if (set.children.length >= 3 * TONES.length) continue;
-  for (const b of set.children.filter((c) => /^weight=\\w+$/.test(c.name))) b.name = b.name + ", tone=default";
-  const have = new Set(set.children.map((c) => c.name));
-  for (const b of set.children.filter((c) => /, tone=default$/.test(c.name))) for (const t of TONES.slice(1)) {
-    const name = b.name.replace("tone=default", "tone=" + t);
-    if (have.has(name)) continue;
-    const c = b.clone(); c.name = name;
-    for (const vec of c.findAll((x) => x.type === "VECTOR")) vec.fills = [paint(t)];
-    set.appendChild(c); variants++;
-  }
-  const ORDER = (n) => { const o = Object.fromEntries(n.split(", ").map((p) => p.split("="))); return ["bold", "regular", "fill"].indexOf(o.weight) * 100 + TONES.indexOf(o.tone); };
-  [...set.children].sort((a, b) => ORDER(a.name) - ORDER(b.name)).forEach((c, i) => set.insertChild(i, c));
-  set.layoutMode = "HORIZONTAL"; set.layoutWrap = "WRAP"; set.itemSpacing = 16; set.counterAxisSpacing = 16;
-  set.primaryAxisSizingMode = "FIXED"; set.resize(16 * 40 + 8, 100); set.counterAxisSizingMode = "AUTO";
-  sets++;
-}
-return { sets, variants, totalSets: all.length };
-`,
-);
-written.push("08-icon-tones.js (the tone variants; set START and END per call)");
 
 writeFileSync(join(root, ".local", "figma", "icons.json"), JSON.stringify({ groups: ICON_GROUPS, count: iconItems.length }, null, 2));
 
@@ -699,7 +606,7 @@ const NOT_DRAWN = {
   Splitter: ["Behaviour", "Panes in a frame divided by a 1 px border/default line, the handle; resize the panes to set their sizes. The handle's grip and its hover, focus and drag states are not drawn."],
   Collapse: ["Behaviour", "It animates a height change and has no visual of its own."],
   SkipLink: ["Behaviour", "It shows only while it has keyboard focus, as a plain link in a pill, so it has no state worth a component."],
-  BackToTop: ["Behaviour", "A fixed-position IconButton that fades in once the page is scrolled past a threshold: use an IconButton instance with rounded on and the size and variant you want, swap its icon to Icon/ArrowUp, and place it space/6 (24 px) from the bottom and end edges of the screen or scroll container, drawn in its visible state."],
+  BackToTop: ["Behaviour", "A fixed-position IconButton that fades in once the page is scrolled past a threshold: use an IconButton instance with rounded on and the size and variant you want, set its icon's glyph name to ArrowUp, and place it space/6 (24 px) from the bottom and end edges of the screen or scroll container, drawn in its visible state."],
   Heading: ["Figma style", "A text layer does this: the level sets the size (1 is 5xl down to 6 is lg), so apply Display/<size> for 3xl to 6xl and Heading/<size> (bold) for 2xl and below; the code's default family is Lora (secondary), so set the layer's font to Lora on the Heading styles, and its default weight is bold, so set the weight on the Display styles; fill it with text/<color>; align is the layer's alignment, truncate is its truncate option with the line count, and trim is the vertical trim option."],
   Text: ["Figma style", "A text layer does this: apply Body/<size> (regular, xs to lg), Label/<size> (semibold) or Heading/<size> (bold) for size and weight, Heading/xl or 2xl with the weight set to regular for xl and 2xl, and Display/<size> for 3xl to 6xl; fill it with text/<color>; secondary is Lora, so use Display or set the layer's font to Lora; align is the layer's alignment, truncate is its truncate option with the line count, and nowrap is auto width."],
   Backdrop: ["Figma style", "Provided as styles instead: the paint styles Backdrop/20, 40, 60 (the default) and 80, bound to bg/overlay-20, -40, -60 and -80, and the effect style Backdrop/blur."],

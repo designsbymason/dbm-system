@@ -2,7 +2,7 @@
 
 **What is drawn.** One public component set, `Icon`, on the Media page: 119 variants, seven sizes (`md`, `xs`, `sm`, `lg`, `xl`, `2xl`, `3xl`, 12 to 48 px, bound to the `icon-size` variables) at 17 tones. Each variant holds an exposed `Glyph` instance of the hidden `.IconSet` on the Icons page: 174 variants, the 58 Phosphor glyphs the components use in three weights (`bold`, the default, `regular` and `fill`), with `name` and `weight` as variant properties. An `Icon` instance therefore shows `size` and `tone`, and the nested `name` and `weight`, in one panel. The spec frame, `Spec: Icon`, is in the `Icon` Section of the Media page above the set and shows the weights, the tones, the seven sizes and a flipped glyph as instances of `Icon`.
 
-This replaces the 58 component sets `Icon/<Name>` of 51 variants each ([ADR-0238](../../adr/0238-an-icon-set-has-a-tone-variant-over-a-contextual-colour-collection-an-overridden-fill-or-a-mask.md)). The old sets still exist while the components that nest them are migrated; the changes to the standing rules, the new ADR and the deletion of the old sets come with the end of that migration.
+This replaced the 58 component sets `Icon/<Name>` of 51 variants each ([ADR-0238](../../adr/0238-an-icon-set-has-a-tone-variant-over-a-contextual-colour-collection-an-overridden-fill-or-a-mask.md)) under [ADR-0251](../../adr/0251-icon-is-one-component-over-a-single-glyph-set-with-the-glyph-and-weight-on-a-hidden-set-and-the-size-and-tone-on-the-wrapper-over-a-component-set-for-every-glyph.md). Every icon in the components, the spec frames and the Icons page was moved to an `Icon` instance, and the 58 old sets were deleted (2026-11-29).
 
 ## Decisions
 

@@ -12,7 +12,7 @@ With no argument, sync everything below in order. With one, sync only that group
 3. Read the file key, call `create_session` once, load `figma-use` and `figma-generate-library`, and put both in every `use_figma` call's `skillNames`. Send the payloads one call at a time, in this order, returning counts from each:
    - **tokens:** `01-primitives`, `02-viewport`, `03-component`, `04-semantic`. **Skip `95-reorder`** unless `90-verify.js` reports a collection out of order *and* nothing in the file is bound to its variables yet: it copies every variable, deletes the old ones and so gives each a new id, which unbinds every fill, stroke and text style that used one. A token added after components exist is created in place (a new semantic variable lands beside its base token), so the order check stays clean without it
    - **styles:** `06-styles`
-   - **icons:** `07-icons-1` to `07-icons-5`, then `08-icon-tones`
+   - **icons:** `07-iconset-1` to `07-iconset-5` (the hidden `.IconSet` glyph set; the public `Icon` set on the Media page is kept by hand)
    - **components:** `09-components-page`
 4. Run `90-verify.js` and report: variables, modes and styles equal the tokens, in order, with the opacity values as percentages, and every text, effect and grid style present under the name the script gives it (`missing`, `wrong` weight, line height or unbound size, and `extra` styles the script does not make, which is how a regrouped or renamed style shows up). Any difference is reported with the name and both values.
 

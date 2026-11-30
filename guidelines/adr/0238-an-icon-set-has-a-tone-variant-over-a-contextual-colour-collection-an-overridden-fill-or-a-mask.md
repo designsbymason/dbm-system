@@ -1,6 +1,6 @@
 # 0238 — An icon set has a tone variant, over a contextual-colour collection, an overridden fill or a mask
 
-**Status:** Accepted · **Date:** 2026-11-22 · **Amended 2026-11-25** — `on-neutral` added as a seventeenth tone value, because the code's `IconTone` has it and `Tag` needed it; the decision itself is unchanged
+**Status:** Superseded by [0251](./0251-icon-is-one-component-over-a-single-glyph-set-with-the-glyph-and-weight-on-a-hidden-set-and-the-size-and-tone-on-the-wrapper-over-a-component-set-for-every-glyph.md) · **Date:** 2026-11-22 · **Amended 2026-11-25** — `on-neutral` added as a seventeenth tone value, because the code's `IconTone` has it and `Tag` needed it; the decision itself is unchanged
 
 ## Context
 An icon inside a button must be the button's text colour (white on a primary button, brand on a secondary one) and must stay right when a designer swaps the icon. The Icon sets were bound to one variable, `icon/default`. The Button pilot tested three ways to colour an icon in a component. An override of the icon's fill on the nested instance is lost once the icon is bound to a swap property. A colour rectangle under the icon used as a mask works for the default icon, but the mask is lost on a swap. A variable collection of contextual colours with one mode per case cannot work on a Professional plan: a collection has at most four modes, a button needs five or more cases, and an icon can be bound to one variable only.

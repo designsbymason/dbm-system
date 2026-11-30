@@ -10,7 +10,7 @@
 - **`filled` is a variant** because the text colour changes (`text/tertiary` empty, `text/primary` filled), as on Input, with the same two text properties `placeholder` and `value`.
 - **The focus ring is a layer** drawn on the field's own edge (2 px inside), and the state `error-focus` keeps it danger-coloured, as on Input.
 - **The count is inside the box and grows it.** It sits below the text at the end, with a 4 px padding, so a variant with `showCount` on is taller by the count's height, as in the code.
-- **The clear button is absolutely placed** in the top end corner, 4 px in, with a 4 px ring around its icon, and carries `Icon/X` with `tone=default` at the size's own step. The code's reserved end padding for the text is not drawn (the demo text is short).
+- **The clear button is absolutely placed** in the top end corner, 4 px in, with a 4 px ring around its icon, and carries `Icon` (`X`) with `tone=default` at the size's own step. The code's reserved end padding for the text is not drawn (the demo text is short).
 - **Both booleans are booleans.** `clearable` and `showCount` only show or hide a layer, so they are not variants.
 
 ## Differences from the code

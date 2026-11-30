@@ -1,6 +1,6 @@
 # Avatar in Figma
 
-**What is drawn.** 48 variants on the Data Display page, all of the circle in the brand tone: a `content` of `icon`, `initials` or `image`, four sizes (`xs`, `sm`, `md`, `lg`) and four states (`default`, `hover`, `focus`, `disabled`). A `status` boolean shows an online dot on any of them, and a text property `initials` holds the letters. The nested icon is `Icon/User`.
+**What is drawn.** 48 variants on the Data Display page, all of the circle in the brand tone: a `content` of `icon`, `initials` or `image`, four sizes (`xs`, `sm`, `md`, `lg`) and four states (`default`, `hover`, `focus`, `disabled`). A `status` boolean shows an online dot on any of them, and a text property `initials` holds the letters. The nested icon is `Icon` (`User`).
 
 ## Decisions
 

@@ -1562,7 +1562,7 @@
       ],
       "deviations": [
         "the track and thumb sizes are results of calc() in the code (the md height is space/6 plus space/1, the width is 1.8 times the height, the thumb is the height less 4 px), so they are drawn as numbers and left unbound; only the sm and lg heights are bound (space/6 and space/8)",
-        "the thumb icons are the placeholders Icon/X (off, tone secondary) and Icon/Check (on, tone brand); the code takes any icon through checkedIcon and uncheckedIcon, and shows none by default",
+        "the thumb icons are the placeholders Icon (X) (off, tone secondary) and Icon (Check) (on, tone brand); the code takes any icon through checkedIcon and uncheckedIcon, and shows none by default",
         "the error ring is a frame 2 px outside the track with a 2 px edge, the code's box-shadow; the focus ring is a frame 6 px outside it, the code's outline at a 4 px offset",
         "the loading state is drawn as disabled (the whole switch at 40% opacity) with a Spinner in the thumb, as the code disables a loading switch; it has no thumb icon",
         "showLabel is off by default as children is, so the set shows the bare track; the spec frame instances turn it on",
@@ -1771,7 +1771,7 @@
         "destructive ignores the tone; only the brand tone is drawn, and the neutral tone is in undrawn.tone",
         "pressed and pressed-hover are values of state, not a property of their own; pressed together with focus, disabled or loading is not drawn",
         "the box is a frame with a minimum width and height bound to the icon-button size variables, hugging its content, so showLabel grows it under the icon as the code does",
-        "the icon is the placeholder Icon/Plus in the variant's icon tone, swapped in place for the code's required icon prop; it is the fill weight when pressed",
+        "the icon is the placeholder Icon (Plus) in the variant's icon tone, swapped in place for the code's required icon prop; it is the fill weight when pressed",
         "loading draws the Spinner set (size sm, 80% opacity) where the code draws its own ring, the same shape and size",
         "the focus variants drop the box's corner radius to sm (full when rounded) and draw the ring 6 px outside at radius lg, as the code does",
         "hideLabelBelow is not modelled: showLabel stands for the label shown at a wide enough viewport",
@@ -2311,7 +2311,7 @@
             "props": {
               "removable": true
             },
-            "note": "the remove glyph, a nested Icon/X"
+            "note": "the remove glyph, a nested Icon (X)"
           }
         },
         "label": {
@@ -3268,7 +3268,7 @@
       "deviations": [
         "content=image is a flat bg/neutral rectangle: no picture ships with the library, so the picture is the layer's fill, replaced in the design",
         "content=fallback is the look of an Image with no src and is the default content here",
-        "a fallback with your own content is a recipe: the nested Icon/Image instance is replaced",
+        "a fallback with your own content is a recipe: the nested Icon (Image) instance is replaced",
         "objectFit and position are the picture fill's scale mode and crop handles in Figma, not properties",
         "width, height and aspectRatio are the instance's size; the drawn 320 by 180 px frame is a placeholder for a size the code does not set"
       ],
@@ -3631,7 +3631,7 @@
             "props": {
               "external": true
             },
-            "note": "the trailing Icon/ArrowSquareOut, one em square; the code also adds a visually hidden (opens in a new tab) cue and a new-tab target"
+            "note": "the trailing Icon (ArrowSquareOut), one em square; the code also adds a visually hidden (opens in a new tab) cue and a new-tab target"
           }
         },
         "label": {
@@ -4044,7 +4044,7 @@
             "props": {
               "icon": "<provided>"
             },
-            "note": "the leading Icon/Check, bold, tone default, at icon-size/sm; it replaces the marker the List draws"
+            "note": "the leading Icon (Check), bold, tone default, at icon-size/sm; it replaces the marker the List draws"
           }
         },
         "trailing": {
@@ -4747,7 +4747,7 @@
             "props": {
               "dismissible": true
             },
-            "note": "the dismiss button, Icon/X in a 24 px frame"
+            "note": "the dismiss button, Icon (X) in a 24 px frame"
           }
         },
         "showTitle": {
@@ -4817,7 +4817,7 @@
         "the two Buttons are the brand-tone Button set with their fills, strokes and label colours overridden to the tone and variant (primary filled with the tone, secondary outlined, inverted on solid); changing a Button variant on an instance does not recolour it, and a tertiary action is a recipe",
         "actionsPlacement, align and banner are not drawn: the layouts are recipes in the spec frame, and the banner is an override on the instance (the side strokes 0 and the radii radius/none), while the inline and centred layouts need the instance detached, because Figma cannot change an auto layout direction or a fixed width on a nested layer of an instance",
         "the centred layout, when drawn by the recipe, has the icon at the start of the group and a fixed 400 px message, where the code puts the icon inline with the first line of the text, and the code adds padding on both sides of a dismissible one",
-        "the dismiss button is a 24 px frame with Icon/X, built from an Icon and not the CloseButton atom, as in the code, which builds it locally to take the tone colour; the code pulls it back with a negative margin so the glyph lines up with the text, which is not drawn, and hover and focus are recipes",
+        "the dismiss button is a 24 px frame with Icon (X), built from an Icon and not the CloseButton atom, as in the code, which builds it locally to take the tone colour; the code pulls it back with a negative margin so the glyph lines up with the text, which is not drawn, and hover and focus are recipes",
         "the solid alert border is the tone border colour, which equals its fill in all four themes, so the edge is a real bound stroke; the code uses a bg variable for it",
         "the title is one text style for each size, Components/AlertTitle, and the description reuses Body at the same sizes",
         "the icon box is one title line tall, a derived number left unbound, as the code uses 1lh",

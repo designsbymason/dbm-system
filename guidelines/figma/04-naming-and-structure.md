@@ -18,7 +18,7 @@ How things are named, so an agent can find them without a search. The structure 
 | Layers in a component | A short role name, `Label`, `Ring`, `Prefix`, `Clear` | |
 | A slot | Named for its part, `Fields`, `Control`, `Media`, `Trailing` | the part or the prop it holds | 
 | A nested instance exposed on its parent | Named for its place, `first`, `second`, `third`, or for what it is, `home`, `expand`; a frame around it is `<name> item`, `<name> row` or `<name> segment` | `first`, `middle row`, `last segment` |
-| An icon set | `Icon/` and the Phosphor name; properties `weight` and `tone` | `Icon/MagnifyingGlass` |
+| An icon | `Icon` with the properties `size` and `tone`, holding an exposed `Glyph`, an instance of the hidden `.IconSet` with `name` and `weight` | `Icon`, `.IconSet` |
 | A variable | A path whose slashes become hyphens in the CSS custom property | `bg/brand-hover` is `--dbm-bg-brand-hover` |
 | A text style | A role and a size; a style for one component or family sits under `Components/`, and a component with several styles of its own has a folder named for it, its roles named without the component's name | `Body/md`, `Components/Field/md`, `Components/Stat/Value/4xl` |
 | An effect or grid style | `Elevation/light/md`, `Grid/desktop` | |
