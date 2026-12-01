@@ -12,7 +12,7 @@
 
 ## Differences from the code
 
-See `deviations` in the map: the hugging width, the icon's tone variant standing for `currentColor`, the custom glyph swapped in place, and the animation.
+See `deviations` in the map: the hugging width, the icon's `tone` standing for `currentColor`, the custom glyph chosen by name on the Glyph, and the animation.
 
 ## Not drawn
 

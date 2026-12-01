@@ -21,6 +21,10 @@ Nothing in Figma updates itself when the code changes ([01-plan.md](./01-plan.md
 3. Run `pnpm check-figma-map --write`, which rewrites the status table, and `pnpm check-guidelines`.
 4. A component that was approved and changes is back to reviewed: set `status.state` and `approved` in the map.
 
+## When the code starts to use a new icon
+
+`node scripts/figma-sync.mjs` stops when the glyph groups in the script are out of step with the icons the component source imports. Add the glyph to `ICON_GROUPS`, rerun the script and send the `07-iconset` payload that holds it (it is the only payload that changes). It adds the glyph's three variants to the hidden `.IconSet`, lays the grid out alphabetically and adds the glyph's label to the "Matrix labels (.IconSet)" frame; nothing already in the set is redrawn, and no `Icon` instance, node id or Code Connect mapping changes ([components/Icon.md](./components/Icon.md)). Then reorder the `name` options by renaming every `name` value out with a trailing underscore in one call and back in alphabetical order in a second, and check the glyph has one layer named `Vector` (the payload reports one that does not). The public `Icon` set needs nothing: it offers the new name through its `Glyph`.
+
 ## A component's state
 
 `drawn` (set and spec frame are in the file), `reviewed` (a `/review-figma-component` pass with its findings applied) and `approved`, which only the maintainer declares. Nobody else sets `approved`.

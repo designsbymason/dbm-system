@@ -2131,7 +2131,7 @@
       ],
       "deviations": [
         "the set hugs its content, as the inline-flex does; an instance set to fill, with the text set to wrap, matches a message that wraps",
-        "the icon takes its colour from its tone variant (danger, or disabled when disabled), where the code gives it the text colour through currentColor",
+        "the icon takes its colour from its `tone` (danger, or disabled when disabled), where the code gives it the text colour through currentColor",
         "a custom icon glyph is swapped in place on the nested icon, not drawn as a variant",
         "the one-shot fade and slide on mount is not drawn, and the code has no hover, focus or pressed style"
       ],
@@ -3114,19 +3114,19 @@
               "props": {
                 "weight": "<provided>"
               },
-              "recipe": "Take the glyph from Phosphor, which the Icons page links, and add it as a variant of the set with the same tone variants; name the instance Icon (weight=thin)"
+              "recipe": "Take the glyph from Phosphor, which the Icons page links, and add the weight to the glyph set (.IconSet) as a variant of each glyph, then set it on the Glyph of an Icon instance; name the instance Icon (weight=thin)"
             },
             "light": {
               "props": {
                 "weight": "<provided>"
               },
-              "recipe": "Take the glyph from Phosphor and add it as a variant of the set with the same tone variants; name the instance Icon (weight=light)"
+              "recipe": "Take the glyph from Phosphor and add the weight to the glyph set (.IconSet) as a variant of each glyph, then set it on the Glyph of an Icon instance; name the instance Icon (weight=light)"
             },
             "duotone": {
               "props": {
                 "weight": "<provided>"
               },
-              "recipe": "Take the glyph from Phosphor and add it as a variant of the set with the same tone variants; name the instance Icon (weight=duotone)"
+              "recipe": "Take the glyph from Phosphor and add the weight to the glyph set (.IconSet) as a variant of each glyph, then set it on the Glyph of an Icon instance; name the instance Icon (weight=duotone)"
             }
           }
         },
@@ -3660,7 +3660,7 @@
         "size is unset by default in the code, so a link takes the size of the text around it; the set draws base as the default and sm, md and lg, and the others are recipes",
         "only underline=always, the code's default, is drawn, as the text's own underline in the Components/Link text styles; hover (the underline only on hover) and none are recipes: turn the underline off in the text's type settings, in every state but hover for hover and in every state for none",
         "the underline fade on hover is a transition and is not drawn",
-        "the icon takes its colour from its tone variant (info, the same colour as text/link in all four themes), where the code gives it the text colour through currentColor",
+        "the icon takes its colour from its `tone` (info, the same colour as text/link in all four themes), where the code gives it the text colour through currentColor",
         "the icon's gap (a quarter of the font size) is drawn as numbers, and its vertical nudge of an eighth of the font size is not drawn: the icon is centred on the line",
         "the focus ring's size (the link plus a 4 px offset and a 2 px edge) is a number; the code's outline has no corner radius, and neither has the ring",
         "a visited link looks the same as an unvisited one, so it is not drawn"
