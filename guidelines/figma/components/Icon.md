@@ -12,6 +12,7 @@ This replaced the 58 component sets `Icon/<Name>` of 51 variants each ([ADR-0238
 - **`mirrored` stays a recipe:** flip the instance horizontally.
 - **`tone` draws all 17,** the code's `IconTone`, so any component can nest an icon without a recipe; `default` is how the file draws an icon with no tone, which in code inherits the surrounding colour.
 - **The hidden `.IconSet` stays on the Icons page** as the glyph library, laid out as a grid with its names, and its `name` options are alphabetical, ignoring case.
+- **Adding a glyph** is the sync script's `07-iconset` payload plus one manual step. The payload adds the three variants of a glyph the set lacks and leaves the others alone, lays the grid out in alphabetical order, ignoring case, and adds (or removes) the name's label in the `Matrix labels (.IconSet)` frame. The `name` options still take the glyph at the end until they are reordered by renaming every `name` value out with a trailing underscore in one call and back in order in a second. Tried 2026-11-30 with a test glyph that was then removed: no `Icon` instance, node id or Code Connect mapping changed (280 instance values compared before and after, none different), and the tone fill held when the new glyph and its fill weight were set on an instance.
 - **The on- tones and `white` are shown on tiles of their fill,** and `white` on `bg/overlay-80`: it has no fixed surface and is for fills that are dark in every theme, such as a scrim.
 
 ## Differences from the code

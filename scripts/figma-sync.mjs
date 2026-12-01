@@ -552,11 +552,36 @@ for (const icon of D) {
 if (!set && created.length) { set = figma.combineAsVariants(created, page); set.name = ".IconSet"; }
 if (set) {
   set.layoutMode = "NONE";
+  // Rows run in alphabetical order, ignoring case, which is the order the \`name\` options take after the reorder described above.
   const names = []; for (const v of set.children) { const g = /^name=(\\w+),/.exec(v.name)[1]; if (!names.includes(g)) names.push(g); }
+  names.sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0));
   for (const v of set.children) { const m = /^name=(\\w+), weight=(\\w+)$/.exec(v.name); v.x = 240 + WEIGHTS.indexOf(m[2]) * 64; v.y = 64 + names.indexOf(m[1]) * 40; }
   set.resizeWithoutConstraints(240 + 3 * 64 + 40, 64 + names.length * 40 + 40);
 }
-return { made: made.length, glyphs: made, problems, variants: set ? set.children.length : 0 };
+// The names beside the grid: one text per glyph in the "Matrix labels (.IconSet)" frame, 20 px in and 5 px below its row. A glyph
+// without one gets a copy of an existing label (so it keeps the text style and the variable bindings), a label for a glyph that is
+// no longer in the set is removed, and every label is placed on its row.
+let labels = 0, labelsAdded = 0, labelsRemoved = 0;
+const frame = page.children.find((c) => c.type === "FRAME" && c.name === "Matrix labels (.IconSet)");
+if (set && frame) {
+  const names = []; for (const v of set.children) { const g = /^name=(\\w+),/.exec(v.name)[1]; if (!names.includes(g)) names.push(g); }
+  names.sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0));
+  const glyphTexts = frame.children.filter((c) => c.type === "TEXT" && c.x < 100 && c.y > 40);
+  const byName = new Map(glyphTexts.map((t) => [t.characters, t]));
+  for (const t of glyphTexts) if (!names.includes(t.characters)) { t.remove(); labelsRemoved++; }
+  const template = glyphTexts.find((t) => names.includes(t.characters));
+  if (template) {
+    for (const f of template.getStyledTextSegments(["fontName"]).map((x) => x.fontName)) await figma.loadFontAsync(f);
+    for (const n of names) {
+      let t = byName.get(n);
+      if (!t || t.removed) { t = template.clone(); frame.appendChild(t); t.characters = n; t.name = n; labelsAdded++; }
+      t.x = 20; t.y = 64 + names.indexOf(n) * 40 + 5; labels++;
+    }
+  }
+  frame.x = set.x; frame.y = set.y;
+  frame.resizeWithoutConstraints(set.width, set.height);
+}
+return { made: made.length, glyphs: made, problems, variants: set ? set.children.length : 0, labels, labelsAdded, labelsRemoved };
 `;
     writeFileSync(join(outDir, `07-iconset-${index}.js`), code);
     written.push(`07-iconset-${index}.js (${part.length} icons, ${code.length} characters)`);
