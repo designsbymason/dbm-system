@@ -11,7 +11,7 @@ A component is an **open container** when its code takes any of several parts as
 1. **No visuals of its own beyond the arrangement:** it is not drawn and is a recipe from drawn parts ([ADR-0250](./0250-five-molecules-are-not-drawn-and-are-recipes-built-from-drawn-parts-or-a-plain-frame-over-drawing-them-as-components.md)).
 2. **Visuals of its own** (separators, a rail, a header, a surface, spacing that steps with a size): it is drawn for those only, with **slots for the content**. The variant properties are the container's own structure (its orientation, a count of sections, collapsed or expanded) and each section is a slot that offers the usual parts as preferred values; the content is never multiplied into variants. A container that has a surface or sizes of its own may draw them, or leave them as recipes at the maintainer's direction. The default content is one example, and the spec frame has a few **starter examples** to copy.
 3. **Its own parts are drawn as small public parts** so that a custom arrangement reuses them instead of redrawing them: a `Toolbar` separator, a navigation section heading. A part that is only an example's detail stays inside the example.
-4. **The spec frame gets an "Open container" section** ([02-component-rules.md](../figma/02-component-rules.md) §5): what the container sets on its items (in Figma, only its direction, its gap and its dividers), what the examples are, how to build another arrangement, and the code's parts each mapped to a drawn set or a recipe. What the code's container hands its items (a `variant`, a `size`, `disabled`) is a recipe saying what to set on each item.
+4. **The spec frame gets an "Open container" block** ([02-component-rules.md](../figma/02-component-rules.md) §5): what the container controls (in Figma, only its direction, its gap and its dividers) and what its items keep, what the examples are, how to build another arrangement, and the code's parts each mapped to a drawn set or a recipe. What the code's container hands its items (a `variant`, a `size`, `disabled`) is a recipe saying what to set on each item.
 
 A fixed-anatomy component is drawn in full as before, and a container that hands props to a **fixed** set of items (`ButtonGroup`, `ToggleGroup`) stays pre-composed ([01-plan.md](../figma/01-plan.md) §6 item 14).
 
@@ -23,7 +23,7 @@ A fixed-anatomy component is drawn in full as before, and a container that hands
 
 ## Consequences
 - Fewer variants and less to maintain for the next open containers; each plan (`/plan-figma-component`) applies the test and says which treatment the component gets, with the manifest's parts.
-- `Toolbar` is drawn as 6 variants (orientation and one to three sections, ghost and `md`), with slots, a `Toolbar/Separator` part, an "Open container" section and four starter examples; its first build of 24 variants was replaced the same day.
+- `Toolbar` is drawn as 6 variants (orientation and one to three sections, ghost and `md`), with slots, a `Toolbar/Separator` part, an "Open container" block and four starter examples; its first build of 24 variants was replaced the same day.
 - A property that has no code equivalent (`sections`) is allowed where the code groups children (a `Toolbar.Group` and a `Toolbar.Separator`), as `items` is on `ToggleGroup`, and the map says so.
 - The Components page's not-drawn table gains the open containers that are recipes only, and the count of 91 drawable components changes only if one is moved to it, which the plan for that component would record.
 
