@@ -8129,6 +8129,8 @@
         "surface"
       ],
       "deviations": [
+      "the separator is a small public part, Toolbar/Separator (2 variants, orientation as the bar's), in the same Section and used in all 24 variants; it is not a code prop and is not counted in the set's variants",
+      "the code's parts Toolbar.Item, Toolbar.Group and Toolbar.Spacer, and the pinned prop of an item, have recipes in the spec frame and no drawn set; the toolbar is an open container (ADR-0252), so the example is one canonical arrangement",
         "the bar is drawn pre-composed with a representative content (three icon buttons, a three-item toggle group and a labelled action), because a Figma property on the bar cannot set the look or size of a nested instance and slot content would stop following them once edited; the code takes any children, so a different set of items is a recipe (detach the instance and rearrange)",
         "the surface is not drawn (the bar is the ghost surface, with no fill, edge or padding) and the outlined and filled surfaces, the pill (rounded), the overflow modes (the fade and scroll buttons, wrap, visible and menu), a sticky bar and right-to-left are recipes in the spec frame",
         "the choice group is drawn with its edge taken off and its spacing at 0, which is the look of the toolbar's default (subtle) toggle group; the ToggleGroup set itself draws outlined and solid",
