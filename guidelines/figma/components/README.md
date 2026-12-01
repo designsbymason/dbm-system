@@ -62,7 +62,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [Stat](./Stat.md) | molecule | Data Display | 108 | approved | 2026-11-28 | 2026-11-28 |
 | [TagsInput](./TagsInput.md) | molecule | Inputs | 24 | approved | 2026-11-28 | 2026-11-28 |
 | [ToggleGroup](./ToggleGroup.md) | molecule | Inputs | 96 | approved | 2026-11-29 | 2026-11-29 |
-| [Toolbar](./Toolbar.md) | molecule | Inputs | 24 | approved | 2026-11-30 | 2026-11-30 |
+| [Toolbar](./Toolbar.md) | molecule | Inputs | 6 | reviewed | 2026-11-30 | not yet |
 <!-- figma-status:end -->
 
 ## Molecule build order (Phase 6)

@@ -7963,104 +7963,12 @@
         "spec": "Spec: Toolbar",
         "page": "Inputs"
       },
-      "variants": 24,
+      "variants": 6,
       "status": {
-        "state": "approved",
-        "reviewed": "2026-11-30",
-        "approved": "2026-11-30"
+        "state": "reviewed",
+        "reviewed": "2026-11-30"
       },
       "properties": {
-        "variant": {
-          "kind": "variant",
-          "default": "ghost",
-          "values": {
-            "ghost": {
-              "props": {
-                "variant": "ghost"
-              },
-              "note": "the items' look: ghost icon buttons and a ghost action and group, the code's default for a bar of quiet icon buttons"
-            },
-            "secondary": {
-              "props": {
-                "variant": "secondary"
-              },
-              "note": "the three icon buttons and the action are secondary (the choice group keeps its own look)"
-            }
-          },
-          "undrawn": {
-            "primary": {
-              "props": {
-                "variant": "primary"
-              },
-              "recipe": "Set the look of each exposed item (first, second, third and action) to primary; name the instance Toolbar (variant=primary)"
-            },
-            "tertiary": {
-              "props": {
-                "variant": "tertiary"
-              },
-              "recipe": "Set the look of each exposed item to tertiary; name the instance Toolbar (variant=tertiary)"
-            },
-            "destructive": {
-              "props": {
-                "variant": "destructive"
-              },
-              "recipe": "Set the look of each exposed item to destructive; name the instance Toolbar (variant=destructive)"
-            }
-          }
-        },
-        "size": {
-          "kind": "variant",
-          "default": "md",
-          "values": {
-            "md": {
-              "props": {
-                "size": "md"
-              },
-              "note": "a gap of space/1; the items are 42 px"
-            },
-            "sm": {
-              "props": {
-                "size": "sm"
-              },
-              "note": "a gap of space/1; the items are 39 px"
-            },
-            "lg": {
-              "props": {
-                "size": "lg"
-              },
-              "note": "a gap of space/2; the items are 55 px"
-            }
-          },
-          "undrawn": {
-            "xs": {
-              "props": {
-                "size": "xs"
-              },
-              "recipe": "Set each exposed item to the xs size (an icon button takes the icon-button/size/xs token) and the gap to space/1; name the instance Toolbar (size=xs)"
-            },
-            "xl": {
-              "props": {
-                "size": "xl"
-              },
-              "recipe": "Set the action to xl and the icon buttons to the icon-button/size/xl token, and the gap to space/2; name the instance Toolbar (size=xl)"
-            }
-          }
-        },
-        "state": {
-          "kind": "variant",
-          "default": "default",
-          "values": {
-            "default": {
-              "props": {}
-            },
-            "disabled": {
-              "props": {
-                "disabled": true
-              },
-              "note": "every item disabled: the icon buttons and the action are in their disabled state and the choice group's items are disabled; the arrow keys skip them"
-            }
-          }
-        },
         "orientation": {
           "kind": "variant",
           "default": "horizontal",
@@ -8069,43 +7977,54 @@
               "props": {
                 "orientation": "horizontal"
               },
-              "note": "a row; the separators are vertical rules"
+              "note": "a row; the divider between sections is a vertical rule"
             },
             "vertical": {
               "props": {
                 "orientation": "vertical"
               },
-              "note": "a column; the separators are horizontal rules. The segments and separators fill the width and the choice group and the action hug, so they do not stretch to the widest item as they do in code"
+              "note": "a column; the divider between sections is a horizontal rule, and each section is a column"
             }
           }
         },
-        "toggleGroup": {
-          "kind": "boolean",
-          "default": true,
-          "on": {
-            "props": {
-              "children": "<provided>"
+        "sections": {
+          "kind": "variant",
+          "default": "1",
+          "values": {
+            "1": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "one section and no divider, as the code's bar with no Toolbar.Separator"
             },
-            "note": "shows the Toolbar.ToggleGroup, with the separator before it; turn it off for a bar without one"
+            "2": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "two sections with a divider between them (a Toolbar.Separator)"
+            },
+            "3": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "three sections with a divider between each; a fourth section, or a break with no rule, is a detach or a frame of your own"
+            }
           }
         },
-        "action": {
-          "kind": "boolean",
-          "default": true,
-          "on": {
-            "props": {
-              "children": "<provided>"
-            },
-            "note": "shows the trailing Toolbar.Button, with the separator before it"
-          }
+        "section 1": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "the first section: the parts you put in it (a Toolbar.Group in code); drawn with three icon buttons, the first pressed, as the default content"
         },
-        "items": {
-          "kind": "exposed",
-          "via": "first, second, third, choice and action",
-          "props": {
-            "children": "<provided>"
-          },
-          "note": "the Toolbar.IconButtons (first, second, third), the Toolbar.ToggleGroup (choice) and the Toolbar.Button (action), each an exposed instance of the drawn IconButton, ToggleGroup and Button: the icon, the pressed state, the label, which items are chosen and each item's own state are set on it; the bar already sets their look, size and disabled"
+        "section 2": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "the second section; drawn with a three-item toggle group without its edges"
+        },
+        "section 3": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "the third section; drawn with a Share button"
         }
       },
       "notModelled": [
@@ -8116,6 +8035,7 @@
         "className",
         "data-testid",
         "dir",
+        "disabled",
         "fullWidth",
         "id",
         "labels",
@@ -8123,22 +8043,22 @@
         "overflow",
         "rounded",
         "scrollContainerRef",
+        "size",
         "stickyOffset",
         "sticky",
         "style",
-        "surface"
+        "surface",
+        "variant"
       ],
       "deviations": [
-      "the separator is a small public part, Toolbar/Separator (2 variants, orientation as the bar's), in the same Section and used in all 24 variants; it is not a code prop and is not counted in the set's variants",
-      "the code's parts Toolbar.Item, Toolbar.Group and Toolbar.Spacer, and the pinned prop of an item, have recipes in the spec frame and no drawn set; the toolbar is an open container (ADR-0252), so the example is one canonical arrangement",
-        "the bar is drawn pre-composed with a representative content (three icon buttons, a three-item toggle group and a labelled action), because a Figma property on the bar cannot set the look or size of a nested instance and slot content would stop following them once edited; the code takes any children, so a different set of items is a recipe (detach the instance and rearrange)",
-        "the surface is not drawn (the bar is the ghost surface, with no fill, edge or padding) and the outlined and filled surfaces, the pill (rounded), the overflow modes (the fade and scroll buttons, wrap, visible and menu), a sticky bar and right-to-left are recipes in the spec frame",
-        "the choice group is drawn with its edge taken off and its spacing at 0, which is the look of the toolbar's default (subtle) toggle group; the ToggleGroup set itself draws outlined and solid",
-        "the disabled state is every item disabled, which the code does with the bar's disabled; an item can be disabled alone on its own instance",
-        "in a column the choice group and the action hug and the segments and separators fill the width, where the code stretches the group and the action to the widest item; the first icon button is pressed, as a toggle, to show the state"
+        "the toolbar is an open container (ADR-0252): the bar is drawn for its own visuals, a direction, a gap and the divider between sections, with a slot for each of one to three sections, so the user chooses the items; the code takes any children",
+        "sections is a property the code does not have: each section is a Toolbar.Group and the divider is a Toolbar.Separator that the variant adds, in the variant that matches the orientation, so lowering the count and raising it again restores the default content of sections 2 and 3",
+        "only the ghost surface and the md size are drawn: the bar's variant, size, rounded and disabled do not reach the items in Figma (set them on each item), and the outlined and filled surfaces, the other sizes, the pill, the overflow modes, sticky and right-to-left are recipes in the spec frame",
+        "the separator is a small public part, Toolbar/Separator (2 variants, orientation as the bar's), in the same Section; it is not a code prop and is not counted in the set's variants",
+        "the default content is one text-formatting arrangement (icon buttons, a toggle group without its edges and a Share button), with four starter examples in the spec frame; Toolbar.Item, Toolbar.Group, Toolbar.Spacer and pinned have recipes and no drawn set"
       ],
       "coverage": {
-        "exception": "Narrowed at the maintainer's direction (2026-11-30): the item looks ghost and secondary (primary, tertiary and destructive are recipes), the ghost surface only (outlined and filled are recipes), no rounded bar, sizes sm, md and lg, and both orientations, each at rest and disabled, which makes 24 variants (2 x 3 x 2 x 2), well under the budget; xs and xl, the overflow modes, sticky and right-to-left are recipes."
+        "exception": "Narrowed at the maintainer's direction (2026-11-30): the ghost surface and the md size only, both orientations and one to three sections, which makes 6 variants (2 x 3), well under the budget; the item looks, disabled, the other sizes, the outlined and filled surfaces, rounded, the overflow modes, sticky and right-to-left are recipes."
       }
     }
   }
