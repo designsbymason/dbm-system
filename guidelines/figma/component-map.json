@@ -7965,8 +7965,9 @@
       },
       "variants": 6,
       "status": {
-        "state": "reviewed",
-        "reviewed": "2026-11-30"
+        "state": "approved",
+        "reviewed": "2026-11-30",
+        "approved": "2026-11-30"
       },
       "properties": {
         "orientation": {
