@@ -8061,6 +8061,153 @@
       "coverage": {
         "exception": "Narrowed at the maintainer's direction (2026-11-30): the ghost surface and the md size only, both orientations and one to three sections, which makes 6 variants (2 x 3), well under the budget; the item looks, disabled, the other sizes, the outlined and filled surfaces, rounded, the overflow modes, sticky and right-to-left are recipes."
       }
+    },
+    "Popover": {
+      "tier": "molecule",
+      "category": "Overlay",
+      "storybook": "molecules-overlay-popover",
+      "figma": {
+        "set": "Popover",
+        "spec": "Spec: Popover",
+        "page": "Overlay"
+      },
+      "variants": 12,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-01",
+        "approved": "2026-12-01"
+      },
+      "partProps": [
+        "Popover.Content",
+        "Popover.Trigger",
+        "Popover.Close"
+      ],
+      "properties": {
+        "side": {
+          "kind": "variant",
+          "default": "bottom",
+          "values": {
+            "bottom": {
+              "props": {
+                "Popover.Content.side": "bottom"
+              }
+            },
+            "top": {
+              "props": {
+                "Popover.Content.side": "top"
+              }
+            },
+            "right": {
+              "props": {
+                "Popover.Content.side": "right"
+              }
+            },
+            "left": {
+              "props": {
+                "Popover.Content.side": "left"
+              }
+            }
+          }
+        },
+        "align": {
+          "kind": "variant",
+          "default": "center",
+          "values": {
+            "center": {
+              "props": {
+                "Popover.Content.align": "center"
+              }
+            },
+            "start": {
+              "props": {
+                "Popover.Content.align": "start"
+              }
+            },
+            "end": {
+              "props": {
+                "Popover.Content.align": "end"
+              }
+            }
+          }
+        },
+        "showArrow": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Popover.Content.hideArrow": false
+            },
+            "note": "the arrow is on; off is hideArrow, the one prop drawn as a boolean that shows a layer"
+          }
+        },
+        "showCloseButton": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Popover.Content.showCloseButton": true
+            },
+            "note": "a CloseButton in the end corner, and a gutter that keeps the content clear of it"
+          }
+        },
+        "content": {
+          "kind": "slot",
+          "maps": "Popover.Content",
+          "also": [
+            "Popover.Content.children"
+          ],
+          "note": "the panel's content; drawn with a title, two lines of text and a Button as the default"
+        }
+      },
+      "notModelled": [
+        "defaultOpen",
+        "modal",
+        "onOpenChange",
+        "open",
+        "Popover.Trigger.asChild",
+        "Popover.Trigger.children",
+        "Popover.Trigger.className",
+        "Popover.Trigger.data-testid",
+        "Popover.Trigger.id",
+        "Popover.Trigger.style",
+        "Popover.Close.asChild",
+        "Popover.Close.children",
+        "Popover.Close.className",
+        "Popover.Close.data-testid",
+        "Popover.Close.id",
+        "Popover.Close.style",
+        "Popover.Content.alignOffset",
+        "Popover.Content.aria-label",
+        "Popover.Content.aria-labelledby",
+        "Popover.Content.avoidCollisions",
+        "Popover.Content.className",
+        "Popover.Content.collisionBoundary",
+        "Popover.Content.collisionPadding",
+        "Popover.Content.container",
+        "Popover.Content.data-testid",
+        "Popover.Content.hideWhenDetached",
+        "Popover.Content.id",
+        "Popover.Content.onCloseAutoFocus",
+        "Popover.Content.onEscapeKeyDown",
+        "Popover.Content.onFocusOutside",
+        "Popover.Content.onInteractOutside",
+        "Popover.Content.onOpenAutoFocus",
+        "Popover.Content.onPointerDownOutside",
+        "Popover.Content.sideOffset",
+        "Popover.Content.style"
+      ],
+      "deviations": [
+        "the popover is drawn in its open state only: open, defaultOpen and onOpenChange are behaviour, and the fade and scale animation is not drawn",
+        "the trigger (Popover.Trigger) is not drawn; the spec frame says to place the instance 8 px from it, where the code's sideOffset puts the panel",
+        "the arrow lies outside the panel, in that 8 px gap, so the instance is the panel's size; it is a filled triangle and an outlined shape along its two outer sides (the maintainer outlined the stroke so its ends are flat and parallel to the panel, as in the code), moved 1 px into the panel so that its fill meets the panel's",
+        "under align start and end the code keeps the arrow at the trigger's centre, which depends on the trigger's width; here it sits 16 px in from the edge",
+        "the arrow's 10 by 5 px size and its 16 px offset are drawn as numbers",
+        "hideArrow is a boolean named showArrow, because a Figma boolean shows a layer: on is hideArrow off",
+        "the panel is 320 px wide by default, where the code hugs its content up to popover/max-width; it resizes between 200 px and popover/max-width, and its content is a slot",
+        "showCloseButton shows a gutter of 24 px (space/10 less the panel's space/4, a derived number left unbound) and a CloseButton, which is the xs size set by an override on the instance (30 px, with an xs icon) because the CloseButton set draws sm, md and lg only",
+        "the shadow is the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme; a recipe switches the style",
+        "the trigger's own children, Popover.Close, modal, a responsive side, the positioning and focus props and right-to-left are not drawn; each has a recipe or a note in the spec frame"
+      ]
     }
   }
 }

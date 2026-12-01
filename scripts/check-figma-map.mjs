@@ -8,7 +8,7 @@
  *   (a prop a consumer supplies, a node or a handler, is written `"<provided>"`);
  * - a Figma property's default maps to the code's default, and for an enumerated property (a size, a tone) the drawn values and the `undrawn` ones, each with a recipe, add up to every value the code's type allows (ADR-0242);
  * - a set of more than 250 variants has a recorded `coverage.exception`;
- * - every prop in the manifest is mapped by a Figma property or named in `notModelled`, and nothing is both;
+ * - every prop in the manifest is mapped by a Figma property or named in `notModelled`, and nothing is both (a part's props are checked too when the entry lists the part in `partProps`, and are written `Part.prop`);
  * - each component has its decisions file in `guidelines/figma/components/`, and the status table there is the one the map generates;
  * - the map holds no file key, address or node id.
  *
@@ -53,6 +53,13 @@ export function validateEntry(name, entry, ctx) {
   const errors = [];
   const fail = (msg) => errors.push(`${name}: ${msg}`);
   const props = new Map(ctx.manifest.props.map((p) => [p.name, p]));
+  // A compound component whose look is set on a part (`Popover.Content`'s side and align) lists that part in `partProps`: its props join
+  // the checked set as `Part.prop`, so a Figma property maps to `Popover.Content.side` and the rest are named in `notModelled`.
+  for (const part of entry.partProps ?? []) {
+    const found = (ctx.manifest.parts ?? []).find((x) => x.name === part);
+    if (!found) fail(`partProps "${part}" is not a part in the manifest`);
+    else for (const p of found.props ?? []) props.set(`${part}.${p.name}`, p);
+  }
   if (!ctx.catalog) return [`${name}: not in the component catalog`];
   if (entry.tier !== ctx.catalog.tier || entry.category !== ctx.catalog.category) fail(`tier or category differs from the catalog (${ctx.catalog.tier}, ${ctx.catalog.category})`);
   if (entry.storybook !== ctx.storyId) fail(`storybook id is ${entry.storybook}, the stories file says ${ctx.storyId}`);

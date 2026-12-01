@@ -54,6 +54,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [PageHeader](./PageHeader.md) | molecule | Layout | 6 | approved | 2026-11-28 | 2026-11-28 |
 | [PasswordInput](./PasswordInput.md) | molecule | Inputs | 72 | approved | 2026-11-28 | 2026-11-28 |
 | [PinInput](./PinInput.md) | molecule | Inputs | 72 | approved | 2026-11-29 | 2026-11-29 |
+| [Popover](./Popover.md) | molecule | Overlay | 12 | approved | 2026-12-01 | 2026-12-01 |
 | [RangeSlider](./RangeSlider.md) | molecule | Inputs | 36 | approved | 2026-11-29 | 2026-11-29 |
 | [RatingInput](./RatingInput.md) | molecule | Inputs | 144 | approved | 2026-11-29 | 2026-11-29 |
 | [SearchInput](./SearchInput.md) | molecule | Inputs | 72 | approved | 2026-11-28 | 2026-11-28 |

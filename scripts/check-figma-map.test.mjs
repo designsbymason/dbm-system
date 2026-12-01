@@ -115,6 +115,20 @@ describe("validateEntry", () => {
     withSlot.properties.header.maps = "X.Nope";
     assert.match(validateEntry("X", withSlot, c).join("\n"), /"X.Nope" is not a part in the manifest/);
   });
+  it("checks the props of a part listed in partProps, written Part.prop", () => {
+    const m = { props: [{ name: "open", type: "boolean", default: "None" }], parts: [{ name: "X.Content", props: [{ name: "size", type: "Size", default: "md" }, { name: "id", type: "string", default: "None" }] }] };
+    const e = {
+      ...good,
+      partProps: ["X.Content"],
+      properties: { size: { kind: "variant", default: "md", values: { md: { props: { "X.Content.size": "md" } }, sm: { props: { "X.Content.size": "sm" } } } } },
+      notModelled: ["open", "X.Content.id"],
+    };
+    assert.deepEqual(validateEntry("X", e, { ...ctx, manifest: m }), []);
+    e.notModelled = ["open"];
+    assert.match(validateEntry("X", e, { ...ctx, manifest: m }).join("\n"), /props neither mapped nor in notModelled: X\.Content\.id/);
+    e.partProps = ["X.Nope"];
+    assert.match(validateEntry("X", e, { ...ctx, manifest: m }).join("\n"), /partProps "X.Nope" is not a part/);
+  });
   it("wants <provided> only for a prop a consumer supplies", () => {
     const bad = structuredClone(good);
     bad.properties.prefix.on.props = { size: "<provided>" };
