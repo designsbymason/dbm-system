@@ -49,6 +49,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [EmptyState](./EmptyState.md) | molecule | Data Display | 6 | approved | 2026-11-28 | 2026-11-28 |
 | [FieldGroup](./FieldGroup.md) | molecule | Inputs | 54 | approved | 2026-11-28 | 2026-11-28 |
 | [FormField](./FormField.md) | molecule | Inputs | 9 | approved | 2026-11-28 | 2026-11-28 |
+| [HoverCard](./HoverCard.md) | molecule | Overlay | 36 | approved | 2026-12-02 | 2026-12-02 |
 | [List](./List.md) | molecule | Typography | 3 | approved | 2026-11-27 | 2026-11-27 |
 | [NumberInput](./NumberInput.md) | molecule | Inputs | 66 | approved | 2026-11-28 | 2026-11-28 |
 | [PageHeader](./PageHeader.md) | molecule | Layout | 6 | approved | 2026-11-28 | 2026-11-28 |

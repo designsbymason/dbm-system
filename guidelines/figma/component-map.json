@@ -8208,6 +8208,193 @@
         "the shadow is the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme; a recipe switches the style",
         "the trigger's own children, Popover.Close, modal, a responsive side, the positioning and focus props and right-to-left are not drawn; each has a recipe or a note in the spec frame"
       ]
+    },
+    "HoverCard": {
+      "tier": "molecule",
+      "category": "Overlay",
+      "storybook": "molecules-overlay-hovercard",
+      "figma": {
+        "set": "HoverCard",
+        "spec": "Spec: HoverCard",
+        "page": "Overlay"
+      },
+      "variants": 36,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-02",
+        "approved": "2026-12-02"
+      },
+      "partProps": [
+        "HoverCard.Content",
+        "HoverCard.Trigger",
+        "HoverCard.Media"
+      ],
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "HoverCard.Content.size": "md"
+              }
+            },
+            "sm": {
+              "props": {
+                "HoverCard.Content.size": "sm"
+              }
+            },
+            "lg": {
+              "props": {
+                "HoverCard.Content.size": "lg"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "HoverCard.Content.size": "xs"
+              },
+              "recipe": "Detach the instance and set the Body padding to space/2; name it HoverCard (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "HoverCard.Content.size": "xl"
+              },
+              "recipe": "Detach the instance and set the Body padding to space/6; name it HoverCard (size=xl)"
+            }
+          }
+        },
+        "side": {
+          "kind": "variant",
+          "default": "top",
+          "values": {
+            "top": {
+              "props": {
+                "HoverCard.Content.side": "top"
+              }
+            },
+            "right": {
+              "props": {
+                "HoverCard.Content.side": "right"
+              }
+            },
+            "bottom": {
+              "props": {
+                "HoverCard.Content.side": "bottom"
+              }
+            },
+            "left": {
+              "props": {
+                "HoverCard.Content.side": "left"
+              }
+            }
+          }
+        },
+        "align": {
+          "kind": "variant",
+          "default": "center",
+          "values": {
+            "center": {
+              "props": {
+                "HoverCard.Content.align": "center"
+              }
+            },
+            "start": {
+              "props": {
+                "HoverCard.Content.align": "start"
+              }
+            },
+            "end": {
+              "props": {
+                "HoverCard.Content.align": "end"
+              }
+            }
+          }
+        },
+        "showArrow": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "HoverCard.Content.hideArrow": false
+            },
+            "note": "the arrow is on; off is hideArrow, the one prop drawn as a boolean that shows a layer"
+          }
+        },
+        "showMedia": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "shows the media slot, a HoverCard.Media across the top of the card"
+          }
+        },
+        "content": {
+          "kind": "slot",
+          "maps": "HoverCard.Content",
+          "also": [
+            "HoverCard.Content.children"
+          ],
+          "note": "the card's content; drawn with an Avatar, a name and a role, the story's profile preview"
+        },
+        "media": {
+          "kind": "slot",
+          "maps": "HoverCard.Media",
+          "also": [
+            "HoverCard.Media.children"
+          ],
+          "note": "the image across the top; drawn with an Image whose ratio is locked"
+        }
+      },
+      "notModelled": [
+        "closeDelay",
+        "defaultOpen",
+        "disabled",
+        "onOpenChange",
+        "open",
+        "openDelay",
+        "HoverCard.Trigger.asChild",
+        "HoverCard.Trigger.children",
+        "HoverCard.Trigger.className",
+        "HoverCard.Trigger.data-testid",
+        "HoverCard.Trigger.href",
+        "HoverCard.Trigger.id",
+        "HoverCard.Trigger.rel",
+        "HoverCard.Trigger.style",
+        "HoverCard.Trigger.target",
+        "HoverCard.Content.alignOffset",
+        "HoverCard.Content.avoidCollisions",
+        "HoverCard.Content.className",
+        "HoverCard.Content.collisionBoundary",
+        "HoverCard.Content.collisionPadding",
+        "HoverCard.Content.container",
+        "HoverCard.Content.data-testid",
+        "HoverCard.Content.hideWhenDetached",
+        "HoverCard.Content.id",
+        "HoverCard.Content.onEscapeKeyDown",
+        "HoverCard.Content.onFocusOutside",
+        "HoverCard.Content.onInteractOutside",
+        "HoverCard.Content.onPointerDownOutside",
+        "HoverCard.Content.sideOffset",
+        "HoverCard.Content.style",
+        "HoverCard.Media.className",
+        "HoverCard.Media.data-testid",
+        "HoverCard.Media.id",
+        "HoverCard.Media.style"
+      ],
+      "deviations": [
+        "the card is drawn in its open state only: open, defaultOpen, onOpenChange, openDelay and closeDelay are behaviour, and the fade and scale animation is not drawn",
+        "the trigger (HoverCard.Trigger) is not drawn; the spec frame says to place the instance 8 px from it, where the code's sideOffset puts the card",
+        "the arrow is Popover's (a filled triangle and an outlined shape along its two outer sides, 1 px into the panel), outside the card in the 8 px gap; under align start and end it sits 16 px in from the edge, where the code keeps it at the trigger's centre",
+        "the arrow's 10 by 5 px size and its 16 px offset are drawn as numbers",
+        "hideArrow is a boolean named showArrow, because a Figma boolean shows a layer: on is hideArrow off",
+        "the padding sits on a Body layer inside the card, so the media slot runs edge to edge as the code's negative margins make it; the image's top corners are 7 px (radius/md less the border), a derived number left unbound",
+        "the card is 280 px wide by default, where the code hugs its content up to hover-card/max-width; it resizes between 200 px and hover-card/max-width",
+        "the shadow is the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme; a recipe switches the style",
+        "the name in the default content has its own text style, Components/HoverCard/base, because Label/base has the snug line height where the code's Text keeps the normal one",
+        "disabled, a responsive side, touch (it never opens on touch), the positioning props and right-to-left are not drawn; each has a recipe or a note in the spec frame"
+      ]
     }
   }
 }
