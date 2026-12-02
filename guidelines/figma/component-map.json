@@ -8603,6 +8603,168 @@
       "coverage": {
         "exception": "Narrowed at the maintainer's direction (2026-12-02): size md only on both sets, with xs, sm, lg and xl as recipes set on each item, and the item count left to the items slot, which makes 2 Accordion variants (bordered and ghost) and 8 Accordion/Item variants (four states, closed or open)."
       }
+    },
+    "DescriptionList": {
+      "tier": "molecule",
+      "category": "Data Display",
+      "storybook": "molecules-data-display-descriptionlist",
+      "figma": {
+        "set": "DescriptionList",
+        "spec": "Spec: DescriptionList",
+        "page": "Data Display"
+      },
+      "variants": 2,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-02",
+        "approved": "2026-12-02"
+      },
+      "partProps": [
+        "DescriptionList.Item",
+        "DescriptionList.Term",
+        "DescriptionList.Details"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "bordered",
+          "values": {
+            "bordered": {
+              "props": {
+                "variant": "bordered"
+              }
+            },
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              }
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "On every item: Row padding space/1 by space/2, the term and details at font-size/xs; name it DescriptionList/Item (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "On every item: Row padding space/2 by space/3, the term and details at font-size/sm; name it DescriptionList/Item (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "On every item: Row padding space/4 by space/5, the term and details at font-size/md; name it DescriptionList/Item (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "On every item: Row padding space/5 by space/6, the term and details at font-size/lg; name it DescriptionList/Item (size=xl)"
+            }
+          }
+        },
+        "items": {
+          "kind": "slot",
+          "maps": "DescriptionList.Item",
+          "also": [
+            "DescriptionList.Item.children"
+          ],
+          "note": "the list's items: DescriptionList/Item instances, three by default with no line above the first"
+        },
+        "Item: orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "the term beside its details, which wrap under it when the item is narrow"
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "the term above its details"
+            }
+          },
+          "note": "on the DescriptionList/Item part; in code it is set on the list and handed to every item"
+        },
+        "Item: term": {
+          "kind": "text",
+          "default": "Status",
+          "maps": "DescriptionList.Term.children",
+          "note": "on the DescriptionList/Item part"
+        },
+        "Item: details": {
+          "kind": "slot",
+          "maps": "DescriptionList.Details",
+          "also": [
+            "DescriptionList.Details.children"
+          ],
+          "note": "the details: Body/base text by default, or a Badge, Link or Tag"
+        },
+        "Item: showDivider": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {},
+            "note": "the line above the item; off on the first item, as the code's first-child rule, and on every item with more than one column"
+          }
+        }
+      },
+      "notModelled": [
+        "alignedDetails",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "columns",
+        "data-testid",
+        "id",
+        "style",
+        "DescriptionList.Item.className",
+        "DescriptionList.Item.data-testid",
+        "DescriptionList.Item.id",
+        "DescriptionList.Item.span",
+        "DescriptionList.Item.style",
+        "DescriptionList.Term.className",
+        "DescriptionList.Term.data-testid",
+        "DescriptionList.Term.id",
+        "DescriptionList.Term.style",
+        "DescriptionList.Details.className",
+        "DescriptionList.Details.data-testid",
+        "DescriptionList.Details.id",
+        "DescriptionList.Details.numeric",
+        "DescriptionList.Details.style"
+      ],
+      "deviations": [
+        "drawn as a container with an items slot and a public DescriptionList/Item part, as Accordion is: the item is published (no leading dot) because designers place it in the slot themselves",
+        "only size md is drawn, on both sets; the list hands its size and orientation to every item in code, and in Figma each item is set by the recipe or its orientation property",
+        "the line above every item but the first is a showDivider boolean on the item, drawn as a 1 px rectangle filled with border/default, where the code draws a top border and skips the first item with a first-child rule",
+        "aligned details (the default) share one term width across the list in code; in Figma each item's term is 140 px wide, and the recipe says to give every item the same width, the widest term's, at most 40% of the row",
+        "the horizontal item wraps its details under the term when it is narrower than the term, the gap and 160 px, where the code wraps them at 12rem; the term's 40% cap is not drawn",
+        "the term has its own text style, Components/DescriptionListTerm/base, medium at the normal line height, whose values equal Components/FieldLabel/base",
+        "columns, span, a responsive columns, numeric (tabular figures) and right-to-left are not drawn; each has a recipe in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Narrowed at the maintainer's direction (2026-12-02), as Accordion is: size md only on both sets, with xs, sm, lg and xl as recipes set on each item, and the item count left to the items slot, which makes 2 DescriptionList variants (bordered and ghost) and 2 DescriptionList/Item variants (horizontal and vertical)."
+      }
     }
   }
 }
