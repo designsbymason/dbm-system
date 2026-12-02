@@ -40,6 +40,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [Tag](./Tag.md) | atom | Data Display | 315 | approved | 2026-11-25 | 2026-11-25 |
 | [Textarea](./Textarea.md) | atom | Inputs | 36 | approved | 2026-11-23 | 2026-11-23 |
 | [Tooltip](./Tooltip.md) | atom | Overlay | 12 | approved | 2026-11-26 | 2026-11-26 |
+| [Accordion](./Accordion.md) | molecule | Overlay | 2 | approved | 2026-12-02 | 2026-12-02 |
 | [Alert](./Alert.md) | molecule | Feedback | 45 | approved | 2026-11-28 | 2026-11-28 |
 | [AvatarGroup](./AvatarGroup.md) | molecule | Data Display | 8 | approved | 2026-11-27 | 2026-11-27 |
 | [Breadcrumb](./Breadcrumb.md) | molecule | Navigation | 36 | approved | 2026-11-27 | 2026-11-27 |

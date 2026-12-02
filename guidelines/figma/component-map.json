@@ -8395,6 +8395,214 @@
         "the name in the default content has its own text style, Components/HoverCard/base, because Label/base has the snug line height where the code's Text keeps the normal one",
         "disabled, a responsive side, touch (it never opens on touch), the positioning props and right-to-left are not drawn; each has a recipe or a note in the spec frame"
       ]
+    },
+    "Accordion": {
+      "tier": "molecule",
+      "category": "Overlay",
+      "storybook": "molecules-overlay-accordion",
+      "figma": {
+        "set": "Accordion",
+        "spec": "Spec: Accordion",
+        "page": "Overlay"
+      },
+      "variants": 2,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-02",
+        "approved": "2026-12-02"
+      },
+      "partProps": [
+        "Accordion.Item",
+        "Accordion.Trigger",
+        "Accordion.Content"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "bordered",
+          "values": {
+            "bordered": {
+              "props": {
+                "variant": "bordered"
+              }
+            },
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              }
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "On every item: Trigger padding space/2, gap space/2, title at font-size/xs, the Icon at xs, Panel padding space/2; name it Accordion/Item (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "On every item: Trigger padding space/3, gap space/2, title at font-size/sm, the Icon at xs, Panel padding space/3; name it Accordion/Item (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "On every item: Trigger padding space/5, gap space/3, title at font-size/md, the Icon at md, Panel padding space/5; name it Accordion/Item (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "On every item: Trigger padding space/6, gap space/4, title at font-size/lg, the Icon at lg, Panel padding space/6; name it Accordion/Item (size=xl)"
+            }
+          }
+        },
+        "items": {
+          "kind": "slot",
+          "maps": "Accordion.Item",
+          "also": [
+            "Accordion.Item.children"
+          ],
+          "note": "the accordion's items: Accordion/Item instances, three by default with the first open and no divider under the last"
+        },
+        "Item: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover on the trigger"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-visible on the trigger"
+            },
+            "disabled": {
+              "props": {
+                "Accordion.Item.disabled": true
+              }
+            }
+          },
+          "note": "on the Accordion/Item part"
+        },
+        "Item: open": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "closed"
+            },
+            "true": {
+              "props": {},
+              "note": "the item's value is in the accordion's value or defaultValue"
+            }
+          },
+          "note": "on the Accordion/Item part"
+        },
+        "Item: title": {
+          "kind": "text",
+          "default": "How long does shipping take?",
+          "maps": "Accordion.Trigger.children",
+          "note": "on the Accordion/Item part"
+        },
+        "Item: showIcon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Accordion.Trigger.hideIcon": false
+            },
+            "note": "the caret is on; off is hideIcon"
+          }
+        },
+        "Item: icon": {
+          "kind": "exposed",
+          "via": "Icon",
+          "props": {
+            "Accordion.Trigger.icon": "<provided>"
+          },
+          "note": "the glyph is set on the exposed Icon's Glyph (CaretDown by default)"
+        },
+        "Item: showDivider": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {},
+            "note": "the divider under the item; off on the last item, as the code's last-child rule"
+          }
+        },
+        "Item: content": {
+          "kind": "slot",
+          "maps": "Accordion.Content",
+          "also": [
+            "Accordion.Content.children"
+          ],
+          "note": "the panel's content, shown when the item is open; drawn with a line of Body/sm text"
+        }
+      },
+      "notModelled": [
+        "className",
+        "collapsible",
+        "data-testid",
+        "defaultValue",
+        "dir",
+        "disabled",
+        "headingLevel",
+        "id",
+        "onValueChange",
+        "orientation",
+        "style",
+        "type",
+        "value",
+        "Accordion.Item.asChild",
+        "Accordion.Item.className",
+        "Accordion.Item.data-testid",
+        "Accordion.Item.id",
+        "Accordion.Item.style",
+        "Accordion.Item.value",
+        "Accordion.Trigger.asChild",
+        "Accordion.Trigger.className",
+        "Accordion.Trigger.data-testid",
+        "Accordion.Trigger.id",
+        "Accordion.Trigger.style",
+        "Accordion.Content.className",
+        "Accordion.Content.data-testid",
+        "Accordion.Content.forceMount",
+        "Accordion.Content.id",
+        "Accordion.Content.style"
+      ],
+      "deviations": [
+        "drawn as a container with an items slot and a public Accordion/Item part, not pre-composed: the item is published (no leading dot) because designers place it in the slot themselves",
+        "only size md is drawn, on both sets; the root hands its size to every item in code, and in Figma each item is set by the recipe",
+        "the last item's missing divider is a showDivider boolean on the item, where the code removes it with a last-child rule; the default content turns it off on the third item",
+        "the hover fill's rounded corners on the first and last trigger of a bordered accordion are a recipe (radius/md on the Trigger), where the code rounds them with first-child and last-child rules",
+        "the open and closed states are an open variant on the item; one open at a time (type single) or several (type multiple) is set item by item",
+        "the panel is hidden, not removed, when the item is closed, so its content survives switching open",
+        "the trigger's title has its own text style, Components/AccordionTrigger/base, semibold with the browser's own line height that a button keeps",
+        "the focus ring is a frame 4 px outside the trigger with a 2 px border/focus stroke and radius/md, where the code draws an outline with a 4 px offset round radius/sm",
+        "the panel's default text is Body/sm in text/secondary, the panel's own colour for plain text, where the story's Text renders in text/primary",
+        "headingLevel, orientation, collapsible, the animation and right-to-left are not drawn; each has a recipe or a note in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Narrowed at the maintainer's direction (2026-12-02): size md only on both sets, with xs, sm, lg and xl as recipes set on each item, and the item count left to the items slot, which makes 2 Accordion variants (bordered and ghost) and 8 Accordion/Item variants (four states, closed or open)."
+      }
     }
   }
 }
