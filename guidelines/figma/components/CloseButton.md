@@ -27,3 +27,5 @@ The brand and white tones, `xs` and `xl`, and hover on `disabled`.
 2026-11-24: the `white` tone was added in code, with no redraw. The spec frame gained a `tone white` row in "In code, not drawn", the Properties row and the set's description say brand and white are not drawn, and the map lists `white` under `undrawn.tone`. Read back in the file; the set, its 24 variants and the status (approved 2026-11-23) are unchanged.
 
 2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to `hover` while hovering. Read back; not played, since the API cannot run a prototype.
+
+2026-12-02 (the maintainer's change, not a reopened review): the one-value `tone` property is dropped from the set ([ADR-0253](../../adr/0253-a-property-drawn-at-one-value-is-not-a-figma-property-and-stays-in-the-map-as-fixed-over-a-one-value-variant-property.md)): every variant name lost `tone=neutral`, the spec frame's Properties row reads `neutral only (not a Figma property)`, and the map keeps `tone` as `fixed`; node ids, instances and Code Connect are unchanged.

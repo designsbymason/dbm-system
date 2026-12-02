@@ -129,6 +129,15 @@ describe("validateEntry", () => {
     e.partProps = ["X.Nope"];
     assert.match(validateEntry("X", e, { ...ctx, manifest: m }).join("\n"), /partProps "X.Nope" is not a part/);
   });
+  it("checks a fixed property like a variant with one drawn value (ADR-0253)", () => {
+    const e = structuredClone(good);
+    e.properties.size = { kind: "fixed", default: "md", values: { md: { props: { size: "md" } } }, undrawn: { sm: { props: { size: "sm" }, recipe: "r" } } };
+    assert.deepEqual(validateEntry("X", e, ctx), []);
+    delete e.properties.size.undrawn;
+    assert.match(validateEntry("X", e, ctx).join("\n"), /values of size neither drawn nor listed as undrawn: sm/);
+    e.properties.size.values.sm = { props: { size: "sm" } };
+    assert.match(validateEntry("X", e, ctx).join("\n"), /a fixed property has exactly one drawn value/);
+  });
   it("wants <provided> only for a prop a consumer supplies", () => {
     const bad = structuredClone(good);
     bad.properties.prefix.on.props = { size: "<provided>" };

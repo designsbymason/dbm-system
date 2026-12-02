@@ -6,7 +6,7 @@
  * - every component in the map is in the catalog, with the same tier and category, and its Storybook id is the one in its stories file;
  * - every code prop a Figma property maps to is a prop in the built manifest (a slot maps to one of its parts, `Card.Header`), and every literal value is one the prop's type allows
  *   (a prop a consumer supplies, a node or a handler, is written `"<provided>"`);
- * - a Figma property's default maps to the code's default, and for an enumerated property (a size, a tone) the drawn values and the `undrawn` ones, each with a recipe, add up to every value the code's type allows (ADR-0242);
+ * - a Figma property's default maps to the code's default (a property drawn at one value is `fixed`, not a Figma property, ADR-0253), and for an enumerated property (a size, a tone) the drawn values and the `undrawn` ones, each with a recipe, add up to every value the code's type allows (ADR-0242);
  * - a set of more than 250 variants has a recorded `coverage.exception`;
  * - every prop in the manifest is mapped by a Figma property or named in `notModelled`, and nothing is both (a part's props are checked too when the entry lists the part in `partProps`, and are written `Part.prop`);
  * - each component has its decisions file in `guidelines/figma/components/`, and the status table there is the one the map generates;
@@ -99,7 +99,10 @@ export function validateEntry(name, entry, ctx) {
   };
   for (const [fname, prop] of Object.entries(entry.properties ?? {})) {
     const where = `property ${fname}`;
-    if (prop.kind === "variant") {
+    // A property drawn at one value only is not a Figma property (ADR-0253): it stays in the map as `fixed`, with that one value
+    // and its `undrawn` values, so the coverage check below still holds against the code's type.
+    if (prop.kind === "fixed" && Object.keys(prop.values ?? {}).length !== 1) fail(`${where}: a fixed property has exactly one drawn value`);
+    if (prop.kind === "variant" || prop.kind === "fixed") {
       const keys = Object.keys(prop.values ?? {});
       if (!keys.includes(prop.default)) fail(`${where}: default "${prop.default}" is not one of its values`);
       for (const [v, def] of Object.entries(prop.values ?? {})) for (const [cp, cv] of Object.entries(def.props ?? {})) checkProp(cp, cv, `${where}=${v}`);
@@ -139,7 +142,7 @@ export function validateEntry(name, entry, ctx) {
       if (!prop.via) fail(`${where}: an exposed property needs via, the name of the exposed instance`);
       if (!Object.keys(prop.props ?? {}).length) fail(`${where}: an exposed property needs props`);
       for (const [cp, cv] of Object.entries(prop.props ?? {})) checkProp(cp, cv, where);
-    } else fail(`${where}: kind must be variant, boolean, text, slot or exposed`);
+    } else fail(`${where}: kind must be variant, fixed, boolean, text, slot or exposed`);
     for (const a of prop.also ?? []) {
       if (!props.has(a)) fail(`${where}: also "${a}" is not a prop in the manifest`);
       else mapped.add(a);

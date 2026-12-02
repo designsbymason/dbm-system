@@ -32,3 +32,5 @@ See `deviations` in the map: the combined `layout`, states at the stacked layout
 2026-11-28 (the maintainer's direction, not a reopened review): the header, body, footer and media slots offer preferred components (Badge, Avatar, IconButton and Tag; Image, List, Stat, Badge and Tag; Button, ButtonGroup, IconButton and Link; Image).
 
 2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants that have them change to `hover` while hovering and to `pressed` while pressing, and the `hover` variants change to `pressed` while pressing (a hovered card is showing `hover`). Read back; not played, since the API cannot run a prototype.
+
+2026-12-02 (the maintainer's change, not a reopened review): the one-value `size` property is dropped from the set ([ADR-0253](../../adr/0253-a-property-drawn-at-one-value-is-not-a-figma-property-and-stays-in-the-map-as-fixed-over-a-one-value-variant-property.md)): every variant name lost `size=md`, the spec frame's Properties row reads `md only (not a Figma property)`, and the map keeps `size` as `fixed`; node ids, instances and Code Connect are unchanged.

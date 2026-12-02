@@ -196,7 +196,7 @@
           }
         },
         "tone": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "brand",
           "values": {
             "brand": {
@@ -212,7 +212,8 @@
               },
               "recipe": "Primary: fill bg/neutral (bg/neutral-hover on hover) and label text/on-neutral. Secondary: edge border/neutral-strong, label text/secondary, hover fill bg/neutral-subtle. Tertiary: label text/secondary, hover fill bg/neutral-subtle. Ghost: fill bg/neutral-subtle (bg/neutral-subtle-hover on hover), label text/secondary. Icons use tone default, except on the primary (on-brand); the icon size follows the button size (xs and sm buttons take the xs icon, md and lg the sm icon, xl the md icon). Name the instance Button (tone=neutral)."
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at tone brand, and the other values are recipes (ADR-0253)"
         },
         "size": {
           "kind": "variant",
@@ -616,7 +617,7 @@
           }
         },
         "size": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "md",
           "values": {
             "md": {
@@ -650,7 +651,8 @@
               },
               "recipe": "Padding of the header, body and footer space/10; name the instance Card (size=xl)"
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at size md, and the other values are recipes (ADR-0253)"
         },
         "layout": {
           "kind": "variant",
@@ -1621,7 +1623,7 @@
           }
         },
         "tone": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "brand",
           "values": {
             "brand": {
@@ -1638,7 +1640,8 @@
               },
               "recipe": "Same layout; primary bg/neutral with icon on-neutral (hover bg/neutral-hover), secondary edge border/neutral-strong with icon default, tertiary and ghost icon default on bg/neutral-subtle (hover bg/neutral-subtle-hover); pressed inverts as the brand does; name the instance IconButton (tone=neutral)"
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at tone brand, and the other values are recipes (ADR-0253)"
         },
         "size": {
           "kind": "variant",
@@ -1798,7 +1801,7 @@
       },
       "properties": {
         "tone": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "neutral",
           "values": {
             "neutral": {
@@ -1821,7 +1824,8 @@
               },
               "recipe": "Same layout on a dark surface; the icon in tone white (icon/white), the hover fill icon/white at 20% opacity, the focus ring border/white, and with hasBackground the Scrim filled bg/overlay; name the instance CloseButton (tone=white)"
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at tone neutral, and the other values are recipes (ADR-0253)"
         },
         "size": {
           "kind": "variant",
@@ -4132,7 +4136,7 @@
           }
         },
         "tone": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "brand",
           "values": {
             "brand": {
@@ -4148,7 +4152,8 @@
               },
               "recipe": "Apply the Button neutral recipe to each of the three buttons. The tertiary rule between them is border/neutral-subtle (border/brand-subtle in brand) and the ghost rule is border/neutral (border/focus in brand); the primary hairline and the secondary shared border are the same in both tones. Name the instance ButtonGroup (tone=neutral)."
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at tone brand, and the other values are recipes (ADR-0253)"
         },
         "size": {
           "kind": "variant",
@@ -4536,7 +4541,7 @@
           }
         },
         "tone": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "info",
           "values": {
             "info": {
@@ -4559,7 +4564,8 @@
               },
               "recipe": "Fill the label of each exposed Link with text/secondary; a neutral link darkens to text/primary on hover. Name the instance Breadcrumb (tone=neutral)."
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at tone info, and the other values are recipes (ADR-0253)"
         },
         "underline": {
           "kind": "variant",
@@ -5069,7 +5075,7 @@
       },
       "properties": {
         "variant": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "ghost",
           "values": {
             "ghost": {
@@ -5098,7 +5104,8 @@
               },
               "recipe": "Fill the instance with bg/neutral-subtle and the badge with bg/surface, and set the exposed glyph tone to default. Name the instance EmptyState (variant=filled)."
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at variant ghost, and the other values are recipes (ADR-0253)"
         },
         "size": {
           "kind": "variant",
@@ -8434,7 +8441,7 @@
           }
         },
         "size": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "md",
           "values": {
             "md": {
@@ -8468,7 +8475,8 @@
               },
               "recipe": "On every item: Trigger padding space/6, gap space/4, title at font-size/lg, the Icon at lg, Panel padding space/6; name it Accordion/Item (size=xl)"
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at size md, and the other values are recipes (ADR-0253)"
         },
         "items": {
           "kind": "slot",
@@ -8642,7 +8650,7 @@
           }
         },
         "size": {
-          "kind": "variant",
+          "kind": "fixed",
           "default": "md",
           "values": {
             "md": {
@@ -8676,7 +8684,8 @@
               },
               "recipe": "On every item: Row padding space/5 by space/6, the term and details at font-size/lg; name it DescriptionList/Item (size=xl)"
             }
-          }
+          },
+          "note": "not a Figma property: every variant is drawn at size md, and the other values are recipes (ADR-0253)"
         },
         "items": {
           "kind": "slot",
@@ -8764,6 +8773,221 @@
       ],
       "coverage": {
         "exception": "Narrowed at the maintainer's direction (2026-12-02), as Accordion is: size md only on both sets, with xs, sm, lg and xl as recipes set on each item, and the item count left to the items slot, which makes 2 DescriptionList variants (bordered and ghost) and 2 DescriptionList/Item variants (horizontal and vertical)."
+      }
+    },
+    "Pagination": {
+      "tier": "molecule",
+      "category": "Data Display",
+      "storybook": "molecules-data-display-pagination",
+      "figma": {
+        "set": "Pagination",
+        "spec": "Spec: Pagination",
+        "page": "Data Display"
+      },
+      "variants": 32,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-02",
+        "approved": "2026-12-02"
+      },
+      "properties": {
+        "variant": {
+          "kind": "fixed",
+          "default": "ghost",
+          "values": {
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              },
+              "note": "the controls are tertiary Buttons and IconButtons, the current page primary"
+            }
+          },
+          "undrawn": {
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "recipe": "Set every control but the current page to the secondary Button or IconButton; name it Pagination (variant=outlined)"
+            },
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "recipe": "Set every control but the current page to the ghost Button or IconButton; name it Pagination (variant=filled)"
+            }
+          },
+          "note": "not a Figma property: every variant is drawn at variant ghost, and the other values are recipes (ADR-0253)"
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set every control to size xs (the arrows' Icon at xs, the gaps and summary at font-size/xs, the jump field space/16 wide); name it Pagination (size=xs)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Set every control to size lg (the arrows' Icon at sm, the gaps and summary at font-size/md, the jump field space/24 wide); name it Pagination (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set every control to size xl (the arrows' Icon at md, the gaps and summary at font-size/lg, the jump field space/24 wide); name it Pagination (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "every control disabled"
+            }
+          }
+        },
+        "compact": {
+          "kind": "variant",
+          "default": "auto",
+          "values": {
+            "auto": {
+              "props": {
+                "compact": "auto"
+              },
+              "note": "drawn as on a wide screen: the page numbers"
+            },
+            "always": {
+              "props": {
+                "compact": "always"
+              },
+              "note": "the summary, Page 5 of 10, instead of the numbers"
+            }
+          },
+          "undrawn": {
+            "never": {
+              "props": {
+                "compact": "never"
+              },
+              "recipe": "The same as auto on a wide screen: the numbers at every width"
+            },
+            "container": {
+              "props": {
+                "compact": "container"
+              },
+              "recipe": "Draw the numbers when they fit the width the component is given, the summary when they do not"
+            }
+          }
+        },
+        "showLabel": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "showLabel": false
+              },
+              "note": "previous and next are square IconButtons"
+            },
+            "true": {
+              "props": {
+                "showLabel": true
+              },
+              "note": "previous and next are tertiary Buttons with a caret and Previous or Next"
+            }
+          }
+        },
+        "rounded": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "rounded": false
+              }
+            },
+            "true": {
+              "props": {
+                "rounded": true
+              }
+            }
+          }
+        },
+        "showFirstLast": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showFirstLast": true
+            },
+            "note": "First and Last IconButtons with double carets"
+          }
+        },
+        "showJump": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showJump": true
+            },
+            "note": "a FieldLabel, an Input and a secondary Go Button"
+          }
+        }
+      },
+      "notModelled": [
+        "align",
+        "announce",
+        "aria-label",
+        "aria-labelledby",
+        "boundaryCount",
+        "className",
+        "data-testid",
+        "defaultValue",
+        "formatNumber",
+        "getPageHref",
+        "id",
+        "labels",
+        "onValueChange",
+        "pageCount",
+        "siblingCount",
+        "style",
+        "value"
+      ],
+      "deviations": [
+        "the page numbers are an example, page 5 of 10 with one sibling and one page at each end, so both gaps show; the controls are exposed instances, so another page is retyped and its current page set to primary on an instance",
+        "the arrow-only previous, next, first and last are IconButton instances at the same size, where the code uses a Button with no padding holding an Icon; the drawn Button cannot hide its label",
+        "the page numbers are Button instances with overrides: inline padding space/2, a minimum width bound to the IconButton size, centred; tabular figures cannot be set through the plugin API and are a recipe",
+        "the arrows are Icon instances in tone brand one size step down (sm at md, xs at sm), as the code's iconSize map",
+        "the jump field is an Input at a fixed width bound to space/20 (space/16 at sm), its own minimum width removed",
+        "align is not drawn: the instance hugs its controls, and the recipe places it in its container",
+        "the row of controls hugs its buttons and does not wrap inside itself, where the code's list can wrap at very narrow widths; the jump form does wrap below it, and below its own width the recipe is compact always, which the code's default compact auto shows on a phone anyway",
+        "compact auto is drawn as on a wide screen; never and container are recipes",
+        "a link per page (getPageHref), localised numbers and labels, and right-to-left (the arrows flip) are not drawn; each has a recipe or a note in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Narrowed at the maintainer's direction (2026-12-02): the ghost look only and sizes md and sm, with outlined, filled, xs, lg and xl as recipes; state, compact, showLabel and rounded are drawn in full, which makes 32 variants (1 x 2 x 2 x 2 x 2 x 2)."
       }
     }
   }
