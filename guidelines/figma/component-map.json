@@ -8989,6 +8989,356 @@
       "coverage": {
         "exception": "Narrowed at the maintainer's direction (2026-12-02): the ghost look only and sizes md and sm, with outlined, filled, xs, lg and xl as recipes; state, compact, showLabel and rounded are drawn in full, which makes 32 variants (1 x 2 x 2 x 2 x 2 x 2)."
       }
+    },
+    "TableToolbar": {
+      "tier": "molecule",
+      "category": "Data Display",
+      "storybook": "molecules-data-display-tabletoolbar",
+      "figma": {
+        "set": "TableToolbar",
+        "spec": "Spec: TableToolbar",
+        "page": "Data Display"
+      },
+      "variants": 10,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-02",
+        "approved": "2026-12-02"
+      },
+      "partProps": [
+        "TableToolbar.ActiveFilters",
+        "TableToolbar.Filter",
+        "TableToolbar.Filters",
+        "TableToolbar.Row",
+        "TableToolbar.Search",
+        "TableToolbar.Selection",
+        "TableToolbar.Summary"
+      ],
+      "properties": {
+        "rows": {
+          "kind": "variant",
+          "default": "1",
+          "values": {
+            "1": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "one row, the root's direct children or one TableToolbar.Row"
+            },
+            "2": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "two TableToolbar.Row, space/3 apart; a third row is a duplicate of a row slot's content in your own frame"
+            }
+          }
+        },
+        "row 1": {
+          "kind": "slot",
+          "maps": "TableToolbar.Row",
+          "also": [
+            "TableToolbar.Row.children"
+          ],
+          "note": "a wrapping row, space/3 apart; drawn with a SearchInput, two Filters and the Summary pushed to the end"
+        },
+        "row 2": {
+          "kind": "slot",
+          "maps": "TableToolbar.Row",
+          "note": "the second row; drawn with ActiveFilters"
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set every part to size xs: the Buttons, Filters and SearchInput at xs, the Tags at xs, the summary and selection text at font-size/xs; name it TableToolbar (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Set every part to size sm: the Buttons, Filters and SearchInput at sm, the Tags at xs, the summary and selection text at font-size/xs; name it TableToolbar (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Set every part to size lg: the Buttons, Filters and SearchInput at lg, the Tags at md, the summary and selection text at font-size/base; name it TableToolbar (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set every part to size xl: the Buttons, Filters and SearchInput at xl, the Tags at lg, the summary and selection text at font-size/md; name it TableToolbar (size=xl)"
+            }
+          },
+          "note": "not a Figma property: every part is drawn at size md, and the other sizes are recipes (ADR-0253)"
+        },
+        "Filter: content": {
+          "kind": "variant",
+          "default": "label",
+          "values": {
+            "label": {
+              "props": {},
+              "note": "the label alone, on the TableToolbar/Filter part"
+            },
+            "count": {
+              "props": {
+                "TableToolbar.Filter.count": "<provided>"
+              },
+              "note": "the label and a brand xs Badge with the count of active choices"
+            },
+            "value": {
+              "props": {
+                "TableToolbar.Filter.value": "<provided>"
+              },
+              "note": "the label and the value: Status: Active"
+            },
+            "value-before": {
+              "props": {
+                "TableToolbar.Filter.value": "<provided>",
+                "TableToolbar.Filter.labelPlacement": "before"
+              },
+              "note": "the label as text before a button showing the value"
+            }
+          },
+          "also": [
+            "TableToolbar.Filter.label"
+          ],
+          "note": "on the TableToolbar/Filter part; named for what it shows, from count, value and labelPlacement together"
+        },
+        "Filter: variant": {
+          "kind": "fixed",
+          "default": "secondary",
+          "values": {
+            "secondary": {
+              "props": {
+                "TableToolbar.Filter.variant": "secondary"
+              }
+            }
+          },
+          "undrawn": {
+            "primary": {
+              "props": {
+                "TableToolbar.Filter.variant": "primary"
+              },
+              "recipe": "Set the exposed Button to the primary variant; name it TableToolbar/Filter (variant=primary)"
+            },
+            "tertiary": {
+              "props": {
+                "TableToolbar.Filter.variant": "tertiary"
+              },
+              "recipe": "Set the exposed Button to the tertiary variant; name it TableToolbar/Filter (variant=tertiary)"
+            },
+            "ghost": {
+              "props": {
+                "TableToolbar.Filter.variant": "ghost"
+              },
+              "recipe": "Set the exposed Button to the ghost variant; name it TableToolbar/Filter (variant=ghost)"
+            },
+            "destructive": {
+              "props": {
+                "TableToolbar.Filter.variant": "destructive"
+              },
+              "recipe": "Set the exposed Button to the destructive variant; name it TableToolbar/Filter (variant=destructive)"
+            }
+          },
+          "note": "not a Figma property: the filter's button is drawn secondary (ADR-0253)"
+        },
+        "ActiveFilters: tone": {
+          "kind": "fixed",
+          "default": "neutral",
+          "values": {
+            "neutral": {
+              "props": {
+                "TableToolbar.ActiveFilters.tone": "neutral"
+              }
+            }
+          },
+          "undrawn": {
+            "brand": {
+              "props": {
+                "TableToolbar.ActiveFilters.tone": "brand"
+              },
+              "recipe": "Set every chip's tone to brand"
+            },
+            "info": {
+              "props": {
+                "TableToolbar.ActiveFilters.tone": "info"
+              },
+              "recipe": "Set every chip's tone to info"
+            },
+            "success": {
+              "props": {
+                "TableToolbar.ActiveFilters.tone": "success"
+              },
+              "recipe": "Set every chip's tone to success"
+            },
+            "warning": {
+              "props": {
+                "TableToolbar.ActiveFilters.tone": "warning"
+              },
+              "recipe": "Set every chip's tone to warning"
+            },
+            "highlight": {
+              "props": {
+                "TableToolbar.ActiveFilters.tone": "highlight"
+              },
+              "recipe": "Set every chip's tone to highlight"
+            },
+            "danger": {
+              "props": {
+                "TableToolbar.ActiveFilters.tone": "danger"
+              },
+              "recipe": "Set every chip's tone to danger"
+            }
+          },
+          "note": "not a Figma property: the chips are drawn neutral (ADR-0253)"
+        },
+        "ActiveFilters: chips": {
+          "kind": "slot",
+          "maps": "TableToolbar.ActiveFilters",
+          "also": [
+            "TableToolbar.ActiveFilters.items"
+          ],
+          "note": "the applied filters as removable sm Tags; Clear all shows once there are two or more"
+        },
+        "Summary: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "loading": {
+              "props": {
+                "TableToolbar.Summary.loading": true
+              },
+              "note": "a Skeleton text bar 8 characters wide"
+            }
+          },
+          "note": "on the TableToolbar/Summary part"
+        },
+        "Summary: text": {
+          "kind": "text",
+          "default": "24 results",
+          "maps": "TableToolbar.Summary.count",
+          "note": "the count (and total) as the labels write them"
+        },
+        "Selection: count": {
+          "kind": "text",
+          "default": "3 selected",
+          "maps": "TableToolbar.Selection.count"
+        },
+        "Selection: showSelectAll": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "TableToolbar.Selection.totalCount": "<provided>",
+              "TableToolbar.Selection.onSelectAll": "<provided>"
+            },
+            "note": "Select all, with the total"
+          }
+        },
+        "Selection: actions": {
+          "kind": "slot",
+          "maps": "TableToolbar.Selection",
+          "also": [
+            "TableToolbar.Selection.children"
+          ],
+          "note": "the bulk actions; drawn with two secondary sm Buttons"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "data-testid",
+        "id",
+        "style",
+        "TableToolbar.ActiveFilters.announce",
+        "TableToolbar.ActiveFilters.className",
+        "TableToolbar.ActiveFilters.data-testid",
+        "TableToolbar.ActiveFilters.formatNumber",
+        "TableToolbar.ActiveFilters.labels",
+        "TableToolbar.ActiveFilters.onClearAll",
+        "TableToolbar.ActiveFilters.onRemove",
+        "TableToolbar.ActiveFilters.size",
+        "TableToolbar.ActiveFilters.style",
+        "TableToolbar.Filter.align",
+        "TableToolbar.Filter.children",
+        "TableToolbar.Filter.className",
+        "TableToolbar.Filter.data-testid",
+        "TableToolbar.Filter.defaultOpen",
+        "TableToolbar.Filter.formatNumber",
+        "TableToolbar.Filter.icon",
+        "TableToolbar.Filter.labels",
+        "TableToolbar.Filter.max",
+        "TableToolbar.Filter.onClear",
+        "TableToolbar.Filter.onOpenChange",
+        "TableToolbar.Filter.open",
+        "TableToolbar.Filter.size",
+        "TableToolbar.Filter.style",
+        "TableToolbar.Filters.children",
+        "TableToolbar.Filters.className",
+        "TableToolbar.Filters.collapseBelow",
+        "TableToolbar.Filters.data-testid",
+        "TableToolbar.Filters.dir",
+        "TableToolbar.Filters.formatNumber",
+        "TableToolbar.Filters.id",
+        "TableToolbar.Filters.labels",
+        "TableToolbar.Filters.onClearAll",
+        "TableToolbar.Filters.size",
+        "TableToolbar.Filters.style",
+        "TableToolbar.Row.className",
+        "TableToolbar.Row.data-testid",
+        "TableToolbar.Row.style",
+        "TableToolbar.Search.children",
+        "TableToolbar.Search.className",
+        "TableToolbar.Search.data-testid",
+        "TableToolbar.Search.style",
+        "TableToolbar.Selection.announce",
+        "TableToolbar.Selection.className",
+        "TableToolbar.Selection.data-testid",
+        "TableToolbar.Selection.formatNumber",
+        "TableToolbar.Selection.labels",
+        "TableToolbar.Selection.onClear",
+        "TableToolbar.Selection.size",
+        "TableToolbar.Selection.style",
+        "TableToolbar.Summary.announce",
+        "TableToolbar.Summary.className",
+        "TableToolbar.Summary.data-testid",
+        "TableToolbar.Summary.formatNumber",
+        "TableToolbar.Summary.labels",
+        "TableToolbar.Summary.size",
+        "TableToolbar.Summary.style",
+        "TableToolbar.Summary.total"
+      ],
+      "deviations": [
+        "drawn as an open container (ADR-0252) with two row slots and four public parts, TableToolbar/Filter, ActiveFilters, Summary and Selection; rows is a property the code does not have, from the TableToolbar.Row children",
+        "TableToolbar.Search is not a part: a SearchInput in a row slot is held between table-toolbar/search-min-width and search-max-width, as the code's search wrapper sizes it",
+        "the Filter's count Badge sits inside the button in code; the drawn Button has no slot, so the count variant widens the Button's end padding and lays an exposed Badge and caret Icon over it, with the Button's own caret off",
+        "the Badge is 20 px tall (table-toolbar/filter-count-size/xs) with space/1 padding, as the code's filterCount sizes it; the space between the label and the badge is drawn as space/1",
+        "the Summary is pushed to the end of its row by a filling spacer in the default content, where the code uses margin-inline-start auto",
+        "TableToolbar.Filters (an inline toolbar of Filters that collapses into one Filters button and a Drawer sheet below collapseBelow) is not a part: inline it is Filters in a row, collapsed it is one Filter labelled Filters, and the sheet is a recipe until Drawer is drawn",
+        "the open filter panel is a Popover under the Filter, as a starter example",
+        "counts, totals, the values and the filters applied are example values; announce, the labels and formatNumber are not drawn"
+      ],
+      "coverage": {
+        "exception": "Size md only (the maintainer's direction for this batch, 2026-12-02) and the parts' looks fixed at the code's defaults (Filter secondary, chips neutral), each a recipe; the container is 2 variants (rows 1 and 2) and its parts 8 (Filter 4, ActiveFilters 1, Summary 2, Selection 1), 10 in all."
+      }
     }
   }
 }
