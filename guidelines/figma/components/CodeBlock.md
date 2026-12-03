@@ -32,7 +32,7 @@ The code is eight lines of example TypeScript, coloured with the syntax variable
   - The header is padded `space/1` by `space/4` and `space/2`, with a `border/code` rule below.
   - With `header=false` the controls float `space/1` from the top-right corner, and the code's top padding grows to the button's height plus `space/2`. That is a `calc()` in the code, so it is drawn as 47 px, unbound.
 - **The buttons** are exposed ghost `sm` IconButtons.
-  - Their rest fill (`bg/brand-subtle` in the drawn set) is cleared, as the code's ghost button is transparent.
+  - They keep the ghost look's `bg/brand-subtle` rest fill, as the code's ghost IconButton has. It was first cleared on the mistaken reading that a ghost button is transparent at rest, and was restored on 2026-12-03 in all 12 variants; the pressed Wrap button keeps its own fill.
   - The wrap button is the `pressed` variant while `wrap` is true.
   - The copied and failed states are the Copy button's glyph set to Check or Warning (an example).
 - **Four new text styles,** in a `Components/CodeBlock` folder (`Code`, `Comment`, `Title` and `Language`), added to `scripts/figma-sync.mjs` and sent alone (122 text styles). `Comment` was added in the review, so that the italic comment is a style rather than a font override. The family is the Roboto Mono stand-in, unbound ([ADR-0249](../../adr/0249-the-figma-library-stands-in-roboto-mono-for-the-monospace-font-stack-and-leaves-the-family-unbound-over-binding-the-font-family-variable-or-installing-a-system-font.md)).
@@ -51,7 +51,6 @@ See `deviations` in the map:
 - clipping instead of scrolling;
 - five collapsed lines;
 - the unbound top padding;
-- the buttons' cleared fill;
 - the font stand-in;
 - what is not drawn.
 
@@ -95,3 +94,5 @@ Contrast in the four Semantic modes: every syntax colour, `text/primary` and `te
 Not checked: a pixel comparison with Storybook.
 
 Code Connect reads back as `CodeBlock` at `packages/components/src/molecules/CodeBlock/CodeBlock.tsx` on all 12 variants, with the buttons as `IconButton` and `Button` and their glyphs as `Icon`. Approved by the maintainer 2026-12-03.
+
+2026-12-03 (a correction to approved work, not a reopened review): the copy and wrap buttons had their ghost rest fill cleared on the mistaken reading that a ghost button is transparent at rest. A verify run's visual-test names led to the IconButton stylesheet, which gives the ghost look a `bg/brand-subtle` rest fill. The fill is restored in all 12 variants; the pressed Wrap button keeps its own.

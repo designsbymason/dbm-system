@@ -10016,7 +10016,7 @@
         "pre-composed, as ToggleGroup: each Tabs variant holds five .Tabs.Trigger instances already set to its look, size and orientation, exposed on the instance, the first selected; a slot of tabs was not used because a group stops restyling the items in an edited slot. The fourth and fifth tabs are shown by showTab4 and showTab5, properties the code does not have, since it takes any number of triggers; six or more is a recipe",
         "the tab is a hidden part, .Tabs.Trigger (192 variants: variant, size, state, selected and orientation, with a label text property and the showLabel, showIcon and showAction booleans); the code styles it from the root's context, so the root has no state and a tab's hover, focus, disabled and selection are set on the tab",
         "rounded is set by the root variant as a radius/full override on each tab, not as a property of the tab, which keeps the part at 192 variants; the override survives a change of the tab's own variant (tested)",
-        "Tabs.Item is the tab's showAction: a ghost IconButton set to icon-button/size/xs (30 px) with no padding and no fill and an xs X icon in tone default, placed 4 px from the end over room of space/4 (space/3 at lg); the code's stories use an xs neutral IconButton, and neither xs nor neutral is drawn",
+        "Tabs.Item is the tab's showAction: a ghost IconButton set to icon-button/size/xs (30 px) with no padding, an xs X icon in tone default and the neutral ghost rest fill, bg/neutral-subtle,, placed 4 px from the end over room of space/4 (space/3 at lg); the code's stories use an xs neutral IconButton, and neither xs nor neutral is drawn",
         "the focus ring is drawn as an inside stroke on a frame over the tab, as in the code; the bg/brand-hover rings bind a bg variable to a stroke",
         "the vertical list is as wide as its widest tab, fixed when drawn, with a border-width/1 padding on its panel side for the line under underline; tabs wider than that are cut",
         "the horizontal list clips tabs that do not fit; the edge fade and scroll buttons are a starter example, not a property",
@@ -10601,7 +10601,7 @@
         "with wrap false a long line is clipped at the frame's edge, where the code scrolls it",
         "collapsed shows five lines, the code's default being ten, to keep the example short; the button says how many lines it hides",
         "with the header off, the code's top padding is the button's height plus space/2 (47 px), a calc() in the code, so it is unbound",
-        "the copy and wrap buttons are ghost sm IconButtons with their rest fill cleared, as the code's ghost button is transparent; the copied and failed states are the Copy button's glyph set to Check or Warning",
+        "the copy and wrap buttons are ghost sm IconButtons with the ghost look's bg/brand-subtle rest fill; the copied and failed states are the Copy button's glyph set to Check or Warning",
         "the family is the Roboto Mono stand-in for the mono font stack, unbound (ADR-0249)",
         "sizes xs, sm, lg and xl, the focus ring, maxHeight, startLine and collapsedLines are not drawn; each has a recipe in the spec frame"
       ],

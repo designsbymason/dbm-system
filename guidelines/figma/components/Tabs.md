@@ -45,9 +45,9 @@ The first component of the Navigation batch after Breadcrumb.
   - Its colour is `border/focus`.
   - On `outlined`, and on a selected `solid` tab, it is `bg/brand-hover`, set one border width further in on `outlined`. A `bg` variable binds to a stroke through the plugin API.
 - **The close action** is the tab's `showAction`, the code's `Tabs.Item`.
-  - The code's stories use an `xs` `neutral` ghost IconButton. Neither `xs` nor `neutral` is drawn, so this is an `sm` ghost IconButton set to `icon-button/size/xs` (30 px), with no padding, no fill and its Icon at `xs` in tone `default`, at the maintainer's choice.
+  - The code's stories use an `xs` `neutral` ghost IconButton. Neither `xs` nor `neutral` is drawn, so this is an `sm` ghost IconButton set to `icon-button/size/xs` (30 px), with no padding and its Icon at `xs` in tone `default`, at the maintainer's choice.
   - It sits 4 px from the end. A spacer of `space/4` (`space/3` at `lg`) gives the room the code's end padding makes.
-  - The IconButton's own ghost fill (`bg/brand-subtle` at rest in the drawn set) was cleared, as the code's button is transparent at rest.
+  - It keeps the ghost look's rest fill, set to `bg/neutral-subtle`, the `neutral` tone's, as the stories' button has. The fill was first cleared on the mistaken reading that a ghost button is transparent at rest, and was restored on 2026-12-03 (see Review).
 - **The lists:**
   - A horizontal list fills the width and clips tabs that do not fit, as the code's scrolling list does.
   - A vertical list is as wide as its widest tab, and its tabs fill it, starting at the left.
@@ -100,7 +100,7 @@ Each has a recipe in the spec frame.
 ## Review
 
 2026-12-02: reviewed. Four findings were fixed during the build or the review:
-- The close action's ghost IconButton drew its `bg/brand-subtle` rest fill, and the fill is now cleared.
+- The close action's ghost IconButton drew its `bg/brand-subtle` rest fill, which was then cleared. That was a mistake, found on 2026-12-03 when a verify run's visual-test names led to the IconButton stylesheet: a ghost IconButton has a rest fill in code (`bg/brand-subtle`, or `bg/neutral-subtle` in the `neutral` tone). The action now has `bg/neutral-subtle` in all 192 tab variants.
 - The 192 empty "Action space" spacers clipped, and are now unclipped.
 - The outlined lists were drawn with no gap, read from the stylesheet's comment; the code gives `outlined` the same `space/1` gap as `subtle` and `solid`, which the maintainer caught, and the 18 outlined variants now have it.
 - The spec frame's not-modelled line said 38 of 49 props; it now matches the map, 36 of 49, since `showTab4`, `showTab5` and `showPanel` map the root's and the list's `children`.
