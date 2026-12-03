@@ -6200,7 +6200,7 @@
       ],
       "deviations": [
         "the field is pre-composed with an Input instance, because a Figma property cannot reach text or a variant inside a nested instance: the placeholder, value, leading icon and clear button are edited on the exposed Input, and each variant sets the Input's size, state and filled",
-        "the stepper is its own part, .NumberInput/Stepper (size md, sm, lg and disabled none, increase, decrease or both, 12 variants, in the same Section), swapped in place on the Input's suffix; the code builds it inside NumberInput and it has no Storybook page of its own",
+        "the stepper is its own part, .NumberInput.Stepper (size md, sm, lg and disabled none, increase, decrease or both, 12 variants, in the same Section), swapped in place on the Input's suffix; the code builds it inside NumberInput and it has no Storybook page of its own",
         "the stepper takes the Input's suffix slot size, a 20, 16 or 24 px square, because a size override on a nested instance does not take: its buttons are 10, 8 and 12 px tall where the code's are 9, 7.5 and 11, and at sm it is 16 px wide where the code's is 20",
         "limit is a variant property named for what it shows: the code's min and max are numbers, and a button is disabled when the value is at one; it is drawn only when filled, and disabled only with limit none, since a limit needs a value and a disabled field disables both buttons",
         "filled is a variant property with no code prop of its own: it only changes the text colour (placeholder or value)",
@@ -6351,7 +6351,7 @@
         "options": {
           "kind": "slot",
           "maps": "Select.Option",
-          "note": "a slot of .Select/Option instances in the open state, four by default; its preferred component is .Select/Option"
+          "note": "a slot of .Select.Option instances in the open state, four by default; its preferred component is .Select.Option"
         }
       },
       "notModelled": [
@@ -6377,7 +6377,7 @@
       "deviations": [
         "the trigger is an Input instance, exposed on the instance, with the caret (Icon CaretDown, tone secondary) swapped in on its suffix; the code styles a button to match Input, so the chrome and heights are the Input's, and the code reserves extra end padding for the clear button, which the Input does not",
         "the open state draws the list in flow, below the trigger with a gap of space/1 (the code's 4 px side offset), so the variant is taller; in code the list floats over the page and is as wide as the trigger or its widest option",
-        "the options are a slot of .Select/Option instances, a visible part of its own (state default, highlighted, selected, selected-highlighted and disabled, with a label text property); the code declares them as Select.Option children",
+        "the options are a slot of .Select.Option instances, a visible part of its own (state default, highlighted, selected, selected-highlighted and disabled, with a label text property); the code declares them as Select.Option children",
         "the open list is drawn on the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme; a recipe switches the style",
         "side and align (where the list opens), scroll buttons on a long list, a custom trigger and a custom option row are recipes",
         "filled is a variant property with no code prop of its own: it only changes the text colour (the placeholder or the chosen option); clearable is drawn only when filled, and open only without a clear button",
@@ -7026,7 +7026,7 @@
             "revealed": true,
             "defaultRevealed": true
           },
-          "note": "the six .PinInput/Cell instances exposed on the instance: each cell's character is set on it, a different length is more or fewer cells, a placeholder is a cell's placeholder content, and a revealed code is the characters shown with the eye button pressed"
+          "note": "the six .PinInput.Cell instances exposed on the instance: each cell's character is set on it, a different length is more or fewer cells, a placeholder is a cell's placeholder content, and a revealed code is the characters shown with the eye button pressed"
         }
       },
       "notModelled": [
@@ -7050,7 +7050,7 @@
         "type"
       ],
       "deviations": [
-        "the cells are a hidden part, .PinInput/Cell (60 variants: size, a state of default, hover, active, error or error-active, and content empty, placeholder, character or masked, with a char text property), exposed six times on each variant; the code draws them inside PinInput",
+        "the cells are a hidden part, .PinInput.Cell (60 variants: size, a state of default, hover, active, error or error-active, and content empty, placeholder, character or masked, with a char text property), exposed six times on each variant; the code draws them inside PinInput",
         "length is not a property: six cells are drawn, and another length is cells copied or deleted by hand",
         "grouped and mask are structure variants drawn at the default state only, as Card's layout is, and not combined; other groupings and the two together are recipes",
         "the active cell, where the next character goes, is a state of the cell that follows the fill (the first cell when empty, the fourth when partial, the last when complete); the code moves it as the user types",
@@ -7260,7 +7260,7 @@
       ],
       "deviations": [
         "the fill is drawn at 50 per cent only: value is an example, not a property; the Range scales with the Track and the Thumb is centre-constrained, so a resized instance keeps both at 50 per cent, and other values are a recipe",
-        "the thumb is a hidden part, .Slider/Thumb (15 variants: 3 sizes and the states default, hover, focus, error and error-focus), set in each variant to its size and state; the code draws it inside Slider. A disabled slider uses the default thumb, dimmed with the control",
+        "the thumb is a hidden part, .Slider.Thumb (15 variants: 3 sizes and the states default, hover, focus, error and error-focus), set in each variant to its size and state; the code draws it inside Slider. A disabled slider uses the default thumb, dimmed with the control",
         "the value tooltip is shown by a boolean in any state; the code shows it only while the thumb is hovered, dragged or focused",
         "the value, min and max labels are text properties; the code derives them from the value, min, max, formatNumber and aria-valuetext. A hidden Value sizer, bound to valueText, stands for the width the code reserves for the widest value, so the max label lines up with the end of the track",
         "a vertical slider's min and max labels sit in the layout flow, above and below the control; the code overlays them outside the root. Its rows are all `space/1` apart, where the code puts the value `space/2` below the control (and clears the min label by a further `space/8` when the labels show). The vertical slider is 192 px tall (the code's documented example, not a default; the code only has a 128 px minimum for the control, space/32, bound here) and a horizontal one 320 px wide with a 120 px minimum",
@@ -7444,7 +7444,7 @@
           "props": {
             "hasError": true
           },
-          "note": "the lower .Slider/Thumb instance, exposed: the variant sets its size and state (hover, focus and error), and its state is set on the instance"
+          "note": "the lower .Slider.Thumb instance, exposed: the variant sets its size and state (hover, focus and error), and its state is set on the instance"
         },
         "maximumThumb": {
           "kind": "exposed",
@@ -7452,7 +7452,7 @@
           "props": {
             "hasError": true
           },
-          "note": "the upper .Slider/Thumb instance, exposed: default, or error in the error states; set its state on the instance"
+          "note": "the upper .Slider.Thumb instance, exposed: default, or error in the error states; set its state on the instance"
         },
         "minimumTooltip": {
           "kind": "exposed",
@@ -7495,7 +7495,7 @@
       ],
       "deviations": [
         "the range is drawn at 25 to 75 per cent only: value is an example, not a property; the Range scales with the Track and the thumbs sit in a transparent Thumbs frame the size of the Range, pinned to its ends, so a resized instance keeps both at the ends of the fill; other ranges are a recipe",
-        "the thumbs are the hidden .Slider/Thumb part of Slider, one instance each, exposed; the variant sets the minimum thumb to its size and state and the maximum to default or error. The code gives each thumb its own hover and focus, which an instance sets by changing that thumb's state; the maximum thumb is drawn above the minimum, as the later thumb is in the code",
+        "the thumbs are the hidden .Slider.Thumb part of Slider, one instance each, exposed; the variant sets the minimum thumb to its size and state and the maximum to default or error. The code gives each thumb its own hover and focus, which an instance sets by changing that thumb's state; the maximum thumb is drawn above the minimum, as the later thumb is in the code",
         "the two value tooltips are shown by one boolean in any state; the code shows each only while its own thumb is hovered, dragged or focused",
         "the range text and the min and max labels are text properties; the code derives them from the value, min, max, formatNumber and labels.range. A hidden Value sizer, bound to valueText, stands for the width the code reserves for the widest range, so the max label lines up with the end of the track. The code isolates each number so right-to-left digits keep their order, which is not drawn",
         "a vertical slider's min and max labels sit in the layout flow, above and below the control, with every row space/1 apart; the code overlays the labels outside the root and puts the range text space/2 below the control. The vertical slider is 192 px tall (the code's documented example, not a default; the code has a 128 px minimum for the control, space/32, bound here) and a horizontal one 320 px wide with a 120 px minimum",
@@ -7738,7 +7738,7 @@
             "hasError": true,
             "tone": "highlight"
           },
-          "note": "the five .RatingInput/Star instances, exposed: each is set to the variant's state (empty, empty-error, preview, filled, half or half-preview) and a star's state is changed on the instance"
+          "note": "the five .RatingInput.Star instances, exposed: each is set to the variant's state (empty, empty-error, preview, filled, half or half-preview) and a star's state is changed on the instance"
         }
       },
       "notModelled": [
@@ -7762,7 +7762,7 @@
         "style"
       ],
       "deviations": [
-        "the stars are a hidden part, .RatingInput/Star (36 variants: tone, size and a state of empty, empty-error, preview, filled, half or half-preview, with a focus boolean for the ring), exposed five times on each variant; the code draws them inside RatingInput. The part is drawn from the Star glyph of Icon (its bold and fill shapes), because the hover preview, a pale tint under a tone outline, is not an Icon tone",
+        "the stars are a hidden part, .RatingInput.Star (36 variants: tone, size and a state of empty, empty-error, preview, filled, half or half-preview, with a focus boolean for the ring), exposed five times on each variant; the code draws them inside RatingInput. The part is drawn from the Star glyph of Icon (its bold and fill shapes), because the hover preview, a pale tint under a tone outline, is not an Icon tone",
         "the preview's outline and the chosen stars take icon/brand and icon/highlight, where the code takes border/brand and border/highlight for the outline: a border variable cannot fill a shape. They differ only for brand in emerald light (icon/brand is 4.16:1 on the surface, border/brand 6.08:1)",
         "value is an example, not a property: four fill levels (none, partial, half, complete) show the stars, and the number, name and count are text typed on the instance; a fraction a read-only rating draws exactly is a recipe",
         "the hover state shows the pointer over the fourth star at every fill level; the code previews up to whichever star is under the pointer, and only for a mouse",
@@ -7928,7 +7928,7 @@
             "defaultValue": "<provided>",
             "type": "multiple"
           },
-          "note": "the .ToggleGroup/Item instances, exposed: each item's own chosen property says whether it is chosen (value, defaultValue and type), one in a single group and any number in a multiple one; its state (hover, focus, disabled), icon-only, label and icon are set on it"
+          "note": "the .ToggleGroup.Item instances, exposed: each item's own chosen property says whether it is chosen (value, defaultValue and type), one in a single group and any number in a multiple one; its state (hover, focus, disabled), icon-only, label and icon are set on it"
         }
       },
       "notModelled": [
@@ -7949,7 +7949,7 @@
         "style"
       ],
       "deviations": [
-        "the items are a hidden part, .ToggleGroup/Item (96 variants: variant, size, state of default, hover, focus or disabled, chosen and iconOnly, with a label text property and an icon boolean), exposed on each group variant; the code styles them in the group's stylesheet, so the group has no state of its own and an item's hover, focus and disabled, and whether it is chosen, are set on the item",
+        "the items are a hidden part, .ToggleGroup.Item (96 variants: variant, size, state of default, hover, focus or disabled, chosen and iconOnly, with a label text property and an icon boolean), exposed on each group variant; the code styles them in the group's stylesheet, so the group has no state of its own and an item's hover, focus and disabled, and whether it is chosen, are set on the item",
         "the group is drawn with two, three, four or five items (an items property the code does not have, since it takes any number of children), the first chosen, set to the variant's look and size; six or more is a recipe. A slot was tried and dropped: once it is edited, a group stops restyling its items",
         "an attached group overlaps its items by 1 px with the first on top, drawn as a spacing of -1 left unbound, and the chosen item is raised above its neighbours in the code; here a chosen item that is not the first can show a neighbour's edge on one side of its border",
         "the corners where attached items meet are bound to radius/none on each item, and the focus ring is drawn outside the item in every group, where the code draws it inside an attached one",
@@ -8062,7 +8062,7 @@
         "the toolbar is an open container (ADR-0252): the bar is drawn for its own visuals, a direction, a gap and the divider between sections, with a slot for each of one to three sections, so the user chooses the items; the code takes any children",
         "sections is a property the code does not have: each section is a Toolbar.Group and the divider is a Toolbar.Separator that the variant adds, in the variant that matches the orientation, so lowering the count and raising it again restores the default content of sections 2 and 3",
         "only the ghost surface and the md size are drawn: the bar's variant, size, rounded and disabled do not reach the items in Figma (set them on each item), and the outlined and filled surfaces, the other sizes, the pill, the overflow modes, sticky and right-to-left are recipes in the spec frame",
-        "the separator is a small public part, Toolbar/Separator (2 variants, orientation as the bar's), in the same Section; it is not a code prop and is not counted in the set's variants",
+        "the separator is a small public part, Toolbar.Separator (2 variants, orientation as the bar's), in the same Section; it is not a code prop and is not counted in the set's variants",
         "the default content is one text-formatting arrangement (icon buttons, a toggle group without its edges and a Share button), with four starter examples in the spec frame; Toolbar.Item, Toolbar.Group, Toolbar.Spacer and pinned have recipes and no drawn set"
       ],
       "coverage": {
@@ -8455,25 +8455,25 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "On every item: Trigger padding space/2, gap space/2, title at font-size/xs, the Icon at xs, Panel padding space/2; name it Accordion/Item (size=xs)"
+              "recipe": "On every item: Trigger padding space/2, gap space/2, title at font-size/xs, the Icon at xs, Panel padding space/2; name it Accordion.Item (size=xs)"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "recipe": "On every item: Trigger padding space/3, gap space/2, title at font-size/sm, the Icon at xs, Panel padding space/3; name it Accordion/Item (size=sm)"
+              "recipe": "On every item: Trigger padding space/3, gap space/2, title at font-size/sm, the Icon at xs, Panel padding space/3; name it Accordion.Item (size=sm)"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "recipe": "On every item: Trigger padding space/5, gap space/3, title at font-size/md, the Icon at md, Panel padding space/5; name it Accordion/Item (size=lg)"
+              "recipe": "On every item: Trigger padding space/5, gap space/3, title at font-size/md, the Icon at md, Panel padding space/5; name it Accordion.Item (size=lg)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "On every item: Trigger padding space/6, gap space/4, title at font-size/lg, the Icon at lg, Panel padding space/6; name it Accordion/Item (size=xl)"
+              "recipe": "On every item: Trigger padding space/6, gap space/4, title at font-size/lg, the Icon at lg, Panel padding space/6; name it Accordion.Item (size=xl)"
             }
           },
           "note": "not a Figma property: every variant is drawn at size md, and the other values are recipes (ADR-0253)"
@@ -8484,7 +8484,7 @@
           "also": [
             "Accordion.Item.children"
           ],
-          "note": "the accordion's items: Accordion/Item instances, three by default with the first open and no divider under the last"
+          "note": "the accordion's items: Accordion.Item instances, three by default with the first open and no divider under the last"
         },
         "Item: state": {
           "kind": "variant",
@@ -8507,7 +8507,7 @@
               }
             }
           },
-          "note": "on the Accordion/Item part"
+          "note": "on the Accordion.Item part"
         },
         "Item: open": {
           "kind": "variant",
@@ -8522,13 +8522,13 @@
               "note": "the item's value is in the accordion's value or defaultValue"
             }
           },
-          "note": "on the Accordion/Item part"
+          "note": "on the Accordion.Item part"
         },
         "Item: title": {
           "kind": "text",
           "default": "How long does shipping take?",
           "maps": "Accordion.Trigger.children",
-          "note": "on the Accordion/Item part"
+          "note": "on the Accordion.Item part"
         },
         "Item: showIcon": {
           "kind": "boolean",
@@ -8597,7 +8597,7 @@
         "Accordion.Content.style"
       ],
       "deviations": [
-        "drawn as a container with an items slot and a public Accordion/Item part, not pre-composed: the item is published (no leading dot) because designers place it in the slot themselves",
+        "drawn as a container with an items slot and a public Accordion.Item part, not pre-composed: the item is published (no leading dot) because designers place it in the slot themselves",
         "only size md is drawn, on both sets; the root hands its size to every item in code, and in Figma each item is set by the recipe",
         "the last item's missing divider is a showDivider boolean on the item, where the code removes it with a last-child rule; the default content turns it off on the third item",
         "the hover fill's rounded corners on the first and last trigger of a bordered accordion are a recipe (radius/md on the Trigger), where the code rounds them with first-child and last-child rules",
@@ -8609,7 +8609,7 @@
         "headingLevel, orientation, collapsible, the animation and right-to-left are not drawn; each has a recipe or a note in the spec frame"
       ],
       "coverage": {
-        "exception": "Narrowed at the maintainer's direction (2026-12-02): size md only on both sets, with xs, sm, lg and xl as recipes set on each item, and the item count left to the items slot, which makes 2 Accordion variants (bordered and ghost) and 8 Accordion/Item variants (four states, closed or open)."
+        "exception": "Narrowed at the maintainer's direction (2026-12-02): size md only on both sets, with xs, sm, lg and xl as recipes set on each item, and the item count left to the items slot, which makes 2 Accordion variants (bordered and ghost) and 8 Accordion.Item variants (four states, closed or open)."
       }
     },
     "DescriptionList": {
@@ -8664,25 +8664,25 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "On every item: Row padding space/1 by space/2, the term and details at font-size/xs; name it DescriptionList/Item (size=xs)"
+              "recipe": "On every item: Row padding space/1 by space/2, the term and details at font-size/xs; name it DescriptionList.Item (size=xs)"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "recipe": "On every item: Row padding space/2 by space/3, the term and details at font-size/sm; name it DescriptionList/Item (size=sm)"
+              "recipe": "On every item: Row padding space/2 by space/3, the term and details at font-size/sm; name it DescriptionList.Item (size=sm)"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "recipe": "On every item: Row padding space/4 by space/5, the term and details at font-size/md; name it DescriptionList/Item (size=lg)"
+              "recipe": "On every item: Row padding space/4 by space/5, the term and details at font-size/md; name it DescriptionList.Item (size=lg)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "On every item: Row padding space/5 by space/6, the term and details at font-size/lg; name it DescriptionList/Item (size=xl)"
+              "recipe": "On every item: Row padding space/5 by space/6, the term and details at font-size/lg; name it DescriptionList.Item (size=xl)"
             }
           },
           "note": "not a Figma property: every variant is drawn at size md, and the other values are recipes (ADR-0253)"
@@ -8693,7 +8693,7 @@
           "also": [
             "DescriptionList.Item.children"
           ],
-          "note": "the list's items: DescriptionList/Item instances, three by default with no line above the first"
+          "note": "the list's items: DescriptionList.Item instances, three by default with no line above the first"
         },
         "Item: orientation": {
           "kind": "variant",
@@ -8712,13 +8712,13 @@
               "note": "the term above its details"
             }
           },
-          "note": "on the DescriptionList/Item part; in code it is set on the list and handed to every item"
+          "note": "on the DescriptionList.Item part; in code it is set on the list and handed to every item"
         },
         "Item: term": {
           "kind": "text",
           "default": "Status",
           "maps": "DescriptionList.Term.children",
-          "note": "on the DescriptionList/Item part"
+          "note": "on the DescriptionList.Item part"
         },
         "Item: details": {
           "kind": "slot",
@@ -8763,7 +8763,7 @@
         "DescriptionList.Details.style"
       ],
       "deviations": [
-        "drawn as a container with an items slot and a public DescriptionList/Item part, as Accordion is: the item is published (no leading dot) because designers place it in the slot themselves",
+        "drawn as a container with an items slot and a public DescriptionList.Item part, as Accordion is: the item is published (no leading dot) because designers place it in the slot themselves",
         "only size md is drawn, on both sets; the list hands its size and orientation to every item in code, and in Figma each item is set by the recipe or its orientation property",
         "the line above every item but the first is a showDivider boolean on the item, drawn as a 1 px rectangle filled with border/default, where the code draws a top border and skips the first item with a first-child rule",
         "aligned details (the default) share one term width across the list in code; in Figma each item's term is 140 px wide, and the recipe says to give every item the same width, the widest term's, at most 40% of the row",
@@ -8772,7 +8772,7 @@
         "columns, span, a responsive columns, numeric (tabular figures) and right-to-left are not drawn; each has a recipe in the spec frame"
       ],
       "coverage": {
-        "exception": "Narrowed at the maintainer's direction (2026-12-02), as Accordion is: size md only on both sets, with xs, sm, lg and xl as recipes set on each item, and the item count left to the items slot, which makes 2 DescriptionList variants (bordered and ghost) and 2 DescriptionList/Item variants (horizontal and vertical)."
+        "exception": "Narrowed at the maintainer's direction (2026-12-02), as Accordion is: size md only on both sets, with xs, sm, lg and xl as recipes set on each item, and the item count left to the items slot, which makes 2 DescriptionList variants (bordered and ghost) and 2 DescriptionList.Item variants (horizontal and vertical)."
       }
     },
     "Pagination": {
@@ -9090,7 +9090,7 @@
           "values": {
             "label": {
               "props": {},
-              "note": "the label alone, on the TableToolbar/Filter part"
+              "note": "the label alone, on the TableToolbar.Filter part"
             },
             "count": {
               "props": {
@@ -9115,7 +9115,7 @@
           "also": [
             "TableToolbar.Filter.label"
           ],
-          "note": "on the TableToolbar/Filter part; named for what it shows, from count, value and labelPlacement together"
+          "note": "on the TableToolbar.Filter part; named for what it shows, from count, value and labelPlacement together"
         },
         "Filter: variant": {
           "kind": "fixed",
@@ -9132,25 +9132,25 @@
               "props": {
                 "TableToolbar.Filter.variant": "primary"
               },
-              "recipe": "Set the exposed Button to the primary variant; name it TableToolbar/Filter (variant=primary)"
+              "recipe": "Set the exposed Button to the primary variant; name it TableToolbar.Filter (variant=primary)"
             },
             "tertiary": {
               "props": {
                 "TableToolbar.Filter.variant": "tertiary"
               },
-              "recipe": "Set the exposed Button to the tertiary variant; name it TableToolbar/Filter (variant=tertiary)"
+              "recipe": "Set the exposed Button to the tertiary variant; name it TableToolbar.Filter (variant=tertiary)"
             },
             "ghost": {
               "props": {
                 "TableToolbar.Filter.variant": "ghost"
               },
-              "recipe": "Set the exposed Button to the ghost variant; name it TableToolbar/Filter (variant=ghost)"
+              "recipe": "Set the exposed Button to the ghost variant; name it TableToolbar.Filter (variant=ghost)"
             },
             "destructive": {
               "props": {
                 "TableToolbar.Filter.variant": "destructive"
               },
-              "recipe": "Set the exposed Button to the destructive variant; name it TableToolbar/Filter (variant=destructive)"
+              "recipe": "Set the exposed Button to the destructive variant; name it TableToolbar.Filter (variant=destructive)"
             }
           },
           "note": "not a Figma property: the filter's button is drawn secondary (ADR-0253)"
@@ -9227,7 +9227,7 @@
               "note": "a Skeleton text bar 8 characters wide"
             }
           },
-          "note": "on the TableToolbar/Summary part"
+          "note": "on the TableToolbar.Summary part"
         },
         "Summary: text": {
           "kind": "text",
@@ -9327,7 +9327,7 @@
         "TableToolbar.Summary.total"
       ],
       "deviations": [
-        "drawn as an open container (ADR-0252) with two row slots and four public parts, TableToolbar/Filter, ActiveFilters, Summary and Selection; rows is a property the code does not have, from the TableToolbar.Row children",
+        "drawn as an open container (ADR-0252) with two row slots and four public parts, TableToolbar.Filter, ActiveFilters, Summary and Selection; rows is a property the code does not have, from the TableToolbar.Row children",
         "TableToolbar.Search is not a part: a SearchInput in a row slot is held between table-toolbar/search-min-width and search-max-width, as the code's search wrapper sizes it",
         "the Filter's count Badge sits inside the button in code; the drawn Button has no slot, so the count variant widens the Button's end padding and lays an exposed Badge and caret Icon over it, with the Button's own caret off",
         "the Badge is 20 px tall (table-toolbar/filter-count-size/xs) with space/1 padding, as the code's filterCount sizes it; the space between the label and the badge is drawn as space/1",
@@ -9338,6 +9338,352 @@
       ],
       "coverage": {
         "exception": "Size md only (the maintainer's direction for this batch, 2026-12-02) and the parts' looks fixed at the code's defaults (Filter secondary, chips neutral), each a recipe; the container is 2 variants (rows 1 and 2) and its parts 8 (Filter 4, ActiveFilters 1, Summary 2, Selection 1), 10 in all."
+      }
+    },
+    "Table": {
+      "tier": "molecule",
+      "category": "Data Display",
+      "storybook": "molecules-data-display-table",
+      "figma": {
+        "set": "Table",
+        "spec": "Spec: Table",
+        "page": "Data Display"
+      },
+      "variants": 21,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-02",
+        "approved": "2026-12-02"
+      },
+      "partProps": [
+        "Table.Body",
+        "Table.Caption",
+        "Table.Cell",
+        "Table.Empty",
+        "Table.Footer",
+        "Table.Header",
+        "Table.HeaderCell",
+        "Table.Row"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "bordered",
+          "values": {
+            "bordered": {
+              "props": {
+                "variant": "bordered"
+              }
+            },
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              }
+            }
+          }
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "On every cell: padding space/1 by space/2, text at font-size/xs; name it Table.Cell (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "On every cell: padding space/2 by space/3, text at font-size/sm; name it Table.Cell (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "On every cell: padding space/4 by space/5, text at font-size/md; name it Table.Cell (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "On every cell: padding space/5 by space/6, text at font-size/lg; name it Table.Cell (size=xl)"
+            }
+          },
+          "note": "not a Figma property: every cell is drawn at size md (ADR-0253)"
+        },
+        "rows": {
+          "kind": "slot",
+          "maps": "Table.Body",
+          "also": [
+            "Table.Body.children",
+            "Table.Header.children",
+            "Table.Footer.children"
+          ],
+          "note": "the table's rows: Table.Row instances, a header row and four body rows by default, with no line under the last"
+        },
+        "showCaption": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Table.Caption.children": "<provided>"
+            },
+            "note": "the caption above the rows, Body/sm text/secondary, padded space/3 by space/4"
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "default": "Team members",
+          "maps": "Table.Caption.children"
+        },
+        "Row: tone": {
+          "kind": "variant",
+          "default": "neutral",
+          "values": {
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              }
+            },
+            "brand": {
+              "props": {
+                "tone": "brand"
+              },
+              "note": "a tinted header and brand striped and hover tints"
+            }
+          },
+          "undrawn": {
+            "info": {
+              "props": {
+                "tone": "info"
+              },
+              "recipe": "Set the rows to tone brand, then swap their fills to bg/info, bg/info-subtle and bg/info-subtle-hover and the tinted header's text to text/on-info"
+            },
+            "success": {
+              "props": {
+                "tone": "success"
+              },
+              "recipe": "Set the rows to tone brand, then swap their fills to bg/success, bg/success-subtle and bg/success-subtle-hover and the tinted header's text to text/on-success"
+            },
+            "warning": {
+              "props": {
+                "tone": "warning"
+              },
+              "recipe": "Set the rows to tone brand, then swap their fills to bg/warning, bg/warning-subtle and bg/warning-subtle-hover and the tinted header's text to text/on-warning"
+            },
+            "danger": {
+              "props": {
+                "tone": "danger"
+              },
+              "recipe": "Set the rows to tone brand, then swap their fills to bg/danger, bg/danger-subtle and bg/danger-subtle-hover and the tinted header's text to text/on-danger"
+            }
+          },
+          "note": "on the Table.Row part; in code tone is set once on the table"
+        },
+        "Row: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "striped": {
+              "props": {
+                "striped": true
+              },
+              "note": "an even body row of a striped table"
+            },
+            "hover": {
+              "props": {
+                "hoverable": true
+              },
+              "note": "a hovered body row of a hoverable table"
+            },
+            "selected": {
+              "props": {
+                "Table.Row.selected": true
+              }
+            }
+          },
+          "note": "on the Table.Row part, body rows only"
+        },
+        "Row: kind": {
+          "kind": "variant",
+          "default": "body",
+          "values": {
+            "body": {
+              "props": {
+                "Table.Body.children": "<provided>"
+              }
+            },
+            "header": {
+              "props": {
+                "Table.Header.children": "<provided>"
+              }
+            },
+            "footer": {
+              "props": {
+                "Table.Footer.children": "<provided>"
+              }
+            }
+          },
+          "note": "on the Table.Row part: which section the row is in"
+        },
+        "Row: cells": {
+          "kind": "slot",
+          "maps": "Table.Row",
+          "also": [
+            "Table.Row.children"
+          ],
+          "note": "the row's cells: Table.Cell instances filling the row equally"
+        },
+        "Row: showDivider": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {},
+            "note": "the line under the row; off on the table's last row, as the code's last-child rule"
+          }
+        },
+        "Cell: kind": {
+          "kind": "variant",
+          "default": "body",
+          "values": {
+            "body": {
+              "props": {
+                "Table.Cell.children": "<provided>"
+              }
+            },
+            "header": {
+              "props": {
+                "Table.HeaderCell.children": "<provided>"
+              }
+            },
+            "header-tinted": {
+              "props": {
+                "Table.HeaderCell.children": "<provided>"
+              },
+              "note": "a header cell on a tinted header row: text/on-brand"
+            },
+            "footer": {
+              "props": {
+                "Table.Cell.children": "<provided>"
+              },
+              "note": "a cell in Table.Footer: semibold"
+            }
+          },
+          "note": "on the Table.Cell part"
+        },
+        "Cell: align": {
+          "kind": "variant",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {
+                "Table.Cell.align": "start"
+              }
+            },
+            "end": {
+              "props": {
+                "Table.Cell.align": "end"
+              }
+            }
+          },
+          "undrawn": {
+            "center": {
+              "props": {
+                "Table.Cell.align": "center"
+              },
+              "recipe": "Centre the cell's text and content"
+            }
+          },
+          "also": [
+            "Table.HeaderCell.align"
+          ],
+          "note": "on the Table.Cell part"
+        },
+        "Cell: text": {
+          "kind": "text",
+          "default": "Text",
+          "maps": "Table.Cell.children",
+          "note": "on the Table.Cell part"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "containerClassName",
+        "containerRef",
+        "data-testid",
+        "id",
+        "maxHeight",
+        "stickyFirstColumn",
+        "stickyHeader",
+        "stickyLastColumn",
+        "style",
+        "Table.Body.className",
+        "Table.Body.data-testid",
+        "Table.Body.id",
+        "Table.Body.loading",
+        "Table.Body.loadingLabel",
+        "Table.Body.loadingRows",
+        "Table.Body.style",
+        "Table.Caption.className",
+        "Table.Caption.data-testid",
+        "Table.Caption.id",
+        "Table.Caption.style",
+        "Table.Cell.className",
+        "Table.Cell.data-testid",
+        "Table.Cell.id",
+        "Table.Cell.numeric",
+        "Table.Cell.style",
+        "Table.Empty.children",
+        "Table.Empty.className",
+        "Table.Empty.data-testid",
+        "Table.Empty.id",
+        "Table.Empty.style",
+        "Table.Footer.className",
+        "Table.Footer.data-testid",
+        "Table.Footer.id",
+        "Table.Footer.style",
+        "Table.Header.className",
+        "Table.Header.data-testid",
+        "Table.Header.id",
+        "Table.Header.style",
+        "Table.HeaderCell.className",
+        "Table.HeaderCell.data-testid",
+        "Table.HeaderCell.id",
+        "Table.HeaderCell.numeric",
+        "Table.HeaderCell.scope",
+        "Table.HeaderCell.style",
+        "Table.Row.className",
+        "Table.Row.data-testid",
+        "Table.Row.id",
+        "Table.Row.style"
+      ],
+      "deviations": [
+        "drawn as a container with a rows slot and public Table.Row and Table.Cell parts, as Accordion and DescriptionList are: the parts are published because designers place them",
+        "the cells of a row fill it equally, where the code sizes each column from its widest content; give a column the same fixed width on every row to narrow it",
+        "tone, striped and hoverable are set once on the table in code; in Figma they are the tone and state of each row, and a striped table is every second body row set to striped",
+        "the line under each row is a 1 px rectangle (border/neutral under a plain header, bg/brand under a brand one, border/default otherwise), shown by showDivider, where the code draws each cell's bottom border and drops it on the last row",
+        "the header and footer text have their own style, Components/TableHeaderCell/base, semibold at the normal line height, whose values equal other components' semibold base styles",
+        "header text does not wrap, as the code's nowrap; body and footer text wraps within its cell",
+        "Table.Cell's kind lists header first in its dropdown, though body is the default variant (the top-left cell): Figma keeps the order the property was made in",
+        "only size md and the neutral and brand tones are drawn; sticky header and columns, maxHeight, loading, Table.Empty, numeric (tabular figures), align center and right-to-left are recipes or starter examples"
+      ],
+      "coverage": {
+        "exception": "Size md only (the maintainer's direction for this batch, 2026-12-02); tone neutral and brand, with the status tones as recipes; 21 variants: Table 2 (variant), Table.Row 11 (body in four states and two tones, header in two tones, footer) and Table.Cell 8 (four kinds, start and end)."
       }
     }
   }

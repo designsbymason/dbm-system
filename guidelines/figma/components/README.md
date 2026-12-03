@@ -65,6 +65,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [Select](./Select.md) | molecule | Inputs | 60 | approved | 2026-11-28 | 2026-11-28 |
 | [Slider](./Slider.md) | molecule | Inputs | 36 | approved | 2026-11-29 | 2026-11-29 |
 | [Stat](./Stat.md) | molecule | Data Display | 108 | approved | 2026-11-28 | 2026-11-28 |
+| [Table](./Table.md) | molecule | Data Display | 21 | approved | 2026-12-02 | 2026-12-02 |
 | [TableToolbar](./TableToolbar.md) | molecule | Data Display | 10 | approved | 2026-12-02 | 2026-12-02 |
 | [TagsInput](./TagsInput.md) | molecule | Inputs | 24 | approved | 2026-11-28 | 2026-11-28 |
 | [ToggleGroup](./ToggleGroup.md) | molecule | Inputs | 96 | approved | 2026-11-29 | 2026-11-29 |

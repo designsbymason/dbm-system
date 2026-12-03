@@ -1,6 +1,6 @@
 # RangeSlider in Figma
 
-**What is drawn.** 36 variants on the Inputs page, the same matrix as [Slider](./Slider.md): three sizes (`md`, `sm`, `lg`), six states (`default`, `hover`, `focus`, `error`, `error-focus`, `disabled`) and two orientations (`horizontal`, `vertical`), with the range at 25 to 75 per cent. Four booleans show the range text, the min and max labels, the tick marks and a tooltip on each thumb, and three text properties hold the range, min and max text. Each thumb is an exposed `.Slider/Thumb` instance (the part drawn for Slider) and each tooltip an exposed `Tooltip` instance. A horizontal slider is 320 px wide and resizes (a minimum of 120 px); a vertical one is 192 px tall. The nineteenth molecule built from instances of atoms and the second of batch C.
+**What is drawn.** 36 variants on the Inputs page, the same matrix as [Slider](./Slider.md): three sizes (`md`, `sm`, `lg`), six states (`default`, `hover`, `focus`, `error`, `error-focus`, `disabled`) and two orientations (`horizontal`, `vertical`), with the range at 25 to 75 per cent. Four booleans show the range text, the min and max labels, the tick marks and a tooltip on each thumb, and three text properties hold the range, min and max text. Each thumb is an exposed `.Slider.Thumb` instance (the part drawn for Slider) and each tooltip an exposed `Tooltip` instance. A horizontal slider is 320 px wide and resizes (a minimum of 120 px); a vertical one is 192 px tall. The nineteenth molecule built from instances of atoms and the second of batch C.
 
 ## Decisions
 

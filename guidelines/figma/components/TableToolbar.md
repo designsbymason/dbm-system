@@ -1,6 +1,6 @@
 # TableToolbar in Figma
 
-**What is drawn.** Five sets on the Data Display page. `TableToolbar` is an open container of 2 variants (`rows=1`, `rows=2`): a column of wrapping row slots `space/3` apart, drawn with a `SearchInput`, two Filters and the summary in row 1 and the filters applied in row 2. Its four public parts are `TableToolbar/Filter` (4 variants of `content`), `TableToolbar/ActiveFilters`, `TableToolbar/Summary` (`state=default`, `loading`) and `TableToolbar/Selection`, 10 variants in all, at size `md`. The third component of batch E.
+**What is drawn.** Five sets on the Data Display page. `TableToolbar` is an open container of 2 variants (`rows=1`, `rows=2`): a column of wrapping row slots `space/3` apart, drawn with a `SearchInput`, two Filters and the summary in row 1 and the filters applied in row 2. Its four public parts are `TableToolbar.Filter` (4 variants of `content`), `TableToolbar.ActiveFilters`, `TableToolbar.Summary` (`state=default`, `loading`) and `TableToolbar.Selection`, 10 variants in all, at size `md`. The third component of batch E.
 
 ## Decisions
 
