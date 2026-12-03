@@ -10027,6 +10027,348 @@
       "coverage": {
         "exception": "Sizes md, sm and lg (xs and xl are recipes); all four looks, both orientations, rounded on the three looks that have a shape and fullWidth on horizontal lists: 63 Tabs variants (7 looks x 3 sizes x 3 layouts). The .Tabs.Trigger part has 192 (4 looks x 3 sizes x 4 states x 2 selected x 2 orientations), each set under the budget."
       }
+    },
+    "TableOfContents": {
+      "tier": "molecule",
+      "category": "Navigation",
+      "storybook": "molecules-navigation-tableofcontents",
+      "figma": {
+        "set": "TableOfContents",
+        "spec": "Spec: TableOfContents",
+        "page": "Navigation"
+      },
+      "variants": 15,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-02",
+        "approved": "2026-12-02"
+      },
+      "properties": {
+        "tone": {
+          "kind": "fixed",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "tone": "brand"
+              },
+              "note": "the current entry in text/brand with a border/brand marker and a bg/brand-subtle tint"
+            }
+          },
+          "undrawn": {
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              },
+              "recipe": "On the current entry: the label in text/primary, the marker border/neutral-strong and the highlight bg/neutral-subtle, its icon in tone default; name the instance TableOfContents (tone=neutral)"
+            }
+          },
+          "note": "not a Figma property: the brand tone only, at the maintainer's direction (ADR-0253)"
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "Body/base entries, an indent step of space/3, icon sm, the title in Components/TableOfContentsTitle/base"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "Body/sm, indent space/3, icon xs, title sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "Body/md, indent space/4, icon sm, title md"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set each entry's indent step to space/2, its label to Body/xs and its icon to xs, and the title to font-size/xs, semibold at the normal line height; name it TableOfContents (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set each entry's indent step to space/4, its label to Body/lg and its icon to md, and the title to font-size/lg, semibold at the normal line height; name it TableOfContents (size=xl)"
+            }
+          }
+        },
+        "collapse": {
+          "kind": "variant",
+          "default": "never",
+          "values": {
+            "never": {
+              "props": {
+                "collapse": "never"
+              },
+              "note": "the title and the list"
+            },
+            "always": {
+              "props": {
+                "collapse": "always"
+              },
+              "note": "folded behind a full-width secondary Button; the title is hidden"
+            }
+          },
+          "undrawn": {
+            "auto": {
+              "props": {
+                "collapse": "auto"
+              },
+              "recipe": "Use collapse never on a wide frame and always on one narrower than 640 px"
+            }
+          }
+        },
+        "foldedStyle": {
+          "kind": "variant",
+          "default": "inline",
+          "values": {
+            "inline": {
+              "props": {
+                "foldedStyle": "inline"
+              },
+              "note": "an On this page button that opens the list under it"
+            },
+            "dropdown": {
+              "props": {
+                "foldedStyle": "dropdown"
+              },
+              "note": "a button naming the current entry that opens the list in a Popover"
+            }
+          },
+          "note": "drawn with collapse always; with never it has no effect"
+        },
+        "open": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "defaultOpen": false
+              }
+            },
+            "true": {
+              "props": {
+                "defaultOpen": true
+              },
+              "note": "the list under the button, or in the dropdown's Popover space/1 below it"
+            }
+          },
+          "also": [
+            "open"
+          ],
+          "note": "drawn with collapse always"
+        },
+        "layout": {
+          "kind": "fixed",
+          "default": "list",
+          "values": {
+            "list": {
+              "props": {
+                "layout": "list"
+              }
+            }
+          },
+          "undrawn": {
+            "row": {
+              "props": {
+                "layout": "row"
+              },
+              "recipe": "Built on NavigationMenu, which is not drawn yet: a scrolling row of rounded pills of the level-1 entries, the current one subtle; until then, detach and use rounded ghost Buttons in a row"
+            }
+          },
+          "note": "not a Figma property: the list layout only (ADR-0253)"
+        },
+        "title": {
+          "kind": "text",
+          "default": "On this page",
+          "maps": "labels"
+        },
+        "showTitle": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showTitle": true
+            },
+            "note": "the title above the list, while not folded"
+          }
+        },
+        "entries": {
+          "kind": "exposed",
+          "via": "Entry 1 to Entry 6",
+          "props": {
+            "items": "<provided>",
+            "defaultActiveId": "<provided>"
+          },
+          "also": [
+            "activeId"
+          ],
+          "note": "six .TableOfContents.Entry instances at levels 1, 2, 2, 1, 2 and 1, exposed: each entry's label, level, state and whether it is current are set on it; the second is current by default"
+        },
+        "Entry: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "the label in text/primary"
+            },
+            "focus": {
+              "props": {},
+              "note": "Link's ring, border-width/2 border/focus at a space/1 offset round the link box"
+            },
+            "disabled": {
+              "props": {},
+              "note": "an item with disabled set: opacity/40 on the link box"
+            }
+          },
+          "note": "on the .TableOfContents.Entry part"
+        },
+        "Entry: current": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {},
+              "note": "the entry whose id is the active id"
+            }
+          },
+          "note": "on the .TableOfContents.Entry part"
+        },
+        "Entry: level": {
+          "kind": "variant",
+          "default": "1",
+          "values": {
+            "1": {
+              "props": {}
+            },
+            "2": {
+              "props": {},
+              "note": "one indent step"
+            },
+            "3": {
+              "props": {},
+              "note": "two steps"
+            },
+            "4": {
+              "props": {},
+              "note": "three steps"
+            }
+          },
+          "note": "on the .TableOfContents.Entry part: an item's level"
+        },
+        "Entry: label": {
+          "kind": "text",
+          "default": "Getting started",
+          "maps": "items"
+        },
+        "Entry: number": {
+          "kind": "text",
+          "default": "1.2",
+          "derived": "numbered"
+        },
+        "Entry: highlightActive": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "highlightActive": true
+            },
+            "note": "the tint behind a current entry"
+          }
+        },
+        "Entry: showIcon": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "an item's icon, Star as a placeholder"
+          }
+        },
+        "Entry: showNumber": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "numbered": true
+            },
+            "note": "the entry's number before its label"
+          }
+        },
+        "Entry: showTrailing": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "an item's trailing content, in the entry's trailing slot (Badge is its preferred value)"
+          }
+        },
+        "Entry: showGroupToggle": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "collapsibleGroups": true
+            },
+            "note": "the caret button after an entry that has deeper entries"
+          }
+        }
+      },
+      "notModelled": [
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "contentRef",
+        "data-testid",
+        "formatNumber",
+        "groupsDefaultOpen",
+        "id",
+        "maxLevel",
+        "minLevel",
+        "movingMarker",
+        "onActiveIdChange",
+        "onOpenChange",
+        "scrollContainerRef",
+        "scrollOffset",
+        "scrollToHash",
+        "selector",
+        "smoothScroll",
+        "sticky",
+        "stickyOffset",
+        "style"
+      ],
+      "deviations": [
+        "pre-composed, as Tabs: each variant holds six .TableOfContents.Entry instances at levels 1, 2, 2, 1, 2 and 1, the second current, set to the variant's size and exposed; the code builds its entries from items or the page's headings. Fewer entries is a layer hidden on the instance; seven or more is a recipe",
+        "the entry is a hidden part, .TableOfContents.Entry (96 variants: size, state, current and level, with a label and a number text property, the highlightActive, showIcon, showNumber, showTrailing and showGroupToggle booleans and a trailing slot); the code draws each entry with Link (underline none) and restyles it, so here the label is text in the part",
+        "numbered, highlightActive and collapsibleGroups are set on each entry, where the code sets them once on the outline",
+        "the indent is one frame per level step bound to space/3 (space/4 at lg), where the code adds the steps to the link's start padding",
+        "the entry's icon uses the Icon tone nearest the text colour it inherits in code: secondary at rest, default on hover, brand for the current entry",
+        "the group toggle is a tertiary sm IconButton set to icon-button/size/xs (30 px) with no padding and an xs caret, since xs is not drawn",
+        "the dropdown's Popover is padded space/2 as the code's panel is, with its arrow off, and holds the list in its slot; it sits space/1 below the button, the code's 4 px offset",
+        "the number's minimum width (2.5ch) and tabular figures cannot be set, so the number hugs its text",
+        "the row layout is not drawn: it is built on NavigationMenu, which is not drawn yet",
+        "the neutral tone, xs, xl, collapse auto, sticky, the moving marker, right-to-left and seven or more entries are not drawn; each has a recipe or an example in the spec frame"
+      ],
+      "coverage": {
+        "exception": "The brand tone only (neutral is a recipe, the maintainer's direction, 2026-12-02), sizes md, sm and lg, the list layout only (row waits for NavigationMenu), and five folded structures (open, inline closed and open, dropdown closed and open): 15 TableOfContents variants (3 x 5). The .TableOfContents.Entry part has 96 (3 sizes x 4 states x 2 current x 4 levels)."
+      }
     }
   }
 }

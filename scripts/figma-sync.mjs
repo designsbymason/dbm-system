@@ -353,6 +353,7 @@ const ROLES = [
   { role: "AccordionTrigger", group: "Components", family: "primary", weight: "semibold", lh: "auto", ls: "normal", sizes: ["base"], note: "The title of an accordion's trigger in Nunito, semibold, with the browser's own normal line height, which the trigger button keeps" },
   { role: "HoverCard", group: "Components", family: "primary", weight: "semibold", lh: "normal", ls: "normal", sizes: ["base"], note: "The name in a hover card's preview in Nunito, semibold, with the normal line height of the text it is drawn from" },
   { role: "Tabs", group: "Components", family: "primary", weight: "medium", lh: "tight", ls: "normal", sizes: ["sm", "base", "md"], note: "The label of a tab in Nunito, medium weight with the tight line height the component uses, one style for each step of the tabs' size" },
+  { role: "TableOfContentsTitle", group: "Components", family: "primary", weight: "semibold", lh: "normal", ls: "normal", sizes: ["sm", "base", "md"], note: "The title above a table of contents in Nunito, semibold, with the normal line height the outline keeps, one style for each step of the outline's size" },
   { role: "Overline", family: "primary", weight: "semibold", lh: "snug", ls: "wide", sizes: ["sm", "xs"], upper: true, note: "Small upper-case captions and table headings in Nunito" },
 ];
 // The mono token is a system font stack (ui-monospace, Menlo, Consolas...) that Figma has no font for, so its text styles use Roboto Mono as a
