@@ -10608,6 +10608,246 @@
       "coverage": {
         "exception": "Size md only and no focus state, at the maintainer's direction (2026-12-03): 12 variants (header 2 x collapse 3 x wrap 2); the other sizes and the focus ring are recipes."
       }
+    },
+    "TimePicker": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-timepicker",
+      "figma": {
+        "set": "TimePicker",
+        "spec": "Spec: TimePicker",
+        "page": "Inputs"
+      },
+      "variants": 144,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-03",
+        "approved": "2026-12-03"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "Components/Field/base, padding space/3 (space/3 less 1 px top and bottom), 42 px tall, Icon md"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "Components/Field/sm, 39 px tall, Icon sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "Components/Field/md, padding space/4 (space/4 less 1 px), 54 px tall, Icon lg"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the segments to Components/Field/xs, the padding to space/2 (space/2 less 1 px top and bottom), the segments 2.25 digits wide and the buttons' Icon to xs in a space/6 square; name it TimePicker (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the segments to Components/Field/lg, the padding to space/4 (space/4 less 1 px), the segments 2.25 digits wide and the buttons' Icon to xl; name it TimePicker (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "border/neutral"
+            },
+            "focus": {
+              "props": {},
+              "note": "border/focus and a border-width/2 ring inside, the hour segment on bg/brand"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              },
+              "note": "border/danger"
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "border/danger and a danger ring, the hour segment focused"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "opacity/40"
+            }
+          },
+          "note": "the default variants change to hover while hovered"
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "each segment shows –– in text/tertiary"
+            },
+            "true": {
+              "props": {
+                "defaultValue": "<provided>"
+              },
+              "note": "14:30, shown as 02 : 30 PM in the 12-hour cycle"
+            }
+          },
+          "also": [
+            "value"
+          ]
+        },
+        "hourCycle": {
+          "kind": "variant",
+          "default": "12",
+          "values": {
+            "12": {
+              "props": {
+                "hourCycle": "<provided>"
+              },
+              "note": "hourCycle \"12\": an hour from 1 to 12 and an AM/PM segment and wheel (HourCycle is declared outside the component's types file, so the checker cannot read its values)"
+            },
+            "24": {
+              "props": {
+                "hourCycle": "<provided>"
+              },
+              "note": "hourCycle \"24\": an hour from 0 to 23"
+            }
+          }
+        },
+        "showSeconds": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "showSeconds": false
+              }
+            },
+            "true": {
+              "props": {
+                "showSeconds": true
+              },
+              "note": "a seconds segment and wheel"
+            }
+          }
+        },
+        "periodPosition": {
+          "kind": "fixed",
+          "default": "end",
+          "values": {
+            "end": {
+              "props": {
+                "periodPosition": "end"
+              }
+            }
+          },
+          "undrawn": {
+            "start": {
+              "props": {
+                "periodPosition": "start"
+              },
+              "recipe": "Detach the instance and move the Period segment before the hour; the AM/PM wheel moves first too; name it TimePicker (periodPosition=start)"
+            }
+          },
+          "note": "not a Figma property: AM/PM at the end only (ADR-0253)"
+        },
+        "showPicker": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showPicker": true
+            },
+            "note": "the clock button"
+          }
+        },
+        "clearable": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "clearable": true
+            },
+            "note": "the clear button, drawn only on a filled field, as the code shows it only while a segment has something in it"
+          }
+        },
+        "open": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "defaultOpen": true
+            },
+            "note": "the picker: a Popover under the field's end holding the exposed .TimePicker.Wheels"
+          },
+          "also": [
+            "open"
+          ]
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoFocus",
+        "className",
+        "commitOn",
+        "data-testid",
+        "form",
+        "formatNumber",
+        "id",
+        "isTimeDisabled",
+        "labels",
+        "max",
+        "min",
+        "name",
+        "onBlur",
+        "onClear",
+        "onFocus",
+        "onOpenChange",
+        "onValueChange",
+        "openOnFocus",
+        "readOnly",
+        "required",
+        "secondStep",
+        "step",
+        "style"
+      ],
+      "deviations": [
+        "the field is drawn with Input's values, as the code draws its own box with them; it hugs its segments, as the code's inline-flex field does",
+        "the vertical padding is the code's calc() (space/3 or space/4 less the border's width) and is drawn unbound, as Input's is",
+        "each segment is a fixed width, 2.25 digits of the field's font in code (time-picker/segment-width is in ch, which Figma cannot express): 18, 21.6 and 26.1 px at sm, md and lg, and the AM/PM segment 3 digits",
+        "the clear and clock buttons are local frames holding an Icon, as in the code, padded space/2 and as tall as the text, where the code keeps the field's height with a negative margin; their own hover and focus are recipes",
+        "the open picker is a boolean that shows a Popover drawn absolutely under the field's end, padded space/2 with no arrow; its wheels are a hidden part, .TimePicker.Wheels (4 variants: hourCycle and showSeconds), set by each field variant and exposed",
+        "the wheel rows fade with their distance from the chosen row at 68% and 35% opacity, drawn as numbers: the time-picker/wheel-*-opacity variables hold fractions, which Figma reads as a percentage; the rows are not scaled (0.9 and 0.8 in code), since a scale has nothing to bind to in Figma",
+        "the example value is 14:30; disabled rows for min, max, step and isTimeDisabled are an example",
+        "sizes xs and xl, AM/PM at the start, read-only and the buttons' hover and focus are not drawn; each has a recipe in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Sizes sm, md and lg, six states, empty or filled, both hour cycles and with or without seconds: 144 TimePicker variants (3 x 6 x 2 x 2 x 2), under the budget. The .TimePicker.Wheels part has 4 (hourCycle x showSeconds)."
+      }
     }
   }
 }
