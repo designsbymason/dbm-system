@@ -9685,6 +9685,348 @@
       "coverage": {
         "exception": "Size md only (the maintainer's direction for this batch, 2026-12-02); tone neutral and brand, with the status tones as recipes; 21 variants: Table 2 (variant), Table.Row 11 (body in four states and two tones, header in two tones, footer) and Table.Cell 8 (four kinds, start and end)."
       }
+    },
+    "Tabs": {
+      "tier": "molecule",
+      "category": "Navigation",
+      "storybook": "molecules-navigation-tabs",
+      "figma": {
+        "set": "Tabs",
+        "spec": "Spec: Tabs",
+        "page": "Navigation"
+      },
+      "variants": 63,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-02",
+        "approved": "2026-12-02"
+      },
+      "partProps": [
+        "Tabs.Content",
+        "Tabs.Item",
+        "Tabs.List",
+        "Tabs.Trigger"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "underline",
+          "values": {
+            "underline": {
+              "props": {
+                "variant": "underline"
+              },
+              "note": "a 2 px bg/brand bar under the selected tab, on a border/default line the length of the list"
+            },
+            "subtle": {
+              "props": {
+                "variant": "subtle"
+              },
+              "note": "the selected tab tinted bg/brand-subtle in text/brand; tabs space/1 apart"
+            },
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "every tab edged border/brand-subtle, the selected one tinted and edged border/brand; tabs space/1 apart"
+            },
+            "solid": {
+              "props": {
+                "variant": "solid"
+              },
+              "note": "the selected tab filled bg/brand in text/on-brand; tabs space/1 apart"
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "42 px tabs (icon-button/size/md), padding space/4, label in Components/Tabs/base, icon md, panel gap space/5"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "39 px tabs, padding space/4, label in Components/Tabs/sm, icon sm, panel gap space/4"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "55 px tabs, padding space/5, icon gap space/3, label in Components/Tabs/md, icon lg, panel gap space/6"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set each tab to icon-button/size/xs tall with padding space/3, the label at font-size/xs (Components/Tag/xs has the same values), the icon xs and the panel gap space/3; name the instance Tabs (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set each tab to icon-button/size/xl tall with padding space/6 and gap space/3, the label medium at font-size/lg with the tight line height, the icon xl and the panel gap space/8; name the instance Tabs (size=xl)"
+            }
+          }
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "the list above the panel; the list fills the width and clips tabs that do not fit"
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "the list beside the panel, as wide as its widest tab, the tabs filling it and starting at the left"
+            }
+          },
+          "note": "a breakpoint map is a recipe: one instance per breakpoint frame"
+        },
+        "rounded": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "rounded": false
+              }
+            },
+            "true": {
+              "props": {
+                "rounded": true
+              },
+              "note": "radius/full on every tab, set from the root variant as an override that survives a change of the tab's own variant; subtle, outlined and solid only, since underline has no shape to round"
+            }
+          }
+        },
+        "fullWidth": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "fullWidth": false
+              }
+            },
+            "true": {
+              "props": {
+                "fullWidth": true
+              },
+              "note": "horizontal only: the tabs fill the row equally"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {
+                "Tabs.List.align": "start"
+              }
+            }
+          },
+          "undrawn": {
+            "center": {
+              "props": {
+                "Tabs.List.align": "center"
+              },
+              "recipe": "Set the List's horizontal alignment to center (detach the instance if the override does not take); name it Tabs (align=center)"
+            },
+            "end": {
+              "props": {
+                "Tabs.List.align": "end"
+              },
+              "recipe": "Set the List's horizontal alignment to end (detach the instance if the override does not take); name it Tabs (align=end)"
+            }
+          },
+          "note": "not a Figma property: the tabs start at the start (ADR-0253)"
+        },
+        "showTab4": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Tabs.List.children": "<provided>"
+            },
+            "note": "a fourth tab"
+          }
+        },
+        "showTab5": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Tabs.List.children": "<provided>"
+            },
+            "note": "a fifth tab"
+          }
+        },
+        "showPanel": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the panel beside or under the list; off draws the tab list alone"
+          }
+        },
+        "panel": {
+          "kind": "slot",
+          "maps": "Tabs.Content",
+          "also": [
+            "Tabs.Content.children"
+          ],
+          "note": "the selected tab's panel, a paragraph by default"
+        },
+        "tabs": {
+          "kind": "exposed",
+          "via": "Tab 1 to Tab 5",
+          "props": {
+            "Tabs.Trigger.children": "<provided>",
+            "Tabs.Trigger.disabled": true
+          },
+          "note": "the five .Tabs.Trigger instances, exposed: each tab's label, icon, close action, state and whether it is selected are set on it; the first is selected by default"
+        },
+        "Trigger: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/brand-subtle (bg/brand-hover on a selected solid tab, bg/brand-subtle-hover on a selected subtle or outlined one), the label in text/primary unless selected"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px ring inside the tab, border/focus, or bg/brand-hover on outlined and on a selected solid tab"
+            },
+            "disabled": {
+              "props": {
+                "Tabs.Trigger.disabled": true
+              },
+              "note": "opacity/40"
+            }
+          },
+          "note": "on the .Tabs.Trigger part; the default tabs change to hover while hovered"
+        },
+        "Trigger: selected": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {},
+              "note": "the tab whose value is the Tabs value (data-state=active)"
+            }
+          },
+          "note": "on the .Tabs.Trigger part"
+        },
+        "Trigger: label": {
+          "kind": "text",
+          "default": "Overview",
+          "maps": "Tabs.Trigger.children"
+        },
+        "Trigger: showLabel": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {},
+            "note": "off is an icon-only tab, which needs an aria-label in code"
+          }
+        },
+        "Trigger: showIcon": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Tabs.Trigger.icon": "<provided>"
+            },
+            "note": "an Icon before the label, Star as a placeholder"
+          }
+        },
+        "Trigger: showAction": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Tabs.Item.action": "<provided>"
+            },
+            "note": "Tabs.Item: room at the tab's end and a close IconButton 4 px from it"
+          }
+        }
+      },
+      "notModelled": [
+        "activationMode",
+        "className",
+        "data-testid",
+        "defaultValue",
+        "dir",
+        "id",
+        "onValueChange",
+        "style",
+        "value",
+        "Tabs.Content.className",
+        "Tabs.Content.data-testid",
+        "Tabs.Content.forceMount",
+        "Tabs.Content.id",
+        "Tabs.Content.style",
+        "Tabs.Content.value",
+        "Tabs.Item.children",
+        "Tabs.Item.className",
+        "Tabs.Item.data-testid",
+        "Tabs.Item.id",
+        "Tabs.Item.style",
+        "Tabs.List.aria-label",
+        "Tabs.List.aria-labelledby",
+        "Tabs.List.className",
+        "Tabs.List.data-testid",
+        "Tabs.List.id",
+        "Tabs.List.loop",
+        "Tabs.List.showScrollButtons",
+        "Tabs.List.style",
+        "Tabs.Trigger.aria-label",
+        "Tabs.Trigger.aria-labelledby",
+        "Tabs.Trigger.asChild",
+        "Tabs.Trigger.className",
+        "Tabs.Trigger.data-testid",
+        "Tabs.Trigger.id",
+        "Tabs.Trigger.style",
+        "Tabs.Trigger.value"
+      ],
+      "deviations": [
+        "pre-composed, as ToggleGroup: each Tabs variant holds five .Tabs.Trigger instances already set to its look, size and orientation, exposed on the instance, the first selected; a slot of tabs was not used because a group stops restyling the items in an edited slot. The fourth and fifth tabs are shown by showTab4 and showTab5, properties the code does not have, since it takes any number of triggers; six or more is a recipe",
+        "the tab is a hidden part, .Tabs.Trigger (192 variants: variant, size, state, selected and orientation, with a label text property and the showLabel, showIcon and showAction booleans); the code styles it from the root's context, so the root has no state and a tab's hover, focus, disabled and selection are set on the tab",
+        "rounded is set by the root variant as a radius/full override on each tab, not as a property of the tab, which keeps the part at 192 variants; the override survives a change of the tab's own variant (tested)",
+        "Tabs.Item is the tab's showAction: a ghost IconButton set to icon-button/size/xs (30 px) with no padding and no fill and an xs X icon in tone default, placed 4 px from the end over room of space/4 (space/3 at lg); the code's stories use an xs neutral IconButton, and neither xs nor neutral is drawn",
+        "the focus ring is drawn as an inside stroke on a frame over the tab, as in the code; the bg/brand-hover rings bind a bg variable to a stroke",
+        "the vertical list is as wide as its widest tab, fixed when drawn, with a border-width/1 padding on its panel side for the line under underline; tabs wider than that are cut",
+        "the horizontal list clips tabs that do not fit; the edge fade and scroll buttons are a starter example, not a property",
+        "the panel's focus ring and arrival, and the bar's growth from the middle, are motion or behaviour and not drawn",
+        "the orientation dropdown lists vertical before horizontal, the order the batches were made in; renaming the values out and back did not change it, as on Table's Cell kind. The default variant is horizontal",
+        "xs, xl, align center and end, a breakpoint map, right-to-left and six or more tabs are not drawn; each has a recipe in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Sizes md, sm and lg (xs and xl are recipes); all four looks, both orientations, rounded on the three looks that have a shape and fullWidth on horizontal lists: 63 Tabs variants (7 looks x 3 sizes x 3 layouts). The .Tabs.Trigger part has 192 (4 looks x 3 sizes x 4 states x 2 selected x 2 orientations), each set under the budget."
+      }
     }
   }
 }
