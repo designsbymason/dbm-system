@@ -10848,6 +10848,316 @@
       "coverage": {
         "exception": "Sizes sm, md and lg, six states, empty or filled, both hour cycles and with or without seconds: 144 TimePicker variants (3 x 6 x 2 x 2 x 2), under the budget. The .TimePicker.Wheels part has 4 (hourCycle x showSeconds)."
       }
+    },
+    "Calendar": {
+      "tier": "molecule",
+      "category": "Inputs",
+      "storybook": "molecules-inputs-calendar",
+      "figma": {
+        "set": "Calendar",
+        "spec": "Spec: Calendar",
+        "page": "Inputs"
+      },
+      "variants": 8,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-03",
+        "approved": "2026-12-03"
+      },
+      "properties": {
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "each day icon-button/size/md (42 px), the numbers in Body/base, the weekdays in Components/CalendarWeekday/sm"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Each day and month button icon-button/size/xs, the numbers at font-size/xs, the weekdays at xs, the carets xs; the two fields wrap under the buttons; name it Calendar (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Each day icon-button/size/sm, the numbers at font-size/sm, the weekdays at xs, the carets xs; name it Calendar (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Each day icon-button/size/lg, the numbers at font-size/md, the weekdays at sm, the carets sm; name it Calendar (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Each day icon-button/size/xl, the numbers at font-size/lg, the weekdays at base, the carets md; name it Calendar (size=xl)"
+            }
+          },
+          "note": "not a Figma property: size md only, at the maintainer's direction (ADR-0253)"
+        },
+        "mode": {
+          "kind": "variant",
+          "default": "single",
+          "values": {
+            "single": {
+              "props": {
+                "mode": "single"
+              },
+              "note": "the 15th chosen"
+            },
+            "range": {
+              "props": {
+                "mode": "range"
+              },
+              "note": "the 15th to the 19th, on the range strip"
+            }
+          },
+          "undrawn": {
+            "multiple": {
+              "props": {
+                "mode": "multiple"
+              },
+              "recipe": "Set several days to kind selected (an example in the spec frame)"
+            },
+            "week": {
+              "props": {
+                "mode": "week"
+              },
+              "recipe": "Set one row from range-start to range-end; a hovered row is tinted bg/brand-subtle (an example in the spec frame)"
+            }
+          }
+        },
+        "captionLayout": {
+          "kind": "variant",
+          "default": "label",
+          "values": {
+            "label": {
+              "props": {
+                "captionLayout": "label"
+              },
+              "note": "December 2026, semibold, centred"
+            },
+            "dropdown": {
+              "props": {
+                "captionLayout": "dropdown"
+              },
+              "note": "two fields, Dec and 2026, drawn as closed Selects"
+            }
+          },
+          "undrawn": {
+            "views": {
+              "props": {
+                "captionLayout": "views"
+              },
+              "recipe": "At rest the caption looks as label but is a button with a bg/brand-subtle hover; open, the grid is replaced by twelve months, then years, three across"
+            }
+          }
+        },
+        "rounded": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "rounded": false
+              }
+            },
+            "true": {
+              "props": {
+                "rounded": true
+              },
+              "note": "round days, month buttons, today's ring, focus ring and swatches; the range strip's row ends round"
+            }
+          }
+        },
+        "showWeekNumbers": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showWeekNumbers": true
+            },
+            "note": "a column of ISO week numbers before the days, 49 to 1"
+          }
+        },
+        "showLegend": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showLegend": true
+            },
+            "note": "the key: today, selected, in range, unavailable"
+          }
+        },
+        "showFooter": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "the footer row the Today and Clear buttons sit in, a property the code does not have: it shows the footer when either button is on"
+          }
+        },
+        "showTodayButton": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showTodayButton": true
+            },
+            "note": "the Today button, in the footer"
+          }
+        },
+        "clearable": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "clearable": true
+            },
+            "note": "the Clear button, in the footer"
+          }
+        },
+        "days": {
+          "kind": "exposed",
+          "via": "Day 1 to Day 42",
+          "props": {
+            "defaultValue": "<provided>",
+            "defaultMonth": "<provided>"
+          },
+          "also": [
+            "value",
+            "month",
+            "today"
+          ],
+          "note": "the 42 .Calendar.Day instances, not exposed (as the month buttons, fields and footer buttons are not): select a day inside the instance to set its kind, state, number and marker; December 2026 from Nov 29 to Jan 9, today the 3rd"
+        },
+        "Day: kind": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "today": {
+              "props": {},
+              "note": "a border-width/1 border/brand ring, semibold"
+            },
+            "outside": {
+              "props": {},
+              "note": "a day of the neighbouring months, text/tertiary (text/secondary on hover and in a range)"
+            },
+            "unavailable": {
+              "props": {},
+              "note": "text/disabled, from min, max or isDateDisabled; no hover"
+            },
+            "selected": {
+              "props": {},
+              "note": "bg/brand, text/on-brand, semibold"
+            },
+            "range-start": {
+              "props": {},
+              "note": "selected, with half the range strip after it"
+            },
+            "range-middle": {
+              "props": {},
+              "note": "on the bg/brand-subtle-hover strip"
+            },
+            "range-end": {
+              "props": {},
+              "note": "selected, with half the strip before it"
+            }
+          },
+          "note": "on the .Calendar.Day part"
+        },
+        "Day: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/brand-subtle, or bg/brand-hover on a chosen day"
+            },
+            "focus": {
+              "props": {},
+              "note": "a border-width/2 ring inside, border/focus or icon/on-brand on a chosen day"
+            }
+          },
+          "note": "on the .Calendar.Day part; the default days change to hover while hovered"
+        },
+        "Day: number": {
+          "kind": "text",
+          "default": "15",
+          "derived": "the day of the month"
+        },
+        "Day: showMarker": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "getMarker": "<provided>"
+            },
+            "note": "a space/1 dot space/1 above the bottom, bg/brand (icon/on-brand on a chosen day)"
+          }
+        }
+      },
+      "notModelled": [
+        "animated",
+        "announce",
+        "aria-label",
+        "aria-labelledby",
+        "autoFocus",
+        "className",
+        "data-testid",
+        "dir",
+        "disabled",
+        "fixedWeeks",
+        "footer",
+        "formatNumber",
+        "id",
+        "isDateDisabled",
+        "labels",
+        "max",
+        "maxRangeDays",
+        "maxSelected",
+        "min",
+        "minRangeDays",
+        "name",
+        "numberOfMonths",
+        "onMonthChange",
+        "onValueChange",
+        "rangeSpansUnavailable",
+        "readOnly",
+        "showOutsideDays",
+        "style",
+        "weekStartsOn",
+        "yearRange"
+      ],
+      "deviations": [
+        "pre-composed: each variant holds 42 .Calendar.Day instances for December 2026, set to its mode and corners and not exposed (a day is selected inside the instance, as there are too many for the properties panel), where the code draws the days of whatever month is on show; another month is a recipe (retype the days)",
+        "the day is a hidden part, .Calendar.Day (48 variants: kind, state and rounded), with one kind property for its place in the value, today, a neighbouring month or unavailability, which the code works out from the value, today, min, max and isDateDisabled",
+        "the dropdown caption's two fields are Input instances drawn as a closed Select draws them (a CaretDown suffix), because the Input inside a Select instance keeps its 224 px minimum width, which an instance cannot override; they share the row equally, where the code splits it 3 to 2, so 2026 fits",
+        "the range strip's halves on the start and end days are drawn as half the day's width, unbound; the strip's colour is bound",
+        "the weekday row is the code's calc() (the weekday font's line height plus space/2 above and below), 31.33 px, unbound",
+        "showFooter is a property the code does not have: the footer shows in code whenever showTodayButton or clearable is on, which a Figma boolean cannot express",
+        "disabled is the instance at 40% opacity (an example), and multiple, week, markers and unavailable days are examples with the days' kinds set",
+        "sizes xs, sm, lg and xl, the views caption, several months, another week start, hidden outside days and right-to-left are not drawn; each has a recipe in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Size md only, at the maintainer's direction (2026-12-03): 8 Calendar variants (mode 2 x captionLayout 2 x rounded 2). The .Calendar.Day part has 48 (kind 8 x state 3 x rounded 2)."
+      }
     }
   }
 }
