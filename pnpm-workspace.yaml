@@ -44,7 +44,15 @@ overrides:
   # which that consumer does not need); the 3.x copy under eslint-plugin-jsx-a11y and eslint-plugin-react cannot take it: it
   # is called as a function, which 11 no longer exports, and both plugins are on their latest release. That path is an accepted
   # advisory in `auditConfig.ignoreGhsas` above (assessment: §3.1 of guidelines/02-tech-stack-and-structure.md).
-  "minimatch@^10": ">=11.0.1 <12.0.0"
+  # GHSA-cf2h-pxjq-68xw (quadratic compile time for long wildcard patterns, high, vulnerable `>=11.0.0 <=11.0.6`, patched in 11.0.7) and
+  # GHSA-c859-jr93-m5j4 (minimatch.escape() output matches more or less than the literal, moderate, vulnerable `>=7.4.0 <=11.0.7`, patched
+  # in 11.0.8); flagged by `pnpm audit` on 2026-12-03. The same 10.x consumers resolved to 11.0.2 here, so the floor moves to 11.0.8.
+  "minimatch@^10": ">=11.0.8 <12.0.0"
+  # GHSA-37g9-w4hg-h9qr: ws's memory exhaustion via unbounded automatic pong responses, high, vulnerable `>=8.0.0 <8.23.0`, patched in
+  # 8.23.0; flagged by `pnpm audit` on 2026-12-03. Reached only through Storybook and Vitest's browser runner (dev and test only, never
+  # shipped); both declare `^8`, so this stays within their range. An override rather than `pnpm update --depth Infinity`, which also
+  # re-resolved the ESLint plugins' peers. Capped at `<9.0.0` as the other overrides are.
+  ws: ">=8.23.0 <9.0.0"
   # GHSA-g7r4-m6w7-qqqr: esbuild dev-server arbitrary file read on Windows,
   # patched in 0.28.1. Pulled in transitively via Storybook/Vite/tsup (dev-only,
   # never shipped in published packages) — pinned here since upstream hasn't
