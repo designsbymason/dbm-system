@@ -10369,6 +10369,245 @@
       "coverage": {
         "exception": "The brand tone only (neutral is a recipe, the maintainer's direction, 2026-12-02), sizes md, sm and lg, the list layout only (row waits for NavigationMenu), and five folded structures (open, inline closed and open, dropdown closed and open): 15 TableOfContents variants (3 x 5). The .TableOfContents.Entry part has 96 (3 sizes x 4 states x 2 current x 4 levels)."
       }
+    },
+    "CodeBlock": {
+      "tier": "molecule",
+      "category": "Typography",
+      "storybook": "molecules-typography-codeblock",
+      "figma": {
+        "set": "CodeBlock",
+        "spec": "Spec: CodeBlock",
+        "page": "Typography"
+      },
+      "variants": 12,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-03",
+        "approved": "2026-12-03"
+      },
+      "properties": {
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "code at font-size/sm, inset and padding space/4, sm buttons"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the code, numbers and title to font-size/xs, the inset to space/3 and the padding to space/2, and the buttons to icon-button/size/xs; name it CodeBlock (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "As xs, with the padding space/3; name it CodeBlock (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Set the code, numbers and title to font-size/base and the inset and padding to space/5; the buttons stay sm; name it CodeBlock (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the code, numbers and title to font-size/md, the inset and padding to space/6 and the buttons to md; name it CodeBlock (size=xl)"
+            }
+          },
+          "note": "not a Figma property: size md only, at the maintainer's direction (ADR-0253)"
+        },
+        "header": {
+          "kind": "variant",
+          "default": "true",
+          "values": {
+            "true": {
+              "props": {
+                "showHeader": true
+              },
+              "note": "the title and language on one side, the buttons on the other, a border/code rule below"
+            },
+            "false": {
+              "props": {
+                "showHeader": false
+              },
+              "note": "no strip: the buttons float space/1 from the top-right corner and the code's top padding grows to the button's height plus space/2"
+            }
+          }
+        },
+        "collapse": {
+          "kind": "variant",
+          "default": "off",
+          "values": {
+            "off": {
+              "props": {
+                "collapsible": false
+              }
+            },
+            "collapsed": {
+              "props": {
+                "collapsible": true,
+                "defaultExpanded": false
+              },
+              "note": "the frame cut to five lines with a fade, and Show 3 more lines in the footer"
+            },
+            "expanded": {
+              "props": {
+                "collapsible": true,
+                "defaultExpanded": true
+              },
+              "note": "every line, and Show less in the footer"
+            }
+          },
+          "also": [
+            "expanded"
+          ]
+        },
+        "wrap": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "wrap": false
+              },
+              "note": "a long line clipped at the frame's edge; it scrolls in code"
+            },
+            "true": {
+              "props": {
+                "wrap": true
+              },
+              "note": "a long line wrapped under its own text"
+            }
+          },
+          "also": [
+            "defaultWrap"
+          ]
+        },
+        "title": {
+          "kind": "text",
+          "default": "Button.tsx",
+          "maps": "title"
+        },
+        "showTitle": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "title": "<provided>"
+            },
+            "note": "the title in the header, medium, truncating"
+          }
+        },
+        "language": {
+          "kind": "text",
+          "default": "TypeScript",
+          "maps": "language"
+        },
+        "showLanguage": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showLanguage": true
+            },
+            "note": "the language's name, xs"
+          }
+        },
+        "copyable": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "copyable": true
+            },
+            "note": "the copy button"
+          }
+        },
+        "wrapToggle": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "wrapToggle": true
+            },
+            "note": "the wrap button, pressed while wrap is true"
+          }
+        },
+        "showLineNumbers": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showLineNumbers": true
+            },
+            "note": "the numbers column, space/4 before the code"
+          }
+        },
+        "showHighlight": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "highlightLines": "<provided>"
+            },
+            "note": "a band on line 6"
+          }
+        },
+        "code": {
+          "kind": "text",
+          "default": "eight lines of TypeScript",
+          "maps": "code",
+          "note": "not a Figma text property: the code is a text layer edited on the instance, its words coloured with the text/syntax variables"
+        },
+        "buttons": {
+          "kind": "exposed",
+          "via": "Copy, Wrap, Expand",
+          "props": {
+            "labels": "<provided>"
+          },
+          "note": "the copy and wrap IconButtons and the footer Button, exposed: a copied state is the Copy button's glyph set to Check (Warning if it failed)"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "collapsedLines",
+        "copiedDuration",
+        "data-testid",
+        "highlighter",
+        "id",
+        "maxHeight",
+        "onCopied",
+        "onExpandedChange",
+        "onWrapChange",
+        "startLine",
+        "stripPrompt",
+        "style"
+      ],
+      "deviations": [
+        "the code is one text layer of example TypeScript, its words coloured with the text/syntax variables and the comment in Components/CodeBlock/Comment/sm (Roboto Mono italic), edited on the instance; the code tokenizes the text itself",
+        "the line numbers are a text column and the highlight a band behind line 6: to number other lines retype the column, to highlight another line move the band (one line high, 22.66 px); in a wrapped block the column does not follow the wrapped rows, so retype it with a blank under a line that wraps",
+        "with wrap false a long line is clipped at the frame's edge, where the code scrolls it",
+        "collapsed shows five lines, the code's default being ten, to keep the example short; the button says how many lines it hides",
+        "with the header off, the code's top padding is the button's height plus space/2 (47 px), a calc() in the code, so it is unbound",
+        "the copy and wrap buttons are ghost sm IconButtons with their rest fill cleared, as the code's ghost button is transparent; the copied and failed states are the Copy button's glyph set to Check or Warning",
+        "the family is the Roboto Mono stand-in for the mono font stack, unbound (ADR-0249)",
+        "sizes xs, sm, lg and xl, the focus ring, maxHeight, startLine and collapsedLines are not drawn; each has a recipe in the spec frame"
+      ],
+      "coverage": {
+        "exception": "Size md only and no focus state, at the maintainer's direction (2026-12-03): 12 variants (header 2 x collapse 3 x wrap 2); the other sizes and the focus ring are recipes."
+      }
     }
   }
 }
