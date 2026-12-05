@@ -12318,6 +12318,249 @@
       "coverage": {
         "exception": "As Alert: sizes sm, md and lg are drawn and xs and xl are recipes, and all five tones and three variants are drawn, which makes 45 variants. The toast has no state of its own; the dismiss button states, the focus ring, the secondary and tertiary action and the repeat count are recipes."
       }
+    },
+    "Tour": {
+      "tier": "organism",
+      "category": "Overlay",
+      "storybook": "organisms-overlay-tour",
+      "figma": {
+        "set": "Tour",
+        "spec": "Spec: Tour",
+        "page": "Overlay"
+      },
+      "variants": 5,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
+      },
+      "properties": {
+        "presentation": {
+          "kind": "variant",
+          "default": "anchored",
+          "values": {
+            "anchored": {
+              "props": {
+                "presentation": "anchored"
+              }
+            },
+            "docked": {
+              "props": {
+                "presentation": "docked"
+              },
+              "note": "drawn once, as presentation=docked, side=bottom: a docked card has no side and no arrow, spans the screen less space/4 at each side and sits space/4 above the bottom"
+            }
+          }
+        },
+        "side": {
+          "kind": "variant",
+          "default": "bottom",
+          "values": {
+            "bottom": {
+              "props": {
+                "steps": "<provided>"
+              },
+              "note": "steps[].side bottom, the code's default: the arrow on the card's top edge"
+            },
+            "top": {
+              "props": {
+                "steps": "<provided>"
+              },
+              "note": "steps[].side top: the arrow on the bottom edge"
+            },
+            "start": {
+              "props": {
+                "steps": "<provided>"
+              },
+              "note": "steps[].side start: the card before the element, the arrow on its end edge"
+            },
+            "end": {
+              "props": {
+                "steps": "<provided>"
+              },
+              "note": "steps[].side end: the card after the element, the arrow on its start edge"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "center",
+          "values": {
+            "center": {
+              "props": {
+                "steps": "<provided>"
+              },
+              "note": "steps[].align center, the code's default: the arrow at the middle of the edge"
+            }
+          },
+          "undrawn": {
+            "start": {
+              "props": {
+                "steps": "<provided>"
+              },
+              "recipe": "Detach the instance and move the Arrow 16 px in from the start (or top) of its edge."
+            },
+            "end": {
+              "props": {
+                "steps": "<provided>"
+              },
+              "recipe": "Detach the instance and move the Arrow 16 px in from the end (or bottom) of its edge."
+            }
+          }
+        },
+        "showArrow": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "steps": "<provided>"
+            },
+            "note": "the step has a target; off is the centred card the code draws for a step with no target or a missing one (missingTarget center)"
+          }
+        },
+        "showProgressText": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "progress": "text"
+            },
+            "note": "the progress text; with showProgressBar on as well it is progress both, and with both off progress none"
+          }
+        },
+        "showProgressBar": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "progress": "bar"
+            },
+            "note": "the segmented bar above the top row, four segments with two reached; with showProgressText on as well it is progress both"
+          }
+        },
+        "showSkip": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "steps": "<provided>"
+            },
+            "note": "the Skip button, on every step but the last; turn it off for the last step"
+          }
+        },
+        "showMore": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "dismissals": "later"
+            },
+            "note": "the more icon button after Skip that opens the menu of dismissals (later, never or both)"
+          }
+        },
+        "showContent": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "steps": "<provided>"
+            },
+            "note": "steps[].content"
+          }
+        },
+        "showMedia": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "steps": "<provided>"
+            },
+            "note": "steps[].media, the media slot above the progress"
+          }
+        },
+        "showFooter": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "steps": "<provided>"
+            },
+            "note": "steps[].footer, the footer slot below the content"
+          }
+        },
+        "progressLabel": {
+          "kind": "text",
+          "default": "Step 2 of 4",
+          "derived": "written by the tour from the step's number and the count, with labels.progress and formatNumber"
+        },
+        "title": {
+          "kind": "text",
+          "default": "Find your projects",
+          "maps": "steps"
+        },
+        "content": {
+          "kind": "text",
+          "default": "Everything you're working on is listed here. Pin one to keep it at the top.",
+          "maps": "steps"
+        },
+        "media": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "steps[].media: a placeholder frame by default, hidden; preferred Image"
+        },
+        "footer": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "steps[].footer: a line of Body/Regular/xs text by default, hidden; preferred Checkbox and Link"
+        },
+        "actions": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "steps[].actions, in place of Back and Next: a secondary sm Back and a primary sm Next by default; preferred Button"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "closeOnOutsidePress",
+        "container",
+        "controllerRef",
+        "data-testid",
+        "defaultOpen",
+        "defaultValue",
+        "dir",
+        "dismissalsOn",
+        "formatNumber",
+        "id",
+        "labels",
+        "missingTarget",
+        "onOpenChange",
+        "onTargetMissing",
+        "onValueChange",
+        "open",
+        "scrimOpacity",
+        "scrollOffset",
+        "style",
+        "targetTimeout",
+        "value"
+      ],
+      "deviations": [
+        "the card is drawn open and alone; the dimmed page, the spotlight and the target belong to the tour's overlay and are shown as examples in the spec frame, and the scroll into view, the flip to the other side and the step transitions are behaviour",
+        "side and align are a step's, not the tour's: the side is a variant property and align is fixed at center with start and end as detach recipes",
+        "presentation docked is drawn at side bottom only, since a docked card has no side; the code's responsive presentation ({ base: \"docked\", md: \"anchored\" }) is two instances",
+        "progress is two booleans, the text and the bar, over a four-value property: both on is both and both off is none",
+        "the bar is drawn with four segments, two reached; another count is a recipe that adds or removes segments",
+        "Skip is a tertiary sm Button with Button's xs recipe (padding space/2 and space/3, Control/Strong/xs), as the Button set has no xs; the more button is an IconButton rebound to icon-button/size/xs with the DotsThree glyph",
+        "the last step's Finish label and the hidden Back on the first step are overrides on the exposed buttons in the actions slot",
+        "the anchored card is 320 px wide with a minimum of 200 px and popover/max-width as its maximum; the docked card fills its frame less the gutter, which an instance set to fill gives",
+        "the arrow is Popover's, absolutely placed; start uses Popover's left arrow and end its right one, so right-to-left is a recipe",
+        "the focus ring, the dark shadow, the more menu's open state and right-to-left are recipes or deferred"
+      ],
+      "coverage": {
+        "exception": "The card has no size, tone or state of its own: the four sides of an anchored card and the docked card make 5 variants; align start and end are detach recipes."
+      }
     }
   }
 }
