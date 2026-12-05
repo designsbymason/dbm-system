@@ -75,6 +75,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [TimePicker](./TimePicker.md) | molecule | Inputs | 144 | approved | 2026-12-03 | 2026-12-03 |
 | [ToggleGroup](./ToggleGroup.md) | molecule | Inputs | 96 | approved | 2026-11-29 | 2026-11-29 |
 | [Toolbar](./Toolbar.md) | molecule | Inputs | 6 | approved | 2026-11-30 | 2026-11-30 |
+| [AlertDialog](./AlertDialog.md) | organism | Overlay | 4 | approved | 2026-12-05 | 2026-12-05 |
 | [Dialog](./Dialog.md) | organism | Overlay | 3 | approved | 2026-12-05 | 2026-12-05 |
 <!-- figma-status:end -->
 

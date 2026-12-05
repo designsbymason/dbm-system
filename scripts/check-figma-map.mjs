@@ -30,6 +30,13 @@ const unquote = (s) => String(s).trim().replace(/^['"]|['"]$/g, "");
 
 /** The string literals a type allows: an inline union in the manifest's type text, or an alias declared in the types file. */
 export function literalsOf(type, typesText = "", depth = 0) {
+  // `Exclude<T, U>` (AlertDialog's size is Dialog's without "xl"): the values of T less those of U
+  const exclude = /^Exclude<\s*(\w+)\s*,\s*(.+)>$/.exec(type);
+  if (exclude) {
+    const all = literalsOf(exclude[1], typesText, depth + 1);
+    const drop = new Set(literalsOf(exclude[2].trim(), typesText, depth + 1) ?? []);
+    return all ? all.filter((l) => !drop.has(l)) : null;
+  }
   const inner = /^\w+<(\w+)>$/.exec(type);
   if (inner) type = inner[1];
   const fromText = (text) => [...text.matchAll(/"([^"]*)"|'([^']*)'/g)].map((m) => m[1] ?? m[2]);

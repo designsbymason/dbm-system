@@ -33,6 +33,9 @@ describe("literalsOf", () => {
     assert.equal(literalsOf("ReactNode", typesText), null);
     assert.deepEqual(literalsOf("Responsive<Size>", typesText), ["sm", "md"]);
   });
+  it("reads Exclude<T, U> as the values of T less those of U (AlertDialog's size)", () => {
+    assert.deepEqual(literalsOf('Exclude<Size, "md">', typesText), ["sm"]);
+  });
   it("follows a named type in a union that also has a literal (CloseButton's tone is ButtonTone plus white)", () => {
     const text = 'export type ButtonTone = "brand" | "neutral";\nexport type CloseButtonTone = ButtonTone | "white";';
     assert.deepEqual(literalsOf("CloseButtonTone", text), ["brand", "neutral", "white"]);

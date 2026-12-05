@@ -11487,6 +11487,305 @@
         "the 35 px clearance at the end of the header (the close button's 12 px inset, its 39 px and 8 px of air, less the header's space/6) is a derived number left unbound",
         "right-to-left is not drawn; the recipe mirrors a detached instance"
       ]
+    },
+    "AlertDialog": {
+      "tier": "organism",
+      "category": "Overlay",
+      "storybook": "organisms-overlay-alertdialog",
+      "figma": {
+        "set": "AlertDialog",
+        "spec": "Spec: AlertDialog",
+        "page": "Overlay"
+      },
+      "variants": 4,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
+      },
+      "partProps": [
+        "AlertDialog.Content",
+        "AlertDialog.Header",
+        "AlertDialog.Title",
+        "AlertDialog.Description",
+        "AlertDialog.Body",
+        "AlertDialog.Footer",
+        "AlertDialog.Action",
+        "AlertDialog.Cancel",
+        "AlertDialog.Trigger"
+      ],
+      "coverage": {
+        "note": "All four tones at size sm, the code's default (4 variants): tone is what an alert is about, so every value is drawn. Sizes xs, md and lg change only the panel's width cap, which an instance override gives, so they are recipes, as Dialog's xs and xl."
+      },
+      "properties": {
+        "tone": {
+          "kind": "variant",
+          "default": "neutral",
+          "values": {
+            "neutral": {
+              "props": {
+                "AlertDialog.Content.tone": "neutral"
+              }
+            },
+            "info": {
+              "props": {
+                "AlertDialog.Content.tone": "info"
+              }
+            },
+            "warning": {
+              "props": {
+                "AlertDialog.Content.tone": "warning"
+              }
+            },
+            "danger": {
+              "props": {
+                "AlertDialog.Content.tone": "danger"
+              }
+            }
+          }
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "sm",
+          "values": {
+            "sm": {
+              "props": {
+                "AlertDialog.Content.size": "sm"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "AlertDialog.Content.size": "xs"
+              },
+              "recipe": "Bind the instance's width and maximum width to dialog/max-width/xs (320 px); name the instance AlertDialog (size=xs)"
+            },
+            "md": {
+              "props": {
+                "AlertDialog.Content.size": "md"
+              },
+              "recipe": "Bind the instance's width and maximum width to dialog/max-width/md (512 px); name the instance AlertDialog (size=md)"
+            },
+            "lg": {
+              "props": {
+                "AlertDialog.Content.size": "lg"
+              },
+              "recipe": "Bind the instance's width and maximum width to dialog/max-width/lg (672 px); name the instance AlertDialog (size=lg)"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "end",
+          "values": {
+            "end": {
+              "props": {
+                "AlertDialog.Footer.align": "end"
+              }
+            }
+          },
+          "undrawn": {
+            "start": {
+              "props": {
+                "AlertDialog.Footer.align": "start"
+              },
+              "recipe": "Set the instance's footer slot alignment to the left; name the instance AlertDialog (footer align=start)"
+            },
+            "between": {
+              "props": {
+                "AlertDialog.Footer.align": "between"
+              },
+              "recipe": "Set the instance's footer slot alignment to space between; name the instance AlertDialog (footer align=between)"
+            },
+            "stretch": {
+              "props": {
+                "AlertDialog.Footer.align": "stretch"
+              },
+              "recipe": "Give each button in the footer slot an equal fixed width that fills the row (it stays a row below sm too); name the instance AlertDialog (footer align=stretch)"
+            }
+          }
+        },
+        "titleSize": {
+          "kind": "fixed",
+          "default": "xl",
+          "values": {
+            "xl": {
+              "props": {
+                "AlertDialog.Title.size": "<provided>"
+              },
+              "note": "xl, the code's default (HeadingSize is TextSize)"
+            }
+          },
+          "undrawn": {
+            "other": {
+              "props": {
+                "AlertDialog.Title.size": "<provided>"
+              },
+              "recipe": "Any other size (xs to 6xl): change the title's text style to the Heading style of that size; name the instance AlertDialog (title size=<size>)"
+            }
+          }
+        },
+        "title": {
+          "kind": "text",
+          "default": "Discard unsaved changes?",
+          "maps": "AlertDialog.Title.children"
+        },
+        "description": {
+          "kind": "text",
+          "default": "Your edits to this page will be lost. This can't be undone.",
+          "maps": "AlertDialog.Description.children"
+        },
+        "showIcon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "AlertDialog.Content.icon": "<provided>"
+            },
+            "note": "the tone's icon (Note, Info, Warning or WarningOctagon) in a bg/<tone>-subtle medallion; off is icon={false}, and another glyph is set on the exposed Icon"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "AlertDialog.Description.children": "<provided>"
+            },
+            "note": "the AlertDialog.Description part"
+          }
+        },
+        "showBody": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "AlertDialog.Body.children": "<provided>"
+            },
+            "note": "the AlertDialog.Body part, which most alerts leave out"
+          }
+        },
+        "body": {
+          "kind": "slot",
+          "maps": "AlertDialog.Body",
+          "also": [
+            "AlertDialog.Body.children"
+          ],
+          "note": "a paragraph by default, hidden; preferred FormField, Input, List and Checkbox"
+        },
+        "footer": {
+          "kind": "slot",
+          "maps": "AlertDialog.Footer",
+          "also": [
+            "AlertDialog.Footer.children"
+          ],
+          "note": "a secondary AlertDialog.Cancel and a primary AlertDialog.Action (destructive for danger) by default; preferred Button and ButtonGroup"
+        }
+      },
+      "notModelled": [
+        "defaultOpen",
+        "onOpenChange",
+        "onOpenChangeComplete",
+        "open",
+        "AlertDialog.Action.aria-label",
+        "AlertDialog.Action.aria-labelledby",
+        "AlertDialog.Action.children",
+        "AlertDialog.Action.className",
+        "AlertDialog.Action.data-testid",
+        "AlertDialog.Action.disabled",
+        "AlertDialog.Action.fullWidth",
+        "AlertDialog.Action.id",
+        "AlertDialog.Action.isLoading",
+        "AlertDialog.Action.leadingIcon",
+        "AlertDialog.Action.loadingText",
+        "AlertDialog.Action.onClick",
+        "AlertDialog.Action.rounded",
+        "AlertDialog.Action.size",
+        "AlertDialog.Action.style",
+        "AlertDialog.Action.tone",
+        "AlertDialog.Action.trailingIcon",
+        "AlertDialog.Action.type",
+        "AlertDialog.Action.value",
+        "AlertDialog.Action.variant",
+        "AlertDialog.Body.aria-label",
+        "AlertDialog.Body.aria-labelledby",
+        "AlertDialog.Body.className",
+        "AlertDialog.Body.data-testid",
+        "AlertDialog.Body.dir",
+        "AlertDialog.Body.id",
+        "AlertDialog.Body.style",
+        "AlertDialog.Cancel.aria-label",
+        "AlertDialog.Cancel.aria-labelledby",
+        "AlertDialog.Cancel.children",
+        "AlertDialog.Cancel.className",
+        "AlertDialog.Cancel.data-testid",
+        "AlertDialog.Cancel.disabled",
+        "AlertDialog.Cancel.fullWidth",
+        "AlertDialog.Cancel.id",
+        "AlertDialog.Cancel.isLoading",
+        "AlertDialog.Cancel.leadingIcon",
+        "AlertDialog.Cancel.loadingText",
+        "AlertDialog.Cancel.onClick",
+        "AlertDialog.Cancel.rounded",
+        "AlertDialog.Cancel.size",
+        "AlertDialog.Cancel.style",
+        "AlertDialog.Cancel.tone",
+        "AlertDialog.Cancel.trailingIcon",
+        "AlertDialog.Cancel.type",
+        "AlertDialog.Cancel.value",
+        "AlertDialog.Cancel.variant",
+        "AlertDialog.Content.aria-describedby",
+        "AlertDialog.Content.busy",
+        "AlertDialog.Content.children",
+        "AlertDialog.Content.className",
+        "AlertDialog.Content.closeOnEscape",
+        "AlertDialog.Content.container",
+        "AlertDialog.Content.data-testid",
+        "AlertDialog.Content.id",
+        "AlertDialog.Content.initialFocus",
+        "AlertDialog.Content.nudge",
+        "AlertDialog.Content.onCloseAutoFocus",
+        "AlertDialog.Content.onEscapeKeyDown",
+        "AlertDialog.Content.onOpenAutoFocus",
+        "AlertDialog.Content.scrimBlur",
+        "AlertDialog.Content.scrimOpacity",
+        "AlertDialog.Content.style",
+        "AlertDialog.Description.className",
+        "AlertDialog.Description.data-testid",
+        "AlertDialog.Description.style",
+        "AlertDialog.Footer.className",
+        "AlertDialog.Footer.data-testid",
+        "AlertDialog.Footer.id",
+        "AlertDialog.Footer.style",
+        "AlertDialog.Header.children",
+        "AlertDialog.Header.className",
+        "AlertDialog.Header.data-testid",
+        "AlertDialog.Header.id",
+        "AlertDialog.Header.style",
+        "AlertDialog.Title.className",
+        "AlertDialog.Title.data-testid",
+        "AlertDialog.Title.level",
+        "AlertDialog.Title.style",
+        "AlertDialog.Trigger.asChild",
+        "AlertDialog.Trigger.children",
+        "AlertDialog.Trigger.className",
+        "AlertDialog.Trigger.data-testid",
+        "AlertDialog.Trigger.id",
+        "AlertDialog.Trigger.style"
+      ],
+      "deviations": [
+        "the alert is drawn open only: open, defaultOpen, the trigger and the enter and exit animation are not drawn",
+        "sizes xs, md and lg are not variants: each is the instance's width and maximum width bound to dialog/max-width/<size>",
+        "the scrim (Backdrop, scrimOpacity, scrimBlur) is not part of the set; the spec frame shows the panel on a frame filled with Backdrop/60",
+        "the width and maximum width are bound to dialog/max-width/sm with a minimum of 288 px; the code's min(max-width, 100% - 32 px) on a narrow screen is a resized instance",
+        "below the sm breakpoint the code stacks the footer's buttons in a column (the Action on top); an instance cannot change the footer's direction, so the recipe detaches it",
+        "busy is not a property: the Action Button is set to state=loading and the Cancel to opacity/40 in the footer slot",
+        "the icon is a fixed glyph per tone with showIcon to hide it; a custom icon is set on the exposed Icon's Glyph, as there is no swap property (ADR-0251)",
+        "the shadow is Elevation/light/lg whatever the theme; a recipe switches to Elevation/dark/lg",
+        "the nudge pulse and closeOnEscape are behaviour and are not drawn",
+        "right-to-left is not drawn; the recipe mirrors a detached instance"
+      ]
     }
   }
 }
