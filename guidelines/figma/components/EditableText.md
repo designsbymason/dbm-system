@@ -11,7 +11,7 @@
 - **`editing` and `editing-error` are states,** because the open field is the component's own mode and a Figma boolean cannot swap the whole content.
 - **`isLoading` is one boolean** that shows the spinner. At rest the code's spinner replaces the pencil, which a boolean cannot do, so the spec frame says to turn `showEditIcon` off with it.
 - **`multiline` is a structure variant,** drawn at rest (default) and open only ([ADR-0242](../../adr/0242-a-component-set-draws-a-core-of-values-with-every-state-at-every-drawn-size-and-documents-the-rest-over-drawing-every-combination-of-every-value.md)). Its filled text is one longer example that wraps, left unbound.
-- **No new text style:** the text is `Components/Field/sm`, `base` or `md`, and `Components/Textarea/*` when multiline.
+- **No new text style:** the text is `Control/Regular/sm`, `base` or `md`, and `Components/Textarea/*` when multiline.
 - **The sizes are `sm`, `md` and `lg`;** `xs` and `xl` are recipes (see Input).
 
 ## Differences from the code

@@ -32,7 +32,7 @@ The first component of the Navigation batch after Breadcrumb.
 - **The tab's look follows the stylesheet:**
   - **Height:** at least `icon-button/size/<size>`.
   - **Padding:** `space/4` (`space/5` at `lg`).
-  - **Label:** a new text style, **`Components/Tabs/sm`, `base` and `md`**: medium weight, tight line height. The values equal ToggleGroup's, but a style named for another component reads poorly in Dev Mode. The role is added to `scripts/figma-sync.mjs` and only its three styles were sent (115 text styles).
+  - **Label:** **`Control/Medium/sm`, `base` and `md`**: medium weight, tight line height ([ADR-0257](../../adr/0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md); its own `Components/Tabs/*` styles until 2026-12-05).
   - **Corners:** `radius/none` on `underline` and `radius/md` on the others.
   - **Colours:**
     - at rest, the label is `text/secondary` on no fill;
@@ -127,3 +127,5 @@ Contrast in the four Semantic modes:
 Not checked: a pixel comparison with Storybook.
 
 Code Connect reads back as `Tabs` at `packages/components/src/molecules/Tabs/Tabs.tsx` on all 63 variants. `.Tabs.Trigger` is hidden, so it is not published and has no mapping of its own. Approved by the maintainer 2026-12-02.
+
+2026-12-05 (the maintainer's change, not a reopened review): `Components/Tabs` merged into `Control/Medium` ([ADR-0257](../../adr/0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.

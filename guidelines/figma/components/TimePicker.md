@@ -19,7 +19,7 @@ Booleans show the clock button (`showPicker`), the clear button (`clearable`) an
   - hover `border/neutral`; focus `border/focus` with a `border-width/2` ring inside; error `border/danger`; error-focus with a danger ring; disabled `opacity/40`;
   - 39, 42 and 54 px tall at `sm`, `md` and `lg`, Input's heights. It hugs its segments, as the code's `inline-flex` field does.
 - **The segments:**
-  - Hour, minute, second (`showSeconds`) and AM/PM (`hourCycle` 12), `space/1` apart, in `Components/Field/sm`, `base` and `md`, with `:` separators in `text/tertiary`.
+  - Hour, minute, second (`showSeconds`) and AM/PM (`hourCycle` 12), `space/1` apart, in `Control/Regular/sm`, `base` and `md`, with `:` separators in `text/tertiary`.
   - Each is a fixed width with its digits centred: 2.25 digits of the field's font in code. `time-picker/segment-width` is in `ch`, which Figma cannot express, so the widths are drawn as numbers measured from the font: 18, 21.6 and 26.1 px, and 24, 28.8 and 34.8 px for AM/PM (3 digits).
   - Empty, each shows "––" in `text/tertiary`.
   - The focus variants show the hour segment focused, on `bg/brand` in `text/on-brand`.
@@ -31,7 +31,7 @@ Booleans show the clock button (`showPicker`), the clear button (`clearable`) an
 - **The open picker is a boolean,** `open`. It shows a Popover drawn absolutely under the field's end (align end, no arrow, padded `space/2`), so the field keeps its shape, and the count is not doubled by an open variant.
   - The Popover holds an exposed `.TimePicker.Wheels`.
 - **The wheels part** has columns `space/1` apart, each at least `space/16` wide, of five rows of `space/10`, centred on 14:30, with a `bg/brand-subtle` band (`radius/md`) behind the middle row.
-  - The rows are `Components/Field/md` in `text/primary`, faded to 68% and 35% by distance.
+  - The rows are `Control/Regular/md` in `text/primary`, faded to 68% and 35% by distance.
   - The `time-picker/wheel-*-opacity` variables hold fractions, which Figma reads as a percentage, so the opacities are drawn as numbers.
   - The rows are not scaled (0.9 and 0.8 in code), since a scale has nothing to bind to.
 - **`periodPosition` is `fixed` at `end`** ([ADR-0253](../../adr/0253-a-property-drawn-at-one-value-is-not-a-figma-property-and-stays-in-the-map-as-fixed-over-a-one-value-variant-property.md)). `start` is a recipe.

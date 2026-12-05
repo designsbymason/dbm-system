@@ -36,7 +36,7 @@ The day is a hidden part of 48 variants, `.Calendar.Day`: eight kinds, three sta
   - The Input inside a Select instance keeps its 224 px minimum width, bound to a variable, which an instance cannot override.
   - The two fields share the row equally, where the code splits it 3 to 2, so "2026" fits on one line.
 - **The header:** tertiary `md` IconButtons with `CaretLeft` and `CaretRight` in tone `brand` at `sm`, around the semibold caption, `space/2` apart.
-- **The weekday row** is `Components/CalendarWeekday/sm` in `text/secondary`, a new text style (medium at the tight line height). Its height is the code's `calc()`, 31.33 px, unbound. The week numbers share the style.
+- **The weekday row** is `Control/Medium/sm` in `text/secondary` (medium at the tight line height; its own `Components/CalendarWeekday/sm` until 2026-12-05). Its height is the code's `calc()`, 31.33 px, unbound. The week numbers share the style.
 - **The legend** is four `space/6` swatches with `Body/Regular/xs` labels, wrapping.
 - **The footer** holds tertiary Today and Clear Buttons. `showFooter` is a property the code does not have: in code the footer shows whenever either button is on.
 - **Interactions:** the 16 `default` days change to `hover` while hovered.
@@ -102,3 +102,5 @@ Contrast in the four Semantic modes:
 Not checked: a pixel comparison with Storybook.
 
 Code Connect reads back as `Calendar` at `packages/components/src/molecules/Calendar/Calendar.tsx` on all 8 variants, with the month buttons as `IconButton`, the caption fields as `Input` and the carets as `Icon`. `.Calendar.Day` is hidden, so it is not published and has no mapping of its own. Approved by the maintainer 2026-12-03.
+
+2026-12-05 (the maintainer's change, not a reopened review): `Components/CalendarWeekday/sm` merged into `Control/Medium/sm` ([ADR-0257](../../adr/0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.

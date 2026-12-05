@@ -245,7 +245,7 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Label text style Components/Control/xs, horizontal padding space/3, vertical padding space/2 (one pixel less on a secondary, whose border takes it), gap space/2, icons at the xs icon size; name the instance Button (size=xs)"
+              "recipe": "Label text style Control/Strong/xs, horizontal padding space/3, vertical padding space/2 (one pixel less on a secondary, whose border takes it), gap space/2, icons at the xs icon size; name the instance Button (size=xs)"
             }
           }
         },
@@ -383,13 +383,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30, icon size icon-size/xs; name the instance Input (size=xs)"
+              "recipe": "Text style Control/Regular/xs, horizontal padding space/2, vertical padding 7, height 30, icon size icon-size/xs; name the instance Input (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59, icon size icon-size/xl; name the instance Input (size=xl)"
+              "recipe": "Text style Control/Regular/lg, horizontal padding space/4, vertical padding 15, height 59, icon size icon-size/xl; name the instance Input (size=xl)"
             }
           }
         },
@@ -1674,7 +1674,7 @@
               "props": {
                 "size": "xl"
               },
-              "recipe": "Box 61 px (icon-button/size/xl), icon icon-size/xl, label padding space/2 and space/3 with the Components/IconButton/Default/sm style; name the instance IconButton (size=xl)"
+              "recipe": "Box 61 px (icon-button/size/xl), icon icon-size/xl, label padding space/2 and space/3 with the Control/Medium/sm style; name the instance IconButton (size=xl)"
             }
           }
         },
@@ -2246,13 +2246,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Font size xs (Components/Tag/xs), padding space/1 by space/2, icons icon-size/xs; name the instance Tag (size=xs)"
+              "recipe": "Font size xs (Control/Medium/xs), padding space/1 by space/2, icons icon-size/xs; name the instance Tag (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Font size base (Components/Tag/base), padding space/2 by space/3, icons icon-size/md; name the instance Tag (size=xl)"
+              "recipe": "Font size base (Control/Medium/base), padding space/2 by space/3, icons icon-size/md; name the instance Tag (size=xl)"
             }
           }
         },
@@ -5756,13 +5756,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30) and the leading icon or spinner to icon-size/xs; name the instance SearchInput (size=xs)"
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Control/Regular/xs, horizontal padding space/2, vertical padding 7, height 30) and the leading icon or spinner to icon-size/xs; name the instance SearchInput (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59), the magnifier to icon-size/xl and the spinner ring to 32 px; name the instance SearchInput (size=xl)"
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Control/Regular/lg, horizontal padding space/4, vertical padding 15, height 59), the magnifier to icon-size/xl and the spinner ring to 32 px; name the instance SearchInput (size=xl)"
             }
           }
         },
@@ -5921,13 +5921,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30) and the eye icon to icon-size/xs; name the instance PasswordInput (size=xs)"
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Control/Regular/xs, horizontal padding space/2, vertical padding 7, height 30) and the eye icon to icon-size/xs; name the instance PasswordInput (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59) and the eye icon to icon-size/xl; name the instance PasswordInput (size=xl)"
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Control/Regular/lg, horizontal padding space/4, vertical padding 15, height 59) and the eye icon to icon-size/xl; name the instance PasswordInput (size=xl)"
             }
           }
         },
@@ -6085,13 +6085,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30) and scale the stepper to the 30 px field with icon-size/xs carets; name the instance NumberInput (size=xs)"
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Control/Regular/xs, horizontal padding space/2, vertical padding 7, height 30) and scale the stepper to the 30 px field with icon-size/xs carets; name the instance NumberInput (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59) and scale the stepper to the field with icon-size/sm carets; name the instance NumberInput (size=xl)"
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Control/Regular/lg, horizontal padding space/4, vertical padding 15, height 59) and scale the stepper to the field with icon-size/sm carets; name the instance NumberInput (size=xl)"
             }
           }
         },
@@ -6256,13 +6256,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Components/Field/xs, horizontal padding space/2, vertical padding 7, height 30) and the caret to icon-size/xs; name the instance Select (size=xs)"
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe (text style Control/Regular/xs, horizontal padding space/2, vertical padding 7, height 30) and the caret to icon-size/xs; name the instance Select (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Components/Field/lg, horizontal padding space/4, vertical padding 15, height 59) and the caret to icon-size/xl; name the instance Select (size=xl)"
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe (text style Control/Regular/lg, horizontal padding space/4, vertical padding 15, height 59) and the caret to icon-size/xl; name the instance Select (size=xl)"
             }
           }
         },
@@ -6412,13 +6412,13 @@
               "props": {
                 "size": "md"
               },
-              "note": "the chips are Tag size sm, the box padding is space/1 and the entry is Components/Field/base"
+              "note": "the chips are Tag size sm, the box padding is space/1 and the entry is Control/Regular/base"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "the chips are Tag size md, the box padding is space/2 and the entry is Components/Field/md"
+              "note": "the chips are Tag size md, the box padding is space/2 and the entry is Control/Regular/md"
             }
           },
           "undrawn": {
@@ -6426,19 +6426,19 @@
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the chips to Tag size lg (see Tag), the entry to Components/Field/lg, the box padding to space/2 and the clear X to icon-size/xl; name the instance TagsInput (size=xl)"
+              "recipe": "Set the chips to Tag size lg (see Tag), the entry to Control/Regular/lg, the box padding to space/2 and the clear X to icon-size/xl; name the instance TagsInput (size=xl)"
             },
             "xs": {
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the chips to Tag size xs (see Tag), the entry to Components/Field/xs and the box padding to space/1; name the instance TagsInput (size=xs)"
+              "recipe": "Set the chips to Tag size xs (see Tag), the entry to Control/Regular/xs and the box padding to space/1; name the instance TagsInput (size=xs)"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "recipe": "Set the chips to Tag size xs (see Tag), the entry to Components/Field/sm and the box padding to space/2; name the instance TagsInput (size=sm)"
+              "recipe": "Set the chips to Tag size xs (see Tag), the entry to Control/Regular/sm and the box padding to space/2; name the instance TagsInput (size=sm)"
             }
           }
         },
@@ -6871,19 +6871,19 @@
               "props": {
                 "size": "md"
               },
-              "note": "42 px square cells with the character in Components/PinInput/lg"
+              "note": "42 px square cells with the character in Control/Medium/lg"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "note": "39 px square cells with the character in Components/PinInput/base"
+              "note": "39 px square cells with the character in Control/Medium/base"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "54 px square cells with the character in Components/PinInput/xl"
+              "note": "54 px square cells with the character in Control/Medium/xl"
             }
           },
           "undrawn": {
@@ -7576,19 +7576,19 @@
               "props": {
                 "size": "md"
               },
-              "note": "24 px stars in 32 px items, the number in Components/RatingInput/md and the name in Components/Field/base"
+              "note": "24 px stars in 32 px items, the number in Control/Medium/md and the name in Control/Regular/base"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "note": "20 px stars in 28 px items, the number in Components/RatingInput/base and the name in Components/Field/sm"
+              "note": "20 px stars in 28 px items, the number in Control/Medium/base and the name in Control/Regular/sm"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "32 px stars in 40 px items, the number in Components/RatingInput/lg and the name in Components/Field/md"
+              "note": "32 px stars in 40 px items, the number in Control/Medium/lg and the name in Control/Regular/md"
             }
           },
           "undrawn": {
@@ -7824,19 +7824,19 @@
               "props": {
                 "size": "md"
               },
-              "note": "42 px items (icon-button/size/md), padding space/4, label in Components/ToggleGroup/base"
+              "note": "42 px items (icon-button/size/md), padding space/4, label in Control/Medium/base"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "note": "39 px items, padding space/4, label in Components/ToggleGroup/sm"
+              "note": "39 px items, padding space/4, label in Control/Medium/sm"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "55 px items, padding space/5, label in Components/ToggleGroup/md"
+              "note": "55 px items, padding space/5, label in Control/Medium/md"
             }
           },
           "undrawn": {
@@ -9746,19 +9746,19 @@
               "props": {
                 "size": "md"
               },
-              "note": "42 px tabs (icon-button/size/md), padding space/4, label in Components/Tabs/base, icon md, panel gap space/5"
+              "note": "42 px tabs (icon-button/size/md), padding space/4, label in Control/Medium/base, icon md, panel gap space/5"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "note": "39 px tabs, padding space/4, label in Components/Tabs/sm, icon sm, panel gap space/4"
+              "note": "39 px tabs, padding space/4, label in Control/Medium/sm, icon sm, panel gap space/4"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "55 px tabs, padding space/5, icon gap space/3, label in Components/Tabs/md, icon lg, panel gap space/6"
+              "note": "55 px tabs, padding space/5, icon gap space/3, label in Control/Medium/md, icon lg, panel gap space/6"
             }
           },
           "undrawn": {
@@ -9766,7 +9766,7 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set each tab to icon-button/size/xs tall with padding space/3, the label at font-size/xs (Components/Tag/xs has the same values), the icon xs and the panel gap space/3; name the instance Tabs (size=xs)"
+              "recipe": "Set each tab to icon-button/size/xs tall with padding space/3, the label in Control/Medium/xs, the icon xs and the panel gap space/3; name the instance Tabs (size=xs)"
             },
             "xl": {
               "props": {
@@ -10633,19 +10633,19 @@
               "props": {
                 "size": "md"
               },
-              "note": "Components/Field/base, padding space/3 (space/3 less 1 px top and bottom), 42 px tall, Icon md"
+              "note": "Control/Regular/base, padding space/3 (space/3 less 1 px top and bottom), 42 px tall, Icon md"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "note": "Components/Field/sm, 39 px tall, Icon sm"
+              "note": "Control/Regular/sm, 39 px tall, Icon sm"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "Components/Field/md, padding space/4 (space/4 less 1 px), 54 px tall, Icon lg"
+              "note": "Control/Regular/md, padding space/4 (space/4 less 1 px), 54 px tall, Icon lg"
             }
           },
           "undrawn": {
@@ -10653,13 +10653,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the segments to Components/Field/xs, the padding to space/2 (space/2 less 1 px top and bottom), the segments 2.25 digits wide and the buttons' Icon to xs in a space/6 square; name it TimePicker (size=xs)"
+              "recipe": "Set the segments to Control/Regular/xs, the padding to space/2 (space/2 less 1 px top and bottom), the segments 2.25 digits wide and the buttons' Icon to xs in a space/6 square; name it TimePicker (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the segments to Components/Field/lg, the padding to space/4 (space/4 less 1 px), the segments 2.25 digits wide and the buttons' Icon to xl; name it TimePicker (size=xl)"
+              "recipe": "Set the segments to Control/Regular/lg, the padding to space/4 (space/4 less 1 px), the segments 2.25 digits wide and the buttons' Icon to xl; name it TimePicker (size=xl)"
             }
           }
         },
@@ -10873,7 +10873,7 @@
               "props": {
                 "size": "md"
               },
-              "note": "each day icon-button/size/md (42 px), the numbers in Body/Regular/base, the weekdays in Components/CalendarWeekday/sm"
+              "note": "each day icon-button/size/md (42 px), the numbers in Body/Regular/base, the weekdays in Control/Medium/sm"
             }
           },
           "undrawn": {

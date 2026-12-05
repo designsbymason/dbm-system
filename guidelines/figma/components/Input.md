@@ -6,7 +6,7 @@
 
 - **Coverage: the defaults.** Sizes `sm`, `md` and `lg`, every state at every size, 36 variants. `xs` and `xl` are listed as undrawn in the map, with the text style, padding, height and icon size to apply ([ADR-0242](../../adr/0242-a-component-set-draws-a-core-of-values-with-every-state-at-every-drawn-size-and-documents-the-rest-over-drawing-every-combination-of-every-value.md)).
 
-- **`Components/Field/*` text styles were added.** The field's text is regular weight at the tight line height; `Control/*` is semibold and `Body/Regular/*` has a 150% line height, which would make a field taller than a Button. The five styles live under `Components` ([plan §5](../01-plan.md)).
+- **The text is `Control/Regular/*`** (regular weight at the tight line height, the general role [ADR-0257](../../adr/0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md); it was `Components/Field/*` until 2026-12-05). `Control/Strong/*` is semibold and `Body/Regular/*` has a 150% line height, which would make a field taller than a Button ([plan §5](../01-plan.md)).
 - **Same height as a Button at every size.** The code's `padding-block` is Button's minus the border, a `calc()`, so Figma draws the vertical padding as the number (7, 11, 11, 15, 15), unbound.
 - **A fixed height per size.** The code's clear button has a padded hit area that a negative margin hides; Figma cannot do that, so the wrapper has the Button height and the clear icon is centred.
 - **`filled` is a variant** because the text colour changes (`text/tertiary` when empty, `text/primary` when filled). It has no code prop of its own.
@@ -32,3 +32,5 @@ Hover on `error` or `disabled` (no style in the CSS), `disabled` with `error`, `
 2026-11-28 (the maintainer's direction, not a reopened review): made resizable under the rule in [02-component-rules.md](../02-component-rules.md): a minimum width of 224 px on every variant, bound to the existing `field-group/field-min-width` variable. The map's width deviation and the spec frame's anatomy are updated; node ids and Code Connect are unchanged.
 
 2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to `hover` while hovering. Read back; not played, since the API cannot run a prototype.
+
+2026-12-05 (the maintainer's change, not a reopened review): `Components/Field` renamed `Control/Regular` ([ADR-0257](../../adr/0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.

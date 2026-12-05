@@ -12,7 +12,7 @@ The three looks are general roles in the `Body` folder, in the same sizes, and t
 - **`Body/Strong`** (xs to lg, semibold): an alert title, a breadcrumb's current page, a field group legend, a table header cell, a table toolbar's selection count, a selected list item, a hover card's name, a table of contents title.
 - **`Body/Link`** (sm to lg, underlined): a link.
 
-The component styles they replace were merged into them (every layer repointed, the old styles deleted; no value changed), leaving 108 text styles. A style that matches no general role still lives under `Components/<Name>`, at the maintainer's choice, and `Components/Control` stays a component style.
+The component styles they replace were merged into them (every layer repointed, the old styles deleted; no value changed), leaving 108 text styles. A style that matches no general role still lives under `Components/<Name>`, at the maintainer's choice; the control text that was still component styles became its own role the same day ([ADR-0257](./0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md)).
 
 ## Alternatives considered
 - **Keep a style per component and only group the folders.** Rejected: it keeps 12 folders of identical values, and a designer still picks among them by component name.

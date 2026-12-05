@@ -10,7 +10,7 @@
 - **The chips are a slot of Tag instances,** built in every variant before they were combined, so it is one `tags` property, with the Tag set as its preferred component. The count of tags is not a property; the filled variants have two short chips, and tone and variant are set on each Tag.
 - **The entry fills the rest of its row** with a minimum of 72 px (the code's `8ch` has no Figma variable, so it is a derived number, unbound). In an empty field it takes the whole row, with the placeholder indented by 8 px as the code does; in a filled field it follows the chips and its height holds a removable chip, so adding a chip moves nothing. The `placeholder` text property is bound in the empty variants only; the text typed in a filled field is typed into the entry.
 - **The count, the clear-all button, the +N more Tag and the message are booleans,** since they only show or hide a layer; the message is a FieldError instance, exposed so its text is edited on the instance.
-- **No new text style:** the entry is `Components/Field/base` or `md`, and the count `Components/Field/xs`.
+- **No new text style:** the entry is `Control/Regular/base` or `md`, and the count `Control/Regular/xs`.
 
 ## Differences from the code
 
