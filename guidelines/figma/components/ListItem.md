@@ -8,7 +8,7 @@
 - **A plain item is drawn at `default` only.** The code gives hover, focus, selected and disabled styling to an interactive item only (a plain item that is `selected` or `disabled` warns and does nothing), so those combinations do not occur: 1 plain and 5 interactive variants. Selected together with disabled or focus is a recipe.
 - **The marker is not drawn.** The bullet or number is the List's: a list item generates it from the list around it, and the item suppresses it only when a custom `icon` replaces it. The `List` molecule draws it as text, and a custom icon is the `icon` boolean.
 - **The trailing content is a slot with a boolean.** The slot holds a `Badge` showing "3" as an example and is shown by `trailing`, pushed to the end because the label fills the row. A slot made with `createSlot()` on a component has its own default size and fill, so it was reset to hug its content and have no fill.
-- **Selected needs a new style.** Selected text is semibold at the normal line height, and `Label/base` is semibold at a tighter 125%, so `Components/ListItemSelected/base` was added to `scripts/figma-sync.mjs`; the other states use `Body/base`.
+- **Selected needs a semibold style.** Selected text is semibold at the normal line height, and `Label/base` is semibold at a tighter 125%, so it uses `Body Strong/base` [ADR-0256](../../adr/0256-medium-semibold-and-underlined-body-text-are-shared-body-roles-in-figma-over-a-text-style-per-component.md) (its own `Components/ListItemSelected/base` until 2026-12-05); the other states use `Body/base`.
 - **Width and size.** The row is 280 px wide by default (at least 160 px) with the label filling it, where the code takes the width of its list. The text is `base`, and other sizes are a recipe, since the row's height follows the line height.
 - **The focus ring** is a layer 6 px outside the row at `radius/lg`, as Button's.
 
@@ -29,3 +29,5 @@ The marker, other text sizes, selected together with disabled or focus, and the 
 2026-11-28 (the maintainer's direction, not a reopened review): the trailing slot offers Badge, Tag, IconButton and Link as preferred components.
 
 2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the interactive `default` variant changes to `hover` while hovering. Read back; not played, since the API cannot run a prototype.
+
+2026-12-05 (the maintainer's change, not a reopened review): `Components/ListItemSelected/base` merged into the shared `Body Strong` text styles ([ADR-0256](../../adr/0256-medium-semibold-and-underlined-body-text-are-shared-body-roles-in-figma-over-a-text-style-per-component.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.

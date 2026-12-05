@@ -20,7 +20,7 @@ How things are named, so an agent can find them without a search. The structure 
 | A nested instance exposed on its parent | Named for its place, `first`, `second`, `third`, or for what it is, `home`, `expand`; a frame around it is `<name> item`, `<name> row` or `<name> segment` | `first`, `middle row`, `last segment` |
 | An icon | `Icon` with the properties `size` and `tone`, holding an exposed `Glyph`, an instance of the hidden `.IconSet` with `name` and `weight` | `Icon`, `.IconSet` |
 | A variable | A path whose slashes become hyphens in the CSS custom property | `bg/brand-hover` is `--dbm-bg-brand-hover` |
-| A text style | A role and a size; a style for one component or family sits under `Components/`, and a component with several styles of its own has a folder named for it, its roles named without the component's name | `Body/md`, `Components/Field/md`, `Components/Stat/Value/4xl` |
+| A text style | A role and a size; a general role that only changes Body's weight or adds an underline is named after it (`Body Medium`, `Body Strong`, `Body Link`, [ADR-0256](../adr/0256-medium-semibold-and-underlined-body-text-are-shared-body-roles-in-figma-over-a-text-style-per-component.md)); a style for one component or family sits under `Components/`, and a component with several styles of its own has a folder named for it, its roles named without the component's name | `Body/md`, `Body Strong/sm`, `Components/Field/md`, `Components/Stat/Value/4xl` |
 | An effect or grid style | `Elevation/light/md`, `Grid/desktop` | |
 
 - **Axis order** is `variant`, `tone`, `size`, `state`, then any others, and the default of each axis comes first, so the default variant is the set's top-left cell.
