@@ -11158,6 +11158,335 @@
       "coverage": {
         "exception": "Size md only, at the maintainer's direction (2026-12-03): 8 Calendar variants (mode 2 x captionLayout 2 x rounded 2). The .Calendar.Day part has 48 (kind 8 x state 3 x rounded 2)."
       }
+    },
+    "Dialog": {
+      "tier": "organism",
+      "category": "Overlay",
+      "storybook": "organisms-overlay-dialog",
+      "figma": {
+        "set": "Dialog",
+        "spec": "Spec: Dialog",
+        "page": "Overlay"
+      },
+      "variants": 3,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
+      },
+      "partProps": [
+        "Dialog.Content",
+        "Dialog.Header",
+        "Dialog.Title",
+        "Dialog.Description",
+        "Dialog.Body",
+        "Dialog.Footer",
+        "Dialog.Close",
+        "Dialog.Trigger"
+      ],
+      "coverage": {
+        "note": "Default coverage: sizes sm, md and lg (3 variants). xs and xl, divided and fullScreen are recipes, at the maintainer's direction (2026-12-05): each changes only the width, two lines and their padding, or the panel's frame, all of which an instance override gives."
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "Dialog.Content.size": "md"
+              }
+            },
+            "sm": {
+              "props": {
+                "Dialog.Content.size": "sm"
+              }
+            },
+            "lg": {
+              "props": {
+                "Dialog.Content.size": "lg"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "Dialog.Content.size": "xs"
+              },
+              "recipe": "Use an sm instance and bind its width and maximum width to dialog/max-width/xs (320 px); name the instance Dialog (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "Dialog.Content.size": "xl"
+              },
+              "recipe": "Use an lg instance and bind its width and maximum width to dialog/max-width/xl (896 px); name the instance Dialog (size=xl)"
+            }
+          }
+        },
+        "fullScreen": {
+          "kind": "fixed",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "Dialog.Content.fullScreen": false
+              }
+            }
+          },
+          "undrawn": {
+            "true": {
+              "props": {
+                "Dialog.Content.fullScreen": true
+              },
+              "recipe": "Resize the instance to the viewport (375 x 812 on a phone) and clear its minimum and maximum width; radius radius/none, no border, the body slot filling the height; below the sm breakpoint the footer's buttons stack at full width, which needs the instance detached and the footer made vertical; name the instance Dialog (fullScreen)"
+            },
+            "responsive": {
+              "props": {
+                "Dialog.Content.fullScreen": "<provided>"
+              },
+              "recipe": "A breakpoint object ({ base: true, sm: false }) is one instance per width: the full-screen recipe in a phone frame, the drawn dialog from the breakpoint up"
+            }
+          }
+        },
+        "divided": {
+          "kind": "fixed",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "Dialog.Content.divided": "auto"
+              },
+              "note": "auto, the code's default, has no lines while the body is not scrolled; divided={false} looks the same"
+            }
+          },
+          "undrawn": {
+            "true": {
+              "props": {
+                "Dialog.Content.divided": true
+              },
+              "recipe": "A bottom stroke on the header and a top stroke on the footer slot (inside, border/default, border-width/1, included in the layout), and space/4 for the header's bottom padding, the body's top and bottom padding and the footer's top padding; name the instance Dialog (divided)"
+            },
+            "scrolled": {
+              "props": {
+                "Dialog.Content.divided": "auto"
+              },
+              "recipe": "auto once the body has scrolled shows the header's line, and the footer's while more is below: the divided recipe on that side"
+            }
+          }
+        },
+        "placement": {
+          "kind": "fixed",
+          "default": "center",
+          "values": {
+            "center": {
+              "props": {
+                "Dialog.Content.placement": "center"
+              }
+            }
+          },
+          "undrawn": {
+            "top": {
+              "props": {
+                "Dialog.Content.placement": "top"
+              },
+              "recipe": "Put the panel 64 px (space/16) below the top of the frame from the sm breakpoint, 16 px below it, instead of centring it; name the instance Dialog (placement=top)"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "end",
+          "values": {
+            "end": {
+              "props": {
+                "Dialog.Footer.align": "end"
+              }
+            }
+          },
+          "undrawn": {
+            "start": {
+              "props": {
+                "Dialog.Footer.align": "start"
+              },
+              "recipe": "Set the instance's footer slot alignment to the left; name the instance Dialog (footer align=start)"
+            },
+            "between": {
+              "props": {
+                "Dialog.Footer.align": "between"
+              },
+              "recipe": "Set the instance's footer slot alignment to space between; name the instance Dialog (footer align=between)"
+            },
+            "stretch": {
+              "props": {
+                "Dialog.Footer.align": "stretch"
+              },
+              "recipe": "Give each button in the footer slot an equal fixed width that fills the row (it stays a row in full screen too); name the instance Dialog (footer align=stretch)"
+            }
+          }
+        },
+        "titleSize": {
+          "kind": "fixed",
+          "default": "xl",
+          "values": {
+            "xl": {
+              "props": {
+                "Dialog.Title.size": "<provided>"
+              },
+              "note": "xl, the code's default (HeadingSize is TextSize)"
+            }
+          },
+          "undrawn": {
+            "other": {
+              "props": {
+                "Dialog.Title.size": "<provided>"
+              },
+              "recipe": "Any other size (xs to 6xl): change the title's text style to the Heading style of that size; name the instance Dialog (title size=<size>)"
+            }
+          }
+        },
+        "title": {
+          "kind": "text",
+          "default": "Edit profile",
+          "maps": "Dialog.Title.children"
+        },
+        "description": {
+          "kind": "text",
+          "default": "Update your name and email. Changes are saved when you press Save.",
+          "maps": "Dialog.Description.children"
+        },
+        "showHeader": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Dialog.Header.children": "<provided>"
+            },
+            "note": "the Dialog.Header part, with the title and the description"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Dialog.Description.children": "<provided>"
+            },
+            "note": "the Dialog.Description part"
+          }
+        },
+        "showCloseButton": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Dialog.Content.showCloseButton": true
+            },
+            "note": "a CloseButton (sm) in the top-end corner, exposed so busy can set it to disabled, and a 35 px clearance at the end of the header"
+          }
+        },
+        "showFooter": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Dialog.Footer.children": "<provided>"
+            },
+            "note": "the Dialog.Footer part"
+          }
+        },
+        "body": {
+          "kind": "slot",
+          "maps": "Dialog.Body",
+          "also": [
+            "Dialog.Body.children"
+          ],
+          "note": "a paragraph by default; preferred FormField, Input, Select, List and DescriptionList"
+        },
+        "footer": {
+          "kind": "slot",
+          "maps": "Dialog.Footer",
+          "also": [
+            "Dialog.Footer.children"
+          ],
+          "note": "a secondary Cancel and a primary Save Button by default; preferred Button and ButtonGroup"
+        }
+      },
+      "notModelled": [
+        "defaultOpen",
+        "modal",
+        "onOpenChange",
+        "onOpenChangeComplete",
+        "open",
+        "Dialog.Body.aria-label",
+        "Dialog.Body.aria-labelledby",
+        "Dialog.Body.className",
+        "Dialog.Body.data-testid",
+        "Dialog.Body.dir",
+        "Dialog.Body.id",
+        "Dialog.Body.style",
+        "Dialog.Close.asChild",
+        "Dialog.Close.children",
+        "Dialog.Close.className",
+        "Dialog.Close.data-testid",
+        "Dialog.Close.id",
+        "Dialog.Close.style",
+        "Dialog.Content.aria-describedby",
+        "Dialog.Content.aria-label",
+        "Dialog.Content.aria-labelledby",
+        "Dialog.Content.busy",
+        "Dialog.Content.children",
+        "Dialog.Content.className",
+        "Dialog.Content.closeOnEscape",
+        "Dialog.Content.closeOnOutsideClick",
+        "Dialog.Content.container",
+        "Dialog.Content.data-testid",
+        "Dialog.Content.id",
+        "Dialog.Content.initialFocus",
+        "Dialog.Content.keepMounted",
+        "Dialog.Content.labels",
+        "Dialog.Content.onCloseAutoFocus",
+        "Dialog.Content.onEscapeKeyDown",
+        "Dialog.Content.onFocusOutside",
+        "Dialog.Content.onInteractOutside",
+        "Dialog.Content.onOpenAutoFocus",
+        "Dialog.Content.onPointerDownOutside",
+        "Dialog.Content.scrimBlur",
+        "Dialog.Content.scrimOpacity",
+        "Dialog.Content.style",
+        "Dialog.Description.className",
+        "Dialog.Description.data-testid",
+        "Dialog.Description.style",
+        "Dialog.Footer.className",
+        "Dialog.Footer.data-testid",
+        "Dialog.Footer.id",
+        "Dialog.Footer.style",
+        "Dialog.Header.className",
+        "Dialog.Header.data-testid",
+        "Dialog.Header.id",
+        "Dialog.Header.style",
+        "Dialog.Title.className",
+        "Dialog.Title.data-testid",
+        "Dialog.Title.level",
+        "Dialog.Title.style",
+        "Dialog.Trigger.asChild",
+        "Dialog.Trigger.children",
+        "Dialog.Trigger.className",
+        "Dialog.Trigger.data-testid",
+        "Dialog.Trigger.id",
+        "Dialog.Trigger.style"
+      ],
+      "deviations": [
+        "the dialog is drawn open only: open, defaultOpen, the trigger and the enter and exit animation are not drawn",
+        "sizes xs and xl, divided and fullScreen are not variants: each is an instance override, and full screen's stacked footer needs the instance detached",
+        "the scrim (Backdrop, scrimOpacity, scrimBlur) is not part of the set; the spec frame shows the panel on a frame filled with Backdrop/60, and a recipe gives the other opacities and the blur",
+        "the width and maximum width are bound to dialog/max-width/<size> with a minimum of 288 px; the code's min(max-width, 100% - 32 px) on a narrow screen is a resized instance",
+        "the gaps between the sections are the body's padding (space/6), so switching the header or the footer off keeps the code's spacing",
+        "with the header off and the close button on, the code moves the body's end padding clear of the button (59 px); the drawn body keeps space/6, and a recipe says so",
+        "busy is not a property: the exposed Dialog.Close is set to state=disabled, which dims it as the code's aria-disabled close button does",
+        "the shadow is Elevation/light/lg whatever the theme; a recipe switches to Elevation/dark/lg, as for Popover and Card",
+        "the 35 px clearance at the end of the header (the close button's 12 px inset, its 39 px and 8 px of air, less the header's space/6) is a derived number left unbound",
+        "right-to-left is not drawn; the recipe mirrors a detached instance"
+      ]
     }
   }
 }

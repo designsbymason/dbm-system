@@ -75,6 +75,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [TimePicker](./TimePicker.md) | molecule | Inputs | 144 | approved | 2026-12-03 | 2026-12-03 |
 | [ToggleGroup](./ToggleGroup.md) | molecule | Inputs | 96 | approved | 2026-11-29 | 2026-11-29 |
 | [Toolbar](./Toolbar.md) | molecule | Inputs | 6 | approved | 2026-11-30 | 2026-11-30 |
+| [Dialog](./Dialog.md) | organism | Overlay | 3 | approved | 2026-12-05 | 2026-12-05 |
 <!-- figma-status:end -->
 
 ## Molecule build order (Phase 6)
@@ -99,7 +100,7 @@ Agreed with the maintainer 2026-12-05, on the same principle as the molecules: d
 
 | Batch | Components, in order | Why |
 |---|---|---|
-| A. Overlay surfaces | Dialog, AlertDialog, Drawer, Toast, Tour | Dialog sets the scrim, the sections and the `platform` variant for the phone sheet; AlertDialog builds on Dialog's styles and completes the `ConfirmDialog` recipe; Drawer shares the overlay sections; Tour's card and spotlight reuse the scrim |
+| A. Overlay surfaces | Dialog, AlertDialog, Drawer, Toast, Tour | Dialog sets the scrim, the sections and the full-screen recipe for a phone; AlertDialog builds on Dialog's styles and completes the `ConfirmDialog` recipe; Drawer shares the overlay sections; Tour's card and spotlight reuse the scrim |
 | B. Menus and option lists | Menu, Combobox, MultiSelect, CommandPalette | Menu is the first organism open container and sets the public parts (item, label, separator) Menubar, EditorTabs and DataTable reuse, and completes the `ContextMenu` recipe; Combobox follows Select's open list; MultiSelect builds on Combobox and TagsInput; CommandPalette is a Dialog with that list |
 | C. Pickers and fields | DatePicker, ColorPicker, FileUpload | DatePicker reuses Calendar and Popover and completes the `DateRangePicker` recipe; ColorPicker has the most custom drawing; FileUpload gets a public item part |
 | D. Progress and display | Stepper, Timeline, Tree | Stepper is pre-composed with exposed steps, as Tabs is; Timeline is an open container with a public item part; Tree is built from a hidden row part and exposes none ([ADR-0255](../../adr/0255-a-pre-composed-component-with-dozens-of-nested-instances-exposes-none-and-says-to-select-them-over-exposing-every-child.md)) |
