@@ -5132,13 +5132,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Use the title style Heading/base and the description Body/sm, the padding space/4, the gap space/2, the badge space/8 with an Icon of size sm and the media cap empty-state/media-max-width/xs. Name the instance EmptyState (size=xs)."
+              "recipe": "Use the title style Components/EmptyStateTitle/base and the description Body/sm, the padding space/4, the gap space/2, the badge space/8 with an Icon of size sm and the media cap empty-state/media-max-width/xs. Name the instance EmptyState (size=xs)."
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Use the title style Heading/2xl and the description Body/md, the padding space/10 (space/16 from the sm breakpoint up), the gap space/6, the badge space/20 with an Icon of size 2xl and the media cap empty-state/media-max-width/xl. Name the instance EmptyState (size=xl)."
+              "recipe": "Use the title style Components/EmptyStateTitle/2xl and the description Body/md, the padding space/10 (space/16 from the sm breakpoint up), the gap space/6, the badge space/20 with an Icon of size 2xl and the media cap empty-state/media-max-width/xl. Name the instance EmptyState (size=xl)."
             }
           }
         },
