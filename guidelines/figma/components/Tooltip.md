@@ -11,7 +11,7 @@
 - **The arrow under `start` and `end`.** The code keeps the arrow at the trigger's centre, which depends on the trigger's width; the set puts it 16 px in from the edge and the recipe says to move it for a wide trigger.
 - **`content` is a text property only.** The code takes any content, so rich content is a recipe.
 - **The width.** The bubble hugs its text up to `tooltip/max-width` (320 px, the variable's own binding) and the text wraps there.
-- **Text.** The existing `Body/xs` style (regular, 12 px, 150%) is the code's `font-size-xs` at the normal line height, so no style was added.
+- **Text.** The existing `Body/Regular/xs` style (regular, 12 px, 150%) is the code's `font-size-xs` at the normal line height, so no style was added.
 
 ## Differences from the code
 

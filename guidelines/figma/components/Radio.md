@@ -11,7 +11,7 @@
 - **The dot is half the circle** with scale constraints. The code gives it `50%`, which no token matches (6, 8, 10 px), so it is drawn at that size and left unbound, like the derived padding on Input.
 - **`error-focus` is drawn** although the CSS has no rule for it: an invalid, focused circle has a danger edge and the focus ring, which differs from both.
 - **The focus ring is fully round and outside the circle,** a layer 12 px larger with a 2 px edge at the code's 4 px gap, bound to `radius/full`, which is exactly what the code's expanded outline comes to. The spec frame's matrix cells do not clip, or the ring would be cut off.
-- **`showLabel` is off by default,** as `children` is, so the set shows the bare circle; the spec frame's instances turn it on. The label is `Body/base`, and only the circle fades when disabled, as in the code.
+- **`showLabel` is off by default,** as `children` is, so the set shows the bare circle; the spec frame's instances turn it on. The label is `Body/Regular/base`, and only the circle fades when disabled, as in the code.
 
 ## Differences from the code
 

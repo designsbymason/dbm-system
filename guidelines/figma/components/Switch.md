@@ -12,7 +12,7 @@
 - **`thumbIcon` is one boolean for two props.** The thumb shows the unchecked icon when off and the checked icon when on, so one boolean shows whichever fits; it is named for what it shows. The nested icons are the placeholders `Icon` (`X`) (tone `secondary`) and `Icon` (`Check`) (tone `brand`), swapped in place, because the code's own example icons are not among the drawn ones.
 - **The sizes are the code's calc() results,** drawn as numbers: the track is 1.8 times its height, the thumb is the height less 4 px and sits 2 px in, and the checked thumb is at the far end. Only the `sm` and `lg` heights equal a token (`space/6`, `space/8`) and are bound.
 - **Two rings.** The error ring is the code's `box-shadow` (2 px tight against the track) and the focus ring its outline (2 px at a 4 px gap); `error-focus` draws both, as the code can render both at once.
-- **`showLabel` is off by default,** as `children` is, so the set shows the bare track; the spec frame's instances turn it on. The label is `Body/base` and is `text/disabled` when the switch is disabled or loading, as in the code.
+- **`showLabel` is off by default,** as `children` is, so the set shows the bare track; the spec frame's instances turn it on. The label is `Body/Regular/base` and is `text/disabled` when the switch is disabled or loading, as in the code.
 
 ## Differences from the code
 

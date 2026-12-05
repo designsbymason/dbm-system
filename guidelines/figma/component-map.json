@@ -1974,13 +1974,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Apply the Body Medium/xs text style (font-size/xs) to the label and the marker of an sm instance; name the instance FieldLabel (size=xs)"
+              "recipe": "Apply the Body/Medium/xs text style (font-size/xs) to the label and the marker of an sm instance; name the instance FieldLabel (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Apply the Body Medium/lg text style (font-size/lg) to the label and the marker of an lg instance; name the instance FieldLabel (size=xl)"
+              "recipe": "Apply the Body/Medium/lg text style (font-size/lg) to the label and the marker of an lg instance; name the instance FieldLabel (size=xl)"
             }
           }
         },
@@ -2562,7 +2562,7 @@
         "width"
       ],
       "deviations": [
-        "the text variant is 16 px tall where the code's height is 1em: no variable holds a height of that kind, so it is drawn as Body/base's size on desktop and the spec frame gives the recipe for another font size",
+        "the text variant is 16 px tall where the code's height is 1em: no variable holds a height of that kind, so it is drawn as Body/Regular/base's size on desktop and the spec frame gives the recipe for another font size",
         "the text and rectangular variants are 240 px wide, a placeholder for the code's width, which fills its container; no variable has that value",
         "the pulse and wave animations are not drawn: the shape is the still look, and the spec frame gives a recipe for each",
         "width and height are set by resizing the instance, not by properties"
@@ -3662,7 +3662,7 @@
       ],
       "deviations": [
         "size is unset by default in the code, so a link takes the size of the text around it; the set draws base as the default and sm, md and lg, and the others are recipes",
-        "only underline=always, the code's default, is drawn, as the text's own underline in the Body Link text styles; hover (the underline only on hover) and none are recipes: turn the underline off in the text's type settings, in every state but hover for hover and in every state for none",
+        "only underline=always, the code's default, is drawn, as the text's own underline in the Body/Link text styles; hover (the underline only on hover) and none are recipes: turn the underline off in the text's type settings, in every state but hover for hover and in every state for none",
         "the underline fade on hover is a transition and is not drawn",
         "the icon takes its colour from its `tone` (info, the same colour as text/link in all four themes), where the code gives it the text colour through currentColor",
         "the icon's gap (a quarter of the font size) is drawn as numbers, and its vertical nudge of an eighth of the font size is not drawn: the icon is centred on the line",
@@ -4081,11 +4081,11 @@
       "deviations": [
         "a plain item is drawn at the default state only, because the code gives hover, focus, selected and disabled styling to an interactive item only; selected with disabled, or with focus, is a recipe",
         "the bullet or number is the List's, not the item's, so it is not drawn; the List molecule draws it as text",
-        "the text size is inherited in the code; the set draws Body/base, and other sizes are a recipe",
+        "the text size is inherited in the code; the set draws Body/Regular/base, and other sizes are a recipe",
         "the icon takes its colour from the tone default (icon/default), where the code draws it in the text's colour through currentColor, which no icon tone matches",
         "the row is drawn 280 px wide with a minimum of 160 px; in the code it takes the width of its list",
         "the focus ring's size (the row plus a 4 px offset and a 2 px edge) is a number, at radius/lg as the Button's is, where the code's outline follows the row's own radius",
-        "the selected row's semibold text is Body Strong/base, because Label/base has a tighter line height"
+        "the selected row's semibold text is Body/Strong/base, because Label/base has a tighter line height"
       ]
     },
     "ButtonGroup": {
@@ -4530,13 +4530,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Use Body/xs, Body Strong/xs and a Link at xs (undrawn), with the gap space/1 and the icon size xs. Name the instance Breadcrumb (size=xs)."
+              "recipe": "Use Body/Regular/xs, Body/Strong/xs and a Link at xs (undrawn), with the gap space/1 and the icon size xs. Name the instance Breadcrumb (size=xs)."
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Use Body/lg, Link lg and Body Strong/lg, with the gap space/3 and the icon size md. Name the instance Breadcrumb (size=xl)."
+              "recipe": "Use Body/Regular/lg, Link lg and Body/Strong/lg, with the gap space/3 and the icon size md. Name the instance Breadcrumb (size=xl)."
             }
           }
         },
@@ -4627,7 +4627,7 @@
         "only the info tone is drawn, which is the Link set's own text/link; the brand and neutral tones are recipes (a text fill on each nested Link label); hover and focus are recipes",
         "the \u2026 button is the drawn IconButton at size sm (39 px) in the tertiary variant with the DotsThree icon swapped in place, where the code uses xs (30 px), which is not drawn: a collapsed trail is about 9 px taller than the code",
         "the slash is a character in Body text and text/secondary, which has the value of icon/default in all four themes, because an icon variable cannot fill text",
-        "the current page is a text layer in a Body Strong style, semibold at the normal line height, where the code sets semibold on a span",
+        "the current page is a text layer in a Body/Strong style, semibold at the normal line height, where the code sets semibold on a span",
         "separators are drawn between every pair of items, and the code can truncate a trail to one line, which is a recipe; the trail layout wraps onto more lines as the code does when an instance is narrower (the collapsed and compact layouts stay on one line)",
         "a leading icon on a link or the page, a custom separator, hover, focus and disabled states, and dir (right-to-left) are not drawn; RTL is deferred"
       ],
@@ -4728,13 +4728,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Use Body Strong/xs and Body/xs, the padding space/2 and space/3, the gap space/2, the icon size xs and the Button recipe for xs. Name the instance Alert (size=xs)."
+              "recipe": "Use Body/Strong/xs and Body/Regular/xs, the padding space/2 and space/3, the gap space/2, the icon size xs and the Button recipe for xs. Name the instance Alert (size=xs)."
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Use Body Strong/lg and Body/md, the padding space/5 and space/6, the gap space/4, the icon size xl and the Button at xl. Name the instance Alert (size=xl)."
+              "recipe": "Use Body/Strong/lg and Body/Regular/md, the padding space/5 and space/6, the gap space/4, the icon size xl and the Button at xl. Name the instance Alert (size=xl)."
             }
           }
         },
@@ -4827,7 +4827,7 @@
         "the centred layout, when drawn by the recipe, has the icon at the start of the group and a fixed 400 px message, where the code puts the icon inline with the first line of the text, and the code adds padding on both sides of a dismissible one",
         "the dismiss button is a 24 px frame with Icon (X), built from an Icon and not the CloseButton atom, as in the code, which builds it locally to take the tone colour; the code pulls it back with a negative margin so the glyph lines up with the text, which is not drawn, and hover and focus are recipes",
         "the solid alert border is the tone border colour, which equals its fill in all four themes, so the edge is a real bound stroke; the code uses a bg variable for it",
-        "the title is Body Strong at each size, and the description reuses Body at the same sizes",
+        "the title is Body/Strong at each size, and the description reuses Body at the same sizes",
         "the icon box is one title line tall, a derived number left unbound, as the code uses 1lh",
         "the alert is 560 px wide by default where the code takes the width of its container; it has a minimum width of 280 px and its actions wrap under the message when it is narrower, so an instance set to fill or resized behaves as the code does",
         "sticky, its offset and the stuck shadow are not drawn; the shadow is a recipe",
@@ -4938,13 +4938,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Use Components/Stat/Value/2xl, Components/Stat/Label/sm, Body/xs and Body Medium/xs, the padding space/3, the gap space/1, the badge space/8 and the icon size sm. Name the instance Stat (size=xs)."
+              "recipe": "Use Components/Stat/Value/2xl, Components/Stat/Label/sm, Body/Regular/xs and Body/Medium/xs, the padding space/3, the gap space/1, the badge space/8 and the icon size sm. Name the instance Stat (size=xs)."
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Use Components/Stat/Value/6xl, Components/Stat/Label/md, Body/base and Body Medium/md, the padding space/8, the gap space/3, the badge space/20 and the icon size 2xl. Name the instance Stat (size=xl)."
+              "recipe": "Use Components/Stat/Value/6xl, Components/Stat/Label/md, Body/Regular/base and Body/Medium/md, the padding space/8, the gap space/3, the badge space/20 and the icon size 2xl. Name the instance Stat (size=xl)."
             }
           }
         },
@@ -5132,13 +5132,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Use the title style Components/EmptyStateTitle/base and the description Body/sm, the padding space/4, the gap space/2, the badge space/8 with an Icon of size sm and the media cap empty-state/media-max-width/xs. Name the instance EmptyState (size=xs)."
+              "recipe": "Use the title style Components/EmptyStateTitle/base and the description Body/Regular/sm, the padding space/4, the gap space/2, the badge space/8 with an Icon of size sm and the media cap empty-state/media-max-width/xs. Name the instance EmptyState (size=xs)."
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Use the title style Components/EmptyStateTitle/2xl and the description Body/md, the padding space/10 (space/16 from the sm breakpoint up), the gap space/6, the badge space/20 with an Icon of size 2xl and the media cap empty-state/media-max-width/xl. Name the instance EmptyState (size=xl)."
+              "recipe": "Use the title style Components/EmptyStateTitle/2xl and the description Body/Regular/md, the padding space/10 (space/16 from the sm breakpoint up), the gap space/6, the badge space/20 with an Icon of size 2xl and the media cap empty-state/media-max-width/xl. Name the instance EmptyState (size=xl)."
             }
           }
         },
@@ -5441,13 +5441,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the exposed label to the Body Medium/xs style (see FieldLabel) and the Input in the slot to a smaller one by hand; name the instance FormField (size=xs)."
+              "recipe": "Set the exposed label to the Body/Medium/xs style (see FieldLabel) and the Input in the slot to a smaller one by hand; name the instance FormField (size=xs)."
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the exposed label to the Body Medium/lg style on an lg label (see FieldLabel) and the Input to match by hand; name the instance FormField (size=xl)."
+              "recipe": "Set the exposed label to the Body/Medium/lg style on an lg label (see FieldLabel) and the Input to match by hand; name the instance FormField (size=xl)."
             }
           }
         },
@@ -5705,7 +5705,7 @@
         "the group is 480 px wide stacked and 720 px wide side by side by default, resizable from a minimum of 224 px (field-group/field-min-width) where the code takes the width of its container; side by side the fields wrap, each at least 224 px, as the code does",
         "the boxed looks are a 1 px padding (bound to border-width/1) round a content frame with space/6 of padding, so a transparent edge does not change the size; an error draws border/danger as an inside stroke that does not count in the layout",
         "the plain group has no edge, so its error is a 4 px accent in the gutter beside the group, an absolute layer outside the frame, as the code draws it",
-        "the legend is Body Strong (semibold at the normal line height) because Label has the snug line height",
+        "the legend is Body/Strong (semibold at the normal line height) because Label has the snug line height",
         "the group-level error and disabled together, columns, gap, columnGap and legendSize are recipes; the group sets the FormFields to its size and state, where the code hands them down through a context"
       ],
       "coverage": {
@@ -7087,19 +7087,19 @@
               "props": {
                 "size": "md"
               },
-              "note": "a 20 px thumb on an 8 px track, the value in Body/sm"
+              "note": "a 20 px thumb on an 8 px track, the value in Body/Regular/sm"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "note": "a 16 px thumb on a 6 px track, the value in Body/sm"
+              "note": "a 16 px thumb on a 6 px track, the value in Body/Regular/sm"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "a 24 px thumb on a 12 px track, the value in Body/base"
+              "note": "a 24 px thumb on a 12 px track, the value in Body/Regular/base"
             }
           },
           "undrawn": {
@@ -7113,7 +7113,7 @@
               "props": {
                 "size": "xl"
               },
-              "recipe": "Resize the Thumb to 32 px (icon-size/xl), the Control to the same height and the Track to 16 px (space/4), with the value in Body/md; name the instance Slider (size=xl)"
+              "recipe": "Resize the Thumb to 32 px (icon-size/xl), the Control to the same height and the Track to 16 px (space/4), with the value in Body/Regular/md; name the instance Slider (size=xl)"
             }
           }
         },
@@ -7297,19 +7297,19 @@
               "props": {
                 "size": "md"
               },
-              "note": "20 px thumbs on an 8 px track, the range text in Body/sm"
+              "note": "20 px thumbs on an 8 px track, the range text in Body/Regular/sm"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "note": "16 px thumbs on a 6 px track, the range text in Body/sm"
+              "note": "16 px thumbs on a 6 px track, the range text in Body/Regular/sm"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "24 px thumbs on a 12 px track, the range text in Body/base"
+              "note": "24 px thumbs on a 12 px track, the range text in Body/Regular/base"
             }
           },
           "undrawn": {
@@ -7323,7 +7323,7 @@
               "props": {
                 "size": "xl"
               },
-              "recipe": "Resize both Thumbs to 32 px (icon-size/xl), the Control to the same height and the Track to 16 px (space/4), with the range text in Body/md; name the instance RangeSlider (size=xl)"
+              "recipe": "Resize both Thumbs to 32 px (icon-size/xl), the Control to the same height and the Track to 16 px (space/4), with the range text in Body/Regular/md; name the instance RangeSlider (size=xl)"
             }
           }
         },
@@ -8399,7 +8399,7 @@
         "the padding sits on a Body layer inside the card, so the media slot runs edge to edge as the code's negative margins make it; the image's top corners are 7 px (radius/md less the border), a derived number left unbound",
         "the card is 280 px wide by default, where the code hugs its content up to hover-card/max-width; it resizes between 200 px and hover-card/max-width",
         "the shadow is the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme; a recipe switches the style",
-        "the name in the default content is Body Strong/base, because Label/base has the snug line height where the code's Text keeps the normal one",
+        "the name in the default content is Body/Strong/base, because Label/base has the snug line height where the code's Text keeps the normal one",
         "disabled, a responsive side, touch (it never opens on touch), the positioning props and right-to-left are not drawn; each has a recipe or a note in the spec frame"
       ]
     },
@@ -8562,7 +8562,7 @@
           "also": [
             "Accordion.Content.children"
           ],
-          "note": "the panel's content, shown when the item is open; drawn with a line of Body/sm text"
+          "note": "the panel's content, shown when the item is open; drawn with a line of Body/Regular/sm text"
         }
       },
       "notModelled": [
@@ -8605,7 +8605,7 @@
         "the panel is hidden, not removed, when the item is closed, so its content survives switching open",
         "the trigger's title has its own text style, Components/AccordionTrigger/base, semibold with the browser's own line height that a button keeps",
         "the focus ring is a frame 4 px outside the trigger with a 2 px border/focus stroke and radius/md, where the code draws an outline with a 4 px offset round radius/sm",
-        "the panel's default text is Body/sm in text/secondary, the panel's own colour for plain text, where the story's Text renders in text/primary",
+        "the panel's default text is Body/Regular/sm in text/secondary, the panel's own colour for plain text, where the story's Text renders in text/primary",
         "headingLevel, orientation, collapsible, the animation and right-to-left are not drawn; each has a recipe or a note in the spec frame"
       ],
       "coverage": {
@@ -8726,7 +8726,7 @@
           "also": [
             "DescriptionList.Details.children"
           ],
-          "note": "the details: Body/base text by default, or a Badge, Link or Tag"
+          "note": "the details: Body/Regular/base text by default, or a Badge, Link or Tag"
         },
         "Item: showDivider": {
           "kind": "boolean",
@@ -8768,7 +8768,7 @@
         "the line above every item but the first is a showDivider boolean on the item, drawn as a 1 px rectangle filled with border/default, where the code draws a top border and skips the first item with a first-child rule",
         "aligned details (the default) share one term width across the list in code; in Figma each item's term is 140 px wide, and the recipe says to give every item the same width, the widest term's, at most 40% of the row",
         "the horizontal item wraps its details under the term when it is narrower than the term, the gap and 160 px, where the code wraps them at 12rem; the term's 40% cap is not drawn",
-        "the term is Body Medium/base, medium at the normal line height, the style a field label uses",
+        "the term is Body/Medium/base, medium at the normal line height, the style a field label uses",
         "columns, span, a responsive columns, numeric (tabular figures) and right-to-left are not drawn; each has a recipe in the spec frame"
       ],
       "coverage": {
@@ -9437,7 +9437,7 @@
             "props": {
               "Table.Caption.children": "<provided>"
             },
-            "note": "the caption above the rows, Body/sm text/secondary, padded space/3 by space/4"
+            "note": "the caption above the rows, Body/Regular/sm text/secondary, padded space/3 by space/4"
           }
         },
         "caption": {
@@ -9677,7 +9677,7 @@
         "the cells of a row fill it equally, where the code sizes each column from its widest content; give a column the same fixed width on every row to narrow it",
         "tone, striped and hoverable are set once on the table in code; in Figma they are the tone and state of each row, and a striped table is every second body row set to striped",
         "the line under each row is a 1 px rectangle (border/neutral under a plain header, bg/brand under a brand one, border/default otherwise), shown by showDivider, where the code draws each cell's bottom border and drops it on the last row",
-        "the header and footer text are Body Strong/base, semibold at the normal line height",
+        "the header and footer text are Body/Strong/base, semibold at the normal line height",
         "header text does not wrap, as the code's nowrap; body and footer text wraps within its cell",
         "Table.Cell's kind lists header first in its dropdown, though body is the default variant (the top-left cell): Figma keeps the order the property was made in",
         "only size md and the neutral and brand tones are drawn; sticky header and columns, maxHeight, loading, Table.Empty, numeric (tabular figures), align center and right-to-left are recipes or starter examples"
@@ -10073,19 +10073,19 @@
               "props": {
                 "size": "md"
               },
-              "note": "Body/base entries, an indent step of space/3, icon sm, the title in Body Strong/base"
+              "note": "Body/Regular/base entries, an indent step of space/3, icon sm, the title in Body/Strong/base"
             },
             "sm": {
               "props": {
                 "size": "sm"
               },
-              "note": "Body/sm, indent space/3, icon xs, title sm"
+              "note": "Body/Regular/sm, indent space/3, icon xs, title sm"
             },
             "lg": {
               "props": {
                 "size": "lg"
               },
-              "note": "Body/md, indent space/4, icon sm, title md"
+              "note": "Body/Regular/md, indent space/4, icon sm, title md"
             }
           },
           "undrawn": {
@@ -10093,13 +10093,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set each entry's indent step to space/2, its label to Body/xs and its icon to xs, and the title to font-size/xs, semibold at the normal line height; name it TableOfContents (size=xs)"
+              "recipe": "Set each entry's indent step to space/2, its label to Body/Regular/xs and its icon to xs, and the title to font-size/xs, semibold at the normal line height; name it TableOfContents (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set each entry's indent step to space/4, its label to Body/lg and its icon to md, and the title to font-size/lg, semibold at the normal line height; name it TableOfContents (size=xl)"
+              "recipe": "Set each entry's indent step to space/4, its label to Body/Regular/lg and its icon to md, and the title to font-size/lg, semibold at the normal line height; name it TableOfContents (size=xl)"
             }
           }
         },
@@ -10873,7 +10873,7 @@
               "props": {
                 "size": "md"
               },
-              "note": "each day icon-button/size/md (42 px), the numbers in Body/base, the weekdays in Components/CalendarWeekday/sm"
+              "note": "each day icon-button/size/md (42 px), the numbers in Body/Regular/base, the weekdays in Components/CalendarWeekday/sm"
             }
           },
           "undrawn": {

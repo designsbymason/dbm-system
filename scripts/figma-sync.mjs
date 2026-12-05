@@ -317,10 +317,10 @@ for (const name of ["Primitives", "Viewport", "Component", "Semantic"]) {
 const ROLES = [
   { role: "Display", family: "secondary", weight: "medium", lh: "tight", ls: "tight", sizes: ["6xl", "5xl", "4xl", "3xl"], note: "Editorial display headings in Lora" },
   { role: "Heading", family: "primary", weight: "bold", lh: "snug", ls: "normal", sizes: ["2xl", "xl", "lg", "md", "base", "sm"], note: "Headings in Nunito" },
-  { role: "Body", family: "primary", weight: "regular", lh: "normal", ls: "normal", sizes: ["lg", "md", "base", "sm", "xs"], note: "Running text in Nunito" },
-  { role: "Body Medium", family: "primary", weight: "medium", lh: "normal", ls: "normal", sizes: ["lg", "md", "base", "sm", "xs"], note: "Body text in medium weight: a field label, a stat trend number, a description list term" },
-  { role: "Body Strong", family: "primary", weight: "semibold", lh: "normal", ls: "normal", sizes: ["lg", "md", "base", "sm", "xs"], note: "Body text in semibold: an alert title, the current page of a breadcrumb, a field group legend, a table header cell, a selected list item" },
-  { role: "Body Link", family: "primary", weight: "regular", lh: "normal", ls: "normal", sizes: ["lg", "md", "base", "sm"], decoration: "underline", note: "Body text underlined, as a link is by default" },
+  { role: "Regular", group: "Body", family: "primary", weight: "regular", lh: "normal", ls: "normal", sizes: ["lg", "md", "base", "sm", "xs"], note: "Running text in Nunito" },
+  { role: "Medium", group: "Body", family: "primary", weight: "medium", lh: "normal", ls: "normal", sizes: ["lg", "md", "base", "sm", "xs"], note: "Body text in medium weight: a field label, a stat trend number, a description list term" },
+  { role: "Strong", group: "Body", family: "primary", weight: "semibold", lh: "normal", ls: "normal", sizes: ["lg", "md", "base", "sm", "xs"], note: "Body text in semibold: an alert title, the current page of a breadcrumb, a field group legend, a table header cell, a selected list item" },
+  { role: "Link", group: "Body", family: "primary", weight: "regular", lh: "normal", ls: "normal", sizes: ["lg", "md", "base", "sm"], decoration: "underline", note: "Body text underlined, as a link is by default" },
   { role: "Label", family: "primary", weight: "semibold", lh: "snug", ls: "normal", sizes: ["md", "base", "sm", "xs"], note: "Labels and controls in Nunito" },
   { role: "Control", group: "Components", family: "primary", weight: "semibold", lh: "tight", ls: "normal", sizes: ["xs", "sm", "base", "md", "lg"], note: "Buttons and other controls in Nunito, with the tight line height the components use" },
   { role: "Field", group: "Components", family: "primary", weight: "regular", lh: "tight", ls: "normal", sizes: ["xs", "sm", "base", "md", "lg"], note: "The text inside a text field in Nunito, regular weight with the tight line height the components use" },
@@ -698,7 +698,7 @@ const shell = async (name, eyebrow, title, desc) => {
   f.setBoundVariable("itemSpacing", S("12")); mode(f, "Semantic", "purple-light"); mode(f, "Viewport", "desktop");
   const head = box("VERTICAL", "Header"); head.setBoundVariable("itemSpacing", S("3")); put(f, head);
   head.appendChild(await T(eyebrow, "Overline/sm", "text/brand", "Eyebrow")); head.appendChild(await T(title, "Display/3xl", "text/primary", "Title"));
-  head.appendChild(wrap(await T(desc, "Body/md", "text/secondary", "Description"), 720));
+  head.appendChild(wrap(await T(desc, "Body/Regular/md", "text/secondary", "Description"), 720));
   const content = box("VERTICAL", "Content"); content.setBoundVariable("itemSpacing", S("10")); put(f, content);
   return { f, content };
 };
@@ -714,13 +714,13 @@ const frames = [];
 // Overview
 const ov = await shell("Components: Overview", "Components", "How components are structured", "Components are built in three tiers, each from the one before. Every one is a component set with variant and boolean properties, and a spec frame that lists them.");
 const tiersRow = box("HORIZONTAL", "Tiers"); tiersRow.setBoundVariable("itemSpacing", S("6")); put(ov.content, tiersRow);
-for (const t of ["atom", "molecule", "organism"]) { const c = card("Tier: " + t); put(tiersRow, c); c.layoutSizingVertical = "FILL"; c.appendChild(await T(String(D.counts[t]), "Display/3xl", "text/brand", "Count")); c.appendChild(await T(TIER[t][0], "Heading/md", "text/primary", "Name")); put(c, wrap(await T(TIER[t][1], "Body/sm", "text/secondary", "Text"), 300)); }
+for (const t of ["atom", "molecule", "organism"]) { const c = card("Tier: " + t); put(tiersRow, c); c.layoutSizingVertical = "FILL"; c.appendChild(await T(String(D.counts[t]), "Display/3xl", "text/brand", "Count")); c.appendChild(await T(TIER[t][0], "Heading/md", "text/primary", "Name")); put(c, wrap(await T(TIER[t][1], "Body/Regular/sm", "text/secondary", "Text"), 300)); }
 const how = box("HORIZONTAL", "How"); how.setBoundVariable("itemSpacing", S("6")); put(ov.content, how);
-for (const [t, d] of [["A component set", "A set draws a core of each property's values, with every state at every drawn size. A value that is not drawn is listed in the spec frame with a recipe."], ["Properties are props", "Variant properties are named as the code's props. A prop that is behaviour or passthrough is not modelled, and the spec frame names it."], ["A spec frame", "Each component has one: its variants, properties, tokens used, anatomy, what it is built from, and accessibility notes. Storybook stays the full reference."]]) { const c = card("Note: " + t); put(how, c); c.layoutSizingVertical = "FILL"; c.appendChild(await T(t, "Heading/md", "text/primary", "Title")); put(c, wrap(await T(d, "Body/sm", "text/secondary", "Text"), 300)); }
+for (const [t, d] of [["A component set", "A set draws a core of each property's values, with every state at every drawn size. A value that is not drawn is listed in the spec frame with a recipe."], ["Properties are props", "Variant properties are named as the code's props. A prop that is behaviour or passthrough is not modelled, and the spec frame names it."], ["A spec frame", "Each component has one: its variants, properties, tokens used, anatomy, what it is built from, and accessibility notes. Storybook stays the full reference."]]) { const c = card("Note: " + t); put(how, c); c.layoutSizingVertical = "FILL"; c.appendChild(await T(t, "Heading/md", "text/primary", "Title")); put(c, wrap(await T(d, "Body/Regular/sm", "text/secondary", "Text"), 300)); }
 // A full-width note on open containers (ADR-0252): a component that holds other components in an arrangement the user chooses.
 const containerRow = box("HORIZONTAL", "Container"); containerRow.setBoundVariable("itemSpacing", S("6")); put(ov.content, containerRow);
-{ const c = card("Note: Open containers"); put(containerRow, c); c.layoutSizingVertical = "FILL"; c.appendChild(await T("Open containers", "Heading/md", "text/primary", "Title")); put(c, wrap(await T("An open container holds other components in an arrangement you choose, such as a toolbar, a navbar or a sidebar. It is drawn only for what it adds itself, such as its direction, gap and dividers, with a slot for each section and starter examples to copy; the items you put in keep their own look and size. A container with nothing of its own to draw is not drawn and is a recipe built from drawn parts. A drawn one has an Open container block in its spec frame that says what the container controls, what the examples are and how to build your own arrangement.", "Body/sm", "text/secondary", "Text"), 1198)); }
-const stat = await T(specs.size + " of " + (D.counts.atom + D.counts.molecule + D.counts.organism) + " components are drawn so far. The rest are planned, in tier order.", "Body/md", "text/secondary", "Progress"); ov.content.appendChild(stat);
+{ const c = card("Note: Open containers"); put(containerRow, c); c.layoutSizingVertical = "FILL"; c.appendChild(await T("Open containers", "Heading/md", "text/primary", "Title")); put(c, wrap(await T("An open container holds other components in an arrangement you choose, such as a toolbar, a navbar or a sidebar. It is drawn only for what it adds itself, such as its direction, gap and dividers, with a slot for each section and starter examples to copy; the items you put in keep their own look and size. A container with nothing of its own to draw is not drawn and is a recipe built from drawn parts. A drawn one has an Open container block in its spec frame that says what the container controls, what the examples are and how to build your own arrangement.", "Body/Regular/sm", "text/secondary", "Text"), 1198)); }
+const stat = await T(specs.size + " of " + (D.counts.atom + D.counts.molecule + D.counts.organism) + " components are drawn so far. The rest are planned, in tier order.", "Body/Regular/md", "text/secondary", "Progress"); ov.content.appendChild(stat);
 frames.push(ov.f);
 
 // Index, one frame per tier
@@ -732,7 +732,7 @@ for (const t of ["atom", "molecule", "organism"]) {
   for (const c of D.tiers[t]) {
     const r = box("HORIZONTAL", "Row: " + c.n); r.setBoundVariable("itemSpacing", S("6")); r.counterAxisAlignItems = "MIN"; rowRule(r); put(tb, r);
     const dest = inside(c); const nm = await T(c.n, "Label/sm", dest ? "text/link" : "text/primary", "Name"); if (dest) nm.hyperlink = { type: "NODE", value: dest }; r.appendChild(fixed(nm, 260));
-    r.appendChild(fixed(await T(c.c, "Body/sm", "text/secondary", "Category"), 200));
+    r.appendChild(fixed(await T(c.c, "Body/Regular/sm", "text/secondary", "Category"), 200));
     const sb = await T("Docs", "Label/sm", "text/link", "Storybook"); sb.hyperlink = { type: "URL", value: url(c) }; r.appendChild(fixed(sb, 120));
     const st = await T(specs.has(c.n) ? "Drawn" : "Planned", "Label/sm", specs.has(c.n) ? "text/success" : "text/tertiary", "Status"); if (specs.has(c.n)) st.hyperlink = { type: "NODE", value: specs.get(c.n) }; r.appendChild(st);
   }
@@ -747,7 +747,7 @@ for (const [h, w] of [["Name", 300], ["Kind", 180], ["Why", 0]]) { const x = awa
 for (const c of D.notDrawn) {
   const r = box("HORIZONTAL", "Row: " + c.n); r.setBoundVariable("itemSpacing", S("6")); r.counterAxisAlignItems = "MIN"; rowRule(r); put(tb, r);
   const nm = await T(c.n, "Label/sm", c.l ? "text/link" : "text/primary", "Name"); if (c.l) nm.hyperlink = { type: "URL", value: url(c) }; r.appendChild(fixed(nm, 300));
-  r.appendChild(fixed(await T(c.k, "Body/sm", "text/secondary", "Kind"), 180)); put(r, await T(c.r, "Body/sm", "text/secondary", "Reason"));
+  r.appendChild(fixed(await T(c.k, "Body/Regular/sm", "text/secondary", "Kind"), 180)); put(r, await T(c.r, "Body/Regular/sm", "text/secondary", "Reason"));
 }
 frames.push(nf.f);
 

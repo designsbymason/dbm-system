@@ -5,7 +5,7 @@
 ## Decisions
 
 - **No `size` or `tone` axis.** The stylesheet has one size and one colour per state, so the one variant property is `state` and nothing is undrawn ([ADR-0242](../../adr/0242-a-component-set-draws-a-core-of-values-with-every-state-at-every-drawn-size-and-documents-the-rest-over-drawing-every-combination-of-every-value.md)).
-- **The existing `Body/sm` text style is reused,** as on [FieldHelperText](./FieldHelperText.md): the values are the stylesheet's.
+- **The existing `Body/Regular/sm` text style is reused,** as on [FieldHelperText](./FieldHelperText.md): the values are the stylesheet's.
 - **The icon is a boolean on a nested `Icon` (`WarningCircle`),** bold (the Icon's code default) at 12 px (`icon-size/xs`), with its width and height bound to the variable. Its tone is `danger`, or `disabled` when disabled, set on each variant's own instance ([ADR-0251](../../adr/0251-icon-is-one-component-over-a-single-glyph-set-with-the-glyph-and-weight-on-a-hidden-set-and-the-size-and-tone-on-the-wrapper-over-a-component-set-for-every-glyph.md)). The code gives the icon the text colour through `currentColor`, so the tone is how Figma gets the same colour. A custom glyph is chosen by name on the Glyph, with no swap property.
 - **The icon and the text are centred on one line,** 4 px apart (`space/1`), as the code's inline flex does. The set hugs its content, and the spec frame shows a 280 px instance wrapping onto two lines.
 - **The mount animation is not drawn.** A static frame has no motion.

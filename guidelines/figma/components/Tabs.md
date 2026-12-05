@@ -53,7 +53,7 @@ The first component of the Navigation batch after Breadcrumb.
   - A vertical list is as wide as its widest tab, and its tabs fill it, starting at the left.
   - Under `underline` the vertical list has a `border-width/1` padding on its panel side for the line.
   - The list's gap is `space/1` in `subtle`, `outlined` and `solid` (the code's `listFilled`), and none in `underline`.
-- **The panel** is a slot holding a `Body/base` paragraph. It sits `space/4`, `space/5` or `space/6` from the list, the code's margin for each size.
+- **The panel** is a slot holding a `Body/Regular/base` paragraph. It sits `space/4`, `space/5` or `space/6` from the list, the code's margin for each size.
 - **Interactions:** the 48 `default` tabs change to `hover` while hovered. Selection is set on the instance, since a click cannot deselect the other tabs in a pre-composed list.
 - **The spec frame** holds:
   - the four looks at `md` in both orientations;

@@ -74,7 +74,7 @@ Each has a recipe in the spec frame.
 - **The italic comment.** It was a font override on a range, which left the 12 code layers with a mixed text style. It is now a fourth style, `Components/CodeBlock/Comment/sm`, applied to the range, so every character is on a style.
 - **The wrapped numbers.** With `wrap` on, the numbers and the band slipped a row under line 3, which wraps. The wrapped variants' column leaves a blank there, and the band sits on line 6's row.
 - **The titled example.** At 480 px it wrapped differently, and an instance cannot move its band. It now uses the `wrap=false` variant at 560 px.
-- **The example notes.** They took the uppercase header style, and are now `Body/sm` in `text/secondary`.
+- **The example notes.** They took the uppercase header style, and are now `Body/Regular/sm` in `text/secondary`.
 - **The spec frame's not-modelled line.** It said 17 of 32 and now matches the map, 16 of 32, since the exposed buttons map `labels`.
 
 Checked on the set:

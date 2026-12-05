@@ -11,7 +11,7 @@
 - **The labels are text properties** (`valueText`, `minText`, `maxText`), because the on-screen text is a property under the rules; a hidden Value sizer bound to `valueText` sits at the end of the min and max row, so the max label lines up with the end of the track whatever the width of the value, as the code reserves it.
 - **The value tooltip is an exposed `Tooltip` instance** (side top, right when vertical) shown by `showValueTooltip` in any state, so its content is set on the Slider instance. The code shows it only on hover, drag or focus.
 - **The ticks are a row of five slots** with the first and last empty, so the three dots sit at a quarter, a half and three quarters as the code places them (min and max get none), and the row overhangs the track by half a dot so the end slots are centred on its ends.
-- **No new text style or token:** the value is `Body/sm` (`Body/base` at `lg`) in `text/secondary`, the min and max labels `Body/xs` in `text/tertiary`.
+- **No new text style or token:** the value is `Body/Regular/sm` (`Body/Regular/base` at `lg`) in `text/secondary`, the min and max labels `Body/Regular/xs` in `text/tertiary`.
 - **Interactions:** the six `default` variants change to their `hover` variant while hovering, as the other sets with a `state` property do.
 
 ## Differences from the code

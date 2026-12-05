@@ -11,7 +11,7 @@
 - **A double line is two bars** `space/1` apart in an auto-layout group, filled with `border/default`.
 - **Orientation is the two single values.** The code also takes a responsive map; the spec frame says to use the horizontal instance for the narrow range and the vertical one for the wide.
 - **The frames are placeholders for a divider that fills its container:** 240 px wide (horizontal) and 160 px tall (vertical). The lines fill, so a resized or stretched instance keeps working.
-- **The label reuses `Body/sm`.** The stylesheet sets only the size (`font-size/sm`) and the colour (`text/tertiary`); the weight and line height are inherited, which equals `Body/sm`.
+- **The label reuses `Body/Regular/sm`.** The stylesheet sets only the size (`font-size/sm`) and the colour (`text/tertiary`); the weight and line height are inherited, which equals `Body/Regular/sm`.
 - **The separator is faint by design.** `border/default` against `bg/surface` is 1.35:1 to 1.4:1 across the four themes; it is a separator and not a control, so it has no contrast floor. The label, `text/tertiary` on `bg/surface`, is 4.7:1 to 8.21:1.
 
 ## Differences from the code

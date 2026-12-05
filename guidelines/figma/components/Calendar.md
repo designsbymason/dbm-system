@@ -22,7 +22,7 @@ The day is a hidden part of 48 variants, `.Calendar.Day`: eight kinds, three sta
   - It covers both a day's place in the value and its own status, which the code works out from the value, today, `min`, `max` and `isDateDisabled`.
   - Separate axes would multiply into combinations the code never shows.
 - **What each kind looks like:**
-  - each day is a 42 px square (`icon-button/size/md`), its number `Body/base`, or `Label/base` for today and the chosen days;
+  - each day is a 42 px square (`icon-button/size/md`), its number `Body/Regular/base`, or `Label/base` for today and the chosen days;
   - `today`: a `border-width/1` `border/brand` ring;
   - `selected` and the range ends: `bg/brand` in `text/on-brand`, `bg/brand-hover` on hover;
   - hover: `bg/brand-subtle`, with no hover on an unavailable day;
@@ -37,7 +37,7 @@ The day is a hidden part of 48 variants, `.Calendar.Day`: eight kinds, three sta
   - The two fields share the row equally, where the code splits it 3 to 2, so "2026" fits on one line.
 - **The header:** tertiary `md` IconButtons with `CaretLeft` and `CaretRight` in tone `brand` at `sm`, around the semibold caption, `space/2` apart.
 - **The weekday row** is `Components/CalendarWeekday/sm` in `text/secondary`, a new text style (medium at the tight line height). Its height is the code's `calc()`, 31.33 px, unbound. The week numbers share the style.
-- **The legend** is four `space/6` swatches with `Body/xs` labels, wrapping.
+- **The legend** is four `space/6` swatches with `Body/Regular/xs` labels, wrapping.
 - **The footer** holds tertiary Today and Clear Buttons. `showFooter` is a property the code does not have: in code the footer shows whenever either button is on.
 - **Interactions:** the 16 `default` days change to `hover` while hovered.
 - **The spec frame** holds:

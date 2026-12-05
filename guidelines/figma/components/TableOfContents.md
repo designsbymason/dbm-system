@@ -32,7 +32,7 @@ The second component of the Navigation batch.
     - padded `space/1` top and bottom, `space/2` right, and `space/3` left plus one indent step per level;
     - an indent step is a frame bound to `space/3`, or `space/4` at `lg`;
     - at least `space/6` tall, `radius/sm`.
-  - **Content:** `space/2` apart: an Icon, the number, the label (`Body/sm`, `base` or `md`, wrapping) and the `trailing` slot.
+  - **Content:** `space/2` apart: an Icon, the number, the label (`Body/Regular/sm`, `base` or `md`, wrapping) and the `trailing` slot.
   - **Label colours:** `text/secondary` at rest, `text/primary` on hover, and `text/brand` on the current entry.
   - **Highlight:** a current entry with `highlightActive` is tinted `bg/brand-subtle`.
   - **Focus:** Link's ring, `border-width/2` `border/focus` at a `space/1` offset round the link box.
@@ -42,7 +42,7 @@ The second component of the Navigation batch.
   - `default` on hover;
   - `brand` for the current entry.
 - **The group toggle** is a tertiary `sm` IconButton set to `icon-button/size/xs` (30 px) with no padding and an `xs` caret, as Tabs' close action is.
-- **The title** is **`Body Strong/sm`, `base` and `md`** (semibold at the normal line height), the shared role [ADR-0256](../../adr/0256-medium-semibold-and-underlined-body-text-are-shared-body-roles-in-figma-over-a-text-style-per-component.md); it had its own `Components/TableOfContentsTitle` styles until 2026-12-05.
+- **The title** is **`Body/Strong/sm`, `base` and `md`** (semibold at the normal line height), the shared role [ADR-0256](../../adr/0256-medium-semibold-and-underlined-body-text-are-shared-body-roles-in-figma-over-a-text-style-per-component.md); it had its own `Components/TableOfContentsTitle` styles until 2026-12-05.
 - **Folded:**
   - The toggle is an exposed `secondary` Button at the outline's size, filling the width, with a trailing caret (CaretDown closed, CaretUp open).
   - The dropdown's button names the current entry, its content spaced between.
@@ -124,4 +124,4 @@ Not checked: a pixel comparison with Storybook.
 
 Code Connect reads back as `TableOfContents` at `packages/components/src/molecules/TableOfContents/TableOfContents.tsx` on all 15 variants, with the toggles as `Button`, the dropdown as `Popover` and the carets as `Icon`. `.TableOfContents.Entry` is hidden, so it is not published and has no mapping of its own. Approved by the maintainer 2026-12-02.
 
-2026-12-05 (the maintainer's change, not a reopened review): `Components/TableOfContentsTitle` merged into the shared `Body Strong` text styles ([ADR-0256](../../adr/0256-medium-semibold-and-underlined-body-text-are-shared-body-roles-in-figma-over-a-text-style-per-component.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.
+2026-12-05 (the maintainer's change, not a reopened review): `Components/TableOfContentsTitle` merged into the shared `Body/Strong` text styles ([ADR-0256](../../adr/0256-medium-semibold-and-underlined-body-text-are-shared-body-roles-in-figma-over-a-text-style-per-component.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.

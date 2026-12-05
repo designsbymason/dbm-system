@@ -10,7 +10,7 @@
 - **`error-focus` is drawn** although the CSS has no rule for it: an invalid, focused box has a danger edge and the focus ring, which differs from both.
 - **The focus ring is outside the box,** a layer 12 px larger with a 2 px edge, at the code's 4 px gap; its radius is `radius/md`, which is what the code's expanded outline comes to. The matrix cells in the spec frame do not clip, or the ring would be cut off.
 - **The edge colours are the code's:** `border/neutral-strong` at rest and `border/strong` on hover, which clear 3:1 on the surface; a checked box takes `bg/brand` (`bg/brand-hover` on hover) for its fill and edge, and an invalid one keeps the brand fill with a danger edge.
-- **`showLabel` is off by default,** as `children` is, so the set shows the bare box; the spec frame's instances turn it on. The label is `Body/base`, not faded by the box's opacity (the code fades only the box, and colours the label `text/disabled`).
+- **`showLabel` is off by default,** as `children` is, so the set shows the bare box; the spec frame's instances turn it on. The label is `Body/Regular/base`, not faded by the box's opacity (the code fades only the box, and colours the label `text/disabled`).
 
 ## Differences from the code
 

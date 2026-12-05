@@ -5,7 +5,7 @@
 ## Decisions
 
 - **No `size` or `tone` axis.** The stylesheet has one size and one colour per state, so the one variant property is `state` and there is no undrawn value ([ADR-0242](../../adr/0242-a-component-set-draws-a-core-of-values-with-every-state-at-every-drawn-size-and-documents-the-rest-over-drawing-every-combination-of-every-value.md)).
-- **The existing `Body/sm` text style is reused.** It is Nunito regular at the small size with a 150% line height, which is what the stylesheet resolves to (20 px high), so no `Components/FieldHelperText` style was added.
+- **The existing `Body/Regular/sm` text style is reused.** It is Nunito regular at the small size with a 150% line height, which is what the stylesheet resolves to (20 px high), so no `Components/FieldHelperText` style was added.
 - **The set hugs its text.** The code's paragraph is a block that fills its parent. A FormField instance sets the instance to fill and the text to wrap; the spec frame shows a 280 px instance wrapping onto two lines.
 - **Gap and padding are bound to `space/0`,** as in [FieldLabel](./FieldLabel.md).
 

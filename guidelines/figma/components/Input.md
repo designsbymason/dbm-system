@@ -6,7 +6,7 @@
 
 - **Coverage: the defaults.** Sizes `sm`, `md` and `lg`, every state at every size, 36 variants. `xs` and `xl` are listed as undrawn in the map, with the text style, padding, height and icon size to apply ([ADR-0242](../../adr/0242-a-component-set-draws-a-core-of-values-with-every-state-at-every-drawn-size-and-documents-the-rest-over-drawing-every-combination-of-every-value.md)).
 
-- **`Components/Field/*` text styles were added.** The field's text is regular weight at the tight line height; `Control/*` is semibold and `Body/*` has a 150% line height, which would make a field taller than a Button. The five styles live under `Components` ([plan §5](../01-plan.md)).
+- **`Components/Field/*` text styles were added.** The field's text is regular weight at the tight line height; `Control/*` is semibold and `Body/Regular/*` has a 150% line height, which would make a field taller than a Button. The five styles live under `Components` ([plan §5](../01-plan.md)).
 - **Same height as a Button at every size.** The code's `padding-block` is Button's minus the border, a `calc()`, so Figma draws the vertical padding as the number (7, 11, 11, 15, 15), unbound.
 - **A fixed height per size.** The code's clear button has a padded hit area that a negative margin hides; Figma cannot do that, so the wrapper has the Button height and the clear icon is centred.
 - **`filled` is a variant** because the text colour changes (`text/tertiary` when empty, `text/primary` when filled). It has no code prop of its own.
