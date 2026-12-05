@@ -79,7 +79,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 
 ## Molecule build order (Phase 6)
 
-Agreed with the maintainer 2026-11-27. The order is dependency first, then by how much each build teaches the next, so a review gate falls at the end of each batch rather than at each category page. Each plan (`/plan-figma-component`) confirms the component's dependencies before it is built, and a component that is not drawn in the Figma file yet is not started. FormField and FieldGroup are drawable in the counts but are the likeliest to turn out a recipe of drawn parts (as in [ADR-0250](../../adr/0250-five-molecules-are-not-drawn-and-are-recipes-built-from-drawn-parts-or-a-plain-frame-over-drawing-them-as-components.md)), which would need a new ADR, so decide that at their plan. All seven batches are built and approved (2026-12-03), which completes Phase 6; the status table above is the live list. Phase 7, the organisms, has no agreed build order yet: one is proposed and agreed with the maintainer before the first organism, as this one was.
+Agreed with the maintainer 2026-11-27. The order is dependency first, then by how much each build teaches the next, so a review gate falls at the end of each batch rather than at each category page. Each plan (`/plan-figma-component`) confirms the component's dependencies before it is built, and a component that is not drawn in the Figma file yet is not started. FormField and FieldGroup are drawable in the counts but are the likeliest to turn out a recipe of drawn parts (as in [ADR-0250](../../adr/0250-five-molecules-are-not-drawn-and-are-recipes-built-from-drawn-parts-or-a-plain-frame-over-drawing-them-as-components.md)), which would need a new ADR, so decide that at their plan. All seven batches are built and approved (2026-12-03), which completes Phase 6; the status table above is the live list. Phase 7, the organisms, follows the order below.
 
 | Batch | Components, in order | Why |
 |---|---|---|
@@ -92,6 +92,20 @@ Agreed with the maintainer 2026-11-27. The order is dependency first, then by ho
 | G. Heaviest | CodeBlock, TimePicker, Calendar | Likeliest to need new text styles (CodeBlock, the Roboto Mono stand-in) or a recorded variant-budget exception (Calendar); Calendar is needed later by DatePicker and DateRangePicker |
 
 That is 34 molecules, and with Card the 35 drawable ones. Grid and the five not-drawn molecules (CheckboxGroup, RadioGroup, TimeRangePicker, ScrollArea, Splitter) are not in the list.
+
+## Organism build order (Phase 7)
+
+Agreed with the maintainer 2026-12-05, on the same principle as the molecules: dependency first, then by how much each build teaches the next, with a review gate at the end of each batch. Of the 27 organisms, 23 are drawn: `ContextMenu`, `ConfirmDialog`, `DateRangePicker` and `Form` are recipes from drawn parts ([ADR-0258](../../adr/0258-four-organisms-are-not-drawn-and-are-recipes-built-from-drawn-parts-over-drawing-them-as-components.md)). Seven are open containers, drawn for their own visuals with slots, public parts and starter examples ([ADR-0252](../../adr/0252-a-component-that-holds-other-components-in-the-users-own-arrangement-is-drawn-for-its-own-visuals-with-one-example-and-a-recipe-over-a-fixed-pre-composed-arrangement-or-no-drawing-at-all.md)): `Menu`, `Menubar`, `Navbar`, `NavigationMenu`, `Sidebar`, `Timeline` and `DataTable`; the other 16 have a fixed anatomy and are drawn in full. Each plan (`/plan-figma-component`) confirms the treatment and the dependencies before the component is built.
+
+| Batch | Components, in order | Why |
+|---|---|---|
+| A. Overlay surfaces | Dialog, AlertDialog, Drawer, Toast, Tour | Dialog sets the scrim, the sections and the `platform` variant for the phone sheet; AlertDialog builds on Dialog's styles and completes the `ConfirmDialog` recipe; Drawer shares the overlay sections; Tour's card and spotlight reuse the scrim |
+| B. Menus and option lists | Menu, Combobox, MultiSelect, CommandPalette | Menu is the first organism open container and sets the public parts (item, label, separator) Menubar, EditorTabs and DataTable reuse, and completes the `ContextMenu` recipe; Combobox follows Select's open list; MultiSelect builds on Combobox and TagsInput; CommandPalette is a Dialog with that list |
+| C. Pickers and fields | DatePicker, ColorPicker, FileUpload | DatePicker reuses Calendar and Popover and completes the `DateRangePicker` recipe; ColorPicker has the most custom drawing; FileUpload gets a public item part |
+| D. Progress and display | Stepper, Timeline, Tree | Stepper is pre-composed with exposed steps, as Tabs is; Timeline is an open container with a public item part; Tree is built from a hidden row part and exposes none ([ADR-0255](../../adr/0255-a-pre-composed-component-with-dozens-of-nested-instances-exposes-none-and-says-to-select-them-over-exposing-every-child.md)) |
+| E. Media | Carousel, ImageViewer | Carousel's slides are a slot; ImageViewer is a static open state on the dark stage |
+| F. Navigation | EditorTabs, Menubar, Navbar, NavigationMenu, Sidebar | EditorTabs and Menubar reuse Tabs and Menu; Navbar sets the shell pattern, its phone layout reusing Drawer; NavigationMenu sits in a Navbar; Sidebar last, for its rail, collapsed state and phone Drawer |
+| G. Heaviest | DataTable | Reuses the most (Table, TableToolbar, Pagination, Menu, Checkbox, EmptyState); likeliest to need a recorded variant-budget exception, and exposes none of its nested instances |
 
 ## What a component's file holds
 
