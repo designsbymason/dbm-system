@@ -47,7 +47,11 @@ overrides:
   # GHSA-cf2h-pxjq-68xw (quadratic compile time for long wildcard patterns, high, vulnerable `>=11.0.0 <=11.0.6`, patched in 11.0.7) and
   # GHSA-c859-jr93-m5j4 (minimatch.escape() output matches more or less than the literal, moderate, vulnerable `>=7.4.0 <=11.0.7`, patched
   # in 11.0.8); flagged by `pnpm audit` on 2026-12-03. The same 10.x consumers resolved to 11.0.2 here, so the floor moves to 11.0.8.
-  "minimatch@^10": ">=11.0.8 <12.0.0"
+  # GHSA-3924-r96c-gp9w (a proto key bypasses the cache-key weighting of the shared matcher cache, low, vulnerable `>=11.0.6 <=11.0.9`,
+  # patched in 11.0.10, the latest release); flagged by `pnpm audit` on 2026-12-05. Same dev-only consumers, so the floor moves to 11.0.10,
+  # and the copy `glob@14` asks for with `^11.0.5` (style-dictionary and Storybook's docgen plugin, dev-only) gets the same floor and cap.
+  "minimatch@^10": ">=11.0.10 <12.0.0"
+  "minimatch@^11": ">=11.0.10 <12.0.0"
   # GHSA-37g9-w4hg-h9qr: ws's memory exhaustion via unbounded automatic pong responses, high, vulnerable `>=8.0.0 <8.23.0`, patched in
   # 8.23.0; flagged by `pnpm audit` on 2026-12-03. Reached only through Storybook and Vitest's browser runner (dev and test only, never
   # shipped); both declare `^8`, so this stays within their range. An override rather than `pnpm update --depth Infinity`, which also
