@@ -11786,6 +11786,332 @@
         "the nudge pulse and closeOnEscape are behaviour and are not drawn",
         "right-to-left is not drawn; the recipe mirrors a detached instance"
       ]
+    },
+    "Drawer": {
+      "tier": "organism",
+      "category": "Overlay",
+      "storybook": "organisms-overlay-drawer",
+      "figma": {
+        "set": "Drawer",
+        "spec": "Spec: Drawer",
+        "page": "Overlay"
+      },
+      "variants": 4,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
+      },
+      "partProps": [
+        "Drawer.Content",
+        "Drawer.Header",
+        "Drawer.Title",
+        "Drawer.Description",
+        "Drawer.Body",
+        "Drawer.Footer",
+        "Drawer.Close",
+        "Drawer.Trigger"
+      ],
+      "coverage": {
+        "note": "Every side at size md (4 variants). Size changes only one length, the width of a start or end panel or the most height a top or bottom one takes, which an instance override gives, so xs, sm, lg and xl are recipes, as for Dialog and AlertDialog (the maintainer's choice, 2026-12-05). start and end are drawn 720 px tall and top and bottom 768 px wide, the viewport's length, left unbound."
+      },
+      "properties": {
+        "side": {
+          "kind": "variant",
+          "default": "end",
+          "values": {
+            "end": {
+              "props": {
+                "Drawer.Content.side": "end"
+              }
+            },
+            "start": {
+              "props": {
+                "Drawer.Content.side": "start"
+              }
+            },
+            "top": {
+              "props": {
+                "Drawer.Content.side": "top"
+              }
+            },
+            "bottom": {
+              "props": {
+                "Drawer.Content.side": "bottom"
+              }
+            }
+          }
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "Drawer.Content.size": "md"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "Drawer.Content.size": "xs"
+              },
+              "recipe": "Bind the instance's width and maximum width (start, end) or its maximum height (top, bottom) to drawer/size/xs (320 px); name the instance Drawer (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "Drawer.Content.size": "sm"
+              },
+              "recipe": "Bind the instance's width and maximum width (start, end) or its maximum height (top, bottom) to drawer/size/sm (384 px); name the instance Drawer (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "Drawer.Content.size": "lg"
+              },
+              "recipe": "Bind the instance's width and maximum width (start, end) or its maximum height (top, bottom) to drawer/size/lg (672 px); name the instance Drawer (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "Drawer.Content.size": "xl"
+              },
+              "recipe": "Bind the instance's width and maximum width (start, end) or its maximum height (top, bottom) to drawer/size/xl (896 px); name the instance Drawer (size=xl)"
+            }
+          }
+        },
+        "divided": {
+          "kind": "fixed",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "Drawer.Content.divided": "auto"
+              },
+              "note": "auto, the code's default, has no lines while the body is not scrolled; divided={false} looks the same"
+            }
+          },
+          "undrawn": {
+            "true": {
+              "props": {
+                "Drawer.Content.divided": true
+              },
+              "recipe": "A bottom stroke on the header and a top stroke on the footer slot (inside, border/default, border-width/1, included in the layout), and space/4 for the header's bottom padding, the body's top and bottom padding and the footer's top padding; name the instance Drawer (divided)"
+            },
+            "scrolled": {
+              "props": {
+                "Drawer.Content.divided": "auto"
+              },
+              "recipe": "auto once the body has scrolled shows the header's line, and the footer's while more is below: the divided recipe on that side"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "end",
+          "values": {
+            "end": {
+              "props": {
+                "Drawer.Footer.align": "end"
+              }
+            }
+          },
+          "undrawn": {
+            "start": {
+              "props": {
+                "Drawer.Footer.align": "start"
+              },
+              "recipe": "Set the instance's footer slot alignment to the left; name the instance Drawer (footer align=start)"
+            },
+            "between": {
+              "props": {
+                "Drawer.Footer.align": "between"
+              },
+              "recipe": "Set the instance's footer slot alignment to space between; name the instance Drawer (footer align=between)"
+            },
+            "stretch": {
+              "props": {
+                "Drawer.Footer.align": "stretch"
+              },
+              "recipe": "Give each button in the footer slot an equal fixed width that fills the row (it stays a row below sm too), as in the spec frame's phone example; name the instance Drawer (footer align=stretch)"
+            }
+          }
+        },
+        "titleSize": {
+          "kind": "fixed",
+          "default": "xl",
+          "values": {
+            "xl": {
+              "props": {
+                "Drawer.Title.size": "<provided>"
+              },
+              "note": "xl, the code's default (HeadingSize is TextSize)"
+            }
+          },
+          "undrawn": {
+            "other": {
+              "props": {
+                "Drawer.Title.size": "<provided>"
+              },
+              "recipe": "Any other size (xs to 6xl): change the title's text style to the Heading style of that size; name the instance Drawer (title size=<size>)"
+            }
+          }
+        },
+        "title": {
+          "kind": "text",
+          "default": "Drawer Title",
+          "maps": "Drawer.Title.children"
+        },
+        "description": {
+          "kind": "text",
+          "default": "Add description here...",
+          "maps": "Drawer.Description.children"
+        },
+        "showHeader": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Drawer.Header.children": "<provided>"
+            },
+            "note": "the Drawer.Header part, with the title and the description"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Drawer.Description.children": "<provided>"
+            },
+            "note": "the Drawer.Description part"
+          }
+        },
+        "showCloseButton": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Drawer.Content.showCloseButton": true
+            },
+            "note": "a CloseButton (sm) in the top-end corner, exposed so busy can set it to disabled, and a 35 px clearance at the end of the header"
+          }
+        },
+        "showHandle": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Drawer.Content.showHandle": true
+            },
+            "note": "the grab handle on the inner edge; it has a layer only in the top and bottom variants, as the code draws none for start and end"
+          }
+        },
+        "showFooter": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Drawer.Footer.children": "<provided>"
+            },
+            "note": "the Drawer.Footer part"
+          }
+        },
+        "body": {
+          "kind": "slot",
+          "maps": "Drawer.Body",
+          "also": [
+            "Drawer.Body.children"
+          ],
+          "note": "a paragraph by default; preferred FormField, Input, Select, List and DescriptionList"
+        },
+        "footer": {
+          "kind": "slot",
+          "maps": "Drawer.Footer",
+          "also": [
+            "Drawer.Footer.children"
+          ],
+          "note": "a secondary Cancel and a primary Save Button by default; preferred Button and ButtonGroup"
+        }
+      },
+      "notModelled": [
+        "defaultOpen",
+        "modal",
+        "onOpenChange",
+        "onOpenChangeComplete",
+        "open",
+        "Drawer.Body.aria-label",
+        "Drawer.Body.aria-labelledby",
+        "Drawer.Body.className",
+        "Drawer.Body.data-testid",
+        "Drawer.Body.dir",
+        "Drawer.Body.id",
+        "Drawer.Body.style",
+        "Drawer.Close.asChild",
+        "Drawer.Close.children",
+        "Drawer.Close.className",
+        "Drawer.Close.data-testid",
+        "Drawer.Close.id",
+        "Drawer.Close.style",
+        "Drawer.Content.aria-describedby",
+        "Drawer.Content.aria-label",
+        "Drawer.Content.aria-labelledby",
+        "Drawer.Content.busy",
+        "Drawer.Content.children",
+        "Drawer.Content.className",
+        "Drawer.Content.closeOnEscape",
+        "Drawer.Content.closeOnOutsideClick",
+        "Drawer.Content.container",
+        "Drawer.Content.data-testid",
+        "Drawer.Content.id",
+        "Drawer.Content.initialFocus",
+        "Drawer.Content.keepMounted",
+        "Drawer.Content.labels",
+        "Drawer.Content.onCloseAutoFocus",
+        "Drawer.Content.onEscapeKeyDown",
+        "Drawer.Content.onFocusOutside",
+        "Drawer.Content.onInteractOutside",
+        "Drawer.Content.onOpenAutoFocus",
+        "Drawer.Content.onPointerDownOutside",
+        "Drawer.Content.scrimBlur",
+        "Drawer.Content.scrimOpacity",
+        "Drawer.Content.style",
+        "Drawer.Content.swipeToDismiss",
+        "Drawer.Description.className",
+        "Drawer.Description.data-testid",
+        "Drawer.Description.style",
+        "Drawer.Footer.className",
+        "Drawer.Footer.data-testid",
+        "Drawer.Footer.id",
+        "Drawer.Footer.style",
+        "Drawer.Header.className",
+        "Drawer.Header.data-testid",
+        "Drawer.Header.id",
+        "Drawer.Header.style",
+        "Drawer.Title.className",
+        "Drawer.Title.data-testid",
+        "Drawer.Title.level",
+        "Drawer.Title.style",
+        "Drawer.Trigger.asChild",
+        "Drawer.Trigger.children",
+        "Drawer.Trigger.className",
+        "Drawer.Trigger.data-testid",
+        "Drawer.Trigger.id",
+        "Drawer.Trigger.style"
+      ],
+      "deviations": [
+        "the drawer is drawn open only: open, defaultOpen, the trigger, the slide in and out, dragging and swipeToDismiss are not drawn",
+        "sizes xs, sm, lg and xl and a CSS length are not variants: each is the instance's width (start, end) or maximum height (top, bottom) bound to drawer/size/<size> or set to the length",
+        "the panel's length along its edge is the viewport's in code (100% of the scrim); it is drawn 720 px tall for start and end and 768 px wide for top and bottom, unbound, and an instance is resized to its frame",
+        "on a viewport narrower than the size, the code leaves a 48 px sliver (space/12) of the page showing; that is a resized instance",
+        "the scrim (Backdrop, scrimOpacity, scrimBlur) is not part of the set; the spec frame shows the panel on frames filled with Backdrop/60",
+        "the gaps between the sections are the body's padding (space/6), so switching the header or the footer off keeps the code's spacing",
+        "below the sm breakpoint the code stacks the footer's buttons (except stretch); an instance cannot change the footer's direction, so the recipe detaches it",
+        "busy is not a property: the exposed Drawer.Close is set to state=disabled",
+        "showHandle binds a layer in the top and bottom variants only, since the code draws no handle for start and end",
+        "the shadow is Elevation/light/lg whatever the theme; a recipe switches to Elevation/dark/lg",
+        "the 35 px clearance at the end of the header and the panel's drawn length are derived numbers left unbound",
+        "right-to-left is not drawn: start and end swap edges, and the recipe uses the other side's variant and mirrors a detached instance"
+      ]
     }
   }
 }
