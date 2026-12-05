@@ -603,7 +603,9 @@ writeFileSync(join(root, ".local", "figma", "icons.json"), JSON.stringify({ grou
 // when a category page ("↳ ...") holds a spec frame instance named "Spec: <Name>", and that instance is where its index row links.
 const catalog = JSON.parse(readFileSync(join(root, "packages/components/src/componentCatalog.json"), "utf8"));
 const manifest = JSON.parse(readFileSync(join(root, "packages/components/dist/manifest.json"), "utf8"));
-// The rows run in the order the Components page in the Figma file shows them, so a rerun keeps that order.
+// The page lists these by kind, in the order of NOT_DRAWN_KINDS, and alphabetically within a kind (sorted below, so a new
+// entry can go anywhere in this object).
+const NOT_DRAWN_KINDS = ["Template", "Utility", "Layout primitive", "Composition", "Behaviour", "Figma style"];
 const NOT_DRAWN = {
   AppShell: ["Template", "Templates are not drawn."],
   PageShell: ["Template", "Templates are not drawn."],
@@ -615,22 +617,22 @@ const NOT_DRAWN = {
   VisuallyHidden: ["Utility", "No interface: it hides content visually and keeps it for assistive technology."],
   Affix: ["Layout primitive", "Absolute positioning does this in Figma."],
   AspectRatio: ["Layout primitive", "Aspect-ratio lock does this in Figma."],
-  Box: ["Layout primitive", "Auto layout does this in Figma."],
   Bleed: ["Layout primitive", "A negative margin has no Figma equivalent."],
+  Box: ["Layout primitive", "Auto layout does this in Figma."],
   Center: ["Layout primitive", "Auto layout alignment does this in Figma."],
   Container: ["Layout primitive", "A frame with a maximum width does this in Figma."],
   Grid: ["Layout primitive", "Auto layout and the grid styles do this in Figma."],
   GridItem: ["Layout primitive", "Auto layout does this in Figma."],
   Spacer: ["Layout primitive", "Auto layout spacing does this in Figma."],
   Stack: ["Layout primitive", "Auto layout does this in Figma."],
-  BackToTop: ["Behaviour", "A fixed-position IconButton that fades in once the page is scrolled past a threshold: use an IconButton instance with rounded on and the size and variant you want, set its icon's glyph name to ArrowUp, and place it space/6 (24 px) from the bottom and end edges of the screen or scroll container, drawn in its visible state."],
   CheckboxGroup: ["Composition", "A vertical auto layout of Checkbox instances with the gap space/2, or a horizontal one that wraps with the gaps space/2 and space/4. For the error state give the group a 4 px inside stroke on the start side in border/danger and space/4 of padding after it, as Blockquote's bar."],
-  RadioGroup: ["Composition", "A vertical auto layout of Radio instances with the gap space/2, or a horizontal one that wraps with the gaps space/2 and space/4. For the error state give the group a 4 px inside stroke on the start side in border/danger and space/4 of padding after it, as Blockquote's bar."],
-  TimeRangePicker: ["Composition", "Two TimePicker instances in a horizontal auto layout with the gap space/2, and a dash text between them in text/tertiary."],
   ConfirmDialog: ["Composition", "An AlertDialog instance at size sm with its slots filled: the tone's icon and the title in the header, the description in the body, a FormField with an Input for requireText and a Checkbox for dontAskAgain below it, and a secondary cancel Button and a confirm Button (primary, or destructive for the danger tone) in the footer; while it is working, an xs Spinner sits before the confirm button's label."],
   ContextMenu: ["Composition", "A Menu instance in its open state with no trigger, placed where the pointer was pressed; on a phone, Menu's sheet presentation."],
   DateRangePicker: ["Composition", "Two DatePicker instances with their picker buttons hidden, in a horizontal auto layout that wraps with the gap space/2, a dash text in text/tertiary between them, then a ghost clear IconButton and a ghost IconButton with the CalendarBlank glyph; open, DatePicker's panel holding a Calendar in range mode, one month on a phone and two from the sm breakpoint."],
   Form: ["Composition", "A vertical auto layout of FormField and FieldGroup instances with the gap space/4, a danger Alert at the top for the summary or the form error, and an actions row of Button instances with the gap space/3, aligned start, end or spread (each button fills the row on a phone); the required legend is Body/Regular/sm in text/secondary, aligned to the end, with the mark in text/danger."],
+  RadioGroup: ["Composition", "A vertical auto layout of Radio instances with the gap space/2, or a horizontal one that wraps with the gaps space/2 and space/4. For the error state give the group a 4 px inside stroke on the start side in border/danger and space/4 of padding after it, as Blockquote's bar."],
+  TimeRangePicker: ["Composition", "Two TimePicker instances in a horizontal auto layout with the gap space/2, and a dash text between them in text/tertiary."],
+  BackToTop: ["Behaviour", "A fixed-position IconButton that fades in once the page is scrolled past a threshold: use an IconButton instance with rounded on and the size and variant you want, set its icon's glyph name to ArrowUp, and place it space/6 (24 px) from the bottom and end edges of the screen or scroll container, drawn in its visible state."],
   Collapse: ["Behaviour", "It animates a height change and has no visual of its own."],
   ScrollArea: ["Behaviour", "A frame with clip content and scrolling on, and for the bordered form a 1 px border/default edge and radius/md. The custom scrollbars are an overlay that shows on hover or scroll and are not drawn."],
   SkipLink: ["Behaviour", "It shows only while it has keyboard focus, as a plain link in a pill, so it has no state worth a component."],
@@ -639,6 +641,8 @@ const NOT_DRAWN = {
   Heading: ["Figma style", "A text layer does this: the level sets the size (1 is 5xl down to 6 is lg), so apply Display/<size> for 3xl to 6xl and Heading/<size> (bold) for 2xl and below; the code's default family is Lora (secondary), so set the layer's font to Lora on the Heading styles, and its default weight is bold, so set the weight on the Display styles; fill it with text/<color>; align is the layer's alignment, truncate is its truncate option with the line count, and trim is the vertical trim option."],
   Text: ["Figma style", "A text layer does this: apply Body/Regular/<size> (regular, xs to lg), Label/<size> (semibold) or Heading/<size> (bold) for size and weight, Heading/xl or 2xl with the weight set to regular for xl and 2xl, and Display/<size> for 3xl to 6xl; fill it with text/<color>; secondary is Lora, so use Display or set the layer's font to Lora; align is the layer's alignment, truncate is its truncate option with the line count, and nowrap is auto width."],
 };
+const strayKind = Object.entries(NOT_DRAWN).filter(([, [k]]) => !NOT_DRAWN_KINDS.includes(k)).map(([n]) => n);
+if (strayKind.length) throw new Error(`NOT_DRAWN has a kind not in NOT_DRAWN_KINDS: ${strayKind.join(", ")}`);
 const gone = Object.keys(NOT_DRAWN).filter((n) => !(n in catalog));
 if (gone.length) throw new Error(`NOT_DRAWN names components that no longer exist: ${gone.join(", ")}`);
 /** The components built in Figma so far; add a name here when its component set and spec frame are built. */
@@ -662,7 +666,9 @@ for (const [name, { tier, category }] of Object.entries(catalog).sort(([a], [b])
   tiers[tier].push({ n: name, c: category, i: storyId(name) });
 }
 const notDrawn = [
-  ...Object.entries(NOT_DRAWN).map(([n, [k, r]]) => ({ n, k, r, i: storyId(n), l: true })),
+  ...Object.entries(NOT_DRAWN)
+    .sort(([a, [ka]], [b, [kb]]) => NOT_DRAWN_KINDS.indexOf(ka) - NOT_DRAWN_KINDS.indexOf(kb) || a.localeCompare(b))
+    .map(([n, [k, r]]) => ({ n, k, r, i: storyId(n), l: true })),
   ...manifest.helpers.map((h) => ({ n: h.name, k: "Helper", r: "A supporting piece of another component, with no page of its own.", l: false })),
   ...manifest.utilities.filter((x) => x.kind === "hook").map((h) => ({ n: h.name, k: "Hook", r: "Nothing to draw: it is code.", l: false })),
   ...manifest.utilities.filter((x) => x.kind === "function").map((h) => ({ n: h.name, k: "Function", r: "Nothing to draw: it is code.", l: false })),
