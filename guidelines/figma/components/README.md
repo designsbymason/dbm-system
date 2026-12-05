@@ -78,6 +78,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [AlertDialog](./AlertDialog.md) | organism | Overlay | 4 | approved | 2026-12-05 | 2026-12-05 |
 | [Dialog](./Dialog.md) | organism | Overlay | 3 | approved | 2026-12-05 | 2026-12-05 |
 | [Drawer](./Drawer.md) | organism | Overlay | 4 | approved | 2026-12-05 | 2026-12-05 |
+| [Toast](./Toast.md) | organism | Feedback | 45 | approved | 2026-12-05 | 2026-12-05 |
 <!-- figma-status:end -->
 
 ## Molecule build order (Phase 6)

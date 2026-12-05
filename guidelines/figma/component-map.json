@@ -12112,6 +12112,212 @@
         "the 35 px clearance at the end of the header and the panel's drawn length are derived numbers left unbound",
         "right-to-left is not drawn: start and end swap edges, and the recipe uses the other side's variant and mirrors a detached instance"
       ]
+    },
+    "Toast": {
+      "tier": "organism",
+      "category": "Feedback",
+      "storybook": "organisms-feedback-toast",
+      "figma": {
+        "set": "Toast",
+        "spec": "Spec: Toast",
+        "page": "Feedback"
+      },
+      "variants": 45,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
+      },
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "subtle",
+          "values": {
+            "subtle": {
+              "props": {
+                "variant": "subtle"
+              }
+            },
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              }
+            },
+            "solid": {
+              "props": {
+                "variant": "solid"
+              }
+            }
+          }
+        },
+        "tone": {
+          "kind": "variant",
+          "default": "info",
+          "values": {
+            "info": {
+              "props": {
+                "tone": "info"
+              }
+            },
+            "success": {
+              "props": {
+                "tone": "success"
+              }
+            },
+            "warning": {
+              "props": {
+                "tone": "warning"
+              }
+            },
+            "danger": {
+              "props": {
+                "tone": "danger"
+              }
+            },
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              }
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              }
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              }
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Use the padding space/2 and space/3, the gap space/2, Body/Strong/xs and Body/Regular/xs, the Icon and Spinner at xs, the dismiss Icon at xs and the action Button at xs. Name the instance Toast (size=xs)."
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Use the padding space/5 and space/6, the gap space/4, Body/Strong/lg and Body/Regular/md, the Icon and Spinner at xl, the dismiss Icon at md and the action Button at xl. Name the instance Toast (size=xl)."
+            }
+          }
+        },
+        "icon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "icon": "<provided>"
+            },
+            "note": "the tone icon; icon=false hides it, and another glyph is set on the exposed icon's Glyph"
+          }
+        },
+        "loading": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "loading": true
+            },
+            "note": "a Spinner in the icon's tone shown in the icon box; turn icon off with it, since the code draws the spinner in place of the icon"
+          }
+        },
+        "dismissible": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "dismissible": true
+            },
+            "note": "the dismiss button, Icon (X) in a 24 px frame"
+          }
+        },
+        "showTitle": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Toast.Title part"
+          }
+        },
+        "showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Toast.Description part"
+          }
+        },
+        "showAction": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the Toast.Action part, one primary Button recoloured for the tone and variant"
+          }
+        },
+        "title": {
+          "kind": "text",
+          "default": "Changes saved",
+          "maps": "children"
+        },
+        "description": {
+          "kind": "text",
+          "default": "Your profile is up to date.",
+          "maps": "children"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-labelledby",
+        "className",
+        "data-testid",
+        "defaultOpen",
+        "dismissLabel",
+        "duration",
+        "id",
+        "onOpenChange",
+        "onOpenChangeComplete",
+        "open",
+        "role",
+        "style"
+      ],
+      "deviations": [
+        "the toast is drawn open and alone; the region, its placement, the list and the fanned stack belong to Toast.Provider and are shown as examples and recipes in the spec frame, and the entrance, exit, swipe and repeat swell are behaviour",
+        "the toast is pre-composed with a tone icon, a hidden Spinner, an optional title and description, one action Button and a dismiss button, as Alert is: the icon, the action and the dismiss icon are exposed on the instance, and the code's Toast.Action recolouring is set on each variant",
+        "the action is the brand-tone Button set with its fill and label colour overridden to the tone and variant (filled with the tone, inverted on solid); changing its variant on an instance does not recolour it, so the secondary and tertiary actions are recipes",
+        "loading is a boolean that shows the Spinner in the icon box; Figma cannot make one boolean hide another layer, so a loading toast also has icon turned off, and with both off the empty icon box keeps its gap (hide the Icon layer on the instance)",
+        "the Spinner on a solid neutral toast is on-brand, the same colour as the code's on-neutral in all four themes, which the Spinner set does not draw",
+        "the dismiss button is a 24 px frame with Icon (X), built locally as in the code; the code's negative margin is not drawn, and hover and focus are recipes",
+        "the solid toast's edge is the tone border colour, which equals its fill in all four themes, so it is a real bound stroke, as on Alert",
+        "the icon box is one title line tall, a derived number left unbound, as the code uses 1lh",
+        "the toast is 384 px wide, bound to toast/width, with a minimum of 280 px; on a phone the code spans the screen less its gutter, which an instance set to fill gives, as the spec frame's phone example shows",
+        "the gap between the description and the action is the body's gap (the size's actions space), where the code puts a space/1 gap and a margin of the actions space less space/1, the same distance",
+        "the repeat count (x2), the focus ring, the dark shadow and right-to-left are recipes or deferred"
+      ],
+      "coverage": {
+        "exception": "As Alert: sizes sm, md and lg are drawn and xs and xl are recipes, and all five tones and three variants are drawn, which makes 45 variants. The toast has no state of its own; the dismiss button states, the focus ring, the secondary and tertiary action and the repeat count are recipes."
+      }
     }
   }
 }
