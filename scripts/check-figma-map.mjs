@@ -4,7 +4,7 @@
  * packages ship, so two agents (one designing in Figma, one building the code from the design) cannot drift apart:
  *
  * - every component in the map is in the catalog, with the same tier and category, and its Storybook id is the one in its stories file;
- * - every code prop a Figma property maps to is a prop in the built manifest (a slot maps to one of its parts, `Card.Header`), and every literal value is one the prop's type allows
+ * - every code prop a Figma property maps to is a prop in the built manifest (a slot maps to one of its parts, `Card.Header`, or to the prop that holds its content as data, Combobox's `options`), and every literal value is one the prop's type allows
  *   (a prop a consumer supplies, a node or a handler, is written `"<provided>"`);
  * - a Figma property's default maps to the code's default (a property drawn at one value is `fixed`, not a Figma property, ADR-0253), and for an enumerated property (a size, a tone) the drawn values and the `undrawn` ones, each with a recipe, add up to every value the code's type allows (ADR-0242);
  * - a set of more than 250 variants has a recorded `coverage.exception`;
@@ -141,8 +141,10 @@ export function validateEntry(name, entry, ctx) {
       if (prop.maps && prop.maps !== "children" && props.get(prop.maps) && props.get(prop.maps).type === "boolean") fail(`${where}: maps to a boolean`);
     } else if (prop.kind === "slot") {
       const parts = new Set((ctx.manifest.parts ?? []).map((p) => p.name));
-      // A slot that is the render prop itself (FormField's control) has no part: it maps to `children`.
-      if (prop.maps !== "children" && !parts.has(prop.maps)) fail(`${where}: "${prop.maps}" is not a part in the manifest (${[...parts].join(", ") || "none"})`);
+      // A slot that is the render prop itself (FormField's control) has no part: it maps to `children`. A slot drawn for content the
+      // code takes as data (Combobox's `options`, an array, ADR-0078) maps to that prop.
+      if (prop.maps !== "children" && !parts.has(prop.maps) && !props.has(prop.maps)) fail(`${where}: "${prop.maps}" is not a part or a prop in the manifest (${[...parts].join(", ") || "no parts"})`);
+      if (props.has(prop.maps)) mapped.add(prop.maps);
     } else if (prop.kind === "exposed") {
       // A prop set on a nested atom instance that the component exposes (FormField's label, helper text and error message), because a
       // Figma text property cannot reach text inside a nested instance. `via` names the exposed instance; `props` are the code props it sets.

@@ -12928,6 +12928,284 @@
         "Menu.Label.id",
         "Menu.Label.style"
       ]
+    },
+    "Combobox": {
+      "tier": "organism",
+      "category": "Inputs",
+      "storybook": "organisms-inputs-combobox",
+      "figma": {
+        "set": "Combobox",
+        "spec": "Spec: Combobox",
+        "page": "Inputs"
+      },
+      "variants": 81,
+      "status": {
+        "state": "approved",
+      "reviewed": "2026-12-05",
+      "approved": "2026-12-05"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the Input inside is set to md, with a 20 px caret; the list's rows are 36 px (combobox/option-height/md) in Control/Regular/base"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "the Input inside is set to sm, with a 16 px caret; rows 32 px in Control/Regular/sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the Input inside is set to lg, with a 24 px caret; rows 40 px in Control/Regular/md"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xs) recipe and the caret to icon-size/xs, and give each option a 28 px height (combobox/option-height/xs), Control/Regular/xs and xs icons; name the instance Combobox (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the exposed Input to the Input (size=xl) recipe and the caret to icon-size/xl, and give each option a 44 px height (combobox/option-height/xl), Control/Regular/lg and md icons; name the instance Combobox (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-within, no prop: the text field has focus"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              }
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with focus"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "no caret: the code hides the toggle button when the field cannot be changed"
+            },
+            "open": {
+              "props": {
+                "open": true,
+                "defaultOpen": true
+              },
+              "note": "open or defaultOpen: the field with focus and the list below it; empty (the first option highlighted) and filled (the chosen option selected and highlighted)"
+            }
+          },
+          "undrawn": {
+            "read-only": {
+              "props": {
+                "readOnly": true
+              },
+              "recipe": "A default instance with the exposed Input's suffix turned off (no caret, as the code shows none when the value cannot change); name it Combobox (readOnly)"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "also": [
+            "defaultValue",
+            "inputValue",
+            "defaultInputValue"
+          ],
+          "values": {
+            "false": {
+              "props": {},
+              "note": "empty: the placeholder shows"
+            },
+            "true": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "or defaultValue, inputValue or defaultInputValue: the text shows"
+            }
+          }
+        },
+        "loading": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {
+                "loading": true
+              },
+              "note": "a Spinner at the field's size before the caret, in the Input's clear-button place; drawn at focus and open, filled; the open list adds the Loading… footer"
+            }
+          }
+        },
+        "side": {
+          "kind": "fixed",
+          "default": "bottom",
+          "values": {
+            "bottom": {
+              "props": {
+                "side": "bottom"
+              }
+            }
+          },
+          "undrawn": {
+            "top": {
+              "props": {
+                "side": "top"
+              },
+              "recipe": "Move the list above the field (detach, or overlay a closed instance on an open list)"
+            },
+            "right": {
+              "props": {
+                "side": "right"
+              },
+              "recipe": "Place the list beside the field's end, top edges aligned"
+            },
+            "left": {
+              "props": {
+                "side": "left"
+              },
+              "recipe": "Place the list beside the field's start, top edges aligned"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {
+                "align": "start"
+              }
+            }
+          },
+          "undrawn": {
+            "center": {
+              "props": {
+                "align": "center"
+              },
+              "recipe": "Centre a wider list under the field"
+            },
+            "end": {
+              "props": {
+                "align": "end"
+              },
+              "recipe": "Align a wider list's end with the field's end"
+            }
+          }
+        },
+        "presentation": {
+          "kind": "fixed",
+          "default": "anchored",
+          "values": {
+            "anchored": {
+              "props": {
+                "presentation": "anchored"
+              }
+            }
+          },
+          "undrawn": {
+            "full-width": {
+              "props": {
+                "presentation": "full-width"
+              },
+              "recipe": "On a phone, widen the open list to the screen's width less nothing at the sides, under the field; its height is the room left above the keyboard"
+            }
+          }
+        },
+        "Input": {
+          "kind": "exposed",
+          "via": "Input",
+          "props": {
+            "placeholder": "<provided>",
+            "prefix": "<provided>",
+            "clearable": true
+          },
+          "note": "the field, an Input exposed on the instance: its placeholder, value, prefix (an icon at the start) and clearable (the clear button before the caret) are set on it; leave its suffix on (the caret)"
+        },
+        "options": {
+          "kind": "slot",
+          "maps": "options",
+          "note": "a slot of .Combobox.Option instances (and .Combobox.GroupLabel rows) in the open state, five by default; its preferred components are those two parts"
+        }
+      },
+      "notModelled": [
+        "allowCustomValue",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoComplete",
+        "autoFocus",
+        "autoHighlight",
+        "className",
+        "container",
+        "data-testid",
+        "dir",
+        "emptyContent",
+        "enterKeyHint",
+        "error",
+        "filter",
+        "form",
+        "formatNumber",
+        "highlightTone",
+        "id",
+        "inputMode",
+        "labels",
+        "maxLength",
+        "name",
+        "onClear",
+        "onCreate",
+        "onInputValueChange",
+        "onOpenChange",
+        "onValueChange",
+        "openOnFocus",
+        "renderOption",
+        "required",
+        "spellCheck",
+        "style"
+      ],
+      "deviations": [
+        "the field is an Input instance, exposed on the instance, with the caret (Icon CaretDown, tone default) on its suffix; the code draws the field with Input, so the chrome, the heights and the states are the Input's",
+        "the open state draws the list in flow, below the field with a gap of space/1, so the variant is taller; in code the list floats over the page, as wide as the field; the open field shows Input's focus state, since focus stays in the text field",
+        "the options are a slot of .Combobox.Option instances, a hidden part (size, state default, highlighted, selected, selected-highlighted and disabled, described, with label and description text properties and an icon boolean); the code takes them as the options array, and a group heading is a .Combobox.GroupLabel row",
+        "loading puts the Spinner in the Input's clear-button place, so loading together with the clear button is a recipe (the code shows the spinner, the clear button and the caret)",
+        "the matched text in bold, a coloured match (highlightTone), the No results and Loading rows, the error footer, the Create row and grouped options are examples in the spec frame",
+        "the open list is drawn on the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme; the caret's and clear button's hover fill is not drawn",
+        "the Figma variants are 280 px wide by default with a minimum of 224 px, where the code takes the width of its container"
+      ],
+      "coverage": {
+        "exception": "Narrowed: loading is drawn only at focus and open with a value, where a search is fetched, which makes 48 field variants (3 sizes, six states and open, each empty and filled, and two loading); .Combobox.Option draws every state at every size with and without a description (30) and .Combobox.GroupLabel one per size (3), 81 in all. xs, xl, read-only, side, align and full-width are recipes."
+      }
     }
   }
 }

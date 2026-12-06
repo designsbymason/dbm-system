@@ -76,6 +76,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [ToggleGroup](./ToggleGroup.md) | molecule | Inputs | 96 | approved | 2026-11-29 | 2026-11-29 |
 | [Toolbar](./Toolbar.md) | molecule | Inputs | 6 | approved | 2026-11-30 | 2026-11-30 |
 | [AlertDialog](./AlertDialog.md) | organism | Overlay | 4 | approved | 2026-12-05 | 2026-12-05 |
+| [Combobox](./Combobox.md) | organism | Inputs | 81 | approved | 2026-12-05 | 2026-12-05 |
 | [Dialog](./Dialog.md) | organism | Overlay | 3 | approved | 2026-12-05 | 2026-12-05 |
 | [Drawer](./Drawer.md) | organism | Overlay | 4 | approved | 2026-12-05 | 2026-12-05 |
 | [Menu](./Menu.md) | organism | Navigation | 126 | approved | 2026-12-05 | 2026-12-05 |
@@ -101,7 +102,7 @@ That is 34 molecules, and with Card the 35 drawable ones. Grid and the five not-
 
 ## Organism build order (Phase 7)
 
-Agreed with the maintainer 2026-12-05, on the same principle as the molecules: dependency first, then by how much each build teaches the next, with a review gate at the end of each batch. Of the 27 organisms, 23 are drawn: `ContextMenu`, `ConfirmDialog`, `DateRangePicker` and `Form` are recipes from drawn parts ([ADR-0258](../../adr/0258-four-organisms-are-not-drawn-and-are-recipes-built-from-drawn-parts-over-drawing-them-as-components.md)). Seven are open containers, drawn for their own visuals with slots, public parts and starter examples ([ADR-0252](../../adr/0252-a-component-that-holds-other-components-in-the-users-own-arrangement-is-drawn-for-its-own-visuals-with-one-example-and-a-recipe-over-a-fixed-pre-composed-arrangement-or-no-drawing-at-all.md)): `Menu`, `Menubar`, `Navbar`, `NavigationMenu`, `Sidebar`, `Timeline` and `DataTable`; the other 16 have a fixed anatomy and are drawn in full. Each plan (`/plan-figma-component`) confirms the treatment and the dependencies before the component is built. Batch A is built and approved (2026-12-05); batch B has started with Menu, approved 2026-12-05, and Combobox is next.
+Agreed with the maintainer 2026-12-05, on the same principle as the molecules: dependency first, then by how much each build teaches the next, with a review gate at the end of each batch. Of the 27 organisms, 23 are drawn: `ContextMenu`, `ConfirmDialog`, `DateRangePicker` and `Form` are recipes from drawn parts ([ADR-0258](../../adr/0258-four-organisms-are-not-drawn-and-are-recipes-built-from-drawn-parts-over-drawing-them-as-components.md)). Seven are open containers, drawn for their own visuals with slots, public parts and starter examples ([ADR-0252](../../adr/0252-a-component-that-holds-other-components-in-the-users-own-arrangement-is-drawn-for-its-own-visuals-with-one-example-and-a-recipe-over-a-fixed-pre-composed-arrangement-or-no-drawing-at-all.md)): `Menu`, `Menubar`, `Navbar`, `NavigationMenu`, `Sidebar`, `Timeline` and `DataTable`; the other 16 have a fixed anatomy and are drawn in full. Each plan (`/plan-figma-component`) confirms the treatment and the dependencies before the component is built. Batch A is built and approved (2026-12-05); batch B has started with Menu and Combobox, approved 2026-12-05, and MultiSelect is next.
 
 | Batch | Components, in order | Why |
 |---|---|---|
