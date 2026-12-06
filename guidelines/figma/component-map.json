@@ -16398,6 +16398,297 @@
         "the loading rows are a hidden frame of three Skeleton rows with fixed bar widths, shown by loading; with the empty variant they sit under the message",
         "renaming, windowing and search highlighting are recipes"
       ]
+    },
+    "Carousel": {
+      "tier": "organism",
+      "category": "Media",
+      "storybook": "organisms-media-carousel",
+      "figma": {
+        "set": "Carousel",
+        "spec": "Spec: Carousel",
+        "page": "Media"
+      },
+      "variants": 43,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-06",
+        "approved": "2026-12-06"
+      },
+      "partProps": [
+        "Carousel.Slide",
+        "Carousel.Previous",
+        "Carousel.Next",
+        "Carousel.Indicators",
+        "Carousel.AutoPlayToggle"
+      ],
+      "properties": {
+        "orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "a column: the slides on top, the bar under them"
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "a row: the slides in a column with the bar on the right, the buttons up and down"
+            }
+          }
+        },
+        "controls": {
+          "kind": "variant",
+          "default": "auto",
+          "values": {
+            "auto": {
+              "props": {
+                "controls": "auto"
+              },
+              "note": "neutral rounded buttons over the slides at the two edges (centred top and bottom when vertical); below 640 px the code hides them"
+            },
+            "bar": {
+              "props": {
+                "controls": "bar"
+              },
+              "note": "secondary rounded buttons in the bar, Previous at the start and Next at the end"
+            },
+            "hidden": {
+              "props": {
+                "controls": "hidden"
+              },
+              "note": "no buttons"
+            }
+          },
+          "undrawn": {
+            "overlay": {
+              "props": {
+                "controls": "overlay"
+              },
+              "recipe": "The same as auto: the buttons over the slides at the two edges (auto hides them below 640 px, overlay does not). For a phone with no buttons set controls=hidden. Name the instance Carousel (controls=overlay)"
+            }
+          }
+        },
+        "indicators": {
+          "kind": "variant",
+          "default": "dots",
+          "values": {
+            "dots": {
+              "props": {
+                "indicators": "<provided>"
+              },
+              "note": "the Indicators atom as dots"
+            },
+            "outlined": {
+              "props": {
+                "indicators": "<provided>"
+              },
+              "note": "outlined steps"
+            },
+            "bars": {
+              "props": {
+                "indicators": "<provided>"
+              },
+              "note": "bars, suited to a carousel of photos"
+            },
+            "false": {
+              "props": {
+                "indicators": "<provided>"
+              },
+              "note": "no indicators; drawn once, with indicatorsPlacement below"
+            }
+          }
+        },
+        "indicatorsPlacement": {
+          "kind": "variant",
+          "default": "below",
+          "values": {
+            "below": {
+              "props": {
+                "indicatorsPlacement": "below"
+              },
+              "note": "in the bar under the slides (beside them when vertical)"
+            },
+            "overlay": {
+              "props": {
+                "indicatorsPlacement": "overlay"
+              },
+              "note": "over the slides, at the bottom centre (the right edge when vertical)"
+            }
+          },
+          "note": "only with an indicators look; indicators=false is drawn once"
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/focus ring drawn inside the edge of the slides, as the code draws it on the focusable track"
+            }
+          },
+          "note": "drawn at the horizontal auto dots below structure only; hover and press are on the nested buttons"
+        },
+        "autoPlay": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "autoPlay": "<provided>"
+            },
+            "note": "the pause toggle (a secondary rounded IconButton with the pause glyph) in the bar; the bar shows even when it holds nothing else"
+          }
+        },
+        "slides": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "the slides in the order to read them, in a row (a column when vertical) with a gap of space/4; one Image is the default content, and Image and Card are preferred values"
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the nested buttons and the indicators at md"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the nested Previous, Next and AutoPlayToggle IconButtons and the Indicators to size xs (xs and xl are not drawn on those sets, follow their recipes); name the instance Carousel (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Set the nested Previous, Next and AutoPlayToggle IconButtons and the Indicators to size sm (xs and xl are not drawn on those sets, follow their recipes); name the instance Carousel (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Set the nested Previous, Next and AutoPlayToggle IconButtons and the Indicators to size lg (xs and xl are not drawn on those sets, follow their recipes); name the instance Carousel (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the nested Previous, Next and AutoPlayToggle IconButtons and the Indicators to size xl (xs and xl are not drawn on those sets, follow their recipes); name the instance Carousel (size=xl)"
+            }
+          }
+        },
+        "Previous": {
+          "kind": "exposed",
+          "via": "Previous",
+          "props": {
+            "Carousel.Previous.icon": "<provided>"
+          },
+          "note": "an IconButton, neutral by a fill override, with a caret glyph (up when vertical), exposed so its glyph, size and state are set on the instance"
+        },
+        "Next": {
+          "kind": "exposed",
+          "via": "Next",
+          "props": {
+            "Carousel.Next.icon": "<provided>"
+          },
+          "note": "an IconButton, neutral by a fill override, with a caret glyph (down when vertical), exposed so its glyph, size and state are set on the instance"
+        },
+        "AutoPlayToggle": {
+          "kind": "exposed",
+          "via": "AutoPlayToggle",
+          "props": {
+            "autoPlay": "<provided>"
+          },
+          "note": "the pause toggle, shown by autoPlay"
+        },
+        "Indicators": {
+          "kind": "exposed",
+          "via": "Indicators",
+          "props": {
+            "Carousel.Indicators.variant": "bars",
+            "Carousel.Indicators.showLabel": true
+          },
+          "note": "the Indicators instance, exposed so its look and its 3/8 label are set on the instance"
+        }
+      },
+      "notModelled": [
+        "announce",
+        "aria-label",
+        "aria-labelledby",
+        "autoHeight",
+        "className",
+        "controllerRef",
+        "data-testid",
+        "defaultValue",
+        "dir",
+        "edgeResistance",
+        "effect",
+        "formatNumber",
+        "gap",
+        "id",
+        "labels",
+        "lazy",
+        "loop",
+        "mouseDrag",
+        "onValueChange",
+        "peek",
+        "repeatOnHold",
+        "slidesPerMove",
+        "slidesPerView",
+        "style",
+        "value",
+        "align",
+        "Carousel.Slide.aria-label",
+        "Carousel.Slide.children",
+        "Carousel.Slide.placeholder",
+        "Carousel.Slide.className",
+        "Carousel.Slide.data-testid",
+        "Carousel.Slide.id",
+        "Carousel.Slide.style",
+        "Carousel.Previous.aria-label",
+        "Carousel.Previous.className",
+        "Carousel.Previous.data-testid",
+        "Carousel.Previous.id",
+        "Carousel.Previous.style",
+        "Carousel.Next.aria-label",
+        "Carousel.Next.className",
+        "Carousel.Next.data-testid",
+        "Carousel.Next.id",
+        "Carousel.Next.style",
+        "Carousel.Indicators.aria-label",
+        "Carousel.Indicators.placement",
+        "Carousel.Indicators.className",
+        "Carousel.Indicators.data-testid",
+        "Carousel.Indicators.id",
+        "Carousel.Indicators.style",
+        "Carousel.AutoPlayToggle.className",
+        "Carousel.AutoPlayToggle.data-testid",
+        "Carousel.AutoPlayToggle.id",
+        "Carousel.AutoPlayToggle.style"
+      ],
+      "coverage": {
+        "exception": "Size md only (the plan's recommendation, agreed 2026-12-06): size changes only the nested buttons and indicators, so it is a recipe, and the set has 43 variants, well under the budget (2 orientations x 3 controls x 7 indicator looks and places at the default state, plus the focus state at the default structure). controls=overlay is the same drawing as auto; align, slidesPerView, gap, peek, effect, loop, lazy, slidesPerMove and autoHeight are recipes or behaviour."
+      },
+      "deviations": [
+        "the carousel is an open container (ADR-0252): it draws its own structure, the buttons, the indicators and the bar, with the slides in a slot; Carousel.Slide is a frame in the slot, a recipe, since it has no visuals of its own",
+        "controls=auto is drawn as the overlay buttons that the code shows from 640 px up; below that the code hides them, which is a recipe (controls=hidden)",
+        "indicators=false is drawn once, with indicatorsPlacement below, since the placement is moot with no indicators",
+        "the Previous, Next and AutoPlayToggle buttons are neutral, as in the code, by fill and stroke overrides on IconButton instances, because the IconButton set draws the brand tone only; a hover on an instance shows the brand colour",
+        "the default slide is the Image fallback placeholder, so the neutral buttons over it can be seen",
+        "the pause toggle is a boolean (autoPlay) because the code draws it only while autoPlay is on",
+        "state draws the focus ring only; hover and press belong to the nested buttons"
+      ]
     }
   }
 }

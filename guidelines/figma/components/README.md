@@ -76,6 +76,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [ToggleGroup](./ToggleGroup.md) | molecule | Inputs | 96 | approved | 2026-11-29 | 2026-11-29 |
 | [Toolbar](./Toolbar.md) | molecule | Inputs | 6 | approved | 2026-11-30 | 2026-11-30 |
 | [AlertDialog](./AlertDialog.md) | organism | Overlay | 4 | approved | 2026-12-05 | 2026-12-05 |
+| [Carousel](./Carousel.md) | organism | Media | 43 | approved | 2026-12-06 | 2026-12-06 |
 | [ColorPicker](./ColorPicker.md) | organism | Inputs | 39 | approved | 2026-12-06 | 2026-12-06 |
 | [Combobox](./Combobox.md) | organism | Inputs | 81 | approved | 2026-12-05 | 2026-12-05 |
 | [CommandPalette](./CommandPalette.md) | organism | Navigation | 17 | approved | 2026-12-05 | 2026-12-05 |
