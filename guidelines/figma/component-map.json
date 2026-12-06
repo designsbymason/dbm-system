@@ -13570,6 +13570,232 @@
       "coverage": {
         "exception": "Narrowed: sizes md and lg only (as TagsInput), loading drawn only at focus and open with a value, and the option rows reuse Combobox's parts, which makes 32 variants: 2 sizes by six states and open, each empty and filled, and two loading. xs, sm, xl, read-only, overflow collapse and summary, other chip tones and variants, side, align and full-width are recipes."
       }
+    },
+    "CommandPalette": {
+      "tier": "organism",
+      "category": "Navigation",
+      "storybook": "organisms-navigation-commandpalette",
+      "figma": {
+        "set": "CommandPalette",
+        "spec": "Spec: CommandPalette",
+        "page": "Navigation"
+      },
+      "variants": 17,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "lg",
+          "values": {
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "672 px, dialog/max-width/lg"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "384 px, dialog/max-width/sm"
+            },
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "512 px, dialog/max-width/md"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Use an sm instance and resize it to dialog/max-width/xs (320 px); name the instance CommandPalette (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Use an lg instance and resize it to dialog/max-width/xl (896 px); name the instance CommandPalette (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "loading": {
+              "props": {
+                "loading": true
+              },
+              "note": "a Spinner at size sm at the end of the search row; with no commands yet the list shows a Loading… row, a starter example"
+            },
+            "error": {
+              "props": {
+                "error": true
+              },
+              "note": "a note under the list (labels.error) with a border/default line above it"
+            }
+          }
+        },
+        "placement": {
+          "kind": "fixed",
+          "default": "top",
+          "values": {
+            "top": {
+              "props": {
+                "placement": "top"
+              }
+            }
+          },
+          "undrawn": {
+            "center": {
+              "props": {
+                "placement": "center"
+              },
+              "recipe": "Place the panel in the middle of the screen instead of near its top edge; name the instance CommandPalette (placement=center)"
+            }
+          }
+        },
+        "fullScreen": {
+          "kind": "fixed",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "fullScreen": false
+              }
+            }
+          },
+          "undrawn": {
+            "true": {
+              "props": {
+                "fullScreen": true
+              },
+              "recipe": "Resize the instance to the screen (375 x 812 on a phone), set its radius to 0, remove its border and shadow and turn showCloseButton on; a starter example shows it; name the instance CommandPalette (fullScreen)"
+            },
+            "responsive": {
+              "props": {
+                "fullScreen": "<provided>"
+              },
+              "recipe": "A breakpoint object ({ base: true, sm: false }) is one instance per width: the full-screen recipe in a phone frame, the drawn panel from the breakpoint up"
+            }
+          }
+        },
+        "commands": {
+          "kind": "slot",
+          "maps": "commands",
+          "note": "a slot of .CommandPalette.Item rows (the hidden part: state default, highlighted, disabled, loading; described; label, description; icon, matchHint, shortcut, opensList and enterHint booleans) and .Combobox.GroupLabel headings, a Suggested group of five by default; its preferred components are those two sets"
+        },
+        "placeholder": {
+          "kind": "text",
+          "maps": "labels",
+          "default": "Type a command or search…",
+          "note": "labels.placeholder; a typed search is the same layer in text/primary, a starter example"
+        },
+        "showFooter": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showHints": true
+            },
+            "note": "the footer row under the list; in code it shows when showHints or footer is set, so it has no prop of its own"
+          }
+        },
+        "showHints": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showHints": true
+            },
+            "note": "the arrow, Enter and Escape key hints at the footer's start; the Enter key on the highlighted row is the row's own enterHint"
+          }
+        },
+        "footer": {
+          "kind": "slot",
+          "maps": "footer",
+          "note": "the app's own content at the footer's end, a count by default"
+        },
+        "showCloseButton": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showCloseButton": true
+            },
+            "note": "Dialog's CloseButton at size sm, space/3 from the top-end corner"
+          }
+        },
+        "inList": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "commands": "<provided>"
+            },
+            "note": "the Back IconButton and the page Tag in the search row, while a command's items are open or a command asks for a value; hide the exposed search icon with it"
+          }
+        }
+      },
+      "notModelled": [
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "container",
+        "controllerRef",
+        "data-testid",
+        "defaultOpen",
+        "defaultQuery",
+        "dir",
+        "emptyContent",
+        "filter",
+        "formatNumber",
+        "highlightTone",
+        "hotkey",
+        "id",
+        "maxPerGroup",
+        "modes",
+        "onDisabledSelect",
+        "onHighlightChange",
+        "onOpenChange",
+        "onOpenChangeComplete",
+        "onQueryChange",
+        "onSelect",
+        "onSelectError",
+        "open",
+        "query",
+        "recent",
+        "renderItem",
+        "scrimBlur",
+        "searchNested",
+        "style",
+        "suggested",
+        "trigger"
+      ],
+      "deviations": [
+        "the panel is drawn with Dialog's tokens (bg/surface, a border/default edge, radius/lg, Elevation/light/lg, dialog/max-width) rather than as a Dialog instance, whose header and padded body the palette does not use",
+        "the panel is drawn alone, without the page or the scrim behind it; placement top and the scrim are recipes",
+        "the rows are a hidden part of their own, .CommandPalette.Item, rather than Combobox's option row, because they end in a keyword hint, shortcut keys, an arrow into a list and the Enter key, and have no selected state; the group headings reuse .Combobox.GroupLabel, as the code shares the list",
+        "the footer is shown by showFooter, which has no prop: in code it shows when showHints or footer is set, and a Figma boolean shows one layer",
+        "the Back button and the page Tag are shown by inList, which has no prop; the search icon is hidden by hand beside them, since a boolean cannot hide one layer while it shows another",
+        "the Enter key is drawn only on the highlighted rows (enterHint); in code every row that can run keeps its room so a label does not move as the highlight does",
+        "the close button sits 12 px (space/3) from the corner as a fixed position, which Figma cannot bind",
+        "the panel is drawn on the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme",
+        "a typed search, bold matches, no results, groups, a capped group, a list, an argument, a mode, a disabled command and full screen are starter examples in the spec frame; the mode hints sit in the footer slot there"
+      ],
+      "coverage": {
+        "exception": "Narrowed: the palette is drawn at lg, sm and md in three states (9), and its row part .CommandPalette.Item in four states with and without a description at the md row the palette always uses (8), 17 in all. xs, xl, placement center, full screen, the scrim, right-to-left and the touch layout are recipes."
+      }
     }
   }
 }
