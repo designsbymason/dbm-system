@@ -15307,6 +15307,728 @@
         "the compact Back and Next are tertiary IconButtons sm rebound to icon-button/size/xs (30 px), the xs size the code uses, which the IconButton set does not draw",
         "a vertical step's space under its text goes with its connector boolean, so turning the connector off on the last step also removes it"
       ]
+    },
+    "Timeline": {
+      "tier": "organism",
+      "category": "Data Display",
+      "storybook": "organisms-data-display-timeline",
+      "figma": {
+        "set": "Timeline",
+        "spec": "Spec: Timeline",
+        "page": "Data Display"
+      },
+      "variants": 2,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-06",
+        "approved": "2026-12-06"
+      },
+      "partProps": [
+        "Timeline.Item",
+        "Timeline.Group",
+        "Timeline.End"
+      ],
+      "properties": {
+        "orientation": {
+          "kind": "variant",
+          "default": "vertical",
+          "values": {
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "a column of events, the line running down beside the markers"
+            },
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "a row of events, the line running through the markers; the code's row scrolls when the events do not fit, so the drawn row clips"
+            }
+          },
+          "note": "a breakpoint map is a recipe: one instance per breakpoint frame"
+        },
+        "events": {
+          "kind": "slot",
+          "maps": "children",
+          "note": "the events in the order to read them: Timeline.Group, Timeline.Item and Timeline.End instances; drawn with a group, three events and an end as the default content"
+        },
+        "loading": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "loading": true
+            },
+            "note": "three placeholder rows (a Skeleton circle and two Skeleton lines) after the events; loadingCount is drawn as 3"
+          }
+        },
+        "showMore": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "maxVisible": "<provided>"
+            },
+            "note": "the Show more button (tertiary Button at sm, exposed) that opens the events past maxVisible; the label is set on the exposed button"
+          }
+        },
+        "loadMore": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "onLoadMore": "<provided>",
+              "hasMore": true
+            },
+            "note": "the Load more button (secondary Button at sm, exposed) after the last event"
+          }
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "marker timeline/marker-size/md (32 px), the title Body/Strong/base, the time and description Body/Regular/sm, the gap space/3, the space between events space/6"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Marker timeline/marker-size/xs (24 px), the title Body/Strong/xs, the time and description Body/Regular/xs, the gap space/2 and the space between events space/3; Icon size xs, Spinner size xs, Button size xs"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Marker timeline/marker-size/sm (28 px), the title Body/Strong/sm, the time and description Body/Regular/xs, the gap space/2 and the space between events space/4; Icon size xs, Spinner size xs, Button size xs"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Marker timeline/marker-size/lg (40 px), the title Body/Strong/md, the time and description Body/Regular/sm, the gap space/3 and the space between events space/6; Icon size md, Spinner size md, Button size md"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Marker timeline/marker-size/xl (48 px), the title Body/Strong/lg, the time and description Body/Regular/base, the gap space/4 and the space between events space/8; Icon size lg, Spinner size lg, Button size lg"
+            }
+          }
+        },
+        "tone": {
+          "kind": "fixed",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "tone": "brand"
+              },
+              "note": "the brand colours"
+            }
+          },
+          "undrawn": {
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              },
+              "recipe": "Fill the marker with bg/neutral (outlined: ring border/neutral-strong) and its icon with icon/on-neutral (outlined: icon/default); the Icon tone is on-neutral, or default when outlined"
+            },
+            "info": {
+              "props": {
+                "tone": "info"
+              },
+              "recipe": "Fill the marker with bg/info (outlined: ring border/info) and its icon with icon/on-info (outlined: icon/info); set the Icon and Spinner tone to match"
+            },
+            "success": {
+              "props": {
+                "tone": "success"
+              },
+              "recipe": "Fill the marker with bg/success (outlined: ring border/success) and its icon with icon/on-success (outlined: icon/success); set the Icon and Spinner tone to match"
+            },
+            "warning": {
+              "props": {
+                "tone": "warning"
+              },
+              "recipe": "Fill the marker with bg/warning (outlined: ring border/warning) and its icon with icon/on-warning (outlined: icon/warning); set the Icon and Spinner tone to match"
+            },
+            "danger": {
+              "props": {
+                "tone": "danger"
+              },
+              "recipe": "Fill the marker with bg/danger (outlined: ring border/danger) and its icon with icon/on-danger (outlined: icon/danger); set the Icon and Spinner tone to match"
+            },
+            "highlight": {
+              "props": {
+                "tone": "highlight"
+              },
+              "recipe": "Fill the marker with bg/highlight (outlined: ring border/highlight) and its icon with icon/on-highlight (outlined: icon/highlight); set the Icon and Spinner tone to match; on a surface only, as the Docs page says"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {
+                "align": "start"
+              },
+              "note": "every event on one side of the line"
+            }
+          },
+          "undrawn": {
+            "alternate": {
+              "props": {
+                "align": "alternate"
+              },
+              "recipe": "Two columns either side of one centred line: put the content of one event after the line and the next before it (the time on the side the content is not on when it is beside the line), mirroring the Item with its text right-aligned; the code does this from 768 px up and keeps one side below it"
+            }
+          }
+        },
+        "colorfulConnector": {
+          "kind": "fixed",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "colorfulConnector": false
+              },
+              "note": "the line in border/default"
+            }
+          },
+          "undrawn": {
+            "true": {
+              "props": {
+                "colorfulConnector": true
+              },
+              "recipe": "Fill each Line with the event's tone subtle border (border/brand-subtle for the brand tone) instead of border/default"
+            }
+          }
+        },
+        "connector": {
+          "kind": "fixed",
+          "default": "solid",
+          "values": {
+            "solid": {
+              "props": {
+                "connector": "solid"
+              },
+              "note": "a border-width/2 line in border/default; a pending event always draws it dashed"
+            }
+          },
+          "undrawn": {
+            "dashed": {
+              "props": {
+                "connector": "dashed"
+              },
+              "recipe": "Select each Line and set its dash to 4, 4 (a pending event already has it)"
+            },
+            "none": {
+              "props": {
+                "connector": "none"
+              },
+              "recipe": "Turn the line off on each Item (line off) or on the last one"
+            }
+          }
+        },
+        "Item.variant": {
+          "kind": "variant",
+          "default": "filled",
+          "values": {
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "note": "a dot or disc in bg/brand, the icon in icon/on-brand"
+            },
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "a transparent dot or disc with a border-width/2 border/brand ring, the icon in icon/brand"
+            }
+          },
+          "note": "set on each item, as the code's Timeline hands it to them"
+        },
+        "Item.state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "the title underlined, as the link and button underline on hover (the text style Components/Timeline/base)"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/focus ring drawn inside the whole event"
+            }
+          },
+          "note": "only an event that is a link or a button has hover and focus looks (href or onPress); the code does the rest from CSS",
+          "also": [
+            "Timeline.Item.href",
+            "Timeline.Item.onPress"
+          ]
+        },
+        "Item.marker": {
+          "kind": "variant",
+          "default": "dot",
+          "values": {
+            "dot": {
+              "props": {},
+              "note": "a plain dot, a third of the marker, centred on the first line of text"
+            },
+            "icon": {
+              "props": {
+                "Timeline.Item.icon": "<provided>"
+              },
+              "note": "a disc with an Icon (size sm) in it; the glyph is set on the exposed Icon"
+            },
+            "pending": {
+              "props": {
+                "Timeline.Item.pending": true
+              },
+              "note": "a disc with a Spinner (size sm) in it, and a dashed line leaving the event"
+            }
+          },
+          "note": "named for what it shows: the code has an icon prop and a pending prop and a marker prop for a node (a recipe)"
+        },
+        "Item.orientation": {
+          "kind": "variant",
+          "default": "vertical",
+          "values": {
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "the marker column, then the text"
+            },
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "the marker row with the line, then the text under it; at least timeline/item-min-width wide"
+            }
+          }
+        },
+        "Item.timePlacement": {
+          "kind": "variant",
+          "default": "top",
+          "values": {
+            "top": {
+              "props": {
+                "timePlacement": "<provided>"
+              },
+              "note": "vertical: the time above the title"
+            },
+            "side": {
+              "props": {
+                "timePlacement": "<provided>"
+              },
+              "note": "vertical: the time in a timeline/time-width column beside the marker, right-aligned (the code does this from 640 px up)"
+            },
+            "same": {
+              "props": {
+                "timePlacement": "<provided>"
+              },
+              "note": "horizontal: the time above the title, under the marker"
+            },
+            "opposite": {
+              "props": {
+                "timePlacement": "<provided>"
+              },
+              "note": "horizontal: the time in a row above the marker's row"
+            }
+          },
+          "note": "vertical layouts are top and side, horizontal ones same and opposite; the other pairs are not drawn"
+        },
+        "Item.title": {
+          "kind": "text",
+          "default": "Order shipped",
+          "maps": "Timeline.Item.title"
+        },
+        "Item.time": {
+          "kind": "text",
+          "default": "14 Mar, 09:30",
+          "maps": "Timeline.Item.time"
+        },
+        "Item.description": {
+          "kind": "text",
+          "default": "Left the warehouse in Leeds.",
+          "maps": "Timeline.Item.description"
+        },
+        "Item.showTime": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Timeline.Item.time": "<provided>"
+            },
+            "note": "the event's time"
+          }
+        },
+        "Item.showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Timeline.Item.description": "<provided>"
+            },
+            "note": "a line or two under the title"
+          }
+        },
+        "Item.line": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Timeline.Item.connector": "solid"
+            },
+            "note": "the line to the next event and the space under the text; off for the last event or connector none; a pending event is dashed"
+          }
+        },
+        "Item.showBody": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Timeline.Item.children": "<provided>"
+            },
+            "note": "the body slot under the description"
+          }
+        },
+        "Item.body": {
+          "kind": "slot",
+          "maps": "Timeline.Item.children",
+          "note": "anything further the event needs (a link, a code block, a button); drawn with a line of text"
+        },
+        "Item.showDetail": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Timeline.Item.detail": "<provided>"
+            },
+            "note": "the disclosure button (tertiary Button at sm, exposed) that opens the detail"
+          }
+        },
+        "Item.open": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Timeline.Item.open": true
+            },
+            "note": "the detail panel; flip the exposed button's caret glyph to CaretUp when it is on"
+          }
+        },
+        "Item.detail": {
+          "kind": "slot",
+          "maps": "Timeline.Item.detail",
+          "note": "more about the event, behind the disclosure button; drawn with a line of text"
+        },
+        "Item.Icon": {
+          "kind": "exposed",
+          "via": "Icon",
+          "props": {
+            "Timeline.Item.icon": "<provided>"
+          },
+          "note": "the marker's Icon on an icon item, exposed so its glyph and weight are set on the instance"
+        },
+        "Item.Detail button": {
+          "kind": "exposed",
+          "via": "Detail button",
+          "props": {
+            "Timeline.Item.detail": "<provided>"
+          },
+          "note": "the disclosure button, exposed so its label and glyph are set on the instance"
+        },
+        "Item.tone": {
+          "kind": "fixed",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "Timeline.Item.tone": "brand"
+              },
+              "note": "the Timeline's brand tone"
+            }
+          },
+          "undrawn": {
+            "neutral": {
+              "props": {
+                "Timeline.Item.tone": "neutral"
+              },
+              "recipe": "Fill the marker with bg/neutral (outlined: ring border/neutral-strong) and its icon with icon/on-neutral (outlined: icon/default); the Icon tone is on-neutral, or default when outlined"
+            },
+            "info": {
+              "props": {
+                "Timeline.Item.tone": "info"
+              },
+              "recipe": "Fill the marker with bg/info (outlined: ring border/info) and its icon with icon/on-info (outlined: icon/info); set the Icon and Spinner tone to match"
+            },
+            "success": {
+              "props": {
+                "Timeline.Item.tone": "success"
+              },
+              "recipe": "Fill the marker with bg/success (outlined: ring border/success) and its icon with icon/on-success (outlined: icon/success); set the Icon and Spinner tone to match"
+            },
+            "warning": {
+              "props": {
+                "Timeline.Item.tone": "warning"
+              },
+              "recipe": "Fill the marker with bg/warning (outlined: ring border/warning) and its icon with icon/on-warning (outlined: icon/warning); set the Icon and Spinner tone to match"
+            },
+            "danger": {
+              "props": {
+                "Timeline.Item.tone": "danger"
+              },
+              "recipe": "Fill the marker with bg/danger (outlined: ring border/danger) and its icon with icon/on-danger (outlined: icon/danger); set the Icon and Spinner tone to match"
+            },
+            "highlight": {
+              "props": {
+                "Timeline.Item.tone": "highlight"
+              },
+              "recipe": "Fill the marker with bg/highlight (outlined: ring border/highlight) and its icon with icon/on-highlight (outlined: icon/highlight); set the Icon and Spinner tone to match; on a surface only, as the Docs page says"
+            }
+          }
+        },
+        "Group.title": {
+          "kind": "text",
+          "default": "Today",
+          "maps": "Timeline.Group.children"
+        },
+        "Group.orientation": {
+          "kind": "variant",
+          "default": "vertical",
+          "values": {
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              }
+            },
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              }
+            }
+          }
+        },
+        "Group.timePlacement": {
+          "kind": "variant",
+          "default": "top",
+          "values": {
+            "top": {
+              "props": {
+                "timePlacement": "<provided>"
+              }
+            },
+            "side": {
+              "props": {
+                "timePlacement": "<provided>"
+              }
+            },
+            "same": {
+              "props": {
+                "timePlacement": "<provided>"
+              }
+            },
+            "opposite": {
+              "props": {
+                "timePlacement": "<provided>"
+              }
+            }
+          },
+          "note": "the heading sits in the text column and the line passes by; a side or opposite time leaves its column or row empty so the lines match the events"
+        },
+        "End.marker": {
+          "kind": "variant",
+          "default": "bar",
+          "values": {
+            "bar": {
+              "props": {},
+              "note": "a short bar across the line, border-width/4 thick"
+            },
+            "icon": {
+              "props": {
+                "Timeline.End.icon": "<provided>"
+              },
+              "note": "a disc in bg/brand with an Icon in it; the glyph is set on the exposed Icon"
+            }
+          }
+        },
+        "End.orientation": {
+          "kind": "variant",
+          "default": "vertical",
+          "values": {
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              }
+            },
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              }
+            }
+          }
+        },
+        "End.timePlacement": {
+          "kind": "variant",
+          "default": "top",
+          "values": {
+            "top": {
+              "props": {
+                "timePlacement": "<provided>"
+              }
+            },
+            "side": {
+              "props": {
+                "timePlacement": "<provided>"
+              }
+            },
+            "same": {
+              "props": {
+                "timePlacement": "<provided>"
+              }
+            },
+            "opposite": {
+              "props": {
+                "timePlacement": "<provided>"
+              }
+            }
+          }
+        },
+        "End.label": {
+          "kind": "text",
+          "default": "Order closed",
+          "maps": "Timeline.End.children"
+        },
+        "End.showLabel": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Timeline.End.children": "<provided>"
+            },
+            "note": "a word for how it ended"
+          }
+        },
+        "End.Icon": {
+          "kind": "exposed",
+          "via": "Icon",
+          "props": {
+            "Timeline.End.icon": "<provided>"
+          },
+          "note": "the end's Icon on an icon marker, exposed so its glyph is set on the instance"
+        },
+        "End.tone": {
+          "kind": "fixed",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "Timeline.End.tone": "brand"
+              },
+              "note": "the Timeline's brand tone"
+            }
+          },
+          "undrawn": {
+            "neutral": {
+              "props": {
+                "Timeline.End.tone": "neutral"
+              },
+              "recipe": "Fill the marker with bg/neutral (outlined: ring border/neutral-strong) and its icon with icon/on-neutral (outlined: icon/default); the Icon tone is on-neutral, or default when outlined"
+            },
+            "info": {
+              "props": {
+                "Timeline.End.tone": "info"
+              },
+              "recipe": "Fill the marker with bg/info (outlined: ring border/info) and its icon with icon/on-info (outlined: icon/info); set the Icon and Spinner tone to match"
+            },
+            "success": {
+              "props": {
+                "Timeline.End.tone": "success"
+              },
+              "recipe": "Fill the marker with bg/success (outlined: ring border/success) and its icon with icon/on-success (outlined: icon/success); set the Icon and Spinner tone to match"
+            },
+            "warning": {
+              "props": {
+                "Timeline.End.tone": "warning"
+              },
+              "recipe": "Fill the marker with bg/warning (outlined: ring border/warning) and its icon with icon/on-warning (outlined: icon/warning); set the Icon and Spinner tone to match"
+            },
+            "danger": {
+              "props": {
+                "Timeline.End.tone": "danger"
+              },
+              "recipe": "Fill the marker with bg/danger (outlined: ring border/danger) and its icon with icon/on-danger (outlined: icon/danger); set the Icon and Spinner tone to match"
+            },
+            "highlight": {
+              "props": {
+                "Timeline.End.tone": "highlight"
+              },
+              "recipe": "Fill the marker with bg/highlight (outlined: ring border/highlight) and its icon with icon/on-highlight (outlined: icon/highlight); set the Icon and Spinner tone to match; on a surface only, as the Docs page says"
+            }
+          }
+        }
+      },
+      "notModelled": [
+        "announce",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "data-testid",
+        "defaultExpanded",
+        "empty",
+        "expanded",
+        "formatNumber",
+        "id",
+        "labels",
+        "loadingCount",
+        "onExpandedChange",
+        "style",
+        "Timeline.Item.className",
+        "Timeline.Item.data-testid",
+        "Timeline.Item.dateTime",
+        "Timeline.Item.defaultOpen",
+        "Timeline.Item.id",
+        "Timeline.Item.marker",
+        "Timeline.Item.onOpenChange",
+        "Timeline.Item.statusText",
+        "Timeline.Item.style",
+        "Timeline.Group.className",
+        "Timeline.Group.data-testid",
+        "Timeline.Group.id",
+        "Timeline.Group.level",
+        "Timeline.Group.style",
+        "Timeline.End.className",
+        "Timeline.End.data-testid",
+        "Timeline.End.id",
+        "Timeline.End.style"
+      ],
+      "coverage": {
+        "exception": "Size md and tone brand only (both are recipes beyond it, the maintainer's choice 2026-12-06): the Timeline has 2 variants (orientation), Timeline.Item 36 (2 looks x 3 markers x 4 layouts at the default state, plus hover and focus at the vertical top layout), Timeline.Group 4 and Timeline.End 8, each set under the budget. The dashed line is drawn on a pending event only; align alternate, colorfulConnector, a marker of your own, maxVisible beyond one example, loadingCount and the empty state are recipes."
+      },
+      "deviations": [
+        "the look is set on each Timeline.Item (variant, marker, orientation, time placement), as the code's Timeline hands it down; the Timeline set draws only orientation, the events slot, the loading rows and the two buttons",
+        "marker is named for what it shows (dot, icon, pending), since the code has an icon prop and a pending prop and a marker prop for a node of your own, which is a recipe",
+        "Timeline.Item carries the line to the next event and a Gap under its text tied to its line boolean, so the last event has no space after it",
+        "the hover title is underlined by the text style Components/Timeline/base (Body/Strong/base underlined), because text linked to a property takes one format in every variant",
+        "the Show more and Load more buttons share one row; a space of space/2 stays under the events when both are off",
+        "the time and the description use Body/Regular/sm with its own line height, where the code gives the time the title's line height",
+        "the horizontal Timeline hugs its content (maintainer, 2026-12-06), so the Show more and Load more rows stay visible when turned on; the code's row scrolls when the events do not fit, so a narrower instance is set to a fixed width and clips",
+        "the booleans for the body and the detail panel are showBody and showDetail, since a slot of the same name already owns body and detail"
+      ]
     }
   }
 }
