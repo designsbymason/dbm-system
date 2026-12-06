@@ -14826,6 +14826,487 @@
         "the preview Item is drawn at status idle and the default state only",
         "readOnly is a recipe (detach and remove the buttons): the code has no style for it, it only hides the Trigger and the row buttons"
       ]
+    },
+    "Stepper": {
+      "tier": "organism",
+      "category": "Navigation",
+      "storybook": "organisms-navigation-stepper",
+      "figma": {
+        "set": "Stepper",
+        "spec": "Spec: Stepper",
+        "page": "Navigation"
+      },
+      "variants": 30,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-06",
+        "approved": "2026-12-06"
+      },
+      "partProps": [
+        "Stepper.Step"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "filled",
+          "values": {
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "note": "a step not reached bg/brand-subtle with a border/brand-subtle ring, the current step ringed border/brand, a finished one solid bg/brand with icon/on-brand"
+            },
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "every indicator transparent on the page, the colour carried by the ring and the mark (border/brand and icon/brand when finished)"
+            }
+          }
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "steps in a row, a line growing between them"
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "steps in a column, the line running down under each indicator"
+            }
+          },
+          "note": "a breakpoint map is a recipe: one instance per breakpoint frame"
+        },
+        "labelPlacement": {
+          "kind": "variant",
+          "default": "end",
+          "values": {
+            "end": {
+              "props": {
+                "labelPlacement": "end"
+              },
+              "note": "the text beside the indicator"
+            },
+            "bottom": {
+              "props": {
+                "labelPlacement": "bottom"
+              },
+              "note": "the text under the indicator, centred; drawn on horizontal steppers only, since the code gives it no effect on a vertical one"
+            }
+          }
+        },
+        "compact": {
+          "kind": "variant",
+          "default": "never",
+          "values": {
+            "never": {
+              "props": {
+                "compact": "never"
+              },
+              "note": "the steps"
+            },
+            "always": {
+              "props": {
+                "compact": "always"
+              },
+              "note": "a one-line summary over segments, with Back and Next when buttons is on; drawn horizontal and vertical, at the end label placement"
+            }
+          },
+          "undrawn": {
+            "auto": {
+              "props": {
+                "compact": "auto"
+              },
+              "recipe": "One instance per breakpoint frame: compact=always in the phone frame and compact=never in the wide one"
+            }
+          }
+        },
+        "steps": {
+          "kind": "variant",
+          "default": "4",
+          "values": {
+            "4": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "four steps"
+            },
+            "3": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "three steps"
+            },
+            "5": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "five steps"
+            }
+          },
+          "note": "the number of Stepper.Step children; six or more is a recipe (duplicate a step and turn the last connector off)"
+        },
+        "buttons": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "interactive": "all"
+            },
+            "note": "Back and Next end the compact summary's line (tertiary IconButtons set to icon-button/size/xs); the code shows them whenever interactive is not none"
+          }
+        },
+        "Step 1 to Step 5": {
+          "kind": "exposed",
+          "via": "Step 1",
+          "props": {
+            "children": "<provided>"
+          },
+          "note": "the Stepper.Step instances, exposed on the set so a step's status, text and booleans are set on the instance"
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "indicator 32 px, number Control/Strong/sm, mark Icon sm, title Body/Medium/base, description Body/Regular/sm, gap space/3"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set each indicator to stepper/indicator-size/xs (24 px), its number to Control/Strong/xs, its mark Icon to xs, the title to Body/Medium/xs, the description to Body/Regular/xs and the gap to space/2, and each line's top padding to 15; name the instance Stepper (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Set each indicator to stepper/indicator-size/sm (28 px), its number to Control/Strong/xs, its mark Icon to xs, the title to Body/Medium/sm, the description to Body/Regular/xs and the gap to space/2, and each line's top padding to 17; name the instance Stepper (size=sm)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Set each indicator to stepper/indicator-size/lg (40 px), its number to Control/Strong/base, its mark Icon to md, the title to Body/Medium/md (Body/Strong/md when current), the description to Body/Regular/sm and the gap to space/3, and each line's top padding to 23; name the instance Stepper (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set each indicator to stepper/indicator-size/xl (48 px), its number to Control/Strong/md, its mark Icon to lg, the title to Body/Medium/lg, the description to Body/Regular/base and the gap to space/4, and each line's top padding to 27; name the instance Stepper (size=xl)"
+            }
+          }
+        },
+        "tone": {
+          "kind": "fixed",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "tone": "brand"
+              },
+              "note": "the brand colours"
+            }
+          },
+          "undrawn": {
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              },
+              "recipe": "On each indicator: not started bg/neutral-subtle with a border/neutral-subtle ring, current border/neutral-strong with the number in text/primary, complete bg/neutral with icon/on-neutral, and the finished line bg/neutral"
+            },
+            "info": {
+              "props": {
+                "tone": "info"
+              },
+              "recipe": "The brand look with bg/info-subtle, border/info-subtle, border/info, text/info, bg/info and icon/on-info (icon/info outlined), and the finished line bg/info"
+            },
+            "highlight": {
+              "props": {
+                "tone": "highlight"
+              },
+              "recipe": "The brand look with bg/highlight-subtle, border/highlight-subtle, border/highlight, text/highlight, bg/highlight and icon/on-highlight (icon/highlight outlined), and the finished line bg/highlight; the ring is under 3:1 on bg/canvas, so use it on a surface"
+            }
+          }
+        },
+        "rounded": {
+          "kind": "fixed",
+          "default": "true",
+          "values": {
+            "true": {
+              "props": {
+                "rounded": true
+              },
+              "note": "circular indicators"
+            }
+          },
+          "undrawn": {
+            "false": {
+              "props": {
+                "rounded": false
+              },
+              "recipe": "Set the four corner radii of each indicator to radius/md"
+            }
+          }
+        },
+        "colorful": {
+          "kind": "fixed",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "colorful": false
+              },
+              "note": "a finished step in the tone"
+            }
+          },
+          "undrawn": {
+            "true": {
+              "props": {
+                "colorful": true
+              },
+              "recipe": "Set a complete indicator's fill and ring to bg/success and its mark to icon/on-success (outlined: ring border/success, mark icon/success), and the line after it to bg/success"
+            }
+          }
+        },
+        "connector": {
+          "kind": "fixed",
+          "default": "solid",
+          "values": {
+            "solid": {
+              "props": {
+                "connector": "solid"
+              },
+              "note": "a border-width/2 border/default track, filled bg/brand once the step before it is complete"
+            }
+          },
+          "undrawn": {
+            "dashed": {
+              "props": {
+                "connector": "dashed"
+              },
+              "recipe": "Replace each line by a 2 px dashed border/default line (a skipped step already draws it) and keep a finished line's fill bg/brand"
+            },
+            "none": {
+              "props": {
+                "connector": "none"
+              },
+              "recipe": "Turn the connector boolean off on every step"
+            }
+          }
+        },
+        "labelAlignment": {
+          "kind": "fixed",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {
+                "labelAlignment": "start"
+              },
+              "note": "the compact horizontal text at the start"
+            }
+          },
+          "undrawn": {
+            "center": {
+              "props": {
+                "labelAlignment": "center"
+              },
+              "recipe": "In the horizontal summary put Back at the start, the text centred and Next at the end"
+            }
+          }
+        },
+        "Step.status": {
+          "kind": "variant",
+          "default": "current",
+          "values": {
+            "current": {
+              "props": {},
+              "note": "the step being done: ringed border/brand, the number in text/brand, the title semibold in text/primary (derived from the stepper's value)"
+            },
+            "upcoming": {
+              "props": {},
+              "note": "a step not reached: bg/brand-subtle with a border/brand-subtle ring and text/secondary (derived)"
+            },
+            "complete": {
+              "props": {
+                "Stepper.Step.status": "complete"
+              },
+              "note": "solid bg/brand with a check Icon in icon/on-brand; the line after it filled bg/brand"
+            },
+            "started": {
+              "props": {
+                "Stepper.Step.status": "started"
+              },
+              "note": "a dashed border/brand ring with the number, for a step begun and not finished"
+            },
+            "error": {
+              "props": {
+                "Stepper.Step.status": "error"
+              },
+              "note": "bg/danger with a cross in icon/on-danger"
+            },
+            "warning": {
+              "props": {
+                "Stepper.Step.status": "warning"
+              },
+              "note": "bg/warning with a warning triangle in icon/on-warning"
+            },
+            "skipped": {
+              "props": {
+                "Stepper.Step.status": "skipped"
+              },
+              "note": "bg/neutral-subtle with a border/strong ring and a dash; the line leaving it is dashed"
+            }
+          }
+        },
+        "Step.state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "the step box filled bg/neutral-subtle; the code does it on an enterable step (interactive)"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/focus ring drawn inside the step box"
+            },
+            "disabled": {
+              "props": {
+                "Stepper.Step.disabled": true
+              },
+              "note": "title, Optional mark and description in text/disabled"
+            }
+          },
+          "note": "the 42 default Step variants change to hover while hovered; every state is drawn at every look, status and layout"
+        },
+        "Step.title": {
+          "kind": "text",
+          "default": "Step title",
+          "maps": "Stepper.Step.title"
+        },
+        "Step.description": {
+          "kind": "text",
+          "default": "Description",
+          "maps": "Stepper.Step.description"
+        },
+        "Step.showDescription": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Stepper.Step.description": "<provided>"
+            },
+            "note": "the line of text under the title"
+          }
+        },
+        "Step.number": {
+          "kind": "text",
+          "default": "1",
+          "derived": "the step's position, written with formatNumber; a finished, error, warning or skipped step shows its mark instead"
+        },
+        "Step.optional": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Stepper.Step.optional": true
+            },
+            "note": "the Optional mark beside the title"
+          }
+        },
+        "Step.icon": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Stepper.Step.icon": "<provided>"
+            },
+            "note": "an Icon in a disc over the number, on the current, upcoming and started statuses; a finished step still shows its mark; the glyph is set on the exposed Icon"
+          }
+        },
+        "Step.busy": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Stepper.Step.busy": true
+            },
+            "note": "a Spinner in a disc over the indicator's content, in the colour of the mark"
+          }
+        },
+        "Step.connector": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "connector": "solid"
+            },
+            "note": "the line to the next step; off on the last step"
+          }
+        },
+        "Step.labels": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showLabels": true
+            },
+            "note": "the title, Optional mark and description; off leaves the indicator alone"
+          }
+        }
+      },
+      "notModelled": [
+        "announce",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "controllerRef",
+        "data-testid",
+        "defaultValue",
+        "dir",
+        "formatNumber",
+        "id",
+        "labels",
+        "onValueChange",
+        "style",
+        "value",
+        "Stepper.Step.asChild",
+        "Stepper.Step.children",
+        "Stepper.Step.className",
+        "Stepper.Step.data-testid",
+        "Stepper.Step.id",
+        "Stepper.Step.onClick",
+        "Stepper.Step.style",
+        "Stepper.Step.textValue",
+        "Stepper.Step.value"
+      ],
+      "coverage": {
+        "exception": "Size md and tone brand only (both are recipes beyond it, the maintainer's choice 2026-12-06): the Stepper has 30 variants (3 layouts x 2 looks x 3 step counts, plus the compact summary horizontal and vertical x 2 looks x 3 step counts) and Stepper.Step has 168 (7 statuses x 3 layouts x 2 looks at the default state, plus hover, focus and disabled at every one), each set under the budget. rounded, colorful, a dashed connector, compact auto and labelAlignment center are recipes."
+      },
+      "deviations": [
+        "the Stepper.Step is drawn as a public part with its own line to the next step, exposed on the Stepper (three to five of them); the steps variant (3, 4, 5) is named for what it shows, not a code prop, and sets which step is last",
+        "the busy and icon states are discs (the indicator's own fill) laid over the number, shown by booleans, because a boolean cannot hide the number or mark under them; on the outlined look the disc is bg/canvas",
+        "the dashed ring of a started step is a 4 and 3 dash pattern, and a skipped step's dashed line a 4 and 4 pattern, approximations of the browser's dashed border",
+        "tabular figures are not set (Figma cannot); the number uses Control/Strong/sm",
+        "the compact summary's text is a plain text layer per variant, not a text property, since the code derives it from the current step; the vertical place (2/4) is drawn for the eye",
+        "the compact Back and Next are tertiary IconButtons sm rebound to icon-button/size/xs (30 px), the xs size the code uses, which the IconButton set does not draw",
+        "a vertical step's space under its text goes with its connector boolean, so turning the connector off on the last step also removes it"
+      ]
     }
   }
 }
