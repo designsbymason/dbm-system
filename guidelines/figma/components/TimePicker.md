@@ -23,13 +23,14 @@ Booleans show the clock button (`showPicker`), the clear button (`clearable`) an
   - Each is a fixed width with its digits centred: 2.25 digits of the field's font in code. `time-picker/segment-width` is in `ch`, which Figma cannot express, so the widths are drawn as numbers measured from the font: 18, 21.6 and 26.1 px, and 24, 28.8 and 34.8 px for AM/PM (3 digits).
   - Empty, each shows "––" in `text/tertiary`.
   - The focus variants show the hour segment focused, on `bg/brand` in `text/on-brand`.
-- **`hourCycle` and `showSeconds` are variants,** not booleans: each adds or removes a segment and a wheel, and the wheels sit inside the nested Popover, where a field boolean cannot reach them, so each variant pre-sets its own wheels.
+- **`hourCycle` and `showSeconds` are variants,** not booleans: each adds or removes a segment and a wheel, and the wheels are a nested instance a field boolean cannot reach, so each variant pre-sets its own wheels.
 - **The buttons** are local frames holding an Icon, as in the code: X (clear) and Clock, at the field's size in tone `default`, padded `space/2` with `radius/full`.
   - They are drawn as tall as the text, so the field keeps Input's height, where the code uses a negative margin.
   - The clear button exists only on filled variants, as the code shows it only while a segment has something in it.
   - Their own hover (`bg/neutral-subtle`) and focus are recipes.
-- **The open picker is a boolean,** `open`. It shows a Popover drawn absolutely under the field's end (align end, no arrow, padded `space/2`), so the field keeps its shape, and the count is not doubled by an open variant.
-  - The Popover holds an exposed `.TimePicker.Wheels`.
+- **The open picker is a boolean,** `open`. It shows the field's own panel frame, drawn absolutely under the field's end (right edges level, `space/1` below, no arrow, padded `space/2`), so the field keeps its shape, and the count is not doubled by an open variant.
+  - The panel is styled like a Popover (`bg/surface`, a `border/default` edge, `radius/md`, `Elevation/light/md`) but is not a Popover instance, whose side, align and arrow properties do not apply inside the field (the maintainer's change, 2026-12-06, as for DatePicker).
+  - It hugs its wheels and holds an exposed `.TimePicker.Wheels`, so the wheels' `hourCycle` and `showSeconds` show on the field; the Popover instance's 320 px width is gone, so the panel is as wide as its wheels plus padding.
 - **The wheels part** has columns `space/1` apart, each at least `space/16` wide, of five rows of `space/10`, centred on 14:30, with a `bg/brand-subtle` band (`radius/md`) behind the middle row.
   - The rows are `Control/Regular/md` in `text/primary`, faded to 68% and 35% by distance.
   - The `time-picker/wheel-*-opacity` variables hold fractions, which Figma reads as a percentage, so the opacities are drawn as numbers.
@@ -81,7 +82,7 @@ Each has a recipe in the spec frame.
 
 Checked on the two sets:
 - **Bindings:** no unbound fill, stroke, radius or text colour on their 2,126 layers, and every text is on a text style. The only unbound spacing is the 144 fields' vertical padding, the code's `calc()`.
-- **Exposure:** the Picker is exposed in every variant, with its Wheels.
+- **Exposure:** the panel's Wheels is exposed in every variant (the Popover instance, Picker, was replaced by an own Panel frame on 2026-12-06 at the maintainer's request, in all 144 variants; the spec frame's Panel row, Anatomy line 6 and Built from follow).
 - **Interactions:** the 24 hover interactions on the `default` variants.
 - **Defaults:** both match the code's.
 - **Configuration:** the description and documentation link, the Section fill bound to `bg/canvas` between Textarea and ToggleGroup, 400 px apart, and no visible layer outside it.
