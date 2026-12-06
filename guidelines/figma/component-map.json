@@ -14552,6 +14552,280 @@
         "the filled property's dropdown lists true before false because the first variant built was filled, and a property's option order is fixed when it is made; the default is false and the top-left cell is the default variant",
         "the 6 hex default variants change to hover while hovered; the other states have no pointer trigger"
       ]
+    },
+    "FileUpload": {
+      "tier": "organism",
+      "category": "Inputs",
+      "storybook": "organisms-inputs-fileupload",
+      "figma": {
+        "set": "FileUpload",
+        "spec": "Spec: FileUpload",
+        "page": "Inputs"
+      },
+      "variants": 22,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-06",
+        "approved": "2026-12-06"
+      },
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "dashed",
+          "values": {
+            "dashed": {
+              "props": {
+                "variant": "dashed"
+              },
+              "note": "border/neutral-strong dashed (3 and 3), bg/surface"
+            },
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "note": "border/default and bg/neutral-subtle"
+            }
+          },
+          "undrawn": {
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "recipe": "Take dashed and set the Dropzone's dash pattern to none, so the edge is solid, keeping border/neutral-strong; name the instance FileUpload (variant=outlined)"
+            },
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              },
+              "recipe": "Take filled, remove its fill and its edge, then set the Dropzone's padding to border-width/1; on a drag or an error draw a border/brand or border/danger edge instead; name the instance FileUpload (variant=ghost)"
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "area padding space/6, gap space/3, Icon xl, prompt Body/Regular/base, hint Body/Regular/sm, Trigger md"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "padding space/4, gap space/2, Icon lg, prompt sm, hint xs, Trigger sm"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Take sm and set the Content padding to space/3 and gap to space/1, the Icon to md, the prompt and hint to Body/Regular/xs and the Trigger to size xs; name the instance FileUpload (size=xs)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Take md and set the Content padding to space/8, the Icon to 2xl, the prompt to Body/Regular/md, the hint to Body/Regular/sm and the Trigger to size lg; name the instance FileUpload (size=lg)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Apply the lg recipe, then set the Content padding to space/10 and gap to space/4, the Icon to 3xl, the prompt to Body/Regular/lg, the hint to Body/Regular/base and the Trigger to size xl; name the instance FileUpload (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/brand-subtle"
+            },
+            "dragging": {
+              "props": {},
+              "note": "a drag over the area: bg/brand-subtle and border/brand; the prompt says Drop to add"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              },
+              "note": "border/danger"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "opacity/40, the Trigger disabled"
+            }
+          },
+          "note": "the 12 default drop-area variants change to hover while hovered; the area has no focus style, the Trigger takes the ring"
+        },
+        "layout": {
+          "kind": "variant",
+          "default": "dropzone",
+          "values": {
+            "dropzone": {
+              "props": {
+                "layout": "dropzone"
+              },
+              "note": "the drop area with its icon, prompt, Trigger and hint"
+            },
+            "button": {
+              "props": {
+                "layout": "button"
+              },
+              "note": "the Trigger and the hint in a wrapping row; drawn at the default state only and at variant dashed, which the layout ignores"
+            }
+          },
+          "note": "a structure variant, drawn at the default state ([02-component-rules.md](./02-component-rules.md) section 3)"
+        },
+        "showHint": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "hint": "<provided>"
+            },
+            "note": "the hint under the Trigger"
+          }
+        },
+        "hint": {
+          "kind": "text",
+          "default": "PDF or images, up to 5 MB",
+          "maps": "hint"
+        },
+        "prompt": {
+          "kind": "text",
+          "default": "Drag and drop files here, or",
+          "maps": "labels",
+          "note": "bound in every state but dragging, whose text is Drop to add"
+        },
+        "showSummary": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showSummary": true
+            },
+            "note": "the line above the files, such as 1 of 2 uploaded; it shows with the files"
+          }
+        },
+        "summary": {
+          "kind": "text",
+          "default": "1 of 2 uploaded",
+          "maps": "labels"
+        },
+        "showRejections": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "shows the rejections slot, the messages for refused files"
+          }
+        },
+        "showFiles": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "shows the summary and the files slot"
+          }
+        },
+        "rejections": {
+          "kind": "slot",
+          "maps": "FileUpload.Rejections",
+          "note": "FieldError messages, one per refusal"
+        },
+        "files": {
+          "kind": "slot",
+          "maps": "FileUpload.List",
+          "note": "FileUpload.Item instances, one per file"
+        },
+        "Trigger": {
+          "kind": "exposed",
+          "via": "Trigger",
+          "props": {
+            "triggerIcon": "<provided>"
+          },
+          "note": "the Button that opens the picker, exposed on the set: its label, leading icon and look are set on the field"
+        },
+        "readOnly": {
+          "kind": "fixed",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "readOnly": false
+              }
+            }
+          },
+          "undrawn": {
+            "true": {
+              "props": {
+                "readOnly": true
+              },
+              "recipe": "Detach the instance, delete the Trigger and delete each file row's Remove and Retry buttons; name it FileUpload (readOnly)"
+            }
+          }
+        }
+      },
+      "notModelled": [
+        "accept",
+        "acceptLabels",
+        "allowDuplicates",
+        "allowFolders",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "data-testid",
+        "defaultValue",
+        "form",
+        "formatNumber",
+        "formatSize",
+        "guardPage",
+        "id",
+        "maxFiles",
+        "maxSize",
+        "minSize",
+        "multiple",
+        "name",
+        "onCancel",
+        "onFilesAdded",
+        "onFilesRejected",
+        "onRemove",
+        "onRetry",
+        "onValueChange",
+        "required",
+        "showPreviews",
+        "style",
+        "validate",
+        "value"
+      ],
+      "coverage": {
+        "exception": "The drop area at two looks (dashed, filled), sizes md and sm and five states (default, hover, dragging, error, disabled) is 20 variants; the button layout is a structure variant at the default state, 2 more: 22 in all, under the budget. FileUpload.Item is its own set of 18 variants (status idle, uploading, done and error at md and sm, default and disabled, 16; the preview at idle, 2). The outlined and ghost looks, sizes xs, lg and xl, read-only and the Item's xs, lg and xl are recipes in the spec frame."
+      },
+      "deviations": [
+        "the area is an outer frame with a border-width/1 edge that counts in the size around a Content frame with the code's padding, so a look with no edge (the ghost recipe) keeps the same size through a border-width/1 padding",
+        "the dashed edge is a 3 and 3 dash pattern, an approximation of the browser's dashed border",
+        "the layout button is drawn at variant dashed, which the layout ignores, and at the default state only",
+        "the prompt text property is bound in every state but dragging (Drop to add), because a property's default would overwrite the dragging text",
+        "the rejections and files slots start hidden, as the code draws nothing for no refusals and no files; their default content is one FieldError and two FileUpload.Item instances",
+        "FileUpload.Item is a public part with no code part of its own beyond FileUpload.Item; its remove and retry buttons are IconButton (size=sm) with the neutral tone recipe applied (bg/neutral-subtle, icon tone default), and at size sm they are IconButton (size=xs) and ProgressBar (size=xs) by recipe",
+        "the Item's status line is edited in the layer: its text differs by status, so no text property is bound to it",
+        "retry is part of the error status: the Retry button is shown by showRetry on the Item, true by default",
+        "the preview Item is drawn at status idle and the default state only",
+        "readOnly is a recipe (detach and remove the buttons): the code has no style for it, it only hides the Trigger and the row buttons"
+      ]
     }
   }
 }
