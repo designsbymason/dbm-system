@@ -1,0 +1,30 @@
+# Menu in Figma
+
+**What is drawn.** 126 variants in seven sets on the Navigation page. `Menu` (2 variants) is the open panel, `Menu.Content`, as a popover (`presentation=menu`, the default) and as a bottom sheet on a phone (`presentation=sheet`), with one `items` slot holding an example list. Beside it are six small public parts the user builds a list from: `Menu.Item` (30: `tone` neutral and danger, `size` sm, md and lg, and five states), `Menu.CheckboxItem` (45: `checked` false, true and indeterminate at each size and state), `Menu.RadioItem` (30), `Menu.SubTrigger` (15), `Menu.Label` (3) and `Menu.Separator` (a plain component). The spec frame has starter examples: a group with a heading, a radio group, a submenu beside an open SubTrigger, the sheet's Back row, a disabled item with its Tooltip, and the panel placed under a Button and an IconButton. The first organism of batch B and the second open container after Toolbar ([ADR-0252](../../adr/0252-a-component-that-holds-other-components-in-the-users-own-arrangement-is-drawn-for-its-own-visuals-with-one-example-and-a-recipe-over-a-fixed-pre-composed-arrangement-or-no-drawing-at-all.md)).
+
+## Decisions
+
+All seven were the plan's recommendations, approved by the maintainer 2026-12-05.
+
+- **An open container.** The code's panel takes any items in the user's order, so the set draws the panel's own visuals (the surface, the `space/1` padding, the light `md` shadow, `menu/min-width` and `menu/max-width`) and the `items` slot offers the six parts as preferred values. The trigger is any Button or IconButton and is not drawn; `side`, `align` and the offsets are placement, shown in the examples.
+- **`size` is on the parts, not the panel.** The code sets it once on `Menu.Content` and every row reads it, but a Figma property on the panel cannot reach the instances in its slot, so each row carries its own `size` and the panel has only `presentation`. Sizes sm, md and lg are drawn; xs and xl are recipes with their padding, text style and icon size.
+- **The states** are `default`, `highlighted` (the fill the pointer and the arrow keys give), `focus` (the fill plus a 2 px `border/focus` ring, for the keyboard), `disabled` and `loading`; `Menu.SubTrigger` has `open` (its highlight while the submenu shows) in place of `loading`. A default variant changes to `highlighted` while hovered, and the checkbox and radio items flip `checked` on click from their highlighted variants (Smart animate, 0.12 s).
+- **Loading** is drawn on `Menu.Item` with a Spinner in the icon's place, and on the checkbox and radio items with the Spinner at the row's end, as the code does when there is no icon.
+- **The sheet's 48 px rows** are a minimum height (`space/12`) set on each item of the sheet's default content; an item added to a sheet needs the same override, which the spec frame says.
+- **Six text styles** were added, `Components/Menu/Item/xs` to `lg` (the label at each size's type step, `xs` also being the description and the shortcut hint) and `Components/Menu/Heading/xs` (the group heading: semibold, upper case, snug).
+- **`indented`** is a boolean the code does not have: it shows a spacer the icon's width, the inset the code gives every row of a menu that holds checkbox or radio items.
+- **Glyphs.** The icon set has no trash or archive glyph, so the default list uses Plus, PencilSimple and Copy, and Delete is a danger item without an icon.
+
+## Differences from the code
+
+See `deviations` in the map: the open container with the parts as public sets, `size` on each row, the state names, where loading sits, the sheet's row height as an override, groups, submenus and the Back row as examples, the disabled reason as a Tooltip example, and `indented`.
+
+## Not drawn
+
+Sizes xs and xl, the trigger, placement other than the examples, a panel that scrolls with its fades, the motion, the dark shadow (applied by hand), right-to-left (the SubTrigger's caret points left), a link item (`asChild`), `closeOnSelect` and the parts `Menu.Group`, `Menu.RadioGroup`, `Menu.Sub` and `Menu.SubContent` (each an arrangement of drawn parts). Each has a recipe in the spec frame's "In code, not drawn" table, and the map's `undrawn` values carry the sizes.
+
+## Review
+
+2026-12-05: reviewed after the build. Two findings, both fixed, and a third from the recheck: the row's own `Icon` was not exposed on Menu.Item, Menu.CheckboxItem, Menu.RadioItem and Menu.SubTrigger, and is now (an instance shows `Icon` and its `Glyph`; the loading variants hold the Spinner in its place); and the Badge in the trailing slot carried Badge's unbound zero spacing, now bound in the Badge set. Checked: every fill, stroke, padding, gap and radius of Menu's own layers bound and every text on a text style, unique variant names with the defaults (`md`, `default`, `neutral`, `menu`) top-left, 36 reactions to the right sibling variants at 0.12 s, icon sizes and tones per size and state (the check and dot stay `brand` when disabled, as in the code), the slots (no fill, hugging, not clipping, with preferred values), an instance clamping between 192 and 384 px with nothing overflowing, contrast in the four Semantic modes (only disabled text is under 4.5:1), Tokens used against the bindings, the not-modelled count, the Storybook links, the Components row, and nothing past the Section. Not checked: a pixel comparison with Storybook, the prototype playing, and Code Connect, which waits for a publish. The Spinner in the loading variants carried the Spinner set's own unbound zero spacing, also bound now at the maintainer's go-ahead; every spacing in the seven sets is bound.
+
+Code Connect reads back as `Menu` at its source path (`packages/components/src/organisms/Menu/Menu.tsx`) on both variants, and as `Menu.Item`, `Menu.CheckboxItem`, `Menu.RadioItem`, `Menu.SubTrigger`, `Menu.Label` and `Menu.Separator` at the same path on each part's default variant (the parts are attached to `Menu` in that file); the items in the panel's default content read back as `Menu.Item` and `Menu.Separator`, and the nested icons as `Icon`. Approved by the maintainer 2026-12-05.

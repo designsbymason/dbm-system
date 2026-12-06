@@ -2588,10 +2588,6 @@
           "kind": "variant",
           "default": "indeterminate",
           "values": {
-            "indeterminate": {
-              "props": {},
-              "note": "no value: the sliding fill, drawn as a still"
-            },
             "0": {
               "props": {
                 "value": "<provided>"
@@ -2609,6 +2605,10 @@
                 "value": "<provided>"
               },
               "note": "a value of 100 with the default max of 100"
+            },
+            "indeterminate": {
+              "props": {},
+              "note": "no value: the sliding fill, drawn as a still"
             }
           }
         },
@@ -2703,10 +2703,6 @@
           "kind": "variant",
           "default": "indeterminate",
           "values": {
-            "indeterminate": {
-              "props": {},
-              "note": "no value: the spinning arc, drawn as a still of a quarter ring from the top"
-            },
             "0": {
               "props": {
                 "value": "<provided>"
@@ -2724,6 +2720,10 @@
                 "value": "<provided>"
               },
               "note": "a value of 100 with the default max of 100"
+            },
+            "indeterminate": {
+              "props": {},
+              "note": "no value: the spinning arc, drawn as a still of a quarter ring from the top"
             }
           }
         },
@@ -3959,7 +3959,7 @@
         },
         "quote": {
           "kind": "text",
-          "default": "Design is not just what it looks like \u2014 design is how it works.",
+          "default": "Design is not just what it looks like — design is how it works.",
           "maps": "children"
         },
         "attribution": {
@@ -4451,7 +4451,7 @@
       ],
       "deviations": [
         "a list of five ListItem instances is drawn, the fourth and fifth hidden, because a Figma property on the list cannot set a nested instance: the items are exposed (first to fifth), so each keeps its own label, icon, trailing content and state, and a designer shows a fourth or fifth item by unhiding its row on the instance",
-        "the marker is drawn as text in a box space/6 wide, right-aligned with space/2 of padding on its right, where the browser draws its own marker outside the item: a bullet is the character \u2022, and a number is its text; the place is close to the browser but not pixel exact",
+        "the marker is drawn as text in a box space/6 wide, right-aligned with space/2 of padding on its right, where the browser draws its own marker outside the item: a bullet is the character •, and a number is its text; the place is close to the browser but not pixel exact",
         "as is not a Figma property: marker disc is a ul and marker decimal an ol, and an ol with disc or a ul with decimal is the other variant of the marker",
         "spacing is not modelled: the gap is bound to space/2, the code default, and any other step is the gap bound to that variable",
         "type, start and reversed change the marker text only, so each is a recipe: retype the marker texts",
@@ -4492,7 +4492,7 @@
               "props": {
                 "maxItems": "container"
               },
-              "note": "Home, a tertiary \u2026 button, then the last two levels; the code collapses past a number of items or by the width of the trail, and only when two or more levels would hide"
+              "note": "Home, a tertiary … button, then the last two levels; the code collapses past a number of items or by the width of the trail, and only when two or more levels would hide"
             },
             "compact": {
               "props": {
@@ -4625,7 +4625,7 @@
         "layout is one Figma property for compact and maxItems and for the trail itself, as Card layout is for the media: the code has no such prop, and a collapsed trail is maxItems with at least two hidden levels",
         "underline off is drawn by giving each nested Link label a Body text style, because the Link set draws only the underlined look as a text style; the code underlines on hover only, and hover is a recipe",
         "only the info tone is drawn, which is the Link set's own text/link; the brand and neutral tones are recipes (a text fill on each nested Link label); hover and focus are recipes",
-        "the \u2026 button is the drawn IconButton at size sm (39 px) in the tertiary variant with the DotsThree icon swapped in place, where the code uses xs (30 px), which is not drawn: a collapsed trail is about 9 px taller than the code",
+        "the … button is the drawn IconButton at size sm (39 px) in the tertiary variant with the DotsThree icon swapped in place, where the code uses xs (30 px), which is not drawn: a collapsed trail is about 9 px taller than the code",
         "the slash is a character in Body text and text/secondary, which has the value of icon/default in all four themes, because an icon variable cannot fill text",
         "the current page is a text layer in a Body/Strong style, semibold at the normal line height, where the code sets semibold on a span",
         "separators are drawn between every pair of items, and the code can truncate a trail to one line, which is a recipe; the trail layout wraps onto more lines as the code does when an instance is narrower (the collapsed and compact layouts stay on one line)",
@@ -7422,7 +7422,7 @@
         },
         "valueText": {
           "kind": "text",
-          "default": "20 \u2013 80",
+          "default": "20 – 80",
           "maps": "labels",
           "note": "the text of the range label; the code shows labels.range or the two numbers through formatNumber, joined by an en dash"
         },
@@ -7894,17 +7894,17 @@
           "kind": "variant",
           "default": "3",
           "values": {
-            "3": {
-              "props": {
-                "children": "<provided>"
-              },
-              "note": "three items, the first chosen"
-            },
             "2": {
               "props": {
                 "children": "<provided>"
               },
               "note": "two items"
+            },
+            "3": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "three items, the first chosen"
             },
             "4": {
               "props": {
@@ -12561,6 +12561,373 @@
       "coverage": {
         "exception": "The card has no size, tone or state of its own: the four sides of an anchored card and the docked card make 5 variants; align start and end are detach recipes."
       }
+    },
+    "Menu": {
+      "tier": "organism",
+      "category": "Navigation",
+      "storybook": "organisms-navigation-menu",
+      "figma": {
+        "set": "Menu",
+        "spec": "Spec: Menu",
+        "page": "Navigation"
+      },
+      "variants": 126,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
+      },
+      "partProps": [
+        "Menu.Content",
+        "Menu.Item",
+        "Menu.CheckboxItem",
+        "Menu.RadioItem",
+        "Menu.SubTrigger",
+        "Menu.Label"
+      ],
+      "properties": {
+        "presentation": {
+          "kind": "variant",
+          "default": "menu",
+          "values": {
+            "menu": {
+              "props": {
+                "presentation": "menu"
+              },
+              "note": "the floating panel: bg/surface, a border/default edge, radius/md, the light md shadow, space/1 padding, 240 px wide between menu/min-width (192) and menu/max-width (384)"
+            },
+            "sheet": {
+              "props": {
+                "presentation": "sheet"
+              },
+              "note": "the same panel across the bottom of a phone: full width, the top corners radius/xl, no bottom edge, the light lg shadow, and rows at least 48 px tall (a minimum-height override on each default item)"
+            }
+          }
+        },
+        "items": {
+          "kind": "slot",
+          "maps": "Menu.Content",
+          "also": [
+            "Menu.Content.children"
+          ],
+          "note": "the panel's content in your order; preferred values Menu.Item, Menu.CheckboxItem, Menu.RadioItem, Menu.SubTrigger, Menu.Label and Menu.Separator; drawn with New file, Edit and Duplicate, a separator and a danger Delete"
+        },
+        "Item: tone": {
+          "kind": "variant",
+          "default": "neutral",
+          "values": {
+            "neutral": {
+              "props": {
+                "Menu.Item.tone": "neutral"
+              }
+            },
+            "danger": {
+              "props": {
+                "Menu.Item.tone": "danger"
+              },
+              "note": "text/danger label and icon, bg/danger-subtle highlight"
+            }
+          }
+        },
+        "Item: size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "Menu.Content.size": "md"
+              },
+              "note": "padding space/2 by space/3, Components/Menu/Item/base, an sm icon"
+            },
+            "sm": {
+              "props": {
+                "Menu.Content.size": "sm"
+              },
+              "note": "padding space/2 by space/2, Components/Menu/Item/sm, an xs icon"
+            },
+            "lg": {
+              "props": {
+                "Menu.Content.size": "lg"
+              },
+              "note": "padding space/3 by space/3, Components/Menu/Item/md, an md icon"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "Menu.Content.size": "xs"
+              },
+              "recipe": "An sm item with the padding space/1 by space/2 and Components/Menu/Item/xs; name it Menu.Item (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "Menu.Content.size": "xl"
+              },
+              "recipe": "An lg item with the padding space/3 by space/4, Components/Menu/Item/lg and an lg icon; name it Menu.Item (size=xl)"
+            }
+          },
+          "note": "on every item part and Menu.Label: the code sets it once on Menu.Content, which hands it to every row; in Figma set the same size on each item"
+        },
+        "Item: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "highlighted": {
+              "props": {},
+              "note": "Radix's data-highlighted: the pointer is over the item, or the arrow keys reached it after a pointer; the bg/brand-subtle fill (bg/danger-subtle on a danger item)"
+            },
+            "focus": {
+              "props": {},
+              "note": "keyboard highlight: the same fill with a 2 px border/focus ring inside, which the code shows only while the panel's last input was the keyboard"
+            },
+            "disabled": {
+              "props": {
+                "Menu.Item.disabled": true
+              }
+            },
+            "loading": {
+              "props": {
+                "Menu.Item.onSelect": "<provided>"
+              },
+              "note": "an onSelect whose promise is pending: a Spinner takes the leading icon's place on Menu.Item, and sits at the row's end on a checkbox or radio item"
+            }
+          },
+          "also": [
+            "Menu.CheckboxItem.disabled",
+            "Menu.RadioItem.disabled",
+            "Menu.CheckboxItem.onSelect",
+            "Menu.RadioItem.onSelect"
+          ]
+        },
+        "SubTrigger: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "highlighted": {
+              "props": {}
+            },
+            "focus": {
+              "props": {}
+            },
+            "open": {
+              "props": {},
+              "note": "the submenu is open (data-state=open): the highlight fill stays"
+            },
+            "disabled": {
+              "props": {
+                "Menu.SubTrigger.disabled": true
+              }
+            }
+          }
+        },
+        "CheckboxItem: checked": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "Menu.CheckboxItem.checked": false
+              }
+            },
+            "true": {
+              "props": {
+                "Menu.CheckboxItem.checked": true
+              },
+              "note": "a brand Check in the indicator"
+            },
+            "indeterminate": {
+              "props": {
+                "Menu.CheckboxItem.checked": "indeterminate"
+              },
+              "note": "a brand Minus in the indicator"
+            }
+          }
+        },
+        "RadioItem: checked": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "Menu.RadioItem.value": "<provided>"
+              },
+              "note": "the group's value is another item's"
+            },
+            "true": {
+              "props": {
+                "Menu.RadioItem.value": "<provided>"
+              },
+              "note": "the group's value equals this item's: a filled brand Circle, a size smaller than the icon"
+            }
+          }
+        },
+        "Item: label": {
+          "kind": "text",
+          "maps": "Menu.Item.children",
+          "also": [
+            "Menu.CheckboxItem.children",
+            "Menu.RadioItem.children",
+            "Menu.SubTrigger.children"
+          ]
+        },
+        "Item: description": {
+          "kind": "text",
+          "maps": "Menu.Item.description",
+          "also": [
+            "Menu.CheckboxItem.description",
+            "Menu.RadioItem.description"
+          ]
+        },
+        "Item: shortcut": {
+          "kind": "text",
+          "maps": "Menu.Item.shortcut",
+          "also": [
+            "Menu.CheckboxItem.shortcut",
+            "Menu.RadioItem.shortcut"
+          ],
+          "note": "drawn as written; the code draws mod+s as ⌘S on an Apple platform and Ctrl+S elsewhere"
+        },
+        "Item: icon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Menu.Item.icon": "<provided>"
+            }
+          },
+          "also": [
+            "Menu.CheckboxItem.icon",
+            "Menu.RadioItem.icon",
+            "Menu.SubTrigger.icon"
+          ],
+          "note": "on by default on Menu.Item and Menu.SubTrigger, off on the checkbox and radio items; the glyph is chosen on the nested Icon"
+        },
+        "Item: showDescription": {
+          "kind": "boolean",
+          "default": false
+        },
+        "Item: showShortcut": {
+          "kind": "boolean",
+          "default": true,
+          "note": "off by default on the checkbox and radio items"
+        },
+        "Item: showTrailing": {
+          "kind": "boolean",
+          "default": false
+        },
+        "Item: trailing": {
+          "kind": "slot",
+          "maps": "Menu.Item",
+          "also": [
+            "Menu.Item.trailing",
+            "Menu.CheckboxItem.trailing",
+            "Menu.RadioItem.trailing"
+          ],
+          "note": "content before the shortcut (Menu.Item's trailing prop): a Badge by default and as the preferred value"
+        },
+        "Item: indented": {
+          "kind": "boolean",
+          "default": false,
+          "note": "an empty space as wide as the icon, so a row lines up with checkbox and radio items; the code gives every row that inset when the menu holds one (:has(.indicated)). On Menu.Item, Menu.SubTrigger and Menu.Label"
+        },
+        "Label: label": {
+          "kind": "text",
+          "maps": "Menu.Label.children"
+        }
+      },
+      "coverage": {
+        "note": "126 variants across seven sets in the Section: Menu 2 (presentation), Menu.Item 30 (tone x size x state), Menu.CheckboxItem 45 (size x state x checked), Menu.RadioItem 30 (size x state x checked), Menu.SubTrigger 15 (size x state), Menu.Label 3 (size) and Menu.Separator 1; every set is under the budget. Sizes sm, md and lg on the parts; xs and xl are recipes. The panel itself has no size: its padding is space/1 at every size."
+      },
+      "deviations": [
+        "Menu is an open container (ADR-0252): the set is the open panel (Menu.Content) with one items slot, and the user chooses the rows; the trigger is not drawn (any Button or IconButton), and side, align and the offsets are placement shown in the spec frame's examples",
+        "the parts are six small public sets in the same Section, Menu.Item, Menu.CheckboxItem, Menu.RadioItem, Menu.SubTrigger, Menu.Label and Menu.Separator, which Menubar, the ContextMenu recipe and DataTable reuse; their properties are written Part: property in this map",
+        "size is on each part, not the panel: the code sets it once on Menu.Content and the rows read it, but a Figma property on the panel cannot set its slot's instances, so set the same size on each row",
+        "state names the code's highlight: highlighted (the fill the pointer and the arrow keys give) and focus (the fill and the 2 px ring the keyboard gives), not hover; a default variant changes to highlighted while hovering",
+        "loading is drawn on Menu.Item with the spinner in the icon's place and on the checkbox and radio items with the spinner at the row's end; the code moves it to the end on any item without an icon, a recipe for Menu.Item",
+        "the sheet's 48 px rows are a minimum-height override (space/12) on each item of its default content; an item added to a sheet needs the same override",
+        "a group (Menu.Group, Menu.RadioGroup) is a Menu.Label followed by its items, a submenu (Menu.Sub, Menu.SubContent) is a second Menu instance beside an open Menu.SubTrigger, and the sheet's Back row is a Menu.Item with a CaretLeft icon and a separator; all are starter examples",
+        "the disabled reason is a Tooltip instance beside a disabled item, an example; the scroll fades, the motion, the dark shadow (applied by hand) and right-to-left are not drawn",
+        "indented is a property the code does not have: it shows a space the icon's width, the inset the code gives every row of a menu that holds checkbox or radio items"
+      ],
+      "notModelled": [
+        "defaultOpen",
+        "dir",
+        "labels",
+        "modal",
+        "onOpenChange",
+        "onOpenChangeComplete",
+        "open",
+        "Menu.Content.align",
+        "Menu.Content.alignOffset",
+        "Menu.Content.aria-label",
+        "Menu.Content.aria-labelledby",
+        "Menu.Content.avoidCollisions",
+        "Menu.Content.className",
+        "Menu.Content.collisionBoundary",
+        "Menu.Content.collisionPadding",
+        "Menu.Content.container",
+        "Menu.Content.data-testid",
+        "Menu.Content.hideWhenDetached",
+        "Menu.Content.id",
+        "Menu.Content.loop",
+        "Menu.Content.onCloseAutoFocus",
+        "Menu.Content.onEscapeKeyDown",
+        "Menu.Content.onFocusOutside",
+        "Menu.Content.onInteractOutside",
+        "Menu.Content.onPointerDownOutside",
+        "Menu.Content.side",
+        "Menu.Content.sideOffset",
+        "Menu.Content.sticky",
+        "Menu.Content.style",
+        "Menu.Item.aria-describedby",
+        "Menu.Item.aria-keyshortcuts",
+        "Menu.Item.asChild",
+        "Menu.Item.className",
+        "Menu.Item.closeOnSelect",
+        "Menu.Item.data-testid",
+        "Menu.Item.disabledReason",
+        "Menu.Item.id",
+        "Menu.Item.onSelectError",
+        "Menu.Item.style",
+        "Menu.Item.textValue",
+        "Menu.CheckboxItem.aria-describedby",
+        "Menu.CheckboxItem.aria-keyshortcuts",
+        "Menu.CheckboxItem.className",
+        "Menu.CheckboxItem.closeOnSelect",
+        "Menu.CheckboxItem.data-testid",
+        "Menu.CheckboxItem.defaultChecked",
+        "Menu.CheckboxItem.disabledReason",
+        "Menu.CheckboxItem.id",
+        "Menu.CheckboxItem.onCheckedChange",
+        "Menu.CheckboxItem.onSelectError",
+        "Menu.CheckboxItem.style",
+        "Menu.CheckboxItem.textValue",
+        "Menu.RadioItem.aria-describedby",
+        "Menu.RadioItem.aria-keyshortcuts",
+        "Menu.RadioItem.className",
+        "Menu.RadioItem.closeOnSelect",
+        "Menu.RadioItem.data-testid",
+        "Menu.RadioItem.disabledReason",
+        "Menu.RadioItem.id",
+        "Menu.RadioItem.onSelectError",
+        "Menu.RadioItem.style",
+        "Menu.RadioItem.textValue",
+        "Menu.SubTrigger.className",
+        "Menu.SubTrigger.data-testid",
+        "Menu.SubTrigger.id",
+        "Menu.SubTrigger.style",
+        "Menu.SubTrigger.textValue",
+        "Menu.Label.className",
+        "Menu.Label.data-testid",
+        "Menu.Label.id",
+        "Menu.Label.style"
+      ]
     }
   }
 }
