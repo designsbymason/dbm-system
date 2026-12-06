@@ -116,7 +116,7 @@ describe("validateEntry", () => {
     const kids = { ...c, manifest: { ...c.manifest, props: [...c.manifest.props, { name: "children", type: "ReactNode", default: "None" }] } };
     assert.deepEqual(validateEntry("X", withSlot, kids), [], "slots cover children");
     withSlot.properties.header.maps = "X.Nope";
-    assert.match(validateEntry("X", withSlot, c).join("\n"), /"X.Nope" is not a part in the manifest/);
+    assert.match(validateEntry("X", withSlot, c).join("\n"), /"X.Nope" is not a part or a prop in the manifest/);
   });
   it("checks the props of a part listed in partProps, written Part.prop", () => {
     const m = { props: [{ name: "open", type: "boolean", default: "None" }], parts: [{ name: "X.Content", props: [{ name: "size", type: "Size", default: "md" }, { name: "id", type: "string", default: "None" }] }] };

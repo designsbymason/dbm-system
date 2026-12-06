@@ -16924,7 +16924,7 @@
         "aria-label",
         "aria-labelledby",
         "className",
-        "closeOnEscape",
+        "closeOnEscape", "compactBelow",
         "closeOnHistoryBack",
         "closeOnOutsideClick",
         "container",

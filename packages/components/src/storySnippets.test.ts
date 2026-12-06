@@ -2219,7 +2219,8 @@ describe("ImageViewer's Playground snippet", () => {
       rotatable: true,
       flippable: false,
       fullscreenButton: true,
-      tapToToggleControls: false,
+      tapToToggleControls: "auto",
+      compactBelow: "sm",
       closeOnHistoryBack: false,
       autoPlay: false,
       thumbnails: false,
@@ -2234,7 +2235,7 @@ describe("ImageViewer's Playground snippet", () => {
       dir: "ltr",
     });
     expect(code).toContain("<ImageViewer");
-    for (const word of ["loop", "Zoom", "doubleClick", "rotatable", "flippable", "fullscreen", "tapToToggle", "closeOnHistory", "autoPlay", "thumbnails", "showCounter", "showCaptions", "controls", "swipe", "closeOn", "scrim", "dir"]) {
+    for (const word of ["loop", "Zoom", "doubleClick", "rotatable", "flippable", "fullscreen", "tapToToggle", "compactBelow", "closeOnHistory", "autoPlay", "thumbnails", "showCounter", "showCaptions", "controls", "swipe", "closeOn", "scrim", "dir"]) {
       expect(code).not.toContain(word);
     }
   });
