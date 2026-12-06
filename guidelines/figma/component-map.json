@@ -16029,6 +16029,375 @@
         "the horizontal Timeline hugs its content (maintainer, 2026-12-06), so the Show more and Load more rows stay visible when turned on; the code's row scrolls when the events do not fit, so a narrower instance is set to a fixed width and clips",
         "the booleans for the body and the detail panel are showBody and showDetail, since a slot of the same name already owns body and detail"
       ]
+    },
+    "Tree": {
+      "tier": "organism",
+      "category": "Data Display",
+      "storybook": "organisms-data-display-tree",
+      "figma": {
+        "set": "Tree",
+        "spec": "Spec: Tree",
+        "page": "Data Display"
+      },
+      "variants": 12,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-06",
+        "approved": "2026-12-06"
+      },
+      "properties": {
+        "selectionMode": {
+          "kind": "variant",
+          "default": "none",
+          "values": {
+            "none": {
+              "props": {
+                "selectionMode": "none"
+              },
+              "note": "no row is selected"
+            },
+            "single": {
+              "props": {
+                "selectionMode": "single"
+              },
+              "note": "Card.tsx is selected: an edge in border/brand, a bg/brand-subtle fill and semibold text"
+            },
+            "multiple": {
+              "props": {
+                "selectionMode": "multiple"
+              },
+              "note": "Button.tsx and App.tsx are selected"
+            }
+          },
+          "note": "each variant holds its rows already set, since a row's look comes from its own state"
+        },
+        "checkable": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "checkable": false
+              }
+            },
+            "true": {
+              "props": {
+                "checkable": true
+              },
+              "note": "every row has a check box; src and components are half-checked, Button.tsx and README.md checked"
+            }
+          }
+        },
+        "empty": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {
+                "empty": "<provided>"
+              },
+              "note": "no rows: the message in text/secondary with space/4 padding"
+            }
+          },
+          "note": "the variant is named for the code's empty prop, which is the message drawn when nodes has no rows"
+        },
+        "emptyText": {
+          "kind": "text",
+          "default": "No items",
+          "maps": "empty"
+        },
+        "loading": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "loading": true
+            },
+            "note": "three placeholder rows after the rows (a Skeleton circle when checkable, and a Skeleton bar); loadingCount is drawn as 3"
+          }
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "row height tree/row-height/md (36 px), text Body/Regular/base, arrow icon-size/md, check box icon-size/sm, indent icon-size/md, gap space/2"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Row height tree/row-height/xs (24 px), text Body/Regular/xs, arrow and indent icon-size/sm, check box icon-size/xs, gap space/1; the Icon, Spinner and node icon at size xs"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Row height tree/row-height/sm (32 px), text Body/Regular/sm, arrow and indent icon-size/md, check box icon-size/sm, gap space/2"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Row height tree/row-height/lg (44 px), text Body/Regular/lg, arrow and indent icon-size/lg, check box icon-size/md, gap space/3"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Row height tree/row-height/xl (52 px), text Body/Regular/xl, arrow and indent icon-size/lg, check box icon-size/lg, gap space/3"
+            }
+          }
+        },
+        "Row.state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/neutral-subtle, from the pointer"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/focus ring inside the row, from the keyboard"
+            },
+            "selected": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "an edge in border/brand, a bg/brand-subtle fill, semibold text"
+            },
+            "disabled": {
+              "props": {},
+              "note": "the whole row at opacity/40 (the node's disabled)"
+            },
+            "placeholder": {
+              "props": {},
+              "note": "the Empty row under an open folder that loaded nothing: text/secondary, no arrow, icon or check box"
+            }
+          },
+          "note": "a row inside a Tree is selected in the layers panel and its state set there; the Tree's variants preset it"
+        },
+        "Row.level": {
+          "kind": "variant",
+          "default": "1",
+          "values": {
+            "1": {
+              "props": {}
+            },
+            "2": {
+              "props": {}
+            },
+            "3": {
+              "props": {}
+            }
+          },
+          "note": "the depth, drawn from nesting: an Indent of icon-size/md in the row's Lead for each level above 1"
+        },
+        "Row.label": {
+          "kind": "text",
+          "default": "Button.tsx",
+          "derived": "the label of a node in nodes"
+        },
+        "Row.description": {
+          "kind": "text",
+          "default": "2 KB",
+          "derived": "the description of a node in nodes"
+        },
+        "Row.failure": {
+          "kind": "text",
+          "default": "Couldn't load. Press Enter to try again.",
+          "derived": "labels.loadFailed, said in the row of a folder that failed to load"
+        },
+        "Row.showCheck": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "checkable": true
+            },
+            "note": "the check box"
+          }
+        },
+        "Row.showIcon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "nodes": "<provided>"
+            },
+            "note": "the node's icon"
+          }
+        },
+        "Row.showDescription": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "nodes": "<provided>"
+            },
+            "note": "the node's description"
+          }
+        },
+        "Row.showFailure": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "errorIds": "<provided>"
+            },
+            "note": "the words beside the warning mark"
+          }
+        },
+        "Row.showTrailing": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "nodes": "<provided>"
+            },
+            "note": "the trailing slot at the row's end"
+          }
+        },
+        "Row.trailing": {
+          "kind": "slot",
+          "maps": "nodes",
+          "note": "a node's trailing content; Badge is preferred"
+        },
+        "Row.Arrow": {
+          "kind": "exposed",
+          "via": "Arrow",
+          "props": {
+            "expandedIds": "<provided>",
+            "loadingIds": "<provided>",
+            "errorIds": "<provided>"
+          },
+          "note": "set its kind on the row"
+        },
+        "Row.Check": {
+          "kind": "exposed",
+          "via": "Check",
+          "props": {
+            "checkedIds": "<provided>"
+          },
+          "note": "set its checked state on the row"
+        },
+        "Row.Icon": {
+          "kind": "exposed",
+          "via": "Icon",
+          "props": {
+            "nodes": "<provided>"
+          },
+          "note": "the node's icon; the glyph is set on it"
+        },
+        "Arrow.kind": {
+          "kind": "variant",
+          "default": "collapsed",
+          "values": {
+            "collapsed": {
+              "props": {}
+            },
+            "expanded": {
+              "props": {
+                "expandedIds": "<provided>"
+              },
+              "note": "a caret down"
+            },
+            "leaf": {
+              "props": {}
+            },
+            "loading": {
+              "props": {
+                "loadingIds": "<provided>"
+              },
+              "note": "a Spinner"
+            },
+            "error": {
+              "props": {
+                "errorIds": "<provided>"
+              },
+              "note": "a warning mark in icon/danger"
+            }
+          },
+          "note": "named for what it shows; the code points one caret right and turns it, here a down caret stands for it open"
+        },
+        "Check.checked": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {
+                "checkedIds": "<provided>"
+              }
+            },
+            "indeterminate": {
+              "props": {
+                "checkedIds": "<provided>"
+              }
+            }
+          }
+        }
+      },
+      "notModelled": [
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "controllerRef",
+        "data-testid",
+        "defaultCheckedIds",
+        "defaultExpandAll",
+        "defaultExpandedIds",
+        "defaultValue",
+        "dir",
+        "expandOnClick",
+        "formatNumber",
+        "highlightQuery",
+        "id",
+        "labels",
+        "loadingCount",
+        "maxHeight",
+        "onCheckedChange",
+        "onExpandedChange",
+        "onItemActivate",
+        "onItemContextMenu",
+        "onRename",
+        "onRetry",
+        "onValueChange",
+        "renamable",
+        "renderLabel",
+        "selectOnFocus",
+        "style",
+        "validateRename",
+        "windowed"
+      ],
+      "coverage": {
+        "exception": "Size md only (the maintainer's choice 2026-12-06; xs, sm, lg and xl are recipes). Four sets, each far under the budget: Tree 12 (3 selection modes x checkable x empty), the hidden .Tree.Row 18 (6 states x 3 levels), .Tree.Arrow 5 and .Tree.Check 3. The row's check state and arrow kind are nested hidden parts, since crossing them with state and level would be 300 variants."
+      },
+      "deviations": [
+        "the rows are a hidden part, .Tree.Row, with .Tree.Arrow and .Tree.Check, and the Tree exposes none of them (ADR-0255): select a row inside an instance, where its own properties show",
+        "the Tree's variants preset every row (selected rows, check marks, open and closed folders), since a variant property of the Tree cannot reach into nested rows; a row is edited by selecting it",
+        "the empty variant is named for the code's empty prop, which is the message drawn when nodes has no rows",
+        "an open folder draws a down caret (CaretDown) where the code turns the right caret; the arrow kinds are named for what they show",
+        "the example uses the File glyph for files and no icon for folders: the Icon set has no folder glyph, so choose any glyph on a row's Icon",
+        "the label and the description share a clipped frame, so a long label is cut without an ellipsis, as the code cuts it with one",
+        "the placeholder row's text is plain, not the label property, since it reads Empty",
+        "the loading rows are a hidden frame of three Skeleton rows with fixed bar widths, shown by loading; with the empty variant they sit under the message",
+        "renaming, windowing and search highlighting are recipes"
+      ]
     }
   }
 }
