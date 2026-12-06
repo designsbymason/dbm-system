@@ -12941,8 +12941,8 @@
       "variants": 81,
       "status": {
         "state": "approved",
-      "reviewed": "2026-12-05",
-      "approved": "2026-12-05"
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
       },
       "properties": {
         "size": {
@@ -13205,6 +13205,370 @@
       ],
       "coverage": {
         "exception": "Narrowed: loading is drawn only at focus and open with a value, where a search is fetched, which makes 48 field variants (3 sizes, six states and open, each empty and filled, and two loading); .Combobox.Option draws every state at every size with and without a description (30) and .Combobox.GroupLabel one per size (3), 81 in all. xs, xl, read-only, side, align and full-width are recipes."
+      }
+    },
+    "MultiSelect": {
+      "tier": "organism",
+      "category": "Inputs",
+      "storybook": "organisms-inputs-multiselect",
+      "figma": {
+        "set": "MultiSelect",
+        "spec": "Spec: MultiSelect",
+        "page": "Inputs"
+      },
+      "variants": 32,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-05",
+        "approved": "2026-12-05"
+      },
+      "properties": {
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "the chips are Tag size sm, the box padding is space/1, the entry is Control/Regular/base and the clear button and caret are icon-size/md"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "the chips are Tag size md, the box padding is space/2, the entry is Control/Regular/md and the clear button and caret are icon-size/lg"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the chips to Tag size xs (see Tag), the entry to Control/Regular/xs, the box padding to space/1, the option rows to size xs (see Combobox) and the icons to icon-size/xs; name the instance MultiSelect (size=xs)"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Set the chips to Tag size xs (see Tag), the entry to Control/Regular/sm, the box padding to space/2, the option rows to .Combobox.Option size sm and the icons to icon-size/sm; name the instance MultiSelect (size=sm)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the chips to Tag size lg, the entry to Control/Regular/lg, the box padding to space/2, the option rows to size xl (see Combobox) and the icons to icon-size/xl; name the instance MultiSelect (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-within, no prop: the typing field has focus"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              }
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "error with focus"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "the box at 40 per cent, no caret and no clear button: the code hides both when the field cannot be changed"
+            },
+            "open": {
+              "props": {
+                "open": true,
+                "defaultOpen": true
+              },
+              "note": "open or defaultOpen: the box with focus and the list under it; empty (the first option highlighted) and filled (the chosen options selected, one highlighted)"
+            }
+          },
+          "undrawn": {
+            "read-only": {
+              "props": {
+                "readOnly": true
+              },
+              "recipe": "A default filled instance with clearable off, the Caret layer hidden and each chip's removable off; name it MultiSelect (readOnly)"
+            }
+          }
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "also": [
+            "defaultValue",
+            "inputValue",
+            "defaultInputValue"
+          ],
+          "values": {
+            "false": {
+              "props": {},
+              "note": "empty: the placeholder shows and the chips slot is hidden"
+            },
+            "true": {
+              "props": {
+                "value": "<provided>"
+              },
+              "note": "or defaultValue: two chips (France and Japan) in the tags slot"
+            }
+          }
+        },
+        "loading": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {
+                "loading": true
+              },
+              "note": "a Spinner at the field's size before the clear button and the caret; drawn at focus and open, filled; the open list adds the Loading… row"
+            }
+          }
+        },
+        "tags": {
+          "kind": "exposed",
+          "via": "tags",
+          "props": {
+            "value": "<provided>",
+            "defaultValue": "<provided>",
+            "tone": "brand",
+            "variant": "subtle"
+          },
+          "note": "a slot of Tag instances in the filled variants (the chips, removable, one size step below the field): the values are their labels, and tone and variant are set on each Tag; its preferred component is Tag"
+        },
+        "options": {
+          "kind": "slot",
+          "maps": "options",
+          "note": "a slot of .Combobox.Option instances (and .Combobox.GroupLabel rows) in the open variants, five by default; its preferred components are those two parts, shared with Combobox as the code shares its list"
+        },
+        "placeholder": {
+          "kind": "text",
+          "maps": "placeholder",
+          "default": "Choose countries",
+          "note": "bound in the empty variants only"
+        },
+        "clearable": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "clearable": true
+            },
+            "note": "the clear-all button (Icon X), in the filled variants that can be changed"
+          }
+        },
+        "more": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "maxVisible": "<provided>",
+              "overflow": "collapse"
+            },
+            "note": "the +N more Tag, in the chips' size, when not every chip is shown"
+          }
+        },
+        "footer": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "footer": true
+            },
+            "note": "the row under the list in the open variants: the count chosen, a tertiary Clear and a primary Done Button at size sm"
+          }
+        },
+        "message": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "the FieldError under the box that a refused typed value or paste shows; no prop of its own, the text is edited on the exposed FieldError"
+          }
+        },
+        "overflow": {
+          "kind": "fixed",
+          "default": "wrap",
+          "values": {
+            "wrap": {
+              "props": {
+                "overflow": "wrap"
+              }
+            }
+          },
+          "undrawn": {
+            "collapse": {
+              "props": {
+                "overflow": "collapse"
+              },
+              "recipe": "Keep the chips that fit on one line, delete the rest from the tags slot and turn on more with its label set to +N more; a starter example shows it"
+            },
+            "summary": {
+              "props": {
+                "overflow": "summary"
+              },
+              "recipe": "Leave one Tag in the tags slot with removable off and the label 3 selected (the count chosen); a starter example shows it"
+            }
+          }
+        },
+        "side": {
+          "kind": "fixed",
+          "default": "bottom",
+          "values": {
+            "bottom": {
+              "props": {
+                "side": "bottom"
+              }
+            }
+          },
+          "undrawn": {
+            "top": {
+              "props": {
+                "side": "top"
+              },
+              "recipe": "Move the list above the field (detach, or overlay a closed instance on an open list)"
+            },
+            "right": {
+              "props": {
+                "side": "right"
+              },
+              "recipe": "Place the list beside the field's end, top edges aligned"
+            },
+            "left": {
+              "props": {
+                "side": "left"
+              },
+              "recipe": "Place the list beside the field's start, top edges aligned"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {
+                "align": "start"
+              }
+            }
+          },
+          "undrawn": {
+            "center": {
+              "props": {
+                "align": "center"
+              },
+              "recipe": "Centre a wider list on the field"
+            },
+            "end": {
+              "props": {
+                "align": "end"
+              },
+              "recipe": "Line a wider list up with the field's end edge"
+            }
+          }
+        },
+        "presentation": {
+          "kind": "fixed",
+          "default": "anchored",
+          "values": {
+            "anchored": {
+              "props": {
+                "presentation": "anchored"
+              }
+            }
+          },
+          "undrawn": {
+            "full-width": {
+              "props": {
+                "presentation": "full-width"
+              },
+              "recipe": "On a phone, widen the open list to the screen under the field, as tall as the room above the keyboard, and turn on footer"
+            }
+          }
+        }
+      },
+      "notModelled": [
+        "allowCustomValue",
+        "aria-describedby",
+        "aria-invalid",
+        "aria-label",
+        "aria-labelledby",
+        "autoComplete",
+        "autoFocus",
+        "autoHighlight",
+        "className",
+        "closeOnSelect",
+        "container",
+        "controllerRef",
+        "data-testid",
+        "dir",
+        "emptyContent",
+        "enterKeyHint",
+        "error",
+        "filter",
+        "form",
+        "formatNumber",
+        "highlightTone",
+        "id",
+        "inputMode",
+        "labels",
+        "maxSelected",
+        "maxTagLength",
+        "minSelected",
+        "name",
+        "onClear",
+        "onCreate",
+        "onInputValueChange",
+        "onOpenChange",
+        "onSelectAll",
+        "onValueChange",
+        "openOnFocus",
+        "pasteList",
+        "renderOption",
+        "renderValue",
+        "reorderable",
+        "required",
+        "selectAll",
+        "selectGroups",
+        "separators",
+        "spellCheck",
+        "style",
+        "validate"
+      ],
+      "deviations": [
+        "the box is drawn here as TagsInput's is (the code draws TagsInput's box and chips), with the chips and the entry in a wrapping row of their own and the spinner, clear button and caret in a trailing group centred on the box, as the code lays them out",
+        "the clear button and the caret are Icon instances with space/1 padding and a 24 px minimum, as TagsInput's clear button; the code pads them with space/2 and gives the extra height back with a negative margin, which Figma cannot draw",
+        "the open state draws the list in flow, under the field with a gap of space/1, so the variant is taller; in code the list floats over the page, as wide as the field; the open field shows the focus state, since focus stays in the typing field",
+        "the options are a slot of .Combobox.Option and .Combobox.GroupLabel instances, Combobox's hidden parts, since the code shares one list between the two; several rows show the check at once",
+        "the footer is a row of the list frame, outside the options slot, shown by a boolean; the Loading… row is slot content, as on Combobox",
+        "sizes md and lg only, as TagsInput: an sm field needs Tag size xs, which is not drawn",
+        "the select-all and group rows, the matched text in bold, the Create row, the limit reached, collapse and summary, reordering (the lifted chip's ring is drawn without the code's space/1 offset), chips with their own tone, icon or lock, a refused value and a failed load are starter examples in the spec frame",
+        "the open list is drawn on the light elevation style whatever the theme, where the code uses the dark shadow in a dark theme; the clear button's and caret's hover fill is not drawn",
+        "the Figma variants are 360 px wide by default with a minimum of 224 px, where the code takes the width of its container: two chips, the entry's 72 px minimum and the trailing buttons then fit on one line at md and lg"
+      ],
+      "coverage": {
+        "exception": "Narrowed: sizes md and lg only (as TagsInput), loading drawn only at focus and open with a value, and the option rows reuse Combobox's parts, which makes 32 variants: 2 sizes by six states and open, each empty and filled, and two loading. xs, sm, xl, read-only, overflow collapse and summary, other chip tones and variants, side, align and full-width are recipes."
       }
     }
   }
