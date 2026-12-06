@@ -78,6 +78,10 @@ When it is built, run `/review-figma-component` on it and report; the component 
 - A row of fixed content beside a slot (key hints beside a footer slot) fills and wraps, or it pushes the slot out at a narrow width: resize an instance to its minimum and read back that nothing passes its bounds.
 - A preferred value is `{ type: "COMPONENT_SET", key }` for a set and `{ type: "COMPONENT", key }` for a plain component (Kbd).
 - In the map, a slot maps to one of the component's parts, to `children`, or to the prop that holds its content as data (Combobox's `options`); `check-figma-map` accepts all three.
+- `findOne` by name inside a variant also matches layers inside nested instances (an `Icon` inside an `Arrow` instance), and a property reference on those throws `Cannot set component property references on instance sublayer`: walk the variant's own children (Tree's Content frame) instead. Setting a variant property on a nested instance replaces that node, so find it again before reading it.
+- The Icon set's glyphs are a curated list in `scripts/figma-sync.mjs` (58, no folder): read the `name` options of the glyph set before an example needs one, and add a glyph there and send the icons payload if it must exist.
+- A spec frame's matrix keeps a stale hug height after rows are added to it (the Tree starter examples were drawn but cut): set it and its slot to fixed at the summed height, then back to hug, and re-lay the Section from the spec's new height.
+- A row set whose rows differ by nested parts (an arrow kind, a check state) draws those as small hidden sets and exposes them on the row, so the row is states times levels, not the product of everything (Tree: 18 variants, not 300).
 
 ## Whose file this is
 
