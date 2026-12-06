@@ -69,6 +69,14 @@ When it is built, run `/review-figma-component` on it and report; the component 
 - In the map, a prop typed as an array of a literal union (Tour's `dismissals`, `TourDismissal[]`) takes one of the literals, not `<provided>`; the checker reads the union through the array.
 - `isExposedInstance` can only be set on an instance directly in the component, not on one inside another instance (`Can only expose primary instances`): filter by walking up to the variant before setting it. A pre-composed set with dozens of nested instances exposes none ([ADR-0255](../../guidelines/adr/0255-a-pre-composed-component-with-dozens-of-nested-instances-exposes-none-and-says-to-select-them-over-exposing-every-child.md), Calendar), and its spec frame and description say to select them inside the instance.
 - `figma.setPluginData` is not available in this runtime: keep a value in a script variable and return it. `getRangeAllFontNames(0, 0)` throws on an empty text, so skip empty texts when loading fonts. `get_code_connect_map` on a set of more than about 50 variants can time out: read it back on sampled variants (TimePicker).
+- A clone of another set's layers carries that set's unbound zero spacings: bind every zero padding and gap to `space/0` after cloning (MultiSelect's box, cloned from TagsInput, had 318).
+- `isExposedInstance` throws on an instance inside a slot, at any depth: expose only the instances outside the slots, and say in the spec frame that slot content is selected in the layers panel (MultiSelect's Loading row Spinner).
+- A hidden layer with no property reference is missing from an instance's children and cannot be shown there: bind every hidden layer a designer may need to a boolean (CommandPalette's Back button and page Tag, `inList`).
+- A text node cannot bind `maxWidth`: wrap the text in a frame with the bound `maxWidth` and clipping on, and set the text to fill it with truncation (CommandPalette's match hint).
+- The Spec frame master's matrix cells are 240 px wide: size each column to its widest content in each block, let the rows hug, widen the spec instance to fit, and check no cell overlaps its neighbour; then re-lay the Section and the page row if the spec grew (CommandPalette).
+- A row of fixed content beside a slot (key hints beside a footer slot) fills and wraps, or it pushes the slot out at a narrow width: resize an instance to its minimum and read back that nothing passes its bounds.
+- A preferred value is `{ type: "COMPONENT_SET", key }` for a set and `{ type: "COMPONENT", key }` for a plain component (Kbd).
+- In the map, a slot maps to one of the component's parts, to `children`, or to the prop that holds its content as data (Combobox's `options`); `check-figma-map` accepts all three.
 
 ## Whose file this is
 
