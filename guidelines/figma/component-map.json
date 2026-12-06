@@ -16736,6 +16736,244 @@
         "the pause toggle is a boolean (autoPlay) because the code draws it only while autoPlay is on",
         "state draws the focus ring only; hover and press belong to the nested buttons"
       ]
+    },
+    "ImageViewer": {
+      "tier": "organism",
+      "category": "Media",
+      "storybook": "organisms-media-imageviewer",
+      "figma": {
+        "set": "ImageViewer",
+        "spec": "Spec: ImageViewer",
+        "page": "Media"
+      },
+      "variants": 7,
+      "status": {
+        "state": "drawn"
+      },
+      "properties": {
+        "inline": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "inline": false
+              },
+              "note": "over the page: the scrim (Backdrop/80) fills the frame, with a close button"
+            },
+            "true": {
+              "props": {
+                "inline": true
+              },
+              "note": "drawn in the page: a solid dark surface with radius/lg, no close button, and a focus ring when focused"
+            }
+          }
+        },
+        "controls": {
+          "kind": "variant",
+          "default": "auto",
+          "values": {
+            "auto": {
+              "props": {
+                "controls": "auto"
+              },
+              "note": "the zoom, rotate, flip and full screen chips in the toolbar, and the arrows beside the image"
+            },
+            "hidden": {
+              "props": {
+                "controls": "hidden"
+              },
+              "note": "only close (and the pause button while autoPlay is on); no zoom, rotate, flip, full screen or arrows"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "loading": {
+              "props": {},
+              "note": "a white Spinner at lg in place of the picture"
+            },
+            "failed": {
+              "props": {},
+              "note": "a broken-image glyph, the message and a Retry chip in place of the picture"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/white ring drawn inside the edge of the inline panel, as the code draws it; the full-screen panel has no focus ring"
+            }
+          },
+          "note": "loading and failed are drawn at inline=false, controls=auto only, and focus at inline=true only; hover and press belong to the nested chips and thumbnails"
+        },
+        "counter": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showCounter": true
+            },
+            "note": "the place (3 / 12) in the toolbar; the code's default is auto, which shows it with more than one image"
+          }
+        },
+        "captions": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "showCaptions": true
+            },
+            "note": "the caption chip under the image"
+          }
+        },
+        "thumbnails": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "thumbnails": true
+            },
+            "note": "the strip of five thumbnails under the caption, the third current"
+          }
+        },
+        "rotatable": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "rotatable": true
+            },
+            "note": "the two rotate chips; only in controls=auto"
+          }
+        },
+        "flippable": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "flippable": true
+            },
+            "note": "the flip chip; only in controls=auto"
+          }
+        },
+        "fullscreenButton": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "fullscreenButton": true
+            },
+            "note": "the full screen chip; only in controls=auto"
+          }
+        },
+        "autoPlay": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "autoPlay": "<provided>"
+            },
+            "note": "the pause chip at the start of the toolbar's buttons, which the code always draws while a slideshow runs"
+          }
+        },
+        "counterLabel": {
+          "kind": "text",
+          "default": "3 / 12",
+          "maps": "labels"
+        },
+        "caption": {
+          "kind": "text",
+          "default": "Harbour at dawn, taken from the north pier.",
+          "maps": "images"
+        },
+        "actions": {
+          "kind": "slot",
+          "maps": "actions",
+          "note": "the consumer's own toolbar content before close; ImageViewerButton is the preferred value, and the slot is empty by default"
+        },
+        "Image": {
+          "kind": "exposed",
+          "via": "Image",
+          "props": {
+            "minZoom": "<provided>"
+          },
+          "note": "the Image atom, 16:9 with its ratio locked, filling the stage width up to 720 px so a phone shows it whole; a taller or shorter picture is resized by hand; zoom and pan are overrides of its size and position"
+        },
+        "ZoomValue": {
+          "kind": "exposed",
+          "via": "ZoomValue",
+          "props": {
+            "formatNumber": "<provided>"
+          },
+          "note": "the zoom chip, exposed so its text is set on the instance (a text property cannot reach text inside a nested instance)"
+        },
+        "Thumbnail": {
+          "kind": "exposed",
+          "via": "Thumbnail 1",
+          "props": {
+            "value": "<provided>"
+          },
+          "note": "the five .ImageViewer.Thumbnail instances (Thumbnail 1 to 5), exposed so current marks the image in view"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "closeOnEscape",
+        "closeOnHistoryBack",
+        "closeOnOutsideClick",
+        "container",
+        "controllerRef",
+        "data-testid",
+        "defaultOpen",
+        "defaultValue",
+        "dir",
+        "doubleClickZoom",
+        "getOrigin",
+        "id",
+        "initialFocus",
+        "loop",
+        "maxZoom",
+        "onCloseAutoFocus",
+        "onEscapeKeyDown",
+        "onImageError",
+        "onImageLoad",
+        "onInteractOutside",
+        "onKeyDown",
+        "onOpenAutoFocus",
+        "onOpenChange",
+        "onOpenChangeComplete",
+        "onRotationChange",
+        "onValueChange",
+        "onZoomChange",
+        "open",
+        "scrimBlur",
+        "scrimOpacity",
+        "style",
+        "swipeToDismiss",
+        "tapToToggleControls",
+        "trigger",
+        "zoomStep"
+      ],
+      "coverage": {
+        "exception": "No variant, tone or size axis (the stage is dark in every theme and the code has one size), so the set is its own structure: inline and controls at the default state (4), loading and failed at the default structure (2) and focus at inline=true (1), 7 variants against the budget of 250. Zoom, pan, turn and every gesture are behaviour; scrimOpacity other than 80 and scrimBlur are recipes."
+      },
+      "deviations": [
+        "the chips are own parts, the public ImageViewerButton (8 variants) and the hidden .ImageViewer.Thumbnail (6), not IconButton: the code's viewer draws its own fixed dark controls (ADR-0150), at 44 px, over a fill that does not change with the theme",
+        "the scrim is the Backdrop/80 style, since the code's default of 90 has no style or bg/overlay-90 variable in the file; scrimOpacity is a recipe",
+        "the inline surface, the hover chip and the thumbnail focus band are bound to the primitive color/neutral/black, since there is no solid bg/overlay variable (only bg/overlay-20 to -80)",
+        "the caption is Body/Regular/sm, whose line height is 150%, where the code uses the snug one",
+        "the stage picture is a 16:9 Image with its ratio locked, filling the stage width up to 720 px; the code fits the whole image of any shape, so a tall picture or a short stage is a resize of the Image by hand",
+        "zoomLabel is not a text property: the ZoomValue chip is an exposed instance, because a text property cannot reach text inside a nested instance",
+        "state draws loading and failed at the default structure only and focus at inline=true only; the full-screen panel has no focus ring",
+        "controls=hidden omits the zoom, rotate, flip and full screen chips and the arrows, so rotatable, flippable and fullscreenButton act in controls=auto only",
+        "the strip draws five thumbnails and does not scroll or window them, as the code does"
+      ]
     }
   }
 }
