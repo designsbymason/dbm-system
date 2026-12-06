@@ -529,11 +529,13 @@ describe("ImageViewer actions", () => {
     await open();
     const link = screen.getByRole("link", { name: "Link" });
     const container = link.parentElement as HTMLElement;
-    expect(container.parentElement).toContainElement(screen.getByRole("button", { name: "Close" }));
+    // The container sits in the toolbar's tools, which are beside the close button.
+    expect(container.parentElement?.parentElement).toContainElement(screen.getByRole("button", { name: "Close" }));
     unmount();
     render(<Viewer />);
     await open();
-    expect(screen.getByRole("button", { name: "Close" }).parentElement?.querySelector("div")).toBeNull();
+    // Without actions the only element between the buttons is the wrapper of the tools.
+    expect(screen.getByRole("button", { name: "Close" }).parentElement?.querySelectorAll("div")).toHaveLength(1);
   });
 });
 
@@ -1218,5 +1220,113 @@ describe("ImageViewer review fixes", () => {
       expect(ref.current?.pause()).toBe(true);
     });
     expect(screen.getByTestId("state")).toHaveTextContent("false|");
+  });
+});
+
+describe("ImageViewer compact layout", () => {
+  // jsdom applies the plain rules of the stylesheet and no container queries, so the wide layout is what is drawn and the compact
+  // bars are in the page but not shown: they are found with `hidden: true`.
+  it("draws the compact bars as well as the toolbar, and marks the step it goes compact at", async () => {
+    render(<Viewer compactBelow="md" flippable />);
+    const { dialog } = await open();
+    expect(dialog).toHaveAttribute("data-compact-below", "md");
+    expect(screen.getAllByRole("button", { name: "Zoom in", hidden: true })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Rotate clockwise", hidden: true })).toHaveLength(2);
+    // Only the wide layout's copy is in the accessibility tree.
+    expect(screen.getAllByRole("button", { name: "Zoom in" })).toHaveLength(1);
+    // Close and the counter are drawn once, and the buttons only the more row holds are not in the bar.
+    expect(screen.getAllByRole("button", { name: "Close", hidden: true })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Flip horizontally", hidden: true })).toHaveLength(1);
+  });
+
+  it("defaults to going compact below the sm step", async () => {
+    render(<Viewer />);
+    const { dialog } = await open();
+    expect(dialog).toHaveAttribute("data-compact-below", "sm");
+  });
+
+  it("opens a row of more tools from a button that says whether it is open, and mounts them only while it is", async () => {
+    render(<Viewer flippable actions={<a href="/x">Link</a>} />);
+    const { user } = await open();
+    const more = screen.getByRole("button", { name: "More tools", hidden: true });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    const row = document.getElementById(more.getAttribute("aria-controls") as string) as HTMLElement;
+    expect(row).toHaveAttribute("hidden");
+    // Closed, the row holds nothing, so the actions are drawn once.
+    expect(screen.getAllByRole("link", { name: "Link", hidden: true })).toHaveLength(1);
+    await user.click(more);
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    expect(row).not.toHaveAttribute("hidden");
+    expect(within(row).getByRole("button", { name: "Actual size, 1:1", hidden: true })).toBeInTheDocument();
+    expect(within(row).getByRole("button", { name: "Rotate counterclockwise", hidden: true })).toBeInTheDocument();
+    expect(within(row).getByRole("button", { name: "Flip horizontally", hidden: true })).toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "Link", hidden: true })).toBeInTheDocument();
+    await user.click(more);
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(row).toHaveAttribute("hidden");
+    expect(within(row).queryByRole("link", { hidden: true })).not.toBeInTheDocument();
+  });
+
+  it("closes the row of more tools when the viewer is opened again", async () => {
+    render(<Viewer />);
+    const { user } = await open();
+    await user.click(screen.getByRole("button", { name: "More tools", hidden: true }));
+    expect(screen.getByRole("button", { name: "More tools", hidden: true })).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await open(user);
+    expect(screen.getByRole("button", { name: "More tools", hidden: true })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("names the more button from labels.moreControls", async () => {
+    render(<Viewer labels={{ moreControls: "Plus d'outils" }} />);
+    await open();
+    expect(screen.getByRole("button", { name: "Plus d'outils", hidden: true })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More tools", hidden: true })).not.toBeInTheDocument();
+  });
+
+  it("draws the bottom bar for the actions alone with controls hidden, and nothing without them", async () => {
+    const { unmount } = render(<Viewer controls="hidden" actions={<a href="/x">Link</a>} />);
+    const { user } = await open();
+    expect(screen.queryByRole("button", { name: "Zoom in", hidden: true })).not.toBeInTheDocument();
+    const more = screen.getByRole("button", { name: "More tools", hidden: true });
+    await user.click(more);
+    const row = document.getElementById(more.getAttribute("aria-controls") as string) as HTMLElement;
+    expect(within(row).queryByRole("button", { name: "Actual size, 1:1", hidden: true })).not.toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "Link", hidden: true })).toBeInTheDocument();
+    unmount();
+    render(<Viewer controls="hidden" />);
+    await open();
+    expect(screen.queryByRole("button", { name: "More tools", hidden: true })).not.toBeInTheDocument();
+  });
+
+  it("leaves out the buttons the props turn off from the bar and the row", async () => {
+    render(<Viewer rotatable={false} fullscreenButton={false} />);
+    const { user } = await open();
+    await user.click(screen.getByRole("button", { name: "More tools", hidden: true }));
+    expect(screen.queryByRole("button", { name: /Rotate/, hidden: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /full screen/, hidden: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Flip horizontally", hidden: true })).not.toBeInTheDocument();
+  });
+
+  it("keeps the same press on a button in either copy, so the zoom reads the same in both", async () => {
+    render(<Viewer />);
+    const { user } = await open();
+    loadImage("First picture");
+    await waitFor(() => expect(screen.getAllByRole("button", { name: /Reset zoom/, hidden: true })).toHaveLength(2));
+    const before = screen.getAllByRole("button", { name: /Reset zoom/, hidden: true })[0]?.textContent;
+    const compact = screen.getAllByRole("button", { name: "Zoom in", hidden: true })[1] as HTMLElement;
+    await user.click(compact);
+    const [first, second] = screen.getAllByRole("button", { name: /Reset zoom/, hidden: true });
+    expect(first?.textContent).not.toBe(before);
+    expect(second?.textContent).toBe(first?.textContent);
+  });
+
+  it("has no accessibility violations with the row open", async () => {
+    const { container } = render(<Viewer thumbnails actions={<ImageViewerButton label="Copy" icon={undefined} />} />);
+    const { user } = await open();
+    await user.click(screen.getByRole("button", { name: "More tools", hidden: true }));
+    expect(await axe(document.body)).toHaveNoViolations();
+    expect(container).toBeInTheDocument();
   });
 });

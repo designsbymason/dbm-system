@@ -150,6 +150,8 @@ export interface ImageViewerLabels {
   pause: string;
   /** The accessible name of the button that asks for a failed image again; it shows the same text. @default 'Try again' */
   retry: string;
+  /** The accessible name of the button that opens and closes the row of more tools in the compact layout. @default 'More tools' */
+  moreControls: string;
   /** The accessible name of the button that enters full screen. @default 'Enter full screen' */
   enterFullscreen: string;
   /** The accessible name of the button that leaves full screen. @default 'Exit full screen' */
@@ -270,10 +272,25 @@ export interface ImageViewerProps
   /**
    * Makes a single tap or click on the image hide and show the controls, the counter, the caption and the thumbnails,
    * for an uncluttered view. A single tap is known once the wait for a second one has passed. A key (other than Escape)
-   * shows them again.
-   * @default false
+   * shows them again. `"auto"` turns it on for a touch screen (a coarse pointer) while the controls float over the picture
+   * (the compact layout, or a short viewer) and the viewer is not `inline`, where they would otherwise stay in front of it;
+   * `true` and `false` turn it on and off everywhere.
+   * @default 'auto'
    */
-  tapToToggleControls?: boolean;
+  tapToToggleControls?: boolean | "auto";
+  /**
+   * The width of the viewer, as a breakpoint, below which the compact layout is drawn: the controls float over a picture
+   * that fills the viewer, with the counter, the slideshow button and close in a bar above it, the zoom, turn and full
+   * screen buttons in a bar below it, and the rest (actual size, the other turn, flip and `actions`) in a row a "more"
+   * button opens. It follows the width of the viewer itself, not of the window, so an `inline` viewer in a narrow box is
+   * compact too. A short viewer (30rem or less, such as a phone on its side) floats its controls over the picture
+   * whatever this says. `"never"` keeps the wide layout at every width.
+   *
+   * The built-in buttons are drawn for both layouts and one is shown, so `actions` is mounted twice (the second time
+   * when the "more" row is open): give nothing in it an `id`.
+   * @default 'sm'
+   */
+  compactBelow?: "sm" | "md" | "lg" | "never";
   /**
    * Makes the browser's Back button close the viewer instead of leaving the page, by adding a history entry while it is
    * open (and taking it away again when the viewer closes another way). Reported as `reason: "history"`. Has no effect

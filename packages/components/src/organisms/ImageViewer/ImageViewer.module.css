@@ -1,19 +1,20 @@
 /*
  * ImageViewer: a full-viewport stage drawn inside the scrim (`Backdrop`, a fixed flex box). The stage is dark whatever
  * the theme, so everything on it is drawn in colours that do not change with the theme: `icon.white` for glyphs,
- * `text.white` for text and `border.white` for rings and borders, over a fill mixed from `bg.overlay` (black in every theme) that stays readable over any photo. The panel is a
- * three-row grid: the toolbar, the stage that takes what is left, and a footer for the caption and the thumbnails.
+ * `text.white` for text and `border.white` for rings and borders, over a fill mixed from `bg.overlay` (black in every theme) that stays readable over any photo. The panel
+ * is a container, and inside it the layout is a three-row grid: the toolbar, the stage that takes what is left, and a dock for the
+ * bars of the compact layout, the caption and the thumbnails.
+ *
+ * Below a width (`compactBelow`), and on a short viewer, the controls float over a picture that fills the viewer: the rules of those
+ * container queries only set the `--iv-*` switches below, which the plain rules read, so each is written once. A switch left unset
+ * is the wide layout.
  */
 .panel {
-  align-items: stretch;
   block-size: 100%;
   box-sizing: border-box;
   color: var(--dbm-text-white);
-  display: grid;
+  container-type: size;
   font-family: var(--dbm-font-family-primary);
-  /* One column that may be narrower than its widest content: a long strip of thumbnails scrolls inside it and does not widen the viewer. */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
   inline-size: 100%;
   min-inline-size: 0;
   outline: none;
@@ -34,13 +35,71 @@
   animation: viewerFadeOut var(--dbm-motion-duration-base) var(--dbm-motion-easing-standard);
 }
 
+/*
+ * The layout. One column that may be narrower than its widest content (a long strip of thumbnails scrolls inside it and does not
+ * widen the viewer). In the wide layout the three parts take a row each; floating, they share one cell, the stage under the bars.
+ */
+.layout {
+  block-size: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--iv-rows, auto minmax(0, 1fr) auto);
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
 /* --- The toolbar. --- */
 .toolbar {
   align-items: center;
+  align-self: var(--iv-top, auto);
   display: flex;
   gap: var(--dbm-space-3);
+  grid-area: var(--iv-area, auto);
   justify-content: space-between;
   padding: var(--dbm-space-3) var(--dbm-space-4);
+  /* Over the stage when floating; the gaps between the chips let a touch through to the picture. */
+  pointer-events: var(--iv-bars, auto);
+  position: relative;
+  z-index: 1;
+}
+
+.control,
+.counter,
+.actions,
+.caption,
+.thumbnails {
+  pointer-events: auto;
+}
+
+/* The wide layout's zoom, turn and full screen buttons and the consumer's `actions`, in the toolbar's own flow; the compact layout draws them in its bars. */
+.tools {
+  display: contents;
+}
+
+/* The compact layout's bottom bar and the row of more tools under it. Not drawn in the wide layout. */
+.bottomBar,
+.moreRow {
+  align-items: center;
+  display: none;
+  flex-wrap: wrap;
+  gap: var(--dbm-space-2);
+  justify-content: center;
+  min-inline-size: 0;
+  padding: var(--dbm-space-2) var(--dbm-space-3);
+}
+
+.moreRow[hidden] {
+  display: none;
+}
+
+/* What is under the stage: the compact bars, the caption and the thumbnails. */
+.dock {
+  align-self: var(--iv-bottom, auto);
+  grid-area: var(--iv-area, auto);
+  min-inline-size: 0;
+  pointer-events: var(--iv-bars, auto);
+  position: relative;
+  z-index: 1;
 }
 
 .toolbarStart,
@@ -150,6 +209,7 @@
 
 /* --- The stage. It covers the area, takes the gestures, and the box inside it carries the zoom, pan and turn. --- */
 .stageArea {
+  grid-area: var(--iv-area, auto);
   min-block-size: 0;
   min-inline-size: 0;
   position: relative;
@@ -269,7 +329,7 @@
    and brought back by a tap or any key. --- */
 .panel[data-chrome="hidden"] .toolbar,
 .panel[data-chrome="hidden"] .arrow,
-.panel[data-chrome="hidden"] .footer {
+.panel[data-chrome="hidden"] .dock {
   opacity: var(--dbm-opacity-0);
   transition: opacity var(--dbm-motion-duration-base) var(--dbm-motion-easing-standard), visibility var(--dbm-motion-duration-base) var(--dbm-motion-easing-standard);
   visibility: hidden;
@@ -277,7 +337,7 @@
 
 .toolbar,
 .arrow,
-.footer {
+.dock {
   transition: opacity var(--dbm-motion-duration-base) var(--dbm-motion-easing-standard), visibility var(--dbm-motion-duration-base) var(--dbm-motion-easing-standard);
 }
 
@@ -341,6 +401,9 @@
   /* Room for a focus ring, which a scrolling box would otherwise clip. */
   padding: var(--dbm-space-2);
   scrollbar-width: thin;
+  /* A band of the stage's own dark under the strip, set when the strip floats over the picture. */
+  background-color: var(--iv-band, transparent);
+  border-radius: var(--dbm-radius-lg);
 }
 
 .thumbnailSpacer {
@@ -428,10 +491,91 @@
   }
 }
 
+/* --- The compact layout: below a width the controls float over the picture, which fills the viewer (less the device's insets, which
+   the panel pads). The top bar keeps the counter, the slideshow button and close; the zoom, turn and full screen buttons move to a bar
+   under the picture, and the rest to a row the "more" button opens (those two parts are plain rules here, not switches, so a test
+   renderer that has no container queries draws the wide layout alone). The widths are the breakpoint tokens, written out: `sm` 40rem,
+   `md` 48rem, `lg` 64rem. --- */
+@container not (min-width: 40rem) {
+  .panel[data-compact-below="sm"] .layout {
+    --iv-area: 1 / 1;
+    --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
+    --iv-bars: none;
+    --iv-bottom: end;
+    --iv-floating: 1;
+    --iv-rows: minmax(0, 1fr);
+    --iv-top: start;
+  }
+
+  .panel[data-compact-below="sm"] .bottomBar,
+  .panel[data-compact-below="sm"] .moreRow:not([hidden]) {
+    display: flex;
+  }
+
+  .panel[data-compact-below="sm"] .tools {
+    display: none;
+  }
+}
+
+@container not (min-width: 48rem) {
+  .panel[data-compact-below="md"] .layout {
+    --iv-area: 1 / 1;
+    --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
+    --iv-bars: none;
+    --iv-bottom: end;
+    --iv-floating: 1;
+    --iv-rows: minmax(0, 1fr);
+    --iv-top: start;
+  }
+
+  .panel[data-compact-below="md"] .bottomBar,
+  .panel[data-compact-below="md"] .moreRow:not([hidden]) {
+    display: flex;
+  }
+
+  .panel[data-compact-below="md"] .tools {
+    display: none;
+  }
+}
+
+@container not (min-width: 64rem) {
+  .panel[data-compact-below="lg"] .layout {
+    --iv-area: 1 / 1;
+    --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
+    --iv-bars: none;
+    --iv-bottom: end;
+    --iv-floating: 1;
+    --iv-rows: minmax(0, 1fr);
+    --iv-top: start;
+  }
+
+  .panel[data-compact-below="lg"] .bottomBar,
+  .panel[data-compact-below="lg"] .moreRow:not([hidden]) {
+    display: flex;
+  }
+
+  .panel[data-compact-below="lg"] .tools {
+    display: none;
+  }
+}
+
+/* A short viewer (a phone on its side) floats the wide layout's controls over the picture, whatever the width. */
+@container (max-height: 30rem) {
+  .layout {
+    --iv-area: 1 / 1;
+    --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
+    --iv-bars: none;
+    --iv-bottom: end;
+    --iv-floating: 1;
+    --iv-rows: minmax(0, 1fr);
+    --iv-top: start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toolbar,
   .arrow,
-  .footer {
+  .dock {
     transition: none;
   }
 

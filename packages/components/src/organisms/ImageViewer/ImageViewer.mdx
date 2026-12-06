@@ -30,6 +30,7 @@ export const propOrder = [
   "showCounter",
   "showCaptions",
   "controls",
+  "compactBelow",
   "tapToToggleControls",
   "closeOnHistoryBack",
   "autoPlay",
@@ -86,7 +87,7 @@ and the white controls over it read the same in light and dark mode.
 `ImageViewer` draws one image at a time and loads its neighbours in the background; while the one in view loads, its
 `thumbnail` stands in for it, blurred. It can close on the browser's Back button (`closeOnHistoryBack`, the usual expectation
 on a phone), ease the first image in from the thumbnail that was pressed (`getOrigin`), hide its controls on a tap
-(`tapToToggleControls`), and be drawn in the page, in a box you give it, with `inline`. It is not a row of slides shown in the
+(`tapToToggleControls`, on by itself for a touch screen in the compact layout), and be drawn in the page, in a box you give it, with `inline`. It is not a row of slides shown in the
 page (that is `Carousel`), and not a window for any other content (that is `Dialog`). It fetches, uploads and downloads
 nothing: put a download link in `actions`.
 
@@ -214,6 +215,10 @@ mixed from `bg.overlay`, which is at least 12:1 over any photo, in every theme. 
 
 <Canvas of={ImageViewerStories.WithActions} />
 
+### Compact, for a phone
+
+<Canvas of={ImageViewerStories.Compact} />
+
 ### Right to left
 
 <Canvas of={ImageViewerStories.RightToLeft} />
@@ -262,7 +267,9 @@ mixed from `bg.overlay`, which is at least 12:1 over any photo, in every theme. 
 - **Keep captions short.** A caption is read as the viewer's description each time the image changes, and sits in a bar under the image.
 - **Rotate is a view, not an edit.** It turns what is on screen and resets with the next image; it changes nothing on the server.
 - **Say where the person came from.** `getOrigin` makes the first image grow from the thumbnail that was pressed, which tells a person where it will go back to. It is left out under reduced motion.
-- **Let the controls get out of the way on touch.** `tapToToggleControls` hides everything but the image with a tap; a key brings it back, and Escape still closes it.
+- **Let the controls get out of the way on touch.** `tapToToggleControls` hides everything but the image with a tap; a key brings it back, and Escape still closes it. It is on by itself (`"auto"`) for a touch screen while the controls float over the picture; pass `false` to keep them showing.
+- **Leave the layout to the width.** Below a width of its own (`compactBelow`, `"sm"` by default) the viewer floats its controls over a picture that fills it: the counter, slideshow and close above, zoom, turn and full screen below, and the rest (actual size, the other turn, flip and your `actions`) behind a "more" button. It reads the viewer's width, not the window's, so an `inline` viewer in a narrow box is compact too, and a short one (a phone on its side) floats its controls whatever the width. `compactBelow="never"` keeps the wide layout.
+- **Give nothing in `actions` an `id`.** The viewer's buttons are drawn for both layouts and one is shown, and `actions` is drawn in the toolbar and again in the "more" row while it is open, so an `id` there would be on the page twice. Use a class, or `useImageViewerController()`.
 - **Load what is next.** The viewer already loads the images either side of the one in view, so a step shows at once. A thumbnail of the right size keeps that cheap.
 
 ## Accessibility
@@ -272,7 +279,9 @@ mixed from `bg.overlay`, which is at least 12:1 over any photo, in every theme. 
 The panel is a modal `role="dialog"` named "Image viewer" (or by `aria-label`, `aria-labelledby` or `labels.viewer`) and described by the
 caption of the image in view (and by any `aria-describedby` you pass). Focus moves to the panel when it opens, so the keys work at once, and returns to what opened it when it
 closes. The page behind is inert. Tab moves through the toolbar's buttons, the arrows and the thumbnails (one tab stop, on the current
-image); the image itself is not a tab stop.
+image); the image itself is not a tab stop. In the compact layout the order is still the order on screen: the top bar, the bottom bar, the
+"more" tools (a button with `aria-expanded` that opens the row right after it, which closes when the controls hide), the caption and the thumbnails;
+the layout that is not shown is out of the page for assistive technology and the tab order.
 
 The browser's Back button, with `closeOnHistoryBack`, closes the viewer. A slideshow always has a pause button (WCAG 2.2.2), starts
 paused when the person prefers reduced motion, waits for each image to load, holds while an image is zoomed or the page is hidden, and

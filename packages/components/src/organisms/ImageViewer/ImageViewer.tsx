@@ -5,6 +5,7 @@ import {
   CaretRightIcon,
   CornersInIcon,
   CornersOutIcon,
+  DotsThreeIcon,
   FlipHorizontalIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
@@ -60,6 +61,7 @@ function buildDefaultLabels(formatNumber: (value: number) => string): ImageViewe
     play: "Start slideshow",
     pause: "Pause slideshow",
     retry: "Try again",
+    moreControls: "More tools",
     enterFullscreen: "Enter full screen",
     exitFullscreen: "Exit full screen",
     thumbnails: "Thumbnails",
@@ -209,7 +211,8 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
       showCounter = "auto",
       showCaptions = true,
       controls = "auto",
-      tapToToggleControls = false,
+      tapToToggleControls = "auto",
+      compactBelow = "sm",
       closeOnHistoryBack = false,
       autoPlay = false,
       inline = false,
@@ -284,6 +287,10 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
     const [chosenPlaying, setChosenPlaying] = useState<boolean | null>(null);
     const playing = chosenPlaying ?? (autoPlayOn && !reducedMotion);
     const [chromeHidden, setChromeHidden] = useState(false);
+    // The row of more tools the compact layout opens. It closes when the controls hide and when the viewer opens afresh.
+    const [moreOpen, setMoreOpen] = useState(false);
+    const moreId = useId();
+    const layoutRef = useRef<HTMLDivElement | null>(null);
     const [direction, setDirection] = useState<"next" | "previous" | null>(null);
 
     // Opening starts everything afresh: the slideshow as asked for, the controls showing, no direction to come from.
@@ -292,6 +299,7 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
       setWasOpen(open);
       setChosenPlaying(null);
       setChromeHidden(false);
+      setMoreOpen(false);
       setDirection(null);
     }
 
@@ -735,13 +743,69 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
       if (handled) event.preventDefault();
     };
 
+    // A tap on the image hides and shows the controls. `"auto"` asks the stylesheet, at the moment of the tap, whether the controls
+    // are floating over the picture (it marks the layout), so nothing is measured while drawing; and the pointer is a finger.
+    const handleImageTap = () => {
+      if (tapToToggleControls === "auto") {
+        const floating = layoutRef.current !== null && getComputedStyle(layoutRef.current).getPropertyValue("--iv-floating").trim() === "1";
+        if (inline || !floating || !window.matchMedia?.("(pointer: coarse)").matches) return;
+      }
+      if (!chromeHidden) setMoreOpen(false);
+      setChromeHidden(!chromeHidden);
+    };
+
+    // The buttons are made once and placed in both layouts (the wide toolbar and the compact bottom bar and more row); the
+    // stylesheet shows one placing, so the one that is not shown is out of the tab order and the accessibility tree.
+    const pauseButton =
+      autoPlayOn && canNavigate ? (
+        <ViewerButton label={playing ? labels.pause : labels.play} icon={playing ? PauseIcon : PlayIcon} onClick={() => (playing ? stopPlaying() : startPlaying())} />
+      ) : null;
+    const zoomOutButton = (
+      <ViewerButton label={labels.zoomOut} icon={MagnifyingGlassMinusIcon} aria-keyshortcuts="-" unavailable={!ready || zoom <= minZoom} onClick={() => stageApi.current?.zoomOut()} />
+    );
+    const zoomValueButton = (
+      <ViewerButton label={labels.resetZoom(zoomText)} aria-keyshortcuts="0" unavailable={!ready || zoom === 1} className={styles.zoomValue} onClick={() => stageApi.current?.reset()}>
+        {zoomText}
+      </ViewerButton>
+    );
+    const zoomInButton = (
+      <ViewerButton label={labels.zoomIn} icon={MagnifyingGlassPlusIcon} aria-keyshortcuts="+" unavailable={!ready || zoom >= largestZoom} onClick={() => stageApi.current?.zoomIn()} />
+    );
+    const actualSizeButton = (
+      <ViewerButton label={labels.actualSize} aria-keyshortcuts="1" aria-pressed={atActual} unavailable={!ready || actual <= 1.005} onClick={() => stageApi.current?.actualSize()}>
+        1:1
+      </ViewerButton>
+    );
+    const rotateCounterclockwiseButton = rotatable ? (
+      <ViewerButton label={labels.rotateCounterclockwise} icon={ArrowCounterClockwiseIcon} aria-keyshortcuts="Shift+R" unavailable={!ready} onClick={() => rotateBy(-90)} />
+    ) : null;
+    const rotateButton = rotatable ? (
+      <ViewerButton label={labels.rotate} icon={ArrowClockwiseIcon} aria-keyshortcuts="R" unavailable={!ready} onClick={() => rotateBy(90)} />
+    ) : null;
+    const flipButton = flippable ? (
+      <ViewerButton label={labels.flipHorizontal} icon={FlipHorizontalIcon} aria-keyshortcuts="H" unavailable={!ready} onClick={() => flipBy("horizontal")} />
+    ) : null;
+    const fullscreenToggle =
+      fullscreenButton && fullscreenAvailable ? (
+        <ViewerButton
+          label={fullscreen ? labels.exitFullscreen : labels.enterFullscreen}
+          icon={fullscreen ? CornersInIcon : CornersOutIcon}
+          aria-keyshortcuts="F"
+          aria-pressed={fullscreen}
+          onClick={toggleFullscreen}
+        />
+      ) : null;
+    const actionsNode = actions ? <div className={styles.actions}>{actions}</div> : null;
+    // The compact layout's bottom bar and its row of more tools, drawn when there is anything for them.
+    const hasMore = showControls || Boolean(actions);
+
     const hiddenTitle = ariaLabel ?? labels.viewer;
     // The caption describes the viewer, in addition to anything the consumer points at.
     const describedBy = [props["aria-describedby"], caption ? captionId : undefined].filter(Boolean).join(" ") || undefined;
 
     // What is inside the viewer, whether it is a dialog or drawn in the page.
     const inner = (
-      <>
+      <div ref={layoutRef} className={styles.layout}>
         <div className={styles.toolbar}>
           <div className={styles.toolbarStart}>
             {counterShown && count > 0 && (
@@ -751,66 +815,22 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
             )}
           </div>
           <div className={styles.toolbarEnd}>
-            {autoPlayOn && canNavigate && (
-              <ViewerButton
-                label={playing ? labels.pause : labels.play}
-                icon={playing ? PauseIcon : PlayIcon}
-                onClick={() => (playing ? stopPlaying() : startPlaying())}
-              />
-            )}
-            {showControls && (
-              <>
-                <ViewerButton
-                  label={labels.zoomOut}
-                  icon={MagnifyingGlassMinusIcon}
-                  aria-keyshortcuts="-"
-                  unavailable={!ready || zoom <= minZoom}
-                  onClick={() => stageApi.current?.zoomOut()}
-                />
-                <ViewerButton
-                  label={labels.resetZoom(zoomText)}
-                  aria-keyshortcuts="0"
-                  unavailable={!ready || zoom === 1}
-                  className={styles.zoomValue}
-                  onClick={() => stageApi.current?.reset()}
-                >
-                  {zoomText}
-                </ViewerButton>
-                <ViewerButton
-                  label={labels.zoomIn}
-                  icon={MagnifyingGlassPlusIcon}
-                  aria-keyshortcuts="+"
-                  unavailable={!ready || zoom >= largestZoom}
-                  onClick={() => stageApi.current?.zoomIn()}
-                />
-                <ViewerButton
-                  label={labels.actualSize}
-                  aria-keyshortcuts="1"
-                  aria-pressed={atActual}
-                  unavailable={!ready || actual <= 1.005}
-                  onClick={() => stageApi.current?.actualSize()}
-                >
-                  1:1
-                </ViewerButton>
-                {rotatable && (
-                  <>
-                    <ViewerButton label={labels.rotateCounterclockwise} icon={ArrowCounterClockwiseIcon} aria-keyshortcuts="Shift+R" unavailable={!ready} onClick={() => rotateBy(-90)} />
-                    <ViewerButton label={labels.rotate} icon={ArrowClockwiseIcon} aria-keyshortcuts="R" unavailable={!ready} onClick={() => rotateBy(90)} />
-                  </>
-                )}
-                {flippable && <ViewerButton label={labels.flipHorizontal} icon={FlipHorizontalIcon} aria-keyshortcuts="H" unavailable={!ready} onClick={() => flipBy("horizontal")} />}
-                {fullscreenButton && fullscreenAvailable && (
-                  <ViewerButton
-                    label={fullscreen ? labels.exitFullscreen : labels.enterFullscreen}
-                    icon={fullscreen ? CornersInIcon : CornersOutIcon}
-                    aria-keyshortcuts="F"
-                    aria-pressed={fullscreen}
-                    onClick={toggleFullscreen}
-                  />
-                )}
-              </>
-            )}
-            {actions ? <div className={styles.actions}>{actions}</div> : null}
+            {pauseButton}
+            <div className={styles.tools}>
+              {showControls && (
+                <>
+                  {zoomOutButton}
+                  {zoomValueButton}
+                  {zoomInButton}
+                  {actualSizeButton}
+                  {rotateCounterclockwiseButton}
+                  {rotateButton}
+                  {flipButton}
+                  {fullscreenToggle}
+                </>
+              )}
+              {actionsNode}
+            </div>
             {!inline && <ViewerButton label={labels.close} icon={XIcon} onClick={() => closeFor("close-button")} />}
           </div>
         </div>
@@ -843,7 +863,7 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
               onBackgroundPress={() => {
                 if (closeOnOutsideClick && !inline) closeFor("outside");
               }}
-              onImageTap={tapToToggleControls ? () => setChromeHidden((hidden) => !hidden) : undefined}
+              onImageTap={tapToToggleControls ? handleImageTap : undefined}
             />
           )}
           {showControls && canNavigate && (
@@ -867,18 +887,50 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
             </>
           )}
         </div>
-        {(caption || (thumbnails && canNavigate)) && (
-          <div className={styles.footer}>
-            {caption && (
-              <div id={captionId} className={styles.caption}>
-                {caption}
-              </div>
-            )}
-            {thumbnails && canNavigate && <ImageViewerThumbnails images={images} value={index} labels={labels} onSelect={changeValue} />}
-          </div>
-        )}
+        <div className={styles.dock}>
+          {hasMore && (
+            <div className={styles.bottomBar}>
+              {showControls && (
+                <>
+                  {zoomOutButton}
+                  {zoomValueButton}
+                  {zoomInButton}
+                  {rotateButton}
+                  {fullscreenToggle}
+                </>
+              )}
+              <ViewerButton label={labels.moreControls} icon={DotsThreeIcon} aria-expanded={moreOpen} aria-controls={moreId} onClick={() => setMoreOpen((was) => !was)} />
+            </div>
+          )}
+          {hasMore && (
+            <div id={moreId} className={styles.moreRow} hidden={!moreOpen}>
+              {moreOpen && (
+                <>
+                  {showControls && (
+                    <>
+                      {actualSizeButton}
+                      {rotateCounterclockwiseButton}
+                      {flipButton}
+                    </>
+                  )}
+                  {actionsNode}
+                </>
+              )}
+            </div>
+          )}
+          {(caption || (thumbnails && canNavigate)) && (
+            <div className={styles.footer}>
+              {caption && (
+                <div id={captionId} className={styles.caption}>
+                  {caption}
+                </div>
+              )}
+              {thumbnails && canNavigate && <ImageViewerThumbnails images={images} value={index} labels={labels} onSelect={changeValue} />}
+            </div>
+          )}
+        </div>
         <VisuallyHidden role="status">{message}</VisuallyHidden>
-      </>
+      </div>
     );
 
     if (inline) {
@@ -896,6 +948,7 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
             role="group"
             data-status={status}
             data-chrome={chromeHidden ? "hidden" : undefined}
+            data-compact-below={compactBelow}
             dir={dir}
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
@@ -922,6 +975,7 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
         data-state={open ? "open" : "closed"}
         data-status={status}
         data-chrome={chromeHidden ? "hidden" : undefined}
+            data-compact-below={compactBelow}
         dir={dir}
         tabIndex={-1}
         className={cx(styles.panel, className)}

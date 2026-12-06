@@ -77,6 +77,18 @@ ${images}
   tapToHide: `{/* A tap on the image hides the controls, counter, caption and thumbnails; a key other than Escape shows them. */}
 ${viewer("  tapToToggleControls")}`,
 
+  compact: `{/* Below a width of its own (compactBelow, "sm" by default) the controls float over a picture that fills the
+    viewer: the counter, slideshow and close above, zoom, turn and full screen below, and the rest behind a "more" button.
+    A viewer drawn in a narrow box is compact too. Give nothing in actions an id: it is drawn once for each layout. */}
+<ImageViewer
+  inline
+  aria-label="Photos"
+  flippable
+  thumbnails
+  actions={<ImageViewerButton label="Copy name">Copy name</ImageViewerButton>}
+${images}
+/>`,
+
   flip: `{/* flippable adds a flip button (h and v from the keyboard); rotate has a button each way (r and Shift+R). */}
 ${viewer("  flippable")}`,
 
@@ -142,7 +154,8 @@ export interface ImageViewerPlaygroundSnippetArgs {
   rotatable?: boolean;
   flippable?: boolean;
   fullscreenButton?: boolean;
-  tapToToggleControls?: boolean;
+  tapToToggleControls?: boolean | "auto";
+  compactBelow?: "sm" | "md" | "lg" | "never";
   closeOnHistoryBack?: boolean;
   autoPlay?: boolean | { interval?: number };
   thumbnails?: boolean;
@@ -171,7 +184,9 @@ export function imageViewerPlaygroundSnippet(args: ImageViewerPlaygroundSnippetA
   if (args.rotatable === false) attributes.push("rotatable={false}");
   if (args.flippable) attributes.push("flippable");
   if (args.fullscreenButton === false) attributes.push("fullscreenButton={false}");
-  if (args.tapToToggleControls) attributes.push("tapToToggleControls");
+  if (args.tapToToggleControls === true) attributes.push("tapToToggleControls");
+  if (args.tapToToggleControls === false) attributes.push("tapToToggleControls={false}");
+  if (args.compactBelow && args.compactBelow !== "sm") attributes.push(`compactBelow="${args.compactBelow}"`);
   if (args.closeOnHistoryBack) attributes.push("closeOnHistoryBack");
   if (args.autoPlay === true) attributes.push("autoPlay");
   else if (typeof args.autoPlay === "object" && args.autoPlay.interval !== undefined) attributes.push(`autoPlay={{ interval: ${args.autoPlay.interval} }}`);

@@ -65,3 +65,17 @@ Added after the first build: the zoom shown as the share of the image's own pixe
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`, else left to right, as before; the prop and its own value are unchanged. The `dir` JSDoc, the Controls description and the Docs text say so. A unit test next to the existing right-to-left one wraps the same fixture in a provider. Finalized status is unchanged: nothing changes without a provider, and the existing right-to-left tests and checks were re-run.
+
+## Decisions: the phone layout (2026-12-06)
+
+Approved by the maintainer after a plan; the reasoning is [ADR-0259](../adr/0259-imageviewer-draws-a-compact-layout-with-its-chrome-over-a-full-bleed-picture-below-a-container-width-and-draws-its-chip-groups-twice-over-reserved-rows-a-window-step-or-a-measured-toolbar.md).
+
+- **Scope:** below a container width the chrome floats over a full-bleed picture. A top bar (counter, pause, close) and a bottom bar (zoom out, zoom value, zoom in, rotate, full screen, More), then the caption and thumbnails. An in-place More row holds 1:1, rotate counterclockwise, flip and `actions`. Desktop is unchanged. Short screens (30rem high or less) overlay the chrome with the desktop top bar.
+- **API:** `compactBelow` (`"sm"` default, `"md"`, `"lg"`, `"never"`); `tapToToggleControls` is `boolean | "auto"` and defaults to `"auto"` (on in the compact layout with a coarse pointer, not inline); `labels.moreControls` (`"More tools"`). No other prop.
+- **Layout switch:** a container query on the panel; nothing is measured. The zoom, turn and full screen chips are drawn twice and the stylesheet shows one, so DOM order is the visual order; the counter, the slideshow button and close are drawn once. The queries only set `--iv-*` switches the plain rules read. `actions` is drawn in the toolbar and in the More row while it is open; the Docs say no `id` there.
+- **Behaviour:** `aria-expanded` and `aria-controls` on More (the row mounts its chips only while open), which closes when the controls hide and when the viewer opens afresh; Esc closes the viewer; the picture is fitted to the whole panel less the safe areas; every chip is 44 px; the thumbnail band is `bg.overlay` at `opacity.60`.
+- **Tokens:** none new.
+- **Checks planned:** unit (both copies in the DOM, More, labels, the tap default, `compactBelow`, hydration, `jest-axe`); real browser at 375 by 812 and 812 by 375, safe areas (`Emulation.setSafeAreaInsetsOverride`), focus order, targets and clipping, chrome hide on tap, right-to-left, reduced motion, forced colours, an inline viewer in a 375 px box.
+- **Bundle:** measured at 12.7 KB, under the 13 KB override; no change to the budget.
+- **Later:** the Figma set gains `platform` (`desktop`, `mobile`) after this is Finalized.
+

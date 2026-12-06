@@ -28,6 +28,7 @@ const noControls = {
   flippable: { control: false },
   fullscreenButton: { control: false },
   tapToToggleControls: { control: false },
+  compactBelow: { control: false },
   closeOnHistoryBack: { control: false },
   autoPlay: { control: false },
   thumbnails: { control: false },
@@ -141,9 +142,16 @@ const meta: Meta<PlaygroundArgs> = {
       table: { defaultValue: { summary: "false" } },
     },
     tapToToggleControls: {
-      control: "boolean",
-      description: "Makes a single tap or click on the image hide and show the controls, counter, caption and thumbnails. A key other than Escape shows them again.",
-      table: { defaultValue: { summary: "false" } },
+      control: "inline-radio",
+      options: ["auto", true, false],
+      description: "Makes a single tap or click on the image hide and show the controls, counter, caption and thumbnails. A key other than Escape shows them again. \"auto\" turns it on for a touch screen while the controls float over the picture, and not inline.",
+      table: { defaultValue: { summary: '"auto"' } },
+    },
+    compactBelow: {
+      control: "select",
+      options: ["sm", "md", "lg", "never"],
+      description: "The width of the viewer, as a breakpoint, below which the controls float over a picture that fills it: counter, slideshow and close above, zoom, turn and full screen below, the rest behind a more button. A short viewer does the same whatever this says. \"never\" keeps the wide layout.",
+      table: { defaultValue: { summary: '"sm"' } },
     },
     closeOnHistoryBack: {
       control: "boolean",
@@ -243,7 +251,8 @@ export const Playground: Story = {
     rotatable: true,
     flippable: false,
     fullscreenButton: true,
-    tapToToggleControls: false,
+    tapToToggleControls: "auto",
+    compactBelow: "sm",
     closeOnHistoryBack: false,
     autoPlay: false,
     thumbnails: false,
@@ -500,6 +509,30 @@ export const Inline: Story = {
   render: () => (
     <div style={{ blockSize: "28rem" }}>
       <ImageViewer inline aria-label="Photos" images={sampleImages} thumbnails />
+    </div>
+  ),
+};
+
+/**
+ * Below a width of its own (`compactBelow`, `"sm"` by default) the viewer lets its controls float over a picture that fills it:
+ * the counter, the slideshow button and close above, the zoom, turn and full screen buttons below, and the rest (actual size,
+ * the other turn, flip and `actions`) in a row the "more" button opens. It follows the viewer's own width, so this one, in a
+ * narrow box in the page, is compact; a phone's window is too.
+ */
+export const Compact: Story = {
+  name: "Compact, for a phone",
+  argTypes: noControls,
+  parameters: { docs: { source: { code: imageViewerSnippets.compact } } },
+  render: () => (
+    <div style={{ blockSize: "36rem", inlineSize: "min(100%, 22rem)" }}>
+      <ImageViewer
+        inline
+        aria-label="Photos"
+        images={sampleImages}
+        thumbnails
+        flippable
+        actions={<ImageViewerButton label="Copy name">Copy name</ImageViewerButton>}
+      />
     </div>
   ),
 };

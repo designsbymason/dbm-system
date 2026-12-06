@@ -456,6 +456,8 @@ export const ReducedMotionIsInstant: Story = {
       await expect(window.matchMedia("(prefers-reduced-motion: reduce)").matches).toBe(true);
       await expect(getComputedStyle(box).transitionDuration).toBe("0s");
       await expect(getComputedStyle(within(dialog).getByRole("button", { name: "Close" })).transitionDuration).toBe("0s");
+      // the bars the compact layout draws under the picture fade in and out too, and do not under reduced motion
+      await expect(getComputedStyle(dialog.querySelector("[class*='dock']") as HTMLElement).transitionDuration).toBe("0s");
     } finally {
       await clearEmulation();
     }
@@ -924,5 +926,240 @@ export const AnInlineViewerDoesNotScrollThePage: Story = {
     await waitFor(() => expect(within(group).getByText(/^\S+ \/ \S+$/)).toHaveTextContent("5 / 6"));
     await sleep(300);
     await expect(window.scrollY).toBe(120);
+  },
+};
+
+// --- The compact layout: the controls float over a picture that fills the viewer. ---
+
+/** Every button that is drawn and shown (the layout that is not shown has display: none, so it has no box). */
+const shownButtons = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<HTMLElement>("button")).filter((button) => button.getBoundingClientRect().width > 0 && getComputedStyle(button).visibility !== "hidden");
+const label = (element: Element) => element.getAttribute("aria-label") ?? element.textContent ?? "";
+const layoutOf = (dialog: HTMLElement) => dialog.querySelector("[class*='layout']") as HTMLElement;
+const floating = (dialog: HTMLElement) => getComputedStyle(layoutOf(dialog)).getPropertyValue("--iv-floating").trim() === "1";
+const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+
+/** A finger is what `(pointer: coarse)` asks about; a headless browser has a mouse, so the answer is given here, and put back. */
+function withCoarsePointer<T>(run: () => Promise<T>): Promise<T> {
+  const original = window.matchMedia.bind(window);
+  window.matchMedia = ((query: string) =>
+    query === "(pointer: coarse)"
+      ? ({ matches: true, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false, onchange: null } as MediaQueryList)
+      : original(query)) as typeof window.matchMedia;
+  return run().finally(() => {
+    window.matchMedia = original;
+  });
+}
+
+const phoneActions = <ImageViewerButton label="Copy name">Copy name</ImageViewerButton>;
+
+export const CompactFloatsTheControlsOverAFullBleedPicture: Story = {
+  name: "On a phone the picture fills the viewer, the bars float over it in one row each, and every chip is 44px and inside",
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: () => <Harness flippable thumbnails autoPlay actions={phoneActions} />,
+  play: async () => {
+    await expect(window.innerWidth).toBeLessThan(640);
+    const dialog = await openViewer();
+    await expect(floating(dialog)).toBe(true);
+    const panel = dialog.getBoundingClientRect();
+    // the picture's area is the whole viewer, so it does not move when the controls hide
+    const area = stageOf(dialog).parentElement as HTMLElement;
+    await expect(Math.abs(area.getBoundingClientRect().height - panel.height)).toBeLessThan(1);
+    // the top bar is one row: the counter, the slideshow button and close
+    const top = ["Pause slideshow", "Close"].map((name) => within(dialog).getByRole("button", { name }).getBoundingClientRect());
+    const counter = counterOf(dialog).getBoundingClientRect();
+    for (const rect of top) await expect(Math.abs(rect.top + rect.height / 2 - (counter.top + counter.height / 2))).toBeLessThan(4);
+    // the wide layout's copy is not drawn: each zoom button is in the page once
+    await expect(within(dialog).getAllByRole("button", { name: "Zoom in" })).toHaveLength(1);
+    await expect(getComputedStyle(dialog.querySelector("[class*='tools']") as HTMLElement).display).toBe("none");
+    // every shown chip is at least 44px both ways, inside the viewer, and none sits on another
+    const chips = shownButtons(dialog).filter((button) => !button.closest("[aria-label='Thumbnails']"));
+    await expect(chips.length).toBeGreaterThan(8);
+    for (const [index, chip] of chips.entries()) {
+      const rect = chip.getBoundingClientRect();
+      await expect(rect.height, label(chip)).toBeGreaterThanOrEqual(43.5);
+      await expect(rect.width, label(chip)).toBeGreaterThanOrEqual(43.5);
+      await expect(rect.left, label(chip)).toBeGreaterThanOrEqual(panel.left - 0.5);
+      await expect(rect.right, label(chip)).toBeLessThanOrEqual(panel.right + 0.5);
+      await expect(rect.top, label(chip)).toBeGreaterThanOrEqual(panel.top - 0.5);
+      await expect(rect.bottom, label(chip)).toBeLessThanOrEqual(panel.bottom + 0.5);
+      for (const other of chips.slice(index + 1)) await expect(overlaps(rect, other.getBoundingClientRect()), `${label(chip)} over ${label(other)}`).toBe(false);
+    }
+    // the bottom bar is under the picture's centre and the top bar over it, and the thumbnails are the lowest thing
+    const more = within(dialog).getByRole("button", { name: "More tools" });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(more.getBoundingClientRect().top).toBeGreaterThan(panel.top + panel.height / 2);
+    const strip = within(dialog).getByRole("group", { name: "Thumbnails" }).getBoundingClientRect();
+    await expect(strip.top).toBeGreaterThan(more.getBoundingClientRect().bottom - 1);
+    await closeWithEscape();
+  },
+};
+
+export const CompactMoreRowOpensInPlaceAndKeepsTheTabOrder: Story = {
+  name: "The more button opens its row under the bottom bar, the next Tab goes into it, and the tab order is the order on screen",
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: () => <Harness flippable thumbnails autoPlay actions={phoneActions} />,
+  play: async () => {
+    const dialog = await openViewer();
+    const panel = dialog.getBoundingClientRect();
+    const more = within(dialog).getByRole("button", { name: "More tools" });
+    await expect(within(dialog).queryByRole("button", { name: "Flip horizontally" })).toBeNull();
+    await userEvent.click(more);
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    for (const name of ["Actual size, 1:1", "Rotate counterclockwise", "Flip horizontally", "Copy name"]) {
+      const chip = await within(dialog).findByRole("button", { name });
+      const rect = chip.getBoundingClientRect();
+      await expect(rect.top, name).toBeGreaterThan(more.getBoundingClientRect().bottom - 1);
+      await expect(rect.right, name).toBeLessThanOrEqual(panel.right + 0.5);
+      await expect(rect.left, name).toBeGreaterThanOrEqual(panel.left - 0.5);
+    }
+    // the row is the next stop after the button that opened it
+    more.focus();
+    await userEvent.tab();
+    await expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Actual size, 1:1" }));
+    // every stop goes down the screen, and along it within a row
+    const stops = shownButtons(dialog).filter((button) => button.tabIndex >= 0);
+    for (let index = 1; index < stops.length; index += 1) {
+      const before = stops[index - 1]?.getBoundingClientRect() as DOMRect;
+      const now = stops[index]?.getBoundingClientRect() as DOMRect;
+      const sameRow = Math.abs(before.top - now.top) < 6;
+      await expect(sameRow ? now.left >= before.left - 1 : now.top > before.top, `${label(stops[index - 1] as Element)} then ${label(stops[index] as Element)}`).toBe(true);
+    }
+    // closing it again takes the row's chips out of the page
+    await userEvent.click(more);
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(within(dialog).queryByRole("button", { name: "Flip horizontally" })).toBeNull();
+    await closeWithEscape();
+  },
+};
+
+export const CompactTapHidesTheControlsOnATouchScreenByDefault: Story = {
+  name: "With nothing asked for, a tap on a touch screen hides the floating controls and closes the more row, and a key shows them",
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: () => <Harness flippable />,
+  play: async () => {
+    await withCoarsePointer(async () => {
+      const dialog = await openViewer();
+      await userEvent.click(within(dialog).getByRole("button", { name: "More tools" }));
+      await expect(await within(dialog).findByRole("button", { name: "Flip horizontally" })).toBeInTheDocument();
+      const rect = boxOf(dialog).getBoundingClientRect();
+      await realClickAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      await waitFor(() => expect(dialog).toHaveAttribute("data-chrome", "hidden"), { timeout: 2000 });
+      await waitFor(() => expect(within(dialog).queryByRole("button", { name: "Close" })).toBeNull());
+      await userEvent.keyboard("x");
+      await waitFor(() => expect(dialog).not.toHaveAttribute("data-chrome"));
+      // it comes back closed
+      await expect(await within(dialog).findByRole("button", { name: "More tools" })).toHaveAttribute("aria-expanded", "false");
+      await closeWithEscape();
+    });
+  },
+};
+
+export const WideLayoutIgnoresTheAutoTap: Story = {
+  name: "Where the controls do not float (never compact, a tall viewer) a tap leaves them showing, touch screen or not",
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: () => <Harness compactBelow="never" />,
+  play: async () => {
+    await withCoarsePointer(async () => {
+      const dialog = await openViewer();
+      await expect(floating(dialog)).toBe(false);
+      const rect = boxOf(dialog).getBoundingClientRect();
+      await realClickAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      await sleep(600);
+      await expect(dialog).not.toHaveAttribute("data-chrome");
+      await closeWithEscape();
+    });
+  },
+};
+
+export const ShortViewerFloatsTheWideControls: Story = {
+  name: "A short viewer (a phone on its side) floats the wide toolbar over the picture, and the compact bars stay out",
+  render: () => (
+    <div style={{ padding: "var(--dbm-space-4)" }}>
+      <div data-testid="short" style={{ blockSize: "320px", inlineSize: "700px" }}>
+        <ImageViewer inline aria-label="Short photos" images={sampleImages} thumbnails compactBelow="never" />
+      </div>
+    </div>
+  ),
+  play: async () => {
+    const group = await body.findByRole("group", { name: "Short photos" });
+    await waitFor(() => expect(group.querySelector("[data-drawn]")).not.toBeNull(), { timeout: 5000 });
+    await expect(floating(group)).toBe(true);
+    const panel = group.getBoundingClientRect();
+    const area = (stageOf(group).parentElement as HTMLElement).getBoundingClientRect();
+    await expect(Math.abs(area.height - panel.height)).toBeLessThan(1);
+    // the toolbar is the wide one, over the picture: the zoom buttons are in it, and there is no more button
+    await expect(within(group).getAllByRole("button", { name: "Zoom in" })).toHaveLength(1);
+    await expect(within(group).queryByRole("button", { name: "More tools" })).toBeNull();
+    await expect(within(group).getByRole("button", { name: "Zoom in" }).getBoundingClientRect().top).toBeLessThan(panel.top + 80);
+  },
+};
+
+export const InlineFollowsItsOwnWidth: Story = {
+  name: "An inline viewer goes compact by the width of its box, not of the window",
+  render: () => (
+    <div style={{ display: "grid", gap: "1rem", padding: "var(--dbm-space-4)" }}>
+      <div data-testid="narrow" style={{ blockSize: "36rem", inlineSize: "375px" }}>
+        <ImageViewer inline aria-label="Narrow photos" images={sampleImages} thumbnails />
+      </div>
+      <div data-testid="wide" style={{ blockSize: "36rem", inlineSize: "min(100%, 900px)" }}>
+        <ImageViewer inline aria-label="Wide photos" images={sampleImages} thumbnails />
+      </div>
+    </div>
+  ),
+  play: async () => {
+    await expect(window.innerWidth).toBeGreaterThan(960);
+    const narrow = await body.findByRole("group", { name: "Narrow photos" });
+    const wide = await body.findByRole("group", { name: "Wide photos" });
+    await expect(floating(narrow)).toBe(true);
+    await expect(within(narrow).getAllByRole("button", { name: "Zoom in" })).toHaveLength(1);
+    await expect(within(narrow).getByRole("button", { name: "More tools" })).toBeInTheDocument();
+    await expect(floating(wide)).toBe(false);
+    await expect(within(wide).queryByRole("button", { name: "More tools" })).toBeNull();
+    // the box is not wider than it was given, whatever the bars hold
+    await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth + 1);
+  },
+};
+
+export const CompactMirrorsInRightToLeft: Story = {
+  name: "Compact right to left puts the counter at the right and the first of the bottom bar at the right, the way it reads",
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: () => <Harness dir="rtl" />,
+  play: async () => {
+    const dialog = await openViewer();
+    const counter = counterOf(dialog).getBoundingClientRect();
+    const close = within(dialog).getByRole("button", { name: "Close" }).getBoundingClientRect();
+    await expect(counter.left).toBeGreaterThan(close.left);
+    const first = within(dialog).getByRole("button", { name: "Zoom out" }).getBoundingClientRect();
+    const last = within(dialog).getByRole("button", { name: "More tools" }).getBoundingClientRect();
+    await expect(first.left).toBeGreaterThan(last.left);
+    await closeWithEscape();
+  },
+};
+
+export const CompactKeepsClearOfTheDeviceInsets: Story = {
+  name: "The bars and the picture stay inside the device's safe areas",
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: () => <Harness thumbnails />,
+  play: async () => {
+    await send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 47, bottom: 34, left: 0, right: 0 } });
+    try {
+      const dialog = await openViewer();
+      const panel = dialog.getBoundingClientRect();
+      await expect(parseFloat(getComputedStyle(dialog).paddingTop)).toBe(47);
+      await expect(parseFloat(getComputedStyle(dialog).paddingBottom)).toBe(34);
+      const chips = shownButtons(dialog);
+      for (const chip of chips) {
+        const rect = chip.getBoundingClientRect();
+        await expect(rect.top, label(chip)).toBeGreaterThanOrEqual(panel.top + 47 - 0.5);
+        await expect(rect.bottom, label(chip)).toBeLessThanOrEqual(panel.bottom - 34 + 0.5);
+      }
+      const area = (stageOf(dialog).parentElement as HTMLElement).getBoundingClientRect();
+      await expect(area.top).toBeGreaterThanOrEqual(panel.top + 47 - 0.5);
+      await expect(area.bottom).toBeLessThanOrEqual(panel.bottom - 34 + 0.5);
+      await closeWithEscape();
+    } finally {
+      await send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, bottom: 0, left: 0, right: 0 } });
+    }
   },
 };
