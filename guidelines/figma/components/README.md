@@ -25,7 +25,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [Highlight](./Highlight.md) | atom | Typography | 20 | approved | 2026-11-26 | 2026-11-26 |
 | [Icon](./Icon.md) | atom | Media | 119 | approved | 2026-11-30 | 2026-11-30 |
 | [IconButton](./IconButton.md) | atom | Inputs | 210 | approved | 2026-11-23 | 2026-11-23 |
-| [Image](./Image.md) | atom | Media | 12 | approved | 2026-11-26 | 2026-11-26 |
+| [Image](./Image.md) | atom | Media | 21 | approved | 2026-12-06 | 2026-12-06 |
 | [Indicators](./Indicators.md) | atom | Media | 54 | approved | 2026-11-26 | 2026-11-26 |
 | [Input](./Input.md) | atom | Inputs | 36 | approved | 2026-11-22 | 2026-11-23 |
 | [Kbd](./Kbd.md) | atom | Typography | 1 | approved | 2026-11-26 | 2026-11-26 |

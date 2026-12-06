@@ -3172,31 +3172,13 @@
         "spec": "Spec: Image",
         "page": "Media"
       },
-      "variants": 12,
+      "variants": 21,
       "status": {
         "state": "approved",
-        "reviewed": "2026-11-26",
-        "approved": "2026-11-26"
+        "reviewed": "2026-12-06",
+        "approved": "2026-12-06"
       },
       "properties": {
-        "content": {
-          "kind": "variant",
-          "default": "fallback",
-          "values": {
-            "fallback": {
-              "props": {
-                "fallback": "<provided>"
-              },
-              "note": "the fallback shown when src is missing or fails to load: a generic image icon on bg/neutral-subtle, or your own content"
-            },
-            "image": {
-              "props": {
-                "src": "<provided>"
-              },
-              "note": "a flat placeholder for the picture, to be replaced by changing its fill"
-            }
-          }
-        },
         "radius": {
           "kind": "variant",
           "default": "none",
@@ -3206,24 +3188,9 @@
                 "radius": "none"
               }
             },
-            "xs": {
-              "props": {
-                "radius": "xs"
-              }
-            },
-            "sm": {
-              "props": {
-                "radius": "sm"
-              }
-            },
             "md": {
               "props": {
                 "radius": "md"
-              }
-            },
-            "lg": {
-              "props": {
-                "radius": "lg"
               }
             },
             "full": {
@@ -3233,30 +3200,109 @@
             }
           },
           "undrawn": {
+            "xs": {
+              "props": {
+                "radius": "xs"
+              },
+              "recipe": "Use the md variant and bind the instance's four corner radii to radius/xs (2 px); name the instance Image (radius=xs)"
+            },
+            "sm": {
+              "props": {
+                "radius": "sm"
+              },
+              "recipe": "Use the md variant and bind the instance's four corner radii to radius/sm (4 px); name the instance Image (radius=sm)"
+            },
+            "lg": {
+              "props": {
+                "radius": "lg"
+              },
+              "recipe": "Use the md variant and bind the instance's four corner radii to radius/lg (12 px); name the instance Image (radius=lg)"
+            },
             "xl": {
               "props": {
                 "radius": "xl"
               },
-              "recipe": "Set the frame's corner radius to radius/xl (16 px); name the instance Image (radius=xl)"
+              "recipe": "Use the md variant and bind the instance's four corner radii to radius/xl (16 px); name the instance Image (radius=xl)"
             },
             "2xl": {
               "props": {
                 "radius": "2xl"
               },
-              "recipe": "Set the frame's corner radius to radius/2xl (24 px); name the instance Image (radius=2xl)"
+              "recipe": "Use the md variant and bind the instance's four corner radii to radius/2xl (24 px); name the instance Image (radius=2xl)"
             },
             "3xl": {
               "props": {
                 "radius": "3xl"
               },
-              "recipe": "Set the frame's corner radius to radius/3xl (32 px); name the instance Image (radius=3xl)"
+              "recipe": "Use the md variant and bind the instance's four corner radii to radius/3xl (32 px); name the instance Image (radius=3xl)"
             }
+          }
+        },
+        "aspectRatio": {
+          "kind": "variant",
+          "default": "16:9",
+          "values": {
+            "16:9": {
+              "props": {
+                "aspectRatio": "<provided>"
+              },
+              "note": "aspectRatio=16/9"
+            },
+            "9:16": {
+              "props": {
+                "aspectRatio": "<provided>"
+              },
+              "note": "aspectRatio=9/16"
+            },
+            "4:3": {
+              "props": {
+                "aspectRatio": "<provided>"
+              },
+              "note": "aspectRatio=4/3"
+            },
+            "3:4": {
+              "props": {
+                "aspectRatio": "<provided>"
+              },
+              "note": "aspectRatio=3/4"
+            },
+            "5:4": {
+              "props": {
+                "aspectRatio": "<provided>"
+              },
+              "note": "aspectRatio=5/4"
+            },
+            "4:5": {
+              "props": {
+                "aspectRatio": "<provided>"
+              },
+              "note": "aspectRatio=4/5"
+            },
+            "1:1": {
+              "props": {
+                "aspectRatio": "<provided>"
+              },
+              "note": "aspectRatio=1/1"
+            }
+          }
+        },
+        "fallback": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "fallback": "<provided>"
+            },
+            "note": "the placeholder the code shows with no src or a failed load: a generic image icon on bg/neutral-subtle, or your own content"
+          },
+          "off": {
+            "props": {},
+            "note": "the picture layer, a flat bg/neutral rectangle that a designer replaces by changing its fill; src is not modelled"
           }
         }
       },
       "notModelled": [
         "alt",
-        "aspectRatio",
         "className",
         "data-testid",
         "decoding",
@@ -3267,19 +3313,20 @@
         "onError",
         "position",
         "sizes",
+        "src",
         "srcSet",
         "style",
         "width"
       ],
       "deviations": [
-        "content=image is a flat bg/neutral rectangle: no picture ships with the library, so the picture is the layer's fill, replaced in the design",
-        "content=fallback is the look of an Image with no src and is the default content here",
+        "the picture layer is a flat bg/neutral rectangle: no picture ships with the library, so the picture is the layer's fill, replaced in the design, and src is not modelled",
+        "fallback is a boolean over the picture layer; on is the code's look with no src and is the default here",
         "a fallback with your own content is a recipe: the nested Icon (Image) instance is replaced",
         "objectFit and position are the picture fill's scale mode and crop handles in Figma, not properties",
-        "width, height and aspectRatio are the instance's size; the drawn 320 by 180 px frame is a placeholder for a size the code does not set"
+        "width and height are the instance's size; each variant is 320 px on the long edge with its ratio locked, a placeholder for a size the code does not set"
       ],
       "coverage": {
-        "exception": "The radii none, xs, sm, md, lg and full are drawn and xl, 2xl and 3xl are recipes, as agreed at plan time, because the nine radii are one property and the six cover the steps in use; both contents are drawn at each (12 variants)."
+        "exception": "The radii none, md and full are drawn and xs, sm, lg, xl, 2xl and 3xl are recipes, and the seven ratios 16:9, 9:16, 4:3, 3:4, 5:4, 4:5 and 1:1 are drawn (21 variants), as agreed at plan time, because the nine radii are one property and the three cover the steps in use."
       }
     },
     "Indicators": {
