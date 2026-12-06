@@ -14152,6 +14152,406 @@
       "coverage": {
         "exception": "Sizes md, sm and lg in six states (default, hover, focus, error, error-focus, disabled), empty or filled: 36 variants (3 x 6 x 2), under the budget. format, granularity, side, align, presentation, rounded and readOnly are drawn at one value each and are recipes beyond it."
       }
+    },
+    "ColorPicker": {
+      "tier": "organism",
+      "category": "Inputs",
+      "storybook": "organisms-inputs-colorpicker",
+      "figma": {
+        "set": "ColorPicker",
+        "spec": "Spec: ColorPicker",
+        "page": "Inputs"
+      },
+      "variants": 39,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-06",
+        "approved": "2026-12-06"
+      },
+      "properties": {
+        "format": {
+          "kind": "variant",
+          "default": "hex",
+          "values": {
+            "hex": {
+              "props": {
+                "format": "<provided>"
+              },
+              "note": "drawn at every size and state; the field shows #5548a4"
+            },
+            "rgb": {
+              "props": {
+                "format": "<provided>"
+              },
+              "note": "md, default, filled only: rgb(85 72 164) in the field and three channel fields R, G, B in the panel"
+            },
+            "hsl": {
+              "props": {
+                "format": "<provided>"
+              },
+              "note": "md, default, filled only: hsl(248 39% 46%); channels H, S, L"
+            },
+            "oklch": {
+              "props": {
+                "format": "<provided>"
+              },
+              "note": "md, default, filled only: oklch(0.464 0.143 285.9); channels L, C, H"
+            }
+          },
+          "also": [
+            "defaultFormat"
+          ],
+          "note": "a structure variant, drawn at the default state and size for rgb, hsl and oklch ([02-component-rules.md](./02-component-rules.md) section 3); ColorFormat is declared outside the component's types file, so the checker cannot read its values and the map writes <provided>"
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "Control/Regular/base, padding space/3 (space/3 less 1 px top and bottom), 42 px tall, chip icon-size/md"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "Control/Regular/sm, 39 px tall, chip icon-size/sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "Control/Regular/md, padding space/4 (space/4 less 1 px), 54 px tall, chip icon-size/lg"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set the value text to Control/Regular/xs, the padding to space/2 (space/2 less 1 px top and bottom) and the chip to icon-size/xs in a space/6 square; name it ColorPicker (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set the value text to Control/Regular/lg, the padding to space/4 (space/4 less 1 px top and bottom) and the chip to icon-size/xl; name it ColorPicker (size=xl)"
+            }
+          }
+        },
+        "state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "border/neutral"
+            },
+            "focus": {
+              "props": {},
+              "note": "border/focus and a border-width/2 ring inside"
+            },
+            "error": {
+              "props": {
+                "hasError": true
+              },
+              "note": "border/danger"
+            },
+            "error-focus": {
+              "props": {
+                "hasError": true
+              },
+              "note": "border/danger and a danger ring"
+            },
+            "disabled": {
+              "props": {
+                "disabled": true
+              },
+              "note": "opacity/40"
+            }
+          },
+          "note": "the hex default variants change to hover while hovered"
+        },
+        "filled": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {},
+              "note": "an empty chip with a slash in icon/secondary and \"No color\" in text/tertiary"
+            },
+            "true": {
+              "props": {
+                "defaultValue": "<provided>"
+              },
+              "note": "#5548a4 in a chip and as the value; the panel's thumbs sit at that color"
+            }
+          },
+          "also": [
+            "value"
+          ]
+        },
+        "open": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "open": true
+            },
+            "note": "the panel: a frame under the field's start, drawn like a Popover, holding the area and the hue slider and, by booleans, the other rows"
+          }
+        },
+        "clearable": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "clearable": true
+            },
+            "note": "the clear button, drawn only on a filled field, as the code shows it only while a color is chosen"
+          }
+        },
+        "alpha": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "alpha": true
+            },
+            "note": "the opacity slider over a checkerboard and, in rgb, hsl and oklch, the opacity channel field"
+          }
+        },
+        "showFormatSwitch": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showFormatSwitch": true
+            },
+            "note": "the Hex, RGB, HSL and OKLCH switch, with the chosen item following the format"
+          }
+        },
+        "showChannelInputs": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showChannelInputs": true
+            },
+            "note": "the channel fields: one field for hex, three for the other formats"
+          }
+        },
+        "showSwatches": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "swatches": "<provided>"
+            },
+            "note": "the swatches row: the list (the swatches slot and the none swatch) and the copy and eyedropper buttons; named for what it shows because swatches is the slot"
+          }
+        },
+        "noneSwatch": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "noneSwatch": true
+            },
+            "note": "the \"no color\" swatch at the start of the list"
+          }
+        },
+        "copyButton": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "copyButton": true
+            },
+            "note": "the copy button at the end of the swatches row (shown with the row)"
+          }
+        },
+        "eyeDropper": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "eyeDropper": true
+            },
+            "note": "the eyedropper button at the end of the swatches row (shown with the row)"
+          }
+        },
+        "showRecent": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "showRecent": true
+            },
+            "note": "the recent colors row: a caption and the recent slot"
+          }
+        },
+        "value": {
+          "kind": "text",
+          "default": "#5548a4",
+          "maps": "value",
+          "note": "bound in the hex filled variants; the rgb, hsl and oklch variants keep their own text in the layer, since one property default would overwrite it"
+        },
+        "placeholder": {
+          "kind": "text",
+          "default": "No color",
+          "maps": "value",
+          "note": "the empty field's text, bound in the empty variants (the code's labels.none)"
+        },
+        "swatches": {
+          "kind": "slot",
+          "maps": "swatches",
+          "note": "the colors to choose from: ColorPicker.Swatch instances with their fill set to each color"
+        },
+        "recent": {
+          "kind": "slot",
+          "maps": "recentColors",
+          "note": "the recent colors: ColorPicker.Swatch instances"
+        },
+        "side": {
+          "kind": "fixed",
+          "default": "bottom",
+          "values": {
+            "bottom": {
+              "props": {
+                "side": "bottom"
+              }
+            }
+          },
+          "undrawn": {
+            "top": {
+              "props": {
+                "side": "top"
+              },
+              "recipe": "Move the Panel above the field, at y minus its height and 4 px; name it ColorPicker (side=top)"
+            }
+          }
+        },
+        "align": {
+          "kind": "fixed",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {
+                "align": "start"
+              }
+            }
+          },
+          "undrawn": {
+            "center": {
+              "props": {
+                "align": "center"
+              },
+              "recipe": "Move the Panel so its centre meets the field's centre"
+            },
+            "end": {
+              "props": {
+                "align": "end"
+              },
+              "recipe": "Move the Panel so its end edge meets the field's end edge and set its constraint to the right"
+            }
+          }
+        },
+        "presentation": {
+          "kind": "fixed",
+          "default": "anchored",
+          "values": {
+            "anchored": {
+              "props": {
+                "presentation": "anchored"
+              }
+            }
+          },
+          "undrawn": {
+            "full-width": {
+              "props": {
+                "presentation": "full-width"
+              },
+              "recipe": "Set the Panel's width to the phone width minus a space/2 gap at each edge and place it under the field"
+            }
+          }
+        },
+        "inline": {
+          "kind": "fixed",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "inline": false
+              }
+            }
+          },
+          "undrawn": {
+            "true": {
+              "props": {
+                "inline": true
+              },
+              "recipe": "Detach the instance, make the Panel an ordinary child under the field (not absolute), 280 px wide, and the chip a plain box with no button"
+            }
+          },
+          "note": "not a Figma property: the floating panel only (ADR-0253)"
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "autoFocus",
+        "className",
+        "commitOn",
+        "container",
+        "controllerRef",
+        "data-testid",
+        "defaultOpen",
+        "dir",
+        "form",
+        "formatNumber",
+        "id",
+        "labels",
+        "maxRecent",
+        "name",
+        "onBlur",
+        "onClear",
+        "onFocus",
+        "onFormatChange",
+        "onOpenChange",
+        "onRecentColorsChange",
+        "onValueChange",
+        "onValueCommit",
+        "persistKey",
+        "readOnly",
+        "required",
+        "storage",
+        "style"
+      ],
+      "coverage": {
+        "exception": "Hex at sizes md, sm and lg in six states (default, hover, focus, error, error-focus, disabled), empty or filled: 36 variants; rgb, hsl and oklch at md, default, filled only: 3 more, 39 in all (a structure variant is drawn at the default state, 02-component-rules.md section 3), well under the budget. side, align, presentation and inline are drawn at one value each and are recipes beyond it."
+      },
+      "deviations": [
+        "the field is drawn with Input's and DatePicker's values (the code draws its own box with Input's): bg/surface, a border-width/1 border/default edge counted in the size, radius/md, padding space/3 (space/4 at lg) with the vertical padding the code's calc() drawn unbound, 39, 42 and 54 px tall; it hugs its content",
+        "the chosen color, the area's hue and gradients, the hue and opacity tracks, the thumbs' fills and every swatch fill are the color itself, raw values and not variables (the stylesheet says the same: they are the data, not design colors)",
+        "the chip button and the clear button are local frames holding the chip or an Icon, drawn as tall as the text so the field keeps Input's height; the 20 px chip overflows its 18 px button as DatePicker's icon does",
+        "the open panel is the field's own frame, styled like a Popover (a Popover's side, align and arrow do nothing inside the field), absolutely placed under the field's start, 280 px wide (color-picker/panel-width); it is pre-composed and none of its nested instances is exposed, as the rows are many and fixed (ADR-0255); the two slots are the only content a designer fills",
+        "the channel fields are Input instances at sm set to xs by Input's own recipe (Control/Regular/xs, padding 7 and space/2, height bound to icon-button/size/xs, the minimum width cleared) and named Input (size=xs); the code's tabular figures and centred text are not all expressible",
+        "the format switch is a ToggleGroup instance (4 items, size sm) in the subtle look by the group's recipe (no item edge; the chosen item bg/brand-subtle and text/brand); its items stay 39 px tall because an item's height cannot be overridden from an instance one level up, where the code's xs items are 30 px, and the items hug where the code's group is full width",
+        "the copy and eyedropper buttons are IconButton ghost sm instances at the brand tone with the icon in tone default; the code's neutral tone is a recipe of IconButton, so their hover and pressed fills are the brand's",
+        "format is a structure variant drawn at all four values but rgb, hsl and oklch only at md, default, filled; the value text property is bound in the hex variants only, because a text property has one default and bound to the others it overwrote their own text",
+        "showSwatches shows the whole swatches row (the list, the copy button and the eyedropper), where the code shows the row if there are swatches, a copy button or an eyedropper; copy or eyedropper without swatches is a recipe (show the row and empty the slot). It is not named swatches because that is the slot",
+        "ColorPicker.Swatch is a public part with no code part (the code draws swatches in its stylesheet): kind color or none, state default, selected, focus or disabled; .ColorPicker.Checkerboard is a hidden part under the opacity track and thumb",
+        "a swatch's tooltip, the right-to-left layout and the thumbs' focus rings are not drawn; the area thumb sits at a fixed point for the example color",
+        "the filled property's dropdown lists true before false because the first variant built was filled, and a property's option order is fixed when it is made; the default is false and the top-left cell is the default variant",
+        "the 6 hex default variants change to hover while hovered; the other states have no pointer trigger"
+      ]
     }
   }
 }
