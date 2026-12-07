@@ -16748,7 +16748,9 @@
       },
       "variants": 15,
       "status": {
-        "state": "drawn"
+        "state": "approved",
+        "reviewed": "2026-12-07",
+        "approved": "2026-12-07"
       },
       "properties": {
         "inline": {

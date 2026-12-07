@@ -46,4 +46,4 @@ See `deviations` in the map:
 
 ## Review
 
-Not yet reviewed (drawn 2026-12-06; the `platform` property and the 8 mobile variants added 2026-12-06).
+2026-12-06: drawn (7 variants). 2026-12-06: the phone layout added as `platform` (desktop, mobile) and `state=more`, 15 variants. Reviewed 2026-12-07: no findings. Checked the bindings (no unbound spacing, fill, stroke or radius on any variant), the text styles, the exposed instances, the `DotsThree` More chip, resizing the mobile layout at 320, 480 and 640 px, the grid, the Section bounds, the property defaults, the map and the spec frame (trimmed to the examples that are not redundant). The mobile arrows are centred at the maintainer's direction. Code Connect read back on `ImageViewer` and `ImageViewerButton`. Not checked: the four themes (the stage is dark in every theme) and a screenshot of the spec frame's new matrix rows. Approved by the maintainer 2026-12-07.
