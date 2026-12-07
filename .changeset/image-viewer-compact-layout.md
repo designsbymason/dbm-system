@@ -1,5 +1,0 @@
----
-"@dbm-system/components": minor
----
-
-`ImageViewer` draws a compact layout on a phone. Below a width of its own (the new `compactBelow`, `"sm"` by default, `"md"`, `"lg"` or `"never"`; it follows the viewer's own width, so an `inline` viewer in a narrow box is compact too) the controls float over a picture that fills the viewer: the counter, the slideshow button and close in a bar above it, the zoom, turn and full screen buttons in a bar below it, and the rest (actual size, the other turn, flip and `actions`) in a row a new "more" button opens (`labels.moreControls`, "More tools"). A short viewer, such as a phone on its side, floats its controls over the picture whatever the width. The buttons are drawn for both layouts and one is shown, so `actions` is mounted twice (the second time while the row is open): give nothing in it an `id`. The default of `tapToToggleControls` is now `"auto"`, which hides the floating controls on a tap on a touch screen; pass `false` to keep the old behaviour. The wide layout is unchanged.
