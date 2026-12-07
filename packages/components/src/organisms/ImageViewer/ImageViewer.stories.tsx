@@ -517,22 +517,27 @@ export const Inline: Story = {
  * Below a width of its own (`compactBelow`, `"sm"` by default) the viewer lets its controls float over a picture that fills it:
  * the counter, the slideshow button and close above, the zoom, turn and full screen buttons below, and the rest (actual size,
  * the other turn, flip and `actions`) in a row the "more" button opens. It follows the viewer's own width, so this one, in a
- * narrow box in the page, is compact; a phone's window is too.
+ * narrow box, is compact; a phone's window is too. Open it to see the close button, which an `inline` viewer never draws.
  */
 export const Compact: Story = {
   name: "Compact, for a phone",
   argTypes: noControls,
   parameters: { docs: { source: { code: imageViewerSnippets.compact } } },
   render: () => (
-    <div style={{ blockSize: "36rem", inlineSize: "min(100%, 22rem)" }}>
-      <ImageViewer
-        inline
-        aria-label="Photos"
-        images={sampleImages}
-        thumbnails
-        flippable
-        actions={<ImageViewerButton label="Copy name">Copy name</ImageViewerButton>}
-      />
+    <div style={{ inlineSize: "min(100%, 22rem)" }}>
+      <ViewerStage minBlockSize="36rem">
+        {(container) => (
+          <ImageViewer
+            container={container}
+            trigger={openButton}
+            images={sampleImages}
+            thumbnails
+            flippable
+            autoPlay
+            actions={<ImageViewerButton label="Copy name">Copy name</ImageViewerButton>}
+          />
+        )}
+      </ViewerStage>
     </div>
   ),
 };

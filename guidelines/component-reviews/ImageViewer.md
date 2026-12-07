@@ -78,4 +78,5 @@ Approved by the maintainer after a plan; the reasoning is [ADR-0259](../adr/0259
 - **Checks planned:** unit (both copies in the DOM, More, labels, the tap default, `compactBelow`, hydration, `jest-axe`); real browser at 375 by 812 and 812 by 375, safe areas (`Emulation.setSafeAreaInsetsOverride`), focus order, targets and clipping, chrome hide on tap, right-to-left, reduced motion, forced colours, an inline viewer in a 375 px box.
 - **Bundle:** measured at 12.7 KB, under the 13 KB override; no change to the budget.
 - **Later:** the Figma set gains `platform` (`desktop`, `mobile`) after this is Finalized.
+- **Added by the review of the phone layout (2026-12-06):** while the controls float, the arrows sit under the top bar, not at the middle of the picture, because on a 320 by 568 screen with the more row open the bars reached them (reproduced by a check). A ResizeObserver on the layout moves focus to the same action in the layout that is drawn (or to the viewer) when a layout change hides the focused button, as a phone turned on its side does (reproduced by a check). The `Compact` story opens as a dialog so close shows.
 

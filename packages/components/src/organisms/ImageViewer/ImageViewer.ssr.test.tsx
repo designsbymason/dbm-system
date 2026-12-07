@@ -35,6 +35,7 @@ const variants: Array<[string, Partial<ImageViewerProps>]> = [
   ["with thumbnails, looping", { defaultOpen: true, thumbnails: true, loop: true }],
   ["controls hidden, no captions", { defaultOpen: true, controls: "hidden", showCaptions: false }],
   ["right to left, translated", { defaultOpen: true, dir: "rtl", labels: { close: "Fermer" } }],
+  ["compact, with every button", { defaultOpen: true, compactBelow: "lg", flippable: true, autoPlay: true, thumbnails: true, actions: <span>Extra</span> }],
   ["no images", { defaultOpen: true, images: [] }],
   ["inline", { inline: true, trigger: undefined, "aria-label": "Gallery" }],
   ["inline with thumbnails and a slideshow", { inline: true, trigger: undefined, thumbnails: true, autoPlay: true, "aria-label": "Gallery" }],
@@ -56,6 +57,15 @@ describe("ImageViewer on the server", () => {
     // the trigger is server-rendered; the panel is portaled after mount, so it is not
     expect(html).toContain("View");
     expect(html).not.toContain('role="dialog"');
+  });
+
+  it("draws both layouts' buttons on the server, so the first client render has the same markup", () => {
+    const html = onTheServer(() => renderToString(<Tree inline trigger={undefined} aria-label="Gallery" compactBelow="md" flippable />));
+    expect(html).toContain('data-compact-below="md"');
+    // the zoom button is in the toolbar and in the compact bar, the more button only in the bar
+    expect(html.match(/aria-label="Zoom in"/g)).toHaveLength(2);
+    expect(html.match(/aria-label="More tools"/g)).toHaveLength(1);
+    expect(html).toContain('aria-expanded="false"');
   });
 });
 

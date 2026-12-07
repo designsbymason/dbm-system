@@ -312,9 +312,9 @@
 
 /* --- The arrows beside the image. --- */
 .arrow {
-  inset-block-start: 50%;
+  inset-block-start: var(--iv-arrow-top, 50%);
   position: absolute;
-  translate: 0 -50%;
+  translate: 0 var(--iv-arrow-shift, -50%);
 }
 
 .arrowStart {
@@ -491,6 +491,8 @@
   }
 }
 
+/* The arrows sit under the top bar while the controls float: in the middle of the picture the bars under it, with the more row open,
+   would reach them on a small phone. */
 /* --- The compact layout: below a width the controls float over the picture, which fills the viewer (less the device's insets, which
    the panel pads). The top bar keeps the counter, the slideshow button and close; the zoom, turn and full screen buttons move to a bar
    under the picture, and the rest to a row the "more" button opens (those two parts are plain rules here, not switches, so a test
@@ -499,6 +501,8 @@
 @container not (min-width: 40rem) {
   .panel[data-compact-below="sm"] .layout {
     --iv-area: 1 / 1;
+    --iv-arrow-shift: 0;
+    --iv-arrow-top: calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2 + var(--dbm-space-2));
     --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
     --iv-bars: none;
     --iv-bottom: end;
@@ -520,6 +524,8 @@
 @container not (min-width: 48rem) {
   .panel[data-compact-below="md"] .layout {
     --iv-area: 1 / 1;
+    --iv-arrow-shift: 0;
+    --iv-arrow-top: calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2 + var(--dbm-space-2));
     --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
     --iv-bars: none;
     --iv-bottom: end;
@@ -541,6 +547,8 @@
 @container not (min-width: 64rem) {
   .panel[data-compact-below="lg"] .layout {
     --iv-area: 1 / 1;
+    --iv-arrow-shift: 0;
+    --iv-arrow-top: calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2 + var(--dbm-space-2));
     --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
     --iv-bars: none;
     --iv-bottom: end;
@@ -563,6 +571,8 @@
 @container (max-height: 30rem) {
   .layout {
     --iv-area: 1 / 1;
+    --iv-arrow-shift: 0;
+    --iv-arrow-top: calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2 + var(--dbm-space-2));
     --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
     --iv-bars: none;
     --iv-bottom: end;

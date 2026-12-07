@@ -291,6 +291,12 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
     const [moreOpen, setMoreOpen] = useState(false);
     const moreId = useId();
     const layoutRef = useRef<HTMLDivElement | null>(null);
+    // The layout element as state too, so the effect that watches it runs once the panel (which is portaled) exists.
+    const [layoutEl, setLayoutEl] = useState<HTMLDivElement | null>(null);
+    const setLayout = useCallback((element: HTMLDivElement | null) => {
+      layoutRef.current = element;
+      setLayoutEl(element);
+    }, []);
     const [direction, setDirection] = useState<"next" | "previous" | null>(null);
 
     // Opening starts everything afresh: the slideshow as asked for, the controls showing, no direction to come from.
@@ -799,13 +805,45 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
     // The compact layout's bottom bar and its row of more tools, drawn when there is anything for them.
     const hasMore = showControls || Boolean(actions);
 
+    // The layout can change under a focused button (a phone turned on its side): the button is then not drawn, and the browser drops
+    // focus to the page. Focus goes to the same action in the layout that is drawn, or to the viewer, so the keys keep working.
+    const lastFocused = useRef<HTMLElement | null>(null);
+    useEffect(() => {
+      if (!layoutEl || typeof ResizeObserver === "undefined") return undefined;
+      const remember = (event: FocusEvent) => {
+        lastFocused.current = event.target instanceof HTMLElement ? event.target : null;
+      };
+      layoutEl.addEventListener("focusin", remember);
+      let frame = 0;
+      const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const gone = lastFocused.current;
+          const active = document.activeElement;
+          if (!gone || !gone.isConnected || gone.getClientRects().length > 0) return;
+          if (active && active !== document.body && active !== panelRef.current) return;
+          const name = gone.getAttribute("aria-label");
+          const twin = name
+            ? Array.from(layoutEl.querySelectorAll<HTMLElement>("button")).find((button) => button !== gone && button.getAttribute("aria-label") === name && button.getClientRects().length > 0)
+            : undefined;
+          (twin ?? panelRef.current)?.focus();
+        });
+      });
+      observer.observe(layoutEl);
+      return () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        layoutEl.removeEventListener("focusin", remember);
+      };
+    }, [layoutEl]);
+
     const hiddenTitle = ariaLabel ?? labels.viewer;
     // The caption describes the viewer, in addition to anything the consumer points at.
     const describedBy = [props["aria-describedby"], caption ? captionId : undefined].filter(Boolean).join(" ") || undefined;
 
     // What is inside the viewer, whether it is a dialog or drawn in the page.
     const inner = (
-      <div ref={layoutRef} className={styles.layout}>
+      <div ref={setLayout} className={styles.layout}>
         <div className={styles.toolbar}>
           <div className={styles.toolbarStart}>
             {counterShown && count > 0 && (

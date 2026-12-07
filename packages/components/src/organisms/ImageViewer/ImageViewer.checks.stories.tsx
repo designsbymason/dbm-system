@@ -1163,3 +1163,51 @@ export const CompactKeepsClearOfTheDeviceInsets: Story = {
     }
   },
 };
+
+export const ResizingKeepsFocusInTheViewer: Story = {
+  name: "When the layout changes under a focused button (a phone turned on its side), focus stays in the viewer and on the same action",
+  render: () => (
+    <div style={{ padding: "var(--dbm-space-4)" }}>
+      <div data-testid="frame" style={{ blockSize: "36rem", inlineSize: "375px" }}>
+        <ImageViewer inline aria-label="Resized photos" images={sampleImages} thumbnails flippable />
+      </div>
+    </div>
+  ),
+  play: async () => {
+    const group = await body.findByRole("group", { name: "Resized photos" });
+    await waitFor(() => expect(group.querySelector("[data-drawn]")).not.toBeNull(), { timeout: 5000 });
+    const frame = body.getByTestId("frame");
+    for (const name of ["Zoom in", "Rotate clockwise"]) {
+      frame.style.inlineSize = "375px";
+      await sleep(100);
+      const compact = within(group).getByRole("button", { name });
+      await expect(compact.closest("[class*='bottomBar']")).not.toBeNull();
+      compact.focus();
+      await expect(document.activeElement).toBe(compact);
+      frame.style.inlineSize = "900px";
+      await sleep(150);
+      // the button that had focus is not drawn any more, and what has it now is the same action in the layout that is
+      await expect(group.contains(document.activeElement), name).toBe(true);
+      await expect(document.activeElement?.getAttribute("aria-label"), name).toBe(name);
+      await expect(document.activeElement?.closest("[class*='bottomBar']")).toBeNull();
+    }
+  },
+};
+
+export const ArrowsClearTheBarsOnAShortPhone: Story = {
+  name: "On the smallest phone, with the more row open, no button sits on another, the arrows included",
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  render: () => <Harness flippable thumbnails autoPlay actions={phoneActions} />,
+  play: async () => {
+    await expect(window.innerWidth).toBeLessThanOrEqual(360);
+    const dialog = await openViewer();
+    await userEvent.click(within(dialog).getByRole("button", { name: "More tools" }));
+    await within(dialog).findByRole("button", { name: "Flip horizontally" });
+    await settled(dialog);
+    const chips = shownButtons(dialog).filter((button) => !button.closest("[aria-label='Thumbnails']"));
+    for (const [index, chip] of chips.entries()) {
+      for (const other of chips.slice(index + 1)) await expect(overlaps(chip.getBoundingClientRect(), other.getBoundingClientRect()), `${label(chip)} over ${label(other)}`).toBe(false);
+    }
+    await closeWithEscape();
+  },
+};

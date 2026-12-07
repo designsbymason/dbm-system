@@ -81,9 +81,9 @@ ${viewer("  tapToToggleControls")}`,
     viewer: the counter, slideshow and close above, zoom, turn and full screen below, and the rest behind a "more" button.
     A viewer drawn in a narrow box is compact too. Give nothing in actions an id: it is drawn once for each layout. */}
 <ImageViewer
-  inline
-  aria-label="Photos"
+  trigger={<Button>View photos</Button>}
   flippable
+  autoPlay
   thumbnails
   actions={<ImageViewerButton label="Copy name">Copy name</ImageViewerButton>}
 ${images}
