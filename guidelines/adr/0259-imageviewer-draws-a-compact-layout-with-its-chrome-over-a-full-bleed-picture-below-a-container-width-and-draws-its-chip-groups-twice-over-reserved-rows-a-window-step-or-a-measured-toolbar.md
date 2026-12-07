@@ -26,7 +26,7 @@ The viewer's toolbar is one wrapping row above the stage, and the caption and th
 - The `actions` slot content is mounted twice while the More row is open (once otherwise).
 - `tapToToggleControls` changes its default on phones, so a first tap hides the chrome; a consumer sets `false` to keep it.
 - The viewer's JS budget (`06` §4) holds at its 13 KB override: the build measures 12.7 KB.
-- The Figma set gains a `platform` property (`desktop`, `mobile`) once the code is Finalized.
+- The Figma set gains a `platform` property (`desktop`, `mobile`) and a `state=more` for the open More row (drawn 2026-12-06; see `figma/components/ImageViewer.md`).
 
 ## Related
 [ADR-0150](./0150-imageviewer-is-a-prop-driven-radix-dialog-over-an-images-array-with-its-own-single-stage-and-fixed-dark-controls-over-composing-dialog-embedding-carousel-or-reusing-iconbutton.md), [ADR-0152](./0152-imageviewer-shows-zoom-as-pixels-adds-a-history-entry-for-back-draws-inline-and-holds-its-slideshow-over-a-fit-relative-percent-a-bare-popstate-listener-a-separate-inline-component-or-an-unattended-slideshow.md) (`tapToToggleControls`), ADR-0091, `05-component-api-conventions.md` §3, `component-reviews/ImageViewer.md`.

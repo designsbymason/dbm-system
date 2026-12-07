@@ -14978,17 +14978,17 @@
           "kind": "variant",
           "default": "4",
           "values": {
-            "4": {
-              "props": {
-                "children": "<provided>"
-              },
-              "note": "four steps"
-            },
             "3": {
               "props": {
                 "children": "<provided>"
               },
               "note": "three steps"
+            },
+            "4": {
+              "props": {
+                "children": "<provided>"
+              },
+              "note": "four steps"
             },
             "5": {
               "props": {
@@ -16746,7 +16746,7 @@
         "spec": "Spec: ImageViewer",
         "page": "Media"
       },
-      "variants": 7,
+      "variants": 15,
       "status": {
         "state": "drawn"
       },
@@ -16805,9 +16805,50 @@
             "focus": {
               "props": {},
               "note": "a 2 px border/white ring drawn inside the edge of the inline panel, as the code draws it; the full-screen panel has no focus ring"
+            },
+            "more": {
+              "props": {},
+              "note": "platform=mobile only: the More row open above the bottom bar (1:1, rotate back, flip and the actions slot), at inline=false, controls=auto"
             }
           },
-          "note": "loading and failed are drawn at inline=false, controls=auto only, and focus at inline=true only; hover and press belong to the nested chips and thumbnails"
+          "note": "loading and failed are drawn at inline=false, controls=auto only, focus at inline=true only and more at platform=mobile, inline=false, controls=auto only; each of loading, failed and focus is drawn for both platforms; hover and press belong to the nested chips and thumbnails"
+        },
+        "platform": {
+          "kind": "variant",
+          "default": "desktop",
+          "values": {
+            "desktop": {
+              "props": {},
+              "note": "the toolbar above the stage, then the footer: the code's layout when the panel is wider than the compactBelow step, or compactBelow is never"
+            },
+            "mobile": {
+              "props": {
+                "compactBelow": "sm"
+              },
+              "note": "the compact layout: the stage fills the panel and a top bar (counter, pause, close) and a dock (the bottom bar with a More chip, the More row, the caption and thumbnails) lie over the picture; the code's default step, sm (40rem)"
+            }
+          },
+          "undrawn": {
+            "md": {
+              "props": {
+                "compactBelow": "md"
+              },
+              "recipe": "Only the width at which the code changes layout differs (48rem): draw platform=mobile at that width or below and platform=desktop above it"
+            },
+            "lg": {
+              "props": {
+                "compactBelow": "lg"
+              },
+              "recipe": "As md, at 64rem: platform=mobile at that width or below, platform=desktop above it"
+            },
+            "never": {
+              "props": {
+                "compactBelow": "never"
+              },
+              "recipe": "Always platform=desktop, however narrow the instance is drawn"
+            }
+          },
+          "note": "a shape change at a breakpoint with no Figma-native switch, so the set has the property (02 §4 responsive); compactBelow chooses the step, and a short viewer (30rem high or less) floats the desktop toolbar over the picture, a recipe"
         },
         "counter": {
           "kind": "boolean",
@@ -16924,7 +16965,7 @@
         "aria-label",
         "aria-labelledby",
         "className",
-        "closeOnEscape", "compactBelow",
+        "closeOnEscape",
         "closeOnHistoryBack",
         "closeOnOutsideClick",
         "container",
@@ -16961,18 +17002,23 @@
         "zoomStep"
       ],
       "coverage": {
-        "exception": "No variant, tone or size axis (the stage is dark in every theme and the code has one size), so the set is its own structure: inline and controls at the default state (4), loading and failed at the default structure (2) and focus at inline=true (1), 7 variants against the budget of 250. Zoom, pan, turn and every gesture are behaviour; scrimOpacity other than 80 and scrimBlur are recipes."
+        "exception": "No variant, tone or size axis (the stage is dark in every theme and the code has one size), so the set is its own structure: for each platform (desktop, mobile) inline and controls at the default state (4), loading and failed at the default structure (2) and focus at inline=true (1), 14 in all, plus state=more at platform=mobile (1): 15 variants against the budget of 250. Zoom, pan, turn and every gesture are behaviour; scrimOpacity other than 80 and scrimBlur are recipes."
       },
       "deviations": [
         "the chips are own parts, the public ImageViewerButton (8 variants) and the hidden .ImageViewer.Thumbnail (6), not IconButton: the code's viewer draws its own fixed dark controls (ADR-0150), at 44 px, over a fill that does not change with the theme",
         "the scrim is the Backdrop/80 style, since the code's default of 90 has no style or bg/overlay-90 variable in the file; scrimOpacity is a recipe",
         "the inline surface, the hover chip and the thumbnail focus band are bound to the primitive color/neutral/black, since there is no solid bg/overlay variable (only bg/overlay-20 to -80)",
         "the caption is Body/Regular/sm, whose line height is 150%, where the code uses the snug one",
-        "the stage picture is a 16:9 Image with its ratio locked, filling the stage width up to 720 px; the code fits the whole image of any shape, so a tall picture or a short stage is a resize of the Image by hand",
+        "the stage picture is a 16:9 Image with its ratio locked, filling the stage width up to 720 px on desktop and the whole panel width on mobile; the code fits the whole image of any shape, so a tall picture or a short stage is a resize of the Image by hand",
         "zoomLabel is not a text property: the ZoomValue chip is an exposed instance, because a text property cannot reach text inside a nested instance",
         "state draws loading and failed at the default structure only and focus at inline=true only; the full-screen panel has no focus ring",
         "controls=hidden omits the zoom, rotate, flip and full screen chips and the arrows, so rotatable, flippable and fullscreenButton act in controls=auto only",
-        "the strip draws five thumbnails and does not scroll or window them, as the code does"
+        "the strip draws five thumbnails and does not scroll or window them, as the code does",
+        "platform=mobile is drawn 375 by 812 with a minimum width of 320 and no status bar, notch or home indicator; the safe-area insets are a recipe",
+        "state=more is a state here, where the code's More row is a disclosure the viewer opens and closes; it is drawn at inline=false, controls=auto only",
+        "platform=mobile at controls=hidden draws the actions slot in the bottom bar itself, where the code shows the actions behind a More chip",
+        "the mobile arrows are centred vertically on the panel; the code moves them under the top bar when the viewer is short or the More row is open, which a 812 px frame does not need",
+        "the floating toolbar of a short viewer (a phone on its side) is a recipe, not a variant; tapToToggleControls stays a recipe"
       ]
     }
   }
