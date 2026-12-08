@@ -6,12 +6,13 @@
 - `rounded` on the three looks that have a shape;
 - `fullWidth` on a horizontal list.
 
-Each variant holds five tabs, already set to its look, size and orientation and exposed on the instance, with the first selected. `showTab4` and `showTab5` show the last two tabs. Under or beside the tabs is a `panel` slot, shown by `showPanel`.
+Each variant holds five tabs, already set to its look, size and orientation and not exposed, with the first selected (select a tab inside the instance to edit it, [ADR-0260](../../adr/0260-a-pre-composed-component-exposes-its-nested-instances-only-while-they-add-a-short-list-of-properties-counted-in-properties-over-counting-instances.md)). `showTab4` and `showTab5` show the last two tabs. Under or beside the tabs is a `panel` slot, shown by `showPanel`.
 
 The tab is a hidden part of 192 variants, `.Tabs.Trigger`:
 - the same looks, sizes and orientations;
 - four states (`default`, `hover`, `focus`, `disabled`), selected or not;
-- a `label` text property and the `showLabel`, `showIcon` and `showAction` booleans.
+- a `label` text property and the `showLabel`, `showIcon` and `showAction` booleans;
+- the booleans `showClose`, `dirty`, `showStatus` and `showSpinner`, which Tabs leaves off and EditorTabs uses, and a label box that cuts a label over about 150 px.
 
 The first component of the Navigation batch after Breadcrumb.
 
@@ -20,7 +21,7 @@ The first component of the Navigation batch after Breadcrumb.
 - **Pre-composed, as ToggleGroup is** ([01-plan.md](../01-plan.md) §6 item 14). The component rules call Tabs a fixed-anatomy component, not an open container ([02-component-rules.md](../02-component-rules.md) §4).
   - The code styles its triggers from the root's `variant`, `size`, `rounded` and `orientation`.
   - A slot of tabs would stop restyling them once edited, as ToggleGroup's slot did.
-  - So each variant holds its tabs already set, and each tab is exposed: a tab's label, icon, close action, state and whether it is selected are set on the tab.
+  - So each variant holds its tabs already set, and each tab is selected inside the instance, not exposed: a tab's label, icon, close action, state and whether it is selected are set on the tab.
 - **Five tabs, the last two shown by booleans,** at the maintainer's choice. A `tabs` count variant (2 to 5) would have made 252 root variants. Six or more is a recipe.
 - **The tab is a hidden part** with a leading period, as `.ToggleGroup.Item` is: it lives only inside Tabs. The code has no tab outside a `Tabs.List`, and a custom list is a detached instance.
 - **`rounded` is an override set by the root,** not a property of the tab.
@@ -108,7 +109,7 @@ Each has a recipe in the spec frame.
 Checked on the two sets:
 - **Bindings:** no unbound fill, stroke, stroke weight, padding, spacing or radius on their 1,608 layers, and every text has a text style and a bound colour.
 - **Clipping:** no clipping frame but the lists, which clip on purpose.
-- **Exposure and slots:** the 315 tabs are exposed, and the 63 panel slots are unclipped and merged into one `panel` property.
+- **Exposure and slots:** the 315 tabs are not exposed (ADR-0260), and the 63 panel slots are unclipped and merged into one `panel` property.
 - **Interactions:** the 48 hover interactions on the `default` tabs.
 - **Defaults:** each matches the code's.
 - **Configuration:** the descriptions and documentation links, the Section fill bound to `bg/canvas`, and no layer outside the Section.
@@ -129,3 +130,5 @@ Not checked: a pixel comparison with Storybook.
 Code Connect reads back as `Tabs` at `packages/components/src/molecules/Tabs/Tabs.tsx` on all 63 variants. `.Tabs.Trigger` is hidden, so it is not published and has no mapping of its own. Approved by the maintainer 2026-12-02.
 
 2026-12-05 (the maintainer's change, not a reopened review): `Components/Tabs` merged into `Control/Medium` ([ADR-0257](../../adr/0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.
+
+2026-12-07: `.Tabs.Trigger` gained `showClose`, `dirty`, `showStatus` and `showSpinner` (off in Tabs) and a label box with a maximum width, so EditorTabs can share it; its five tabs are no longer exposed ([ADR-0260](../../adr/0260-a-pre-composed-component-exposes-its-nested-instances-only-while-they-add-a-short-list-of-properties-counted-in-properties-over-counting-instances.md)). Reviewed again 2026-12-07.

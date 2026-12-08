@@ -83,6 +83,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [DatePicker](./DatePicker.md) | organism | Inputs | 36 | approved | 2026-12-06 | 2026-12-06 |
 | [Dialog](./Dialog.md) | organism | Overlay | 3 | approved | 2026-12-05 | 2026-12-05 |
 | [Drawer](./Drawer.md) | organism | Overlay | 4 | approved | 2026-12-05 | 2026-12-05 |
+| [EditorTabs](./EditorTabs.md) | organism | Navigation | 84 | approved | 2026-12-07 | 2026-12-07 |
 | [FileUpload](./FileUpload.md) | organism | Inputs | 22 | approved | 2026-12-06 | 2026-12-06 |
 | [ImageViewer](./ImageViewer.md) | organism | Media | 15 | approved | 2026-12-07 | 2026-12-07 |
 | [Menu](./Menu.md) | organism | Navigation | 126 | approved | 2026-12-05 | 2026-12-05 |

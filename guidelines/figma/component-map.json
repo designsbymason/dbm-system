@@ -9947,7 +9947,7 @@
             "Tabs.Trigger.children": "<provided>",
             "Tabs.Trigger.disabled": true
           },
-          "note": "the five .Tabs.Trigger instances, exposed: each tab's label, icon, close action, state and whether it is selected are set on it; the first is selected by default"
+          "note": "the five .Tabs.Trigger instances, not exposed (ADR-0260): select a tab inside the instance to set its label, icon, close action, state and whether it is selected; the first is selected by default"
         },
         "Trigger: state": {
           "kind": "variant",
@@ -10019,6 +10019,38 @@
             },
             "note": "Tabs.Item: room at the tab's end and a close IconButton 4 px from it"
           }
+        },
+        "Trigger: showClose": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "the close cross at the tab's end; off in Tabs (its close action is showAction), used by EditorTabs"
+          }
+        },
+        "Trigger: dirty": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "the unsaved dot at the tab's end; off in Tabs, used by EditorTabs"
+          }
+        },
+        "Trigger: showStatus": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "an error mark after the label; off in Tabs, used by EditorTabs"
+          }
+        },
+        "Trigger: showSpinner": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {},
+            "note": "a busy spinner after the label; off in Tabs, used by EditorTabs"
+          }
         }
       },
       "notModelled": [
@@ -10060,8 +10092,8 @@
         "Tabs.Trigger.value"
       ],
       "deviations": [
-        "pre-composed, as ToggleGroup: each Tabs variant holds five .Tabs.Trigger instances already set to its look, size and orientation, exposed on the instance, the first selected; a slot of tabs was not used because a group stops restyling the items in an edited slot. The fourth and fifth tabs are shown by showTab4 and showTab5, properties the code does not have, since it takes any number of triggers; six or more is a recipe",
-        "the tab is a hidden part, .Tabs.Trigger (192 variants: variant, size, state, selected and orientation, with a label text property and the showLabel, showIcon and showAction booleans); the code styles it from the root's context, so the root has no state and a tab's hover, focus, disabled and selection are set on the tab",
+        "pre-composed, as ToggleGroup: each Tabs variant holds five .Tabs.Trigger instances already set to its look, size and orientation, not exposed (select one inside the instance), the first selected; a slot of tabs was not used because a group stops restyling the items in an edited slot. The fourth and fifth tabs are shown by showTab4 and showTab5, properties the code does not have, since it takes any number of triggers; six or more is a recipe",
+        "the tab is a hidden part, .Tabs.Trigger (192 variants: variant, size, state, selected and orientation, with a label text property and the showLabel, showIcon and showAction booleans); the code styles it from the root's context, so the root has no state and a tab's hover, focus, disabled and selection are set on the tab; it also holds EditorTabs' close cross, unsaved dot, status and spinner as booleans that are off here (showClose, dirty, showStatus, showSpinner), and a label box that cuts a label over about 150 px with an ellipsis",
         "rounded is set by the root variant as a radius/full override on each tab, not as a property of the tab, which keeps the part at 192 variants; the override survives a change of the tab's own variant (tested)",
         "Tabs.Item is the tab's showAction: a ghost IconButton set to icon-button/size/xs (30 px) with no padding, an xs X icon in tone default and the neutral ghost rest fill, bg/neutral-subtle,, placed 4 px from the end over room of space/4 (space/3 at lg); the code's stories use an xs neutral IconButton, and neither xs nor neutral is drawn",
         "the focus ring is drawn as an inside stroke on a frame over the tab, as in the code; the bg/brand-hover rings bind a bg variable to a stroke",
@@ -17022,6 +17054,360 @@
         "the mobile arrows are centred vertically on the panel; the code moves them under the top bar when the viewer is short or the More row is open, which a 812 px frame does not need",
         "the floating toolbar of a short viewer (a phone on its side) is a recipe, not a variant; tapToToggleControls stays a recipe"
       ]
+    },
+    "EditorTabs": {
+      "tier": "organism",
+      "category": "Navigation",
+      "storybook": "organisms-navigation-editortabs",
+      "figma": {
+        "set": "EditorTabs",
+        "spec": "Spec: EditorTabs",
+        "page": "Navigation"
+      },
+      "variants": 84,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-07",
+        "approved": "2026-12-07"
+      },
+      "partProps": [
+        "EditorTabs.Panel"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "underline",
+          "values": {
+            "underline": {
+              "props": {
+                "variant": "underline"
+              },
+              "note": "a 2 px bg/brand bar under the selected tab, on a border/default line the length of the list"
+            },
+            "subtle": {
+              "props": {
+                "variant": "subtle"
+              },
+              "note": "the selected tab tinted bg/brand-subtle in text/brand; tabs space/1 apart"
+            },
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "every tab edged border/brand-subtle, the selected one tinted and edged border/brand; tabs space/1 apart"
+            },
+            "solid": {
+              "props": {
+                "variant": "solid"
+              },
+              "note": "the selected tab filled bg/brand in text/on-brand; the cross, the dot and the status mark take the on-brand colour"
+            }
+          }
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "42 px tabs (icon-button/size/md), padding space/4, label in Control/Medium/base, panel gap space/5"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "39 px tabs, padding space/4, label in Control/Medium/sm, panel gap space/4"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "55 px tabs, padding space/5, label in Control/Medium/md, panel gap space/6"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Set each tab to icon-button/size/xs tall with padding space/3, the label in Control/Medium/xs and the icon xs, as Tabs' recipe; the buttons take the same size; name the instance EditorTabs (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Set each tab to icon-button/size/xl tall with padding space/6 and gap space/3, the label in medium weight at font-size/lg with the tight line height and the icon xl, as Tabs' recipe; the buttons take the same size; name the instance EditorTabs (size=xl)"
+            }
+          }
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "the bar above the panel; the list fills the width and clips tabs that do not fit, the buttons stay at the end"
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "the bar beside the panel as a column: the tabs fill it, the cross at each tab's end, and the add and tab list buttons take the column's width"
+            }
+          },
+          "note": "a breakpoint map is a recipe: one instance per breakpoint frame"
+        },
+        "rounded": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "rounded": false
+              }
+            },
+            "true": {
+              "props": {
+                "rounded": true
+              },
+              "note": "radius/full on every tab, set from the root variant as an override, and the add and tab list buttons rounded; subtle, outlined and solid only, since underline has no shape to round"
+            }
+          }
+        },
+        "overflow": {
+          "kind": "variant",
+          "default": "scroll",
+          "values": {
+            "scroll": {
+              "props": {
+                "overflow": "scroll"
+              },
+              "note": "the list clips the tabs that do not fit; the scroll fade and buttons are an example"
+            },
+            "menu": {
+              "props": {
+                "overflow": "menu"
+              },
+              "note": "adds the tab list button, a ghost IconButton with a caret that opens a Menu of every tab"
+            }
+          }
+        },
+        "showAdd": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "onAdd": "<provided>"
+            },
+            "note": "the add button, a ghost IconButton with a plus, at the end of the bar"
+          }
+        },
+        "showTab4": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "tabs": "<provided>"
+            },
+            "note": "a fourth tab"
+          }
+        },
+        "showTab5": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "tabs": "<provided>"
+            },
+            "note": "a fifth tab"
+          }
+        },
+        "showPanel": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "children": "<provided>"
+            },
+            "note": "the panel beside or under the bar; off draws the strip alone"
+          }
+        },
+        "panel": {
+          "kind": "slot",
+          "maps": "EditorTabs.Panel",
+          "also": [
+            "EditorTabs.Panel.children"
+          ],
+          "note": "the selected tab's panel, a paragraph by default"
+        },
+        "tabs": {
+          "kind": "exposed",
+          "via": "Tab 1 to Tab 5",
+          "props": {
+            "tabs": "<provided>"
+          },
+          "note": "the five .Tabs.Trigger instances, not exposed (ADR-0260): select a tab inside the instance to set its label, icon, close cross, unsaved dot, status, state and whether it is selected; the first is selected by default"
+        },
+        "Tab: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/brand-subtle (bg/brand-hover on a selected solid tab, bg/brand-subtle-hover on a selected subtle or outlined one), the label in text/primary unless selected"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px ring inside the tab, border/focus, or bg/brand-hover on outlined and on a selected solid tab"
+            },
+            "disabled": {
+              "props": {
+                "tabs": "<provided>"
+              },
+              "note": "opacity/40; the tab cannot be selected, focused or closed"
+            }
+          },
+          "undrawn": {
+            "lifted": {
+              "props": {},
+              "recipe": "A tab picked up with the keyboard: fill the tab bg/brand-subtle and keep its ring; an example shows it"
+            },
+            "dragging": {
+              "props": {},
+              "recipe": "Set the tab's opacity to opacity/60 while it is dragged; an example shows it"
+            }
+          },
+          "note": "on the .Tabs.Trigger part; the default tabs change to hover while hovered"
+        },
+        "Tab: selected": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {},
+              "note": "the tab whose id is the value (data-state=active)"
+            }
+          },
+          "note": "on the .Tabs.Trigger part"
+        },
+        "Tab: label": {
+          "kind": "text",
+          "default": "index.tsx",
+          "maps": "tabs",
+          "note": "tabs[].label; long names are cut with an ellipsis"
+        },
+        "Tab: showIcon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "tabs": "<provided>"
+            },
+            "note": "an Icon before the label, File as a placeholder (tabs[].icon); a pinned tab shows PushPin"
+          }
+        },
+        "Tab: showClose": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "onClose": "<provided>"
+            },
+            "note": "the close cross in a 24 px box 4 px from the end, over room of space/4 (space/3 at lg)"
+          }
+        },
+        "Tab: dirty": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "tabs": "<provided>"
+            },
+            "note": "the unsaved dot (tabs[].dirty) in the same place; turn showClose off, as the dot replaces the cross"
+          }
+        },
+        "Tab: showStatus": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "tabs": "<provided>"
+            },
+            "note": "the error status mark after the label (tabs[].status); warning is a recipe on the exposed Status instance"
+          }
+        },
+        "Tab: showSpinner": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "tabs": "<provided>"
+            },
+            "note": "the busy status, a Spinner after the label (tabs[].status)"
+          }
+        },
+        "Tab: icons": {
+          "kind": "exposed",
+          "via": "Icon, Status",
+          "props": {
+            "tabs": "<provided>"
+          },
+          "note": "the tab's Icon and Status instances, exposed on each tab: choose the glyph by name and the tone"
+        }
+      },
+      "notModelled": [
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "closeSelects",
+        "controllerRef",
+        "data-testid",
+        "defaultValue",
+        "dir",
+        "formatNumber",
+        "hotkeys",
+        "id",
+        "labels",
+        "menuPresentation",
+        "onCloseMany",
+        "onReorder",
+        "onValueChange",
+        "style",
+        "tabContextMenu",
+        "tabMenu",
+        "value",
+        "EditorTabs.Panel.className",
+        "EditorTabs.Panel.data-testid",
+        "EditorTabs.Panel.forceMount",
+        "EditorTabs.Panel.id",
+        "EditorTabs.Panel.style",
+        "EditorTabs.Panel.value"
+      ],
+      "deviations": [
+        "pre-composed, as Tabs: each EditorTabs variant holds five .Tabs.Trigger instances already set to its look, size and orientation, not exposed (select one inside the instance), the first selected; the fourth and fifth tabs are shown by showTab4 and showTab5, properties the code does not have, since it takes any number of tabs in `tabs`; six or more is a recipe",
+        "the tab is the hidden .Tabs.Trigger, shared with Tabs: it gained the showClose, dirty, showStatus and showSpinner booleans (all off in Tabs), a Label box that cuts a long label with an ellipsis at a derived, unbound maximum width (so a Tabs label over about 150 px is also cut, which the code does not do), and Icon and Status exposed; EditorTabs sets each tab's minimum and maximum width from editor-tabs/tab-min-width and tab-max-width",
+        "the close cross is the 24 px box the code draws, not the 30 px IconButton Tabs uses; the cross and the dot are two booleans (showClose and dirty), and the code's swap of the dot for the cross while the tab is hovered is a recipe",
+        "the status is two booleans, showStatus (an error mark, an exposed Icon) and showSpinner (busy), not a four-value property: warning is a glyph and tone recipe on the exposed Status instance",
+        "the cross and the dot are boxes positioned 4 px from the tab's end over a frame that supplies the end room (space/4, space/3 at lg), since the code lays them over the tab's padding",
+        "the label sits in a frame with a derived maximum width (the tab's largest width less its padding, the end room, and the icon and status), an unbound number, so a long name is cut with an ellipsis and the tab never passes editor-tabs/tab-max-width",
+        "the add and tab list buttons are ghost IconButtons at the strip's size with the Icon in tone default and the neutral rest fill bg/neutral-subtle, since the code's neutral tone is not drawn",
+        "overflow=scroll draws the list clipped without the fade and scroll button, which are an example in the spec frame; the lifted and dragging states and the drop marker are examples too",
+        "rounded sets radius/full on each tab as an override from the root variant, as Tabs does",
+        "the vertical strip's tabs fill the bar and the buttons take its width; the root has no state, so a tab's hover, focus, disabled and selection are set on the tab"
+      ],
+      "coverage": {
+        "exception": "Sizes md, sm and lg (xs and xl are recipes); all four looks, both orientations, rounded on the three looks that have a shape, and overflow scroll or menu: 84 EditorTabs variants (7 looks x 3 sizes x 2 orientations x 2 overflow). The .Tabs.Trigger part has 192 (4 looks x 3 sizes x 2 orientations x 4 states x 2 selected), each set under the budget; lifted, dragging and the drop marker are undrawn and shown as examples."
+      }
     }
   }
 }
