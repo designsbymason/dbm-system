@@ -91,6 +91,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [MultiSelect](./MultiSelect.md) | organism | Inputs | 32 | approved | 2026-12-05 | 2026-12-05 |
 | [Navbar](./Navbar.md) | organism | Navigation | 242 | approved | 2026-12-07 | 2026-12-07 |
 | [NavigationMenu](./NavigationMenu.md) | organism | Navigation | 20 | approved | 2026-12-08 | 2026-12-08 |
+| [Sidebar](./Sidebar.md) | organism | Navigation | 164 | approved | 2026-12-08 | 2026-12-08 |
 | [Stepper](./Stepper.md) | organism | Navigation | 30 | approved | 2026-12-06 | 2026-12-06 |
 | [Timeline](./Timeline.md) | organism | Data Display | 2 | approved | 2026-12-06 | 2026-12-06 |
 | [Toast](./Toast.md) | organism | Feedback | 45 | approved | 2026-12-05 | 2026-12-05 |

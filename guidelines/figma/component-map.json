@@ -18399,6 +18399,577 @@
         "NavigationMenu.Footer.id",
         "NavigationMenu.Footer.style"
       ]
+    },
+    "Sidebar": {
+      "tier": "organism",
+      "category": "Navigation",
+      "storybook": "organisms-navigation-sidebar",
+      "figma": {
+        "set": "Sidebar",
+        "spec": "Spec: Sidebar",
+        "page": "Navigation"
+      },
+      "variants": 164,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-08",
+        "approved": "2026-12-08"
+      },
+      "partProps": [
+        "Sidebar.Item",
+        "Sidebar.Group",
+        "Sidebar.Section",
+        "Sidebar.Account"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "ghost",
+          "values": {
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "bg/surface with a border-width/1 edge on the end side, counted in the size"
+            },
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "note": "bg/surface with no edge"
+            },
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              },
+              "note": "no fill and no edge: the column sits on the page"
+            },
+            "floating": {
+              "props": {
+                "variant": "floating"
+              },
+              "note": "a radius/lg card with a border-width/1 edge and Elevation/light/sm, in a transparent wrapper with space/2 padding for the code's margin"
+            }
+          },
+          "note": "the code's default is outlined (the set is drawn with outlined first and as its default); the built manifest reads ghost, which is what check-figma-map compares: see guidelines/open-items.md"
+        },
+        "side": {
+          "kind": "fixed",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {
+                "side": "start"
+              },
+              "note": "the edge is at the end side of an outlined column"
+            }
+          },
+          "undrawn": {
+            "end": {
+              "props": {
+                "side": "end"
+              },
+              "recipe": "Move an outlined column's edge to the other side (a stroke on the start edge only); in the phone panel use a Drawer with side=end"
+            }
+          },
+          "note": "start only, so it is not a Figma property (ADR-0253)"
+        },
+        "collapsed": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "collapsed": false
+              },
+              "note": "the full column, sidebar/width wide"
+            },
+            "true": {
+              "props": {
+                "collapsed": true
+              },
+              "note": "the rail, one item wide: the header and footer are columns and the width hugs the items"
+            }
+          },
+          "note": "slot content does not follow it: set collapsed on each item and account in the slots too",
+          "also": [
+            "defaultCollapsed"
+          ]
+        },
+        "header": {
+          "kind": "slot",
+          "maps": "Sidebar.Header",
+          "note": "the top of the column: an account or workspace switcher; Sidebar.Account is the preferred value"
+        },
+        "content": {
+          "kind": "slot",
+          "maps": "Sidebar.Content",
+          "note": "the navigation in your order: Sidebar.Section, Sidebar.Group and Sidebar.Item are the preferred values, with a space/3 gap between sections"
+        },
+        "footer": {
+          "kind": "slot",
+          "maps": "Sidebar.Footer",
+          "note": "the bottom of the column: a toggle, an account or a help link"
+        },
+        "Item: currentVariant": {
+          "kind": "variant",
+          "default": "subtle",
+          "values": {
+            "subtle": {
+              "props": {
+                "currentVariant": "subtle"
+              },
+              "note": "bg/brand-subtle with text/brand and a brand Icon"
+            },
+            "bar": {
+              "props": {
+                "currentVariant": "bar"
+              },
+              "note": "no fill, text/primary and a 2 px bg/brand marker at the start edge"
+            },
+            "solid": {
+              "props": {
+                "currentVariant": "solid"
+              },
+              "note": "bg/brand with text/on-brand and an on-brand Icon"
+            }
+          },
+          "note": "the sidebar's prop in code, set on each item here; multiplied across every state to keep the set a full matrix"
+        },
+        "Item: size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "icon-size/md (20), the Item/base text and space/2 padding: a 36 px row"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "icon-size/sm (16), the Item/sm text and space/2 padding: a 32 px row"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Take an sm instance, set its padding to space/1 and its text to Label/xs; name it Sidebar.Item (size=xs)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Take an md instance, set its padding to space/3 and its text to a 16 px medium style at the icon's line height; name it Sidebar.Item (size=lg)"
+            }
+          },
+          "note": "the sidebar's prop in code, set on each item here"
+        },
+        "Item: rounded": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "rounded": false
+              },
+              "note": "radius/md"
+            },
+            "true": {
+              "props": {
+                "rounded": true
+              },
+              "note": "radius/full, the focus ring included"
+            }
+          },
+          "note": "the sidebar's prop in code, set on each item here"
+        },
+        "Item: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {},
+              "note": "no fill, text/secondary"
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/brand-subtle; the text and icon keep their colour"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/focus ring inside, radius/sm"
+            },
+            "disabled": {
+              "props": {
+                "Sidebar.Item.disabled": true
+              },
+              "note": "the whole row at opacity/40"
+            },
+            "current": {
+              "props": {
+                "Sidebar.Item.current": true
+              },
+              "note": "the look chosen by currentVariant"
+            },
+            "open": {
+              "props": {
+                "Sidebar.Group.open": true
+              },
+              "note": "a group trigger with its caret up: the same look as default"
+            }
+          },
+          "note": "hover and focus come from the pointer and the keyboard; the hover of a current item is a recipe"
+        },
+        "Item: collapsed": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "collapsed": false
+              },
+              "note": "a row 224 px wide in the set, filling its slot"
+            },
+            "true": {
+              "props": {
+                "collapsed": true
+              },
+              "note": "the icon alone, a square; a count is a 20 px mark on the icon's corner"
+            }
+          }
+        },
+        "Item: label": {
+          "kind": "text",
+          "maps": "Sidebar.Item.children"
+        },
+        "Item: description": {
+          "kind": "text",
+          "maps": "Sidebar.Item.description"
+        },
+        "Item: icon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Sidebar.Item.icon": "<provided>"
+            }
+          },
+          "note": "an Icon (sm or md), exposed"
+        },
+        "Item: showDescription": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {}
+          },
+          "note": "the quieter line under the label"
+        },
+        "Item: badge": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Sidebar.Item.badge": "<provided>"
+            }
+          },
+          "note": "an xs Badge at the row's end, exposed; in the rail a 20 px count mark on the icon"
+        },
+        "Item: action": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Sidebar.Item.action": "<provided>"
+            }
+          },
+          "note": "an Icon at the row's end (DotsThree), exposed; the code shows it on hover"
+        },
+        "Item: external": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Sidebar.Item.external": true
+            }
+          },
+          "note": "the ArrowSquareOut cue"
+        },
+        "Item: caret": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {}
+          },
+          "note": "the CaretDown icon of a group's trigger (CaretUp on the open state)"
+        },
+        "Group: size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "icon-size/md (20), the Item/base text and space/2 padding: a 36 px row"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "icon-size/sm (16), the Item/sm text and space/2 padding: a 32 px row"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Take an sm instance, set its padding to space/1 and its text to Label/xs; name it Sidebar.Item (size=xs)"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Take an md instance, set its padding to space/3 and its text to a 16 px medium style at the icon's line height; name it Sidebar.Item (size=lg)"
+            }
+          },
+          "note": "the indent is the icon plus space/3 (32 px at md, 28 at sm), derived and unbound"
+        },
+        "Group: open": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "Sidebar.Group.open": false
+              },
+              "note": "the trigger alone"
+            },
+            "true": {
+              "props": {
+                "Sidebar.Group.open": true
+              },
+              "note": "the trigger with its caret up over the indented items"
+            }
+          },
+          "note": "the code's defaultOpen starts it closed",
+          "also": [
+            "Sidebar.Group.defaultOpen"
+          ]
+        },
+        "Group: trigger": {
+          "kind": "exposed",
+          "via": "Trigger",
+          "props": {
+            "Sidebar.Group.label": "<provided>",
+            "Sidebar.Group.icon": "<provided>",
+            "Sidebar.Group.badge": "<provided>",
+            "Sidebar.Group.action": "<provided>",
+            "Sidebar.Group.disabled": true,
+            "Sidebar.Group.current": true
+          },
+          "note": "the group's own row, a Sidebar.Item with its caret on, exposed so its label, icon, count and state can be set"
+        },
+        "Group: items": {
+          "kind": "slot",
+          "maps": "Sidebar.Group",
+          "also": [
+            "Sidebar.Group.children"
+          ],
+          "note": "the group's items in your order; Sidebar.Item and Sidebar.Group (a deeper level, indented space/4) are the preferred values"
+        },
+        "Section: open": {
+          "kind": "variant",
+          "default": "true",
+          "values": {
+            "true": {
+              "props": {
+                "Sidebar.Section.open": true
+              },
+              "note": "the heading over its items"
+            },
+            "false": {
+              "props": {
+                "Sidebar.Section.open": false
+              },
+              "note": "the heading alone (a collapsible section, caret down)"
+            }
+          },
+          "note": "only a collapsible section closes",
+          "also": [
+            "Sidebar.Section.defaultOpen"
+          ]
+        },
+        "Section: label": {
+          "kind": "text",
+          "maps": "Sidebar.Section.label"
+        },
+        "Section: collapsible": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Sidebar.Section.collapsible": true
+            }
+          },
+          "note": "the caret at the heading's end"
+        },
+        "Section: action": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Sidebar.Section.action": "<provided>"
+            }
+          },
+          "note": "an Icon at the heading's end (DotsThree)"
+        },
+        "Section: items": {
+          "kind": "slot",
+          "maps": "Sidebar.Section",
+          "also": [
+            "Sidebar.Section.children"
+          ],
+          "note": "the section's items; Sidebar.Item and Sidebar.Group are the preferred values"
+        },
+        "Account: collapsed": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "collapsed": false
+              },
+              "note": "an Avatar, a name, a description and an up-down caret"
+            },
+            "true": {
+              "props": {
+                "collapsed": true
+              },
+              "note": "the Avatar alone, a 36 px square"
+            }
+          }
+        },
+        "Account: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {},
+              "note": "no fill"
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/brand-subtle"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/focus ring inside, radius/sm"
+            }
+          },
+          "note": "hover and focus come from the pointer and the keyboard"
+        },
+        "Account: name": {
+          "kind": "text",
+          "maps": "Sidebar.Account.name"
+        },
+        "Account: description": {
+          "kind": "text",
+          "maps": "Sidebar.Account.description"
+        },
+        "Account: showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {}
+          },
+          "note": "the quieter line under the name"
+        },
+        "Account: avatar": {
+          "kind": "exposed",
+          "via": "Avatar",
+          "props": {
+            "Sidebar.Account.avatar": "<provided>",
+            "Sidebar.Account.src": "<provided>"
+          },
+          "note": "an xs Avatar: the initials, an icon or an image"
+        }
+      },
+      "coverage": {
+        "note": "164 variants across five sets, under the budget: Sidebar 8 (variant 4 x collapsed 2), Sidebar.Item 144 (currentVariant 3 x size 2 x rounded 2 x state 6 x collapsed 2), Sidebar.Group 4 (size 2 x open 2), Sidebar.Section 2 (open) and Sidebar.Account 6 (collapsed 2 x state 3). Sizes sm and md only, at the maintainer's request: xs and lg are recipes. Separator, Skeleton, Toggle and MenuButton, side end, peek, sticky and the phone panel are recipes or starter examples."
+      },
+      "deviations": [
+        "Sidebar is an open container (ADR-0252): the column is drawn for its own surface and rail with a slot for each of the header, content and footer, and four parts as small public sets; the code takes Sidebar.Header, Content, Nav, Footer, Section, Item and the rest in any order",
+        "the code's default for variant is outlined and the set is drawn with outlined first, but the built manifest reads ghost (react-docgen-typescript takes Sidebar.Toggle's own variant default), which is what the map records; the row in guidelines/open-items.md covers Navbar and Sidebar",
+        "size, currentVariant and rounded are the sidebar's props in code but each Sidebar.Item takes them in Figma, since a slot's content does not follow a property of its container; Sidebar.Item is its own set, not Navbar.Link, as in code",
+        "slot content does not follow the column's collapsed property: a rail's slots hold collapsed items and accounts, and the default content differs between the two",
+        "an item is 224 px wide in the set (the slot's width, 256 less space/2 on each side) and fills its slot; the rail's items and column hug",
+        "the label's line height is the icon's height in code (16 px at sm, 20 at md), so the Item text styles carry 16 over 14 and 20 over 16; the description's is also the icon's height, drawn at 16 over 12 for both sizes",
+        "the end action is an Icon at the row's end in the flow, where the code draws a control over the row's last item-wide box (the label ends 4 px earlier), and the code shows it on hover or focus, which a boolean replaces",
+        "the rail's count mark is a 20 px frame with a Label/xs count, not a Badge instance (an xs Badge is 25 px), and its text is not a property",
+        "the Group's indent is the icon plus space/3 (32 px at md, 28 at sm), derived and unbound",
+        "the column's height is 640 and unbound: the code takes the page's",
+        "the Toggle is drawn as a collapsed Sidebar.Item with a caret glyph, since an sm IconButton is 39 px and would make the rail wider than the items' 36 px; in code it is an IconButton sized to an item",
+        "the phone panel is a starter example (a Drawer holding the parts), not a platform property: below collapseBelow the column leaves the page, so a variant would be empty",
+        "the focus ring of a current solid item is border/focus, where the code draws it in the on-brand colour",
+        "a Section has no top padding: stack sections with a space/3 gap, which the code gives every section but the first as padding",
+        "The items slot of Sidebar.Group is indented by padding drawn as 32 at md and 28 at sm, derived from the item padding, the icon and the gap as the code derives it, and so left unbound; the nested Caret and External icons of Sidebar.Item and the Caret and Action icons of Sidebar.Section are not exposed (a boolean shows each)",
+        "Minimum widths are drawn so an instance cannot be resized past what its content needs (Sidebar.Item 184, Sidebar.Group 216, Sidebar.Account 160, Sidebar.Section 120, the column 240 and the floating one 256); the code has no minimum and lets a label truncate, which a Figma label cannot do in the narrowest cases. The rail is a fixed width with its slots clipping, so an expanded item added to the rail is cut to the rail (its icon shows) instead of widening it, because a parent cannot set a nested instance to collapsed"
+      ],
+      "notModelled": [
+        "Sidebar.Account.children",
+        "Sidebar.Account.className",
+        "Sidebar.Account.data-testid",
+        "Sidebar.Account.id",
+        "Sidebar.Account.menuSide",
+        "Sidebar.Account.style",
+        "Sidebar.Group.className",
+        "Sidebar.Group.data-testid",
+        "Sidebar.Group.id",
+        "Sidebar.Group.onOpenChange",
+        "Sidebar.Group.style",
+        "Sidebar.Group.value",
+        "Sidebar.Item.aria-label",
+        "Sidebar.Item.asChild",
+        "Sidebar.Item.className",
+        "Sidebar.Item.data-testid",
+        "Sidebar.Item.href",
+        "Sidebar.Item.id",
+        "Sidebar.Item.match",
+        "Sidebar.Item.style",
+        "Sidebar.Section.className",
+        "Sidebar.Section.data-testid",
+        "Sidebar.Section.id",
+        "Sidebar.Section.onOpenChange",
+        "Sidebar.Section.style",
+        "Sidebar.Section.value",
+        "className",
+        "closeMenuOnNavigate",
+        "collapseBelow",
+        "currentPath",
+        "data-testid",
+        "defaultMenuOpen",
+        "dir",
+        "exclusive",
+        "id",
+        "labels",
+        "menuContainer",
+        "menuOpen",
+        "onCollapsedChange",
+        "onMenuOpenChange",
+        "onMenuOpenChangeComplete",
+        "panelWidth",
+        "peek",
+        "sticky",
+        "stickyOffset",
+        "style",
+        "width"
+      ]
     }
   }
 }
