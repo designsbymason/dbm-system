@@ -13253,6 +13253,353 @@
         "note": "96 variants across two sets: Menubar 6 (surface x tone) and Menubar.Trigger 90 (surface 3 x tone 2 x size 3 x state 5); both are under the budget. A ghost bar has no tone-coloured surface, so its two tones look the same at rest; both are drawn so the set is not sparse. Sizes xs and xl and the overflow modes are recipes."
       }
     },
+    "Navbar": {
+      "tier": "organism",
+      "category": "Navigation",
+      "storybook": "organisms-navigation-navbar",
+      "figma": {
+        "set": "Navbar",
+        "spec": "Spec: Navbar",
+        "page": "Navigation"
+      },
+      "variants": 134,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-07",
+        "approved": "2026-12-07"
+      },
+      "partProps": [
+        "Navbar.Link",
+        "Navbar.Brand"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "ghost",
+          "values": {
+            "outlined": {
+              "props": {
+                "variant": "outlined"
+              },
+              "note": "bg/surface with a border-width/1 edge in border/default under the bar"
+            },
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              },
+              "note": "no fill, no edge: the bar sits on the page or a hero"
+            },
+            "filled": {
+              "props": {
+                "variant": "filled"
+              },
+              "note": "bg/surface with no edge"
+            },
+            "frosted": {
+              "props": {
+                "variant": "frosted"
+              },
+              "note": "bg/surface at 90% with the Backdrop/blur style and the outlined bar's edge; the 90% is an unbound paint opacity"
+            }
+          },
+          "note": "the code's default is outlined (the set is drawn with outlined first and as its default); the built manifest reads ghost, which is what check-figma-map compares: see guidelines/open-items.md"
+        },
+        "size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "a minimum height of an md IconButton (42) plus space/2 above and below, space/4 padding at the ends and between parts"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "an sm IconButton (39) plus space/1 above and below"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "an lg IconButton (55) plus space/2 above and below"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "A bar with a minimum height of space/6 (24) plus space/1 above and below: take an sm bar and set its minimum height to 32 (derived, unbound); name it Navbar (size=xs)"
+            }
+          }
+        },
+        "platform": {
+          "kind": "variant",
+          "default": "desktop",
+          "values": {
+            "desktop": {
+              "props": {},
+              "note": "the links show in the bar; no prop in code: the bar is wider than collapseBelow"
+            },
+            "mobile": {
+              "props": {},
+              "note": "the links leave the bar and a MenuButton (an exposed IconButton) follows the actions; no prop in code: the bar is narrower than collapseBelow"
+            }
+          }
+        },
+        "brand": {
+          "kind": "slot",
+          "maps": "Navbar.Brand",
+          "note": "the brand at the start; Navbar.Brand is the preferred value"
+        },
+        "links": {
+          "kind": "slot",
+          "maps": "Navbar.Links",
+          "note": "the primary links in your order, a Navbar.Link each, with a space/1 gap; only on the desktop variants, a mobile bar offers them in the Drawer panel"
+        },
+        "actions": {
+          "kind": "slot",
+          "maps": "Navbar.Actions",
+          "note": "the actions at the end of the bar (a Button, an IconButton, a search field)"
+        },
+        "Link: currentVariant": {
+          "kind": "variant",
+          "default": "underline",
+          "values": {
+            "underline": {
+              "props": {
+                "currentVariant": "underline"
+              },
+              "note": "no fill, text/primary, a 2 px bg/brand line under the label inset by space/3"
+            },
+            "subtle": {
+              "props": {
+                "currentVariant": "subtle"
+              },
+              "note": "bg/brand-subtle with text/brand"
+            },
+            "solid": {
+              "props": {
+                "currentVariant": "solid"
+              },
+              "note": "bg/brand with text/on-brand and the icons and badge in their on-brand look"
+            }
+          }
+        },
+        "Link: size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "linkSize": "md"
+              },
+              "note": "padding space/2 by space/3, Body/Medium/base, an sm icon and an xs trailing icon"
+            },
+            "sm": {
+              "props": {
+                "linkSize": "sm"
+              },
+              "note": "padding space/2 by space/3, Body/Medium/sm, an sm icon and an xs trailing icon"
+            },
+            "lg": {
+              "props": {
+                "linkSize": "lg"
+              },
+              "note": "padding space/3 by space/4, Body/Medium/md, an md icon and an sm trailing icon"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "linkSize": "xs"
+              },
+              "recipe": "An sm link with the padding space/1 by space/2, Body/Medium/xs and an xs Icon; name it Navbar.Link (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "linkSize": "xl"
+              },
+              "recipe": "A lg link with Body/Medium/lg and an lg Icon, the padding space/3 by space/4 and an md trailing icon; name it Navbar.Link (size=xl)"
+            }
+          }
+        },
+        "Link: rounded": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {
+                "rounded": false
+              },
+              "note": "radius/md"
+            },
+            "true": {
+              "props": {
+                "rounded": true
+              },
+              "note": "radius/full, the focus ring too"
+            }
+          }
+        },
+        "Link: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {},
+              "note": "no fill, text/secondary"
+            },
+            "hover": {
+              "props": {},
+              "note": "CSS :hover, no prop: bg/brand-subtle, the text and icon keep their colour"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-visible, no prop: a 2 px border/focus ring inside (the code draws it outside with a space/1 offset) and radius/sm"
+            },
+            "disabled": {
+              "props": {
+                "Navbar.Link.disabled": true
+              },
+              "note": "the whole link at opacity/40"
+            },
+            "current": {
+              "props": {
+                "Navbar.Link.current": true
+              },
+              "note": "marked by Link: currentVariant; aria-current=page in code"
+            },
+            "open": {
+              "props": {},
+              "note": "a Navbar.Group button whose menu is open: the caret turns 180 degrees; no prop on the link"
+            }
+          }
+        },
+        "Link: label": {
+          "kind": "text",
+          "maps": "Navbar.Link.children"
+        },
+        "Link: icon": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Navbar.Link.icon": "<provided>"
+            }
+          },
+          "note": "an exposed Icon before the label; the glyph is chosen on the nested Icon"
+        },
+        "Link: badge": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Navbar.Link.badge": "<provided>"
+            }
+          },
+          "note": "an exposed Badge (solid, brand, xs; subtle on a solid current link) after the label; the code draws its own as a round 20 px"
+        },
+        "Link: external": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Navbar.Link.external": true
+            }
+          },
+          "note": "the ArrowSquareOut icon after the label (a new tab)"
+        },
+        "Link: caret": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {}
+          },
+          "note": "the CaretDown icon of a Navbar.Group button; always shown on the open state"
+        },
+        "Brand: logo": {
+          "kind": "slot",
+          "maps": "Navbar.Brand.children",
+          "note": "the logo before the name; a bg/brand square by default"
+        },
+        "Brand: name": {
+          "kind": "text",
+          "maps": "Navbar.Brand.children"
+        },
+        "Brand: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {},
+              "note": "text/primary, bold"
+            },
+            "focus": {
+              "props": {},
+              "note": "CSS :focus-visible, no prop: a 2 px border/focus ring inside, radius/sm"
+            }
+          }
+        }
+      },
+      "notModelled": [
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "closeMenuOnNavigate",
+        "collapseBelow",
+        "contained",
+        "data-testid",
+        "defaultMenuOpen",
+        "dir",
+        "hideOnScroll",
+        "id",
+        "labels",
+        "menuContainer",
+        "menuOpen",
+        "menuSide",
+        "onMenuOpenChange",
+        "onMenuOpenChangeComplete",
+        "scrollContainerRef",
+        "sticky",
+        "stickyOffset",
+        "style",
+        "Navbar.Link.aria-label",
+        "Navbar.Link.asChild",
+        "Navbar.Link.className",
+        "Navbar.Link.data-testid",
+        "Navbar.Link.href",
+        "Navbar.Link.id",
+        "Navbar.Link.style",
+        "Navbar.Brand.aria-label",
+        "Navbar.Brand.asChild",
+        "Navbar.Brand.className",
+        "Navbar.Brand.column",
+        "Navbar.Brand.data-testid",
+        "Navbar.Brand.href",
+        "Navbar.Brand.id",
+        "Navbar.Brand.style"
+      ],
+      "deviations": [
+        "Navbar is an open container (ADR-0252): the bar is drawn for its own visuals (variant, size, platform) with a brand, a links and an actions slot; the code takes Navbar.Brand, Links, Search, Actions, MenuButton and Row in any order, and a mobile bar has no links slot because its links are in the Drawer panel",
+        "platform is a Figma property with no prop in code: desktop and mobile show the bar above and below collapseBelow; on mobile a MenuButton, an exposed IconButton, follows the actions",
+        "the group button is Navbar.Link with the caret boolean and the open state, not a set of its own",
+        "currentVariant, linkSize and rounded are the bar's props in code but are drawn on Navbar.Link, since a slot's content does not follow a property of the bar: set them on each link (the default content already matches the bar)",
+        "the link's size defaults to the bar's step in the default content (sm, md, lg), as the code's defaultLinkSize does; a link set alone defaults to md",
+        "frosted draws bg/surface at 90% as an unbound paint opacity (a paint opacity cannot bind opacity/90) with the Backdrop/blur effect style; the bar's minimum height is a derived number (the IconButton step plus the room above and below) and is unbound",
+        "the focus ring is a 2 px border/focus inside stroke that does not change the layout (the code draws it outside with a space/1 offset), so a ring is never cut off by a bar that clips",
+        "a disabled link is drawn at opacity/40 as a whole, as the code does, not text/disabled",
+        "the link's own badge is a Badge (solid brand xs) rather than the code's round 20 px; the phone panel, rows (Navbar.Row), the courtesy strip, sticky and contained are starter examples or recipes",
+        "the variant default: the bar is drawn with outlined as its default, the code's; the map records ghost because the built manifest reads it (open-items.md)"
+      ],
+      "coverage": {
+        "note": "134 variants across three sets: Navbar 24 (variant 4 x size 3 x platform 2), Navbar.Link 108 (currentVariant 3 x size 3 x rounded 2 x state 6) and Navbar.Brand 2; under the budget. currentVariant only changes the current state, so the other states repeat across it so the set stays a full matrix. Size xs on the bar and xs and xl on the link, the hover of a current link, rows, sticky and contained are recipes."
+      }
+    },
     "Combobox": {
       "tier": "organism",
       "category": "Inputs",
