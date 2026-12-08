@@ -1,0 +1,31 @@
+# Menubar in Figma
+
+**What is drawn.** 96 variants in two sets on the Navigation page. `Menubar` (6 variants) is the bar: `surface` (`ghost`, `outlined`, `filled`) by `tone` (`brand`, `neutral`), with one `menus` slot that holds the triggers (File, Edit and View by default, at the variant's own surface and tone, with no icon). Beside it is a small public part, `Menubar.Trigger` (90 variants: `surface` by `tone` by `size` `md`, `sm` and `lg` by `state` `default`, `hover`, `open`, `focus` and `disabled`), with a `label` text, an `icon` boolean (an exposed `Icon`) and a `trailing` slot shown by `showTrailing` (a Badge by default). The spec frame has five starter examples: a menu open under its trigger, a filled neutral bar with an action and a disabled trigger, icons and a count, a bar too narrow for its menus, and the More menu open. The menu panels in the examples are Menu instances; the set holds none of its own.
+
+## Decisions
+
+All six were the plan's recommendations, taken as given when the build was started (2026-12-07).
+
+- **An open container** ([ADR-0252](../../adr/0252-a-component-that-holds-other-components-in-the-users-own-arrangement-is-drawn-for-its-own-visuals-with-one-example-and-a-recipe-over-a-fixed-pre-composed-arrangement-or-no-drawing-at-all.md)). The code's bar takes `Menubar.Menu` and `Menubar.Action` in any order, so the set draws the bar's own visuals (the surface, the tone, the `space/1` gap) and the `menus` slot offers `Menubar.Trigger` as its preferred value. The bar hugs its triggers and clips, so a narrower instance cuts its end off as the code's scroll does.
+- **One trigger part for `Menubar.Trigger` and `Menubar.Action`.** An action looks like a trigger that never opens, so it is the same set with the `open` state unused, not a second set of about 60 variants.
+- **`surface` on the trigger as well as the bar (90 variants, not 30).** A trigger has no fill of its own; the bar's surface shows through. Two things depend on the surface: a hovered trigger on a filled bar takes the deeper `bg/<tone>-subtle-hover` (the hover would otherwise match the fill), and a focused trigger rests on the bar's own fill (none, `bg/surface` or `bg/<tone>-subtle`) so the ring is drawn on a surface it clears.
+- **`size` is on the trigger, not the bar.** The bar's own padding and radius do not step with it, and a property on the bar cannot reach the slot's instances, so the bar's `size` is a recipe: set `size` on each trigger and on each Menu row. Sizes `sm`, `md` and `lg` are drawn; `xs` and `xl` are recipes with their padding, text style and icon size.
+- **Plain default content, and both tones kept on a ghost bar.** A ghost bar has no tone-coloured surface, so its two variants look the same at rest; both are drawn so the set is not sparse and `tone` always exists.
+- **`overflow` is not a Figma property.** The scroll mode is the bar clipping, with no fade drawn; the menu mode is a `More` trigger with a DotsThree icon over a Menu panel, shown as a starter example with a recipe.
+- **The booleans and the slot are named as Menu.Item names them** (`icon`, `showTrailing`, `trailing`), and the text is `label`.
+- **The states** follow the code: `default` has no fill, `hover` is the tone's subtle fill (one step deeper on a filled bar), `open` is the subtle-hover fill, `focus` rests on the bar's own fill with a 2 px `border/focus` ring inside (`strokesIncludedInLayout` off, so the trigger keeps its height) and `radius/sm`, and `disabled` is `text/disabled` on the label, with the icon keeping its default tone, as the code does (the Icon sets its own colour). A default variant changes to `hover` while hovered (120 ms, smart animate): 18 reactions.
+- **No new token and no new text style.** The label is `Control/Strong/sm`, `base` or `md`.
+
+## Differences from the code
+
+See `deviations` in the map: the open container, the trigger standing in for the action, the bar's size as a recipe, overflow, the menu parts as Menu instances, and the property names.
+
+## Not drawn
+
+Sizes `xs` and `xl`, `overflow` (the fade at each scrolling end, and the More menu as a property), `sticky`, `stickyOffset` and `scrollContainerRef`, `dir` (right-to-left), `hotkeys`, the controller, a `disabledReason` (a Tooltip example), and the parts `Menubar.Menu`, `Content`, `Group`, `RadioGroup`, `Sub` and `SubContent` (each an arrangement of a trigger and drawn Menu parts). Each has a recipe in the spec frame's "In code, not drawn" table, and the map's `undrawn` values carry the sizes.
+
+## Review
+
+2026-12-07: reviewed after the build. Three findings, all fixed: the disabled trigger's icon was `tone=disabled` where the code keeps the Icon's default colour (the 18 disabled variants now use `tone=default`); the bar's description said size, hover and open were not drawn when `Menubar.Trigger` draws them; and the `trailing` slot had no preferred value (it offers the Badge, as Menu.Item does). The Section was also laid out as the others are: 160 px around, the spec frame on top, then each set with its Matrix labels frame behind it at the same bounds, with room inside the set for the headings and the row labels. Checked: every spacing, fill, stroke and radius bound and every text on a style, defaults top-left, 18 hover reactions at 0.12 s, the Icon size and tone per variant, heights against the CSS (34, 31 and 46 px at md, sm and lg, 44 px for the outlined bar), the slots (no fill, hugging, not clipping, one property each), the bar clipping when an instance is made narrow, contrast in the four Semantic modes (only disabled text is under 4.5:1), Tokens used against the bindings, the not-modelled count (19 of 23), the Storybook links, the Components row and the map. Not checked: a pixel comparison with Storybook, the prototype playing, the zero padding of the frames inside the spec matrix, and Code Connect, which waits for a publish.
+
+Code Connect reads back as `Menubar` at its source path (`packages/components/src/organisms/Menubar/Menubar.tsx`) on the bar variants sampled (ghost brand, filled neutral), and as `Menubar.Trigger` at the same path on the trigger variants sampled (the default, and a disabled lg) and on the triggers in the bar's default content; the nested icons read back as `Icon`. Approved by the maintainer 2026-12-07.

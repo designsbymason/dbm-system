@@ -13008,6 +13008,251 @@
         "Menu.Label.style"
       ]
     },
+    "Menubar": {
+      "tier": "organism",
+      "category": "Navigation",
+      "storybook": "organisms-navigation-menubar",
+      "figma": {
+        "set": "Menubar",
+        "spec": "Spec: Menubar",
+        "page": "Navigation"
+      },
+      "variants": 96,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-07",
+        "approved": "2026-12-07"
+      },
+      "partProps": [
+        "Menubar.Trigger"
+      ],
+      "properties": {
+        "surface": {
+          "kind": "variant",
+          "default": "ghost",
+          "values": {
+            "ghost": {
+              "props": {
+                "surface": "ghost"
+              },
+              "note": "no surface of its own: the triggers sit on the page or a header, with no padding"
+            },
+            "outlined": {
+              "props": {
+                "surface": "outlined"
+              },
+              "note": "a border-width/1 edge in border/<tone>-subtle on bg/surface, space/1 padding, radius/lg"
+            },
+            "filled": {
+              "props": {
+                "surface": "filled"
+              },
+              "note": "a bg/<tone>-subtle fill, space/1 padding, radius/lg"
+            }
+          }
+        },
+        "tone": {
+          "kind": "variant",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "tone": "brand"
+              },
+              "note": "hover bg/brand-subtle, open bg/brand-subtle-hover; the bar's edge border/brand-subtle and fill bg/brand-subtle"
+            },
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              },
+              "note": "the same pairs from the neutral subtle tokens"
+            }
+          }
+        },
+        "menus": {
+          "kind": "slot",
+          "maps": "Menubar.Menu",
+          "note": "the bar's content in your order; Menubar.Trigger instances are the preferred value; drawn with File, Edit and View triggers set to the variant's own surface and tone, with no icon"
+        },
+        "Trigger: surface": {
+          "kind": "variant",
+          "default": "ghost",
+          "values": {
+            "ghost": {
+              "props": {
+                "surface": "ghost"
+              },
+              "note": "the focus state rests on no fill"
+            },
+            "outlined": {
+              "props": {
+                "surface": "outlined"
+              },
+              "note": "the focus state rests on bg/surface"
+            },
+            "filled": {
+              "props": {
+                "surface": "filled"
+              },
+              "note": "the focus state rests on the bar's own bg/<tone>-subtle fill and hover is one step deeper, bg/<tone>-subtle-hover"
+            }
+          }
+        },
+        "Trigger: tone": {
+          "kind": "variant",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "tone": "brand"
+              },
+              "note": "hover bg/brand-subtle, open bg/brand-subtle-hover; the bar's edge border/brand-subtle and fill bg/brand-subtle"
+            },
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              },
+              "note": "the same pairs from the neutral subtle tokens"
+            }
+          }
+        },
+        "Trigger: size": {
+          "kind": "variant",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "padding space/2 by space/3, Control/Strong/base, an sm icon"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "note": "padding space/2 by space/3, Control/Strong/sm, an xs icon"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "note": "padding space/3 by space/4, Control/Strong/md, an md icon"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "A sm trigger with the padding space/1 by space/2, Control/Strong/xs and an xs Icon; name it Menubar.Trigger (size=xs)"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "A lg trigger with Control/Strong/lg and an lg Icon (padding space/3 by space/4); name it Menubar.Trigger (size=xl)"
+            }
+          }
+        },
+        "Trigger: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {},
+              "note": "no fill of its own: the bar's surface shows through"
+            },
+            "hover": {
+              "props": {},
+              "note": "the tone's hover fill, bg/<tone>-subtle (bg/<tone>-subtle-hover on a filled bar)"
+            },
+            "open": {
+              "props": {},
+              "note": "the menu is open: bg/<tone>-subtle-hover"
+            },
+            "focus": {
+              "props": {},
+              "note": "rests on the bar's own fill with a 2 px border/focus ring inside and radius/sm"
+            },
+            "disabled": {
+              "props": {
+                "Menubar.Trigger.disabled": true
+              },
+              "note": "text/disabled on the label; the icon keeps its default tone, as in the code; a disabledReason is a Tooltip example"
+            }
+          }
+        },
+        "Trigger: label": {
+          "kind": "text",
+          "maps": "Menubar.Trigger.children"
+        },
+        "Trigger: icon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "Menubar.Trigger.icon": "<provided>"
+            }
+          },
+          "note": "on in the trigger set, off in the default content of the bar; the glyph is chosen on the nested Icon"
+        },
+        "Trigger: showTrailing": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "Menubar.Trigger.trailing": "<provided>"
+            }
+          }
+        },
+        "Trigger: trailing": {
+          "kind": "slot",
+          "maps": "Menubar.Trigger.trailing",
+          "note": "content after the label (a count, a Badge); a Badge by default"
+        }
+      },
+      "notModelled": [
+        "Menubar.Trigger.aria-describedby",
+        "Menubar.Trigger.aria-label",
+        "Menubar.Trigger.aria-labelledby",
+        "Menubar.Trigger.asChild",
+        "Menubar.Trigger.className",
+        "Menubar.Trigger.data-testid",
+        "Menubar.Trigger.disabledReason",
+        "Menubar.Trigger.id",
+        "Menubar.Trigger.style",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "controllerRef",
+        "data-testid",
+        "defaultValue",
+        "dir",
+        "hotkeys",
+        "id",
+        "labels",
+        "loop",
+        "onOpenChangeComplete",
+        "onValueChange",
+        "overflow",
+        "scrollContainerRef",
+        "sticky",
+        "stickyOffset",
+        "style",
+        "value"
+      ],
+      "deviations": [
+        "Menubar is an open container (ADR-0252): the bar is drawn for its own visuals, a surface (ghost, outlined, filled) and a tone, with one menus slot of Menubar.Trigger instances in the user's order; the code takes any Menubar.Menu and Menubar.Action children",
+        "the trigger is a small public set, Menubar.Trigger (90 variants: surface x tone x size x state), and stands in for Menubar.Action too, which is a trigger that never shows the open state; the bar's surface, tone and size do not reach the triggers in the slot, so they are set on each trigger (the default content already matches its variant)",
+        "the bar has no size property: the code's size sets the trigger height and type and every row of the menus it opens, so it is a recipe on each trigger and each Menu row; sizes sm, md and lg are drawn on the trigger, xs and xl are recipes",
+        "overflow is not modelled: the scroll mode is the bar clipping (its fade at each end is not drawn) and the menu mode is a More trigger with a DotsThree icon over a Menu panel, shown as starter examples with a recipe",
+        "a menu is not a drawn part: Menubar.Menu, Content, Group, RadioGroup, Sub and SubContent are a Menubar.Trigger with a Menu instance under it, and Menubar.Item, CheckboxItem, RadioItem, SubTrigger, Label and Separator are the Menu parts",
+        "the trigger's boolean and slot names follow Menu.Item (icon, showTrailing, trailing) and its text is label"
+      ],
+      "coverage": {
+        "note": "96 variants across two sets: Menubar 6 (surface x tone) and Menubar.Trigger 90 (surface 3 x tone 2 x size 3 x state 5); both are under the budget. A ghost bar has no tone-coloured surface, so its two tones look the same at rest; both are drawn so the set is not sparse. Sizes xs and xl and the overflow modes are recipes."
+      }
+    },
     "Combobox": {
       "tier": "organism",
       "category": "Inputs",
