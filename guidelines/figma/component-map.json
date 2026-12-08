@@ -18000,6 +18000,388 @@
       "coverage": {
         "exception": "Sizes md, sm and lg (xs and xl are recipes); all four looks, both orientations, rounded on the three looks that have a shape, and overflow scroll or menu: 84 EditorTabs variants (7 looks x 3 sizes x 2 orientations x 2 overflow). The .Tabs.Trigger part has 192 (4 looks x 3 sizes x 2 orientations x 4 states x 2 selected), each set under the budget; lifted, dragging and the drop marker are undrawn and shown as examples."
       }
+    },
+    "NavigationMenu": {
+      "tier": "organism",
+      "category": "Navigation",
+      "storybook": "organisms-navigation-navigationmenu",
+      "figma": {
+        "set": "NavigationMenu",
+        "spec": "Spec: NavigationMenu",
+        "page": "Navigation"
+      },
+      "variants": 20,
+      "status": {
+        "state": "drawn"
+      },
+      "partProps": [
+        "NavigationMenu.Content",
+        "NavigationMenu.Link",
+        "NavigationMenu.Group",
+        "NavigationMenu.Feature",
+        "NavigationMenu.Footer"
+      ],
+      "properties": {
+        "presentation": {
+          "kind": "variant",
+          "default": "mega",
+          "values": {
+            "mega": {
+              "props": {
+                "presentation": "mega"
+              },
+              "note": "the floating panel under or beside a row of triggers"
+            },
+            "stacked": {
+              "props": {
+                "presentation": "stacked"
+              },
+              "note": "a column of disclosure buttons with each panel inline under its trigger: the phone form, which sits in a Drawer"
+            }
+          },
+          "note": "in code a width map chooses by screen width; in Figma the property is one value or the other"
+        },
+        "orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {
+                "orientation": "horizontal"
+              },
+              "note": "a row of triggers with the panel under the list"
+            },
+            "vertical": {
+              "props": {
+                "orientation": "vertical"
+              },
+              "note": "a column of triggers with the panel beside the list"
+            }
+          },
+          "note": "the stacked form is always a column, so its two variants are drawn alike, as the code ignores orientation there"
+        },
+        "open": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {}
+          },
+          "note": "shows the panel slot (mega only); not a prop in code, where a panel opens on hover, a press or a key"
+        },
+        "items": {
+          "kind": "slot",
+          "maps": "NavigationMenu.List",
+          "note": "the triggers and top-level links in your order, a Navbar.Link each (a trigger is one with its caret on); in the stacked form an open trigger is followed by its NavigationMenu.Content; preferred value Navbar.Link"
+        },
+        "panel": {
+          "kind": "slot",
+          "maps": "NavigationMenu.Content",
+          "note": "the open panel, hung under the list with a space/2 gap or placed beside it; preferred value NavigationMenu.Content; mega only"
+        },
+        "Content: presentation": {
+          "kind": "variant",
+          "default": "mega",
+          "values": {
+            "mega": {
+              "props": {
+                "presentation": "mega"
+              },
+              "note": "bg/surface, a border-width/1 edge in border/default counted in the size, radius/md, the light lg elevation, a width between navigation-menu/panel-min-width and panel-max-width"
+            },
+            "stacked": {
+              "props": {
+                "presentation": "stacked"
+              },
+              "note": "no surface: an inline section indented space/4 at the start, 320 px wide"
+            }
+          }
+        },
+        "Content: layout": {
+          "kind": "variant",
+          "default": "stack",
+          "values": {
+            "stack": {
+              "props": {
+                "NavigationMenu.Content.layout": "stack"
+              },
+              "note": "the groups one under another"
+            },
+            "columns": {
+              "props": {
+                "NavigationMenu.Content.layout": "columns"
+              },
+              "note": "the groups side by side with a space/4 gap, wrapping, drawn 800 px wide"
+            }
+          },
+          "note": "in code the stacked form ignores layout, so both stacked variants are alike"
+        },
+        "Content: footer": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {}
+          },
+          "note": "shows a NavigationMenu.Footer under the content"
+        },
+        "Content: content": {
+          "kind": "slot",
+          "maps": "NavigationMenu.Content",
+          "also": [
+            "NavigationMenu.Content.children"
+          ],
+          "note": "the panel's groups, links and featured block in your order; preferred values NavigationMenu.Group, NavigationMenu.Feature and NavigationMenu.Link"
+        },
+        "Link: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/brand-subtle"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/focus ring inside the row, radius/sm"
+            },
+            "disabled": {
+              "props": {
+                "NavigationMenu.Link.disabled": true
+              },
+              "note": "label and icon in text/disabled"
+            },
+            "current": {
+              "props": {
+                "NavigationMenu.Link.current": true
+              },
+              "note": "bg/brand-subtle with text/brand and a brand Icon"
+            }
+          },
+          "note": "hover and focus come from the pointer and the keyboard"
+        },
+        "Link: label": {
+          "kind": "text",
+          "maps": "NavigationMenu.Link.children"
+        },
+        "Link: description": {
+          "kind": "text",
+          "maps": "NavigationMenu.Link.description"
+        },
+        "Link: icon": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "NavigationMenu.Link.icon": "<provided>"
+            }
+          },
+          "note": "an md Icon, exposed"
+        },
+        "Link: showDescription": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "NavigationMenu.Link.description": "<provided>"
+            }
+          }
+        },
+        "Link: badge": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "NavigationMenu.Link.badge": "<provided>"
+            }
+          },
+          "note": "an xs solid brand Badge, exposed"
+        },
+        "Link: external": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "NavigationMenu.Link.external": true
+            }
+          },
+          "note": "an xs ArrowSquareOut beside the label"
+        },
+        "Group: columns": {
+          "kind": "variant",
+          "default": "1",
+          "values": {
+            "1": {
+              "props": {
+                "NavigationMenu.Group.columns": "<provided>"
+              },
+              "note": "a single column"
+            },
+            "2": {
+              "props": {
+                "NavigationMenu.Group.columns": "<provided>"
+              },
+              "note": "two columns, 644 px wide, the links wrapping"
+            },
+            "3": {
+              "props": {
+                "NavigationMenu.Group.columns": "<provided>"
+              },
+              "note": "three columns, 968 px wide, the links wrapping"
+            }
+          },
+          "note": "the links fill and wrap, so resizing a group changes its columns; in code a group is one column below 40rem; the code's values are the numbers 1, 2 and 3, which the map cannot check as literals"
+        },
+        "Group: label": {
+          "kind": "text",
+          "maps": "NavigationMenu.Group.label"
+        },
+        "Group: link": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "NavigationMenu.Group.href": "<provided>"
+            }
+          },
+          "note": "an xs ArrowRight after the heading: the heading is a link"
+        },
+        "Group: links": {
+          "kind": "slot",
+          "maps": "NavigationMenu.Group",
+          "also": [
+            "NavigationMenu.Group.children"
+          ],
+          "note": "the group's NavigationMenu.Link rows; preferred value NavigationMenu.Link"
+        },
+        "Feature: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "bg/brand-subtle-hover; applies when the block has an href"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px border/focus ring inside the block, radius/sm; applies when the block has an href"
+            }
+          }
+        },
+        "Feature: title": {
+          "kind": "text",
+          "maps": "NavigationMenu.Feature.title"
+        },
+        "Feature: text": {
+          "kind": "text",
+          "maps": "NavigationMenu.Feature.children"
+        },
+        "Feature: showMedia": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "NavigationMenu.Feature.media": "<provided>"
+            }
+          }
+        },
+        "Feature: media": {
+          "kind": "slot",
+          "maps": "NavigationMenu.Feature.media",
+          "note": "the block's picture; preferred value Image"
+        },
+        "Footer: content": {
+          "kind": "slot",
+          "maps": "NavigationMenu.Footer",
+          "also": [
+            "NavigationMenu.Footer.children"
+          ],
+          "note": "a line of help and a link to the whole section"
+        }
+      },
+      "coverage": {
+        "note": "20 variants across six sets, far under the budget: NavigationMenu 4 (presentation 2 x orientation 2; the stacked pair is alike), NavigationMenu.Content 4 (presentation 2 x layout 2; the stacked pair is alike), NavigationMenu.Link 5 (state), NavigationMenu.Group 3 (columns), NavigationMenu.Feature 3 (state) and NavigationMenu.Footer, a plain component. Triggers and top-level links are Navbar.Link, so size, rounded and currentVariant are set there. The indicator, the split trigger, panelSize, panelAlign, viewport=false, the hover of the current row and descriptionLines are recipes."
+      },
+      "deviations": [
+        "NavigationMenu is an open container (ADR-0252): the menu is drawn for its own structure (presentation and orientation) with an items slot and a panel slot; the code takes NavigationMenu.List, Item, Trigger and Content in any order",
+        "the triggers and top-level links are Navbar.Link instances, not a set of their own: a trigger is a Navbar.Link with its caret on and the open state; size, rounded and currentVariant are the menu's props in code but are set on each link, since a slot's content does not follow a property of its container",
+        "in the vertical and stacked variants the links hug and sit at the start, with the caret after the label; the code puts the caret at the row's end, and a stretched Navbar.Link centres its label",
+        "the panel is the menu's own frame styled like Menu's surface, not a Popover instance; panelSize, panelAlign and viewport=false are a resize and an anchor, not properties",
+        "the stacked form is always a column in code (orientation is ignored), so both its orientation values are drawn alike; layout is ignored there too",
+        "the mega columns panel is drawn 800 px wide because a wrapping row cannot hug its width; resize the instance for another width",
+        "the featured block's 12 rem width is derived from panel-min-width (0.75 of it) and is unbound",
+        "a hidden panel slot is shown by the open boolean, which a stacked variant has no layer for",
+        "in the vertical and stacked variants the current link marks a bar at the start edge, as the code does; the bar is a separate \"Current bar\" rectangle in the items slot and the link's own bottom marker is hidden, because a nested layer's position and size cannot be overridden: move the bar with the link, or detach the link",
+        "the stacked variants and the examples with an open panel mark the current page in the panel's link, not on a top-level link, so the open group and the current link agree",
+        "Group columns wrap instead of a fixed grid (a slot cannot be a grid): each link has a 240 px minimum, so 2 and 3 columns hold above about 484 and 724 px and fall to fewer columns below, as the code does under 40rem; fill a group with a multiple of its columns so no row stretches",
+        "the menu is drawn with its panel open (open defaults to true here, false in code): Products is the open trigger and the panel's Components link is the current page, so the open group and the current link agree; turn open off for the closed bar and mark a top-level link current instead"
+      ],
+      "notModelled": [
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "controllerRef",
+        "currentMatch",
+        "currentPath",
+        "currentType",
+        "currentVariant",
+        "data-testid",
+        "defaultValue",
+        "delayDuration",
+        "dir",
+        "exclusive",
+        "id",
+        "indicator",
+        "labels",
+        "onOpenChangeComplete",
+        "onValueChange",
+        "panelAlign",
+        "panelSize",
+        "rounded",
+        "size",
+        "skipDelayDuration",
+        "style",
+        "value",
+        "viewport",
+        "NavigationMenu.Content.className",
+        "NavigationMenu.Content.data-testid",
+        "NavigationMenu.Content.forceMount",
+        "NavigationMenu.Content.onEscapeKeyDown",
+        "NavigationMenu.Content.onFocusOutside",
+        "NavigationMenu.Content.onInteractOutside",
+        "NavigationMenu.Content.onPointerDownOutside",
+        "NavigationMenu.Content.style",
+        "NavigationMenu.Link.aria-describedby",
+        "NavigationMenu.Link.aria-label",
+        "NavigationMenu.Link.aria-labelledby",
+        "NavigationMenu.Link.asChild",
+        "NavigationMenu.Link.className",
+        "NavigationMenu.Link.data-testid",
+        "NavigationMenu.Link.descriptionLines",
+        "NavigationMenu.Link.href",
+        "NavigationMenu.Link.id",
+        "NavigationMenu.Link.onIntent",
+        "NavigationMenu.Link.onSelect",
+        "NavigationMenu.Link.style",
+        "NavigationMenu.Group.className",
+        "NavigationMenu.Group.data-testid",
+        "NavigationMenu.Group.id",
+        "NavigationMenu.Group.style",
+        "NavigationMenu.Feature.className",
+        "NavigationMenu.Feature.data-testid",
+        "NavigationMenu.Feature.href",
+        "NavigationMenu.Feature.id",
+        "NavigationMenu.Feature.onSelect",
+        "NavigationMenu.Feature.style",
+        "NavigationMenu.Footer.className",
+        "NavigationMenu.Footer.data-testid",
+        "NavigationMenu.Footer.id",
+        "NavigationMenu.Footer.style"
+      ]
     }
   }
 }
