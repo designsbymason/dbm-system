@@ -21,3 +21,7 @@ See `deviations` in the map. The main ones: the vertical and stacked variants hu
 ## Not drawn
 
 `size`, `rounded` and `currentVariant` on the menu (set them on each `Navbar.Link`), `indicator`, the split trigger (`href` on a trigger), `panelSize`, `panelAlign`, `viewport={false}`, the hover of the current row, `descriptionLines`, `dir` (right-to-left) and the behaviour props. Each has a recipe in the spec frame's "In code, not drawn" table.
+
+## Review
+
+Code Connect reads back as `NavigationMenu` at its source path (`packages/components/src/organisms/NavigationMenu/NavigationMenu.tsx`) on the menu variant sampled (stacked, vertical), and as `NavigationMenu.Content`, `.Link`, `.Group`, `.Feature` and `.Footer` at the same path on a variant of each; the nested `Navbar.Link`, Icon, Image and Link read back as theirs (2026-12-08). Not yet approved by the maintainer.

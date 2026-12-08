@@ -18076,11 +18076,11 @@
         },
         "open": {
           "kind": "boolean",
-          "default": false,
+          "default": true,
           "on": {
             "props": {}
           },
-          "note": "shows the panel slot (mega only); not a prop in code, where a panel opens on hover, a press or a key"
+          "note": "shows the panel slot (mega only); drawn on by default so the open group and the current link show together (code: a panel opens on hover, a press or a key, and starts closed)"
         },
         "items": {
           "kind": "slot",
@@ -18332,7 +18332,8 @@
         "the stacked variants and the examples with an open panel mark the current page in the panel's link, not on a top-level link, so the open group and the current link agree",
         "Group columns wrap instead of a fixed grid (a slot cannot be a grid): each link has a 240 px minimum, so 2 and 3 columns hold above about 484 and 724 px and fall to fewer columns below, as the code does under 40rem; fill a group with a multiple of its columns so no row stretches",
         "the menu is drawn with its panel open (open defaults to true here, false in code): Products is the trigger the pointer is on (hover) and the panel's Components link is the current page; Docs in the mega variants is the current page of a closed menu or another page; turn open off for the closed bar",
-        "the links in the vertical and stacked variants are Navbar.Link with orientation=vertical (a start-edge bar for the current link and a side caret); orientation is not a Navbar prop in code"
+        "the links in the vertical and stacked variants are Navbar.Link with orientation=vertical (a start-edge bar for the current link and a side caret); orientation is not a Navbar prop in code",
+        "the media slot of NavigationMenu.Feature clips its content on purpose (radius/sm on the media), unlike the other slots, which do not clip"
       ],
       "notModelled": [
         "aria-label",
