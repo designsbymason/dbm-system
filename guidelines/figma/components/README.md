@@ -80,6 +80,7 @@ Generated from the map by `pnpm check-figma-map --write`; CI fails when it is st
 | [ColorPicker](./ColorPicker.md) | organism | Inputs | 39 | approved | 2026-12-06 | 2026-12-06 |
 | [Combobox](./Combobox.md) | organism | Inputs | 81 | approved | 2026-12-05 | 2026-12-05 |
 | [CommandPalette](./CommandPalette.md) | organism | Navigation | 17 | approved | 2026-12-05 | 2026-12-05 |
+| [DataTable](./DataTable.md) | organism | Data Display | 59 | approved | 2026-12-08 | 2026-12-08 |
 | [DatePicker](./DatePicker.md) | organism | Inputs | 36 | approved | 2026-12-06 | 2026-12-06 |
 | [Dialog](./Dialog.md) | organism | Overlay | 3 | approved | 2026-12-05 | 2026-12-05 |
 | [Drawer](./Drawer.md) | organism | Overlay | 4 | approved | 2026-12-05 | 2026-12-05 |
@@ -127,7 +128,7 @@ Agreed with the maintainer 2026-12-05, on the same principle as the molecules: d
 | D. Progress and display | Stepper, Timeline, Tree | Stepper is pre-composed with exposed steps, as Tabs is; Timeline is an open container with a public item part; Tree is built from a hidden row part and exposes none ([ADR-0255](../../adr/0255-a-pre-composed-component-with-dozens-of-nested-instances-exposes-none-and-says-to-select-them-over-exposing-every-child.md)) |
 | E. Media | Carousel, ImageViewer | Carousel's slides are a slot; ImageViewer is a static open state on the dark stage |
 | F. Navigation | EditorTabs, Menubar, Navbar, NavigationMenu, Sidebar | EditorTabs and Menubar reuse Tabs and Menu; Navbar sets the shell pattern, its phone layout reusing Drawer; NavigationMenu sits in a Navbar; Sidebar last, for its rail, collapsed state and phone Drawer |
-| G. Heaviest | DataTable | Reuses the most (Table, TableToolbar, Pagination, Menu, Checkbox, EmptyState); likeliest to need a recorded variant-budget exception, and exposes none of its nested instances |
+| G. Heaviest | DataTable | Reuses the most (Table, TableToolbar, Pagination, Menu, Checkbox, EmptyState); likeliest to need a recorded variant-budget exception, and exposes only the Checkbox of its select cell and heading |
 
 ## What a component's file holds
 

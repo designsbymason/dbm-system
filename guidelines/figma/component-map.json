@@ -18970,6 +18970,564 @@
         "style",
         "width"
       ]
+    },
+    "DataTable": {
+      "tier": "organism",
+      "category": "Data Display",
+      "storybook": "organisms-data-display-datatable",
+      "figma": {
+        "set": "DataTable",
+        "spec": "Spec: DataTable",
+        "page": "Data Display"
+      },
+      "variants": 59,
+      "status": {
+        "state": "approved",
+        "reviewed": "2026-12-08",
+        "approved": "2026-12-08"
+      },
+      "partProps": [
+        "DataTable.Pagination"
+      ],
+      "properties": {
+        "variant": {
+          "kind": "variant",
+          "default": "bordered",
+          "values": {
+            "bordered": {
+              "props": {
+                "variant": "bordered"
+              },
+              "note": "the Table inside it draws its border and rounded corners"
+            },
+            "ghost": {
+              "props": {
+                "variant": "ghost"
+              },
+              "note": "the Table inside it has no edge, for a table inside a Card"
+            }
+          },
+          "note": "each variant holds a Table instance already set to that look and exposed, so its rows slot and caption show on the DataTable"
+        },
+        "toolbar": {
+          "kind": "slot",
+          "maps": "DataTable.Toolbar",
+          "note": "a TableToolbar instance above the table (the Selection bar is a TableToolbar.Selection inside it); drawn with a search field, two filters and a summary"
+        },
+        "pagination": {
+          "kind": "slot",
+          "maps": "DataTable.Pagination",
+          "note": "a DataTable.Pagination instance below the table"
+        },
+        "showToolbar": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {},
+            "note": "a DataTable.Toolbar child"
+          }
+        },
+        "showPagination": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {},
+            "note": "a DataTable.Pagination child"
+          }
+        },
+        "rows": {
+          "kind": "slot",
+          "maps": "data",
+          "also": [
+            "columns"
+          ],
+          "note": "the exposed Table's rows slot: Table.Row instances holding DataTable.HeaderCell and DataTable.Cell instances; the code draws them from columns and data, so a row's content is the data. Drawn as a brand header row and five body rows"
+        },
+        "showCaption": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "caption": "<provided>"
+            },
+            "note": "the caption above the table, from the exposed Table"
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "default": "Team members",
+          "maps": "caption"
+        },
+        "size": {
+          "kind": "fixed",
+          "default": "md",
+          "values": {
+            "md": {
+              "props": {
+                "size": "md"
+              },
+              "note": "a fixed 44 px row (data-table/row-height/md), Body/Regular/base cells, Body/Strong/base headings"
+            }
+          },
+          "undrawn": {
+            "xs": {
+              "props": {
+                "size": "xs"
+              },
+              "recipe": "Cell height data-table/row-height/xs (32 px), the cell text and heading Body/Regular/xs and Body/Strong/xs, the checkbox, expand and actions buttons at their xs size"
+            },
+            "sm": {
+              "props": {
+                "size": "sm"
+              },
+              "recipe": "Cell height data-table/row-height/sm (40 px), the cell text and heading Body/Regular/sm and Body/Strong/sm, the checkbox, expand and actions buttons at sm"
+            },
+            "lg": {
+              "props": {
+                "size": "lg"
+              },
+              "recipe": "Cell height data-table/row-height/lg (56 px), the cell text and heading Body/Regular/md and Body/Strong/md, the checkbox, expand and actions buttons at lg"
+            },
+            "xl": {
+              "props": {
+                "size": "xl"
+              },
+              "recipe": "Cell height data-table/row-height/xl (64 px), the cell text and heading Body/Regular/lg and Body/Strong/lg, the checkbox, expand and actions buttons at xl"
+            }
+          }
+        },
+        "Cell: kind": {
+          "kind": "variant",
+          "default": "text",
+          "values": {
+            "text": {
+              "props": {},
+              "note": "a data cell, one line clipped with an ellipsis"
+            },
+            "select": {
+              "props": {
+                "selectionMode": "multiple"
+              },
+              "note": "a Checkbox centred in a 48 px cell with the 4 px chosen-row marker"
+            },
+            "expand": {
+              "props": {
+                "renderExpandedRow": "<provided>"
+              },
+              "note": "an IconButton with a caret that turns when open"
+            },
+            "actions": {
+              "props": {
+                "rowActions": "<provided>"
+              },
+              "note": "an IconButton with DotsThree, at the end edge"
+            },
+            "loading": {
+              "props": {
+                "loading": true
+              },
+              "note": "a Skeleton bar in the cell"
+            },
+            "detail": {
+              "props": {
+                "renderExpandedRow": "<provided>"
+              },
+              "note": "the open row's detail, one cell as wide as the table with a slot"
+            }
+          },
+          "note": "on DataTable.Cell; named for what the cell shows, from the code's columns, selectionMode, rowActions, renderExpandedRow and loading together"
+        },
+        "Cell: align": {
+          "kind": "variant",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {}
+            },
+            "end": {
+              "props": {},
+              "note": "a column's numeric or align end"
+            }
+          },
+          "note": "on DataTable.Cell, text cells"
+        },
+        "Cell: selected": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {
+                "selection": "<provided>"
+              },
+              "note": "the 4 px border/brand marker at the start edge; the row's own fill is Table.Row's selected state"
+            }
+          },
+          "note": "on DataTable.Cell, select cells"
+        },
+        "Cell: open": {
+          "kind": "variant",
+          "default": "false",
+          "values": {
+            "false": {
+              "props": {}
+            },
+            "true": {
+              "props": {
+                "expanded": "<provided>"
+              },
+              "note": "CaretDown in place of CaretRight"
+            }
+          },
+          "note": "on DataTable.Cell, expand cells"
+        },
+        "Cell: text": {
+          "kind": "text",
+          "default": "Text",
+          "derived": "a column's accessor"
+        },
+        "Cell: detail": {
+          "kind": "slot",
+          "maps": "renderExpandedRow",
+          "note": "on the detail cell, whatever the row opens to show"
+        },
+        "Header: kind": {
+          "kind": "variant",
+          "default": "text",
+          "values": {
+            "text": {
+              "props": {},
+              "note": "a column heading"
+            },
+            "select": {
+              "props": {
+                "selectionMode": "multiple"
+              },
+              "note": "the select-all Checkbox"
+            },
+            "blank": {
+              "props": {},
+              "note": "the heading of the expand and actions columns, which has no text"
+            }
+          },
+          "note": "on DataTable.HeaderCell"
+        },
+        "Header: tone": {
+          "kind": "variant",
+          "default": "brand",
+          "values": {
+            "brand": {
+              "props": {
+                "tone": "brand"
+              },
+              "note": "heading text and sort arrow in text/on-brand, for a header row filled with bg/brand"
+            },
+            "neutral": {
+              "props": {
+                "tone": "neutral"
+              },
+              "note": "heading text and sort arrow in text/secondary on the surface"
+            }
+          },
+          "undrawn": {
+            "info": {
+              "props": {
+                "tone": "info"
+              },
+              "recipe": "Set the header row's tone to info as Table's recipe does, and the heading text and arrow to text/on-info"
+            },
+            "success": {
+              "props": {
+                "tone": "success"
+              },
+              "recipe": "Set the header row's tone to success as Table's recipe does, and the heading text and arrow to text/on-success"
+            },
+            "warning": {
+              "props": {
+                "tone": "warning"
+              },
+              "recipe": "Set the header row's tone to warning as Table's recipe does, and the heading text and arrow to text/on-warning"
+            },
+            "danger": {
+              "props": {
+                "tone": "danger"
+              },
+              "recipe": "Set the header row's tone to danger as Table's recipe does, and the heading text and arrow to text/on-danger"
+            }
+          },
+          "note": "on DataTable.HeaderCell; the table's tone is set once in code and on each header row here"
+        },
+        "Header: state": {
+          "kind": "variant",
+          "default": "default",
+          "values": {
+            "default": {
+              "props": {}
+            },
+            "hover": {
+              "props": {},
+              "note": "an idle sort arrow at full strength"
+            },
+            "focus": {
+              "props": {},
+              "note": "a 2 px ring in the heading's own colour inside the sort button"
+            }
+          },
+          "note": "on DataTable.HeaderCell, sortable headings"
+        },
+        "Header: sort": {
+          "kind": "variant",
+          "default": "none",
+          "values": {
+            "none": {
+              "props": {},
+              "note": "a column that cannot be sorted: text only"
+            },
+            "idle": {
+              "props": {
+                "sort": "<provided>"
+              },
+              "note": "CaretUpDown at opacity/80, not sorted"
+            },
+            "ascending": {
+              "props": {
+                "sort": "<provided>"
+              },
+              "note": "ArrowUp, sorted ascending"
+            },
+            "descending": {
+              "props": {
+                "sort": "<provided>"
+              },
+              "note": "ArrowDown, sorted descending"
+            }
+          },
+          "note": "on DataTable.HeaderCell; from a column's sortable and the sort"
+        },
+        "Header: align": {
+          "kind": "variant",
+          "default": "start",
+          "values": {
+            "start": {
+              "props": {}
+            },
+            "end": {
+              "props": {},
+              "note": "a numeric column"
+            }
+          },
+          "note": "on DataTable.HeaderCell"
+        },
+        "Header: text": {
+          "kind": "text",
+          "default": "Text",
+          "derived": "a column's header"
+        },
+        "Header: showOrder": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "multiSort": true
+            },
+            "note": "the column's place in a sort by several columns, beside its arrow"
+          }
+        },
+        "Header: resizable": {
+          "kind": "boolean",
+          "default": false,
+          "on": {
+            "props": {
+              "resizable": true
+            },
+            "note": "the end-edge handle, a 2 px line at opacity/80"
+          }
+        },
+        "Pagination: layout": {
+          "kind": "variant",
+          "default": "split",
+          "values": {
+            "split": {
+              "props": {
+                "DataTable.Pagination.layout": "split"
+              },
+              "note": "the range and page size at the start, the page controls at the end"
+            },
+            "centered": {
+              "props": {
+                "DataTable.Pagination.layout": "centered"
+              },
+              "note": "the page size, the controls and the range in three columns"
+            }
+          },
+          "note": "on DataTable.Pagination"
+        },
+        "Pagination: compact": {
+          "kind": "variant",
+          "default": "auto",
+          "values": {
+            "auto": {
+              "props": {
+                "DataTable.Pagination.compact": "auto"
+              },
+              "note": "the numbered pager and the range"
+            },
+            "always": {
+              "props": {
+                "DataTable.Pagination.compact": "always"
+              },
+              "note": "the page size and a compact pager with the range between the arrows"
+            }
+          },
+          "undrawn": {
+            "never": {
+              "props": {
+                "DataTable.Pagination.compact": "never"
+              },
+              "recipe": "looks like auto: the numbered pager"
+            },
+            "container": {
+              "props": {
+                "DataTable.Pagination.compact": "container"
+              },
+              "recipe": "chosen by the component's own width: use auto or always for the width of the frame"
+            }
+          },
+          "note": "on DataTable.Pagination"
+        },
+        "Pagination: showSummary": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "DataTable.Pagination.showSummary": true
+            },
+            "note": "the range text, with auto"
+          }
+        },
+        "Pagination: showPageSize": {
+          "kind": "boolean",
+          "default": true,
+          "on": {
+            "props": {
+              "DataTable.Pagination.showPageSize": true
+            },
+            "note": "the page size field, an Input drawn as a closed Select"
+          }
+        },
+        "Pagination: Page size": {
+          "kind": "exposed",
+          "via": "Page size",
+          "props": {
+            "pageSizeOptions": "<provided>"
+          },
+          "note": "an 80 px Input drawn as a closed Select with a CaretDown suffix, as Calendar draws its dropdowns; set its value on the exposed instance"
+        },
+        "Pagination: Pagination": {
+          "kind": "exposed",
+          "via": "Pagination",
+          "props": {
+            "DataTable.Pagination.showFirstLast": true,
+            "DataTable.Pagination.showJump": true,
+            "DataTable.Pagination.rounded": true,
+            "DataTable.Pagination.disabled": true
+          },
+          "note": "a ghost sm Pagination at page 5 of 10; its own properties set the first and last buttons, the jump form, the round look and disabled"
+        }
+      },
+      "coverage": {
+        "exception": "Size md only and the tones brand and neutral on the header (the status tones and xs, sm, lg and xl are recipes), the maintainer's choice 2026-12-08, as Table, TableToolbar and Timeline are: DataTable has 2 variants, DataTable.Cell 9, DataTable.HeaderCell 44 and DataTable.Pagination 4, 59 in all, each set well under the budget. The data and its state, sticky columns and header, maxHeight and virtualize, the column menu and row menus are recipes or starter examples."
+      },
+      "deviations": [
+        "the table is four sets, not one: DataTable (the box), DataTable.Cell, DataTable.HeaderCell and DataTable.Pagination, because Table.Cell cannot hold a checkbox, a sort button or a Skeleton and its padding makes a row 48 px; the cells are public parts a custom arrangement reuses",
+        "each row is a Table.Row (its fills, selected state and line) holding the DataTable cells: the cell is a fixed 44 px bound to data-table/row-height/md and the row's own 1 px line sits under it, so a drawn row is 45 px where the code's is 44",
+        "tone is set on each header row and its cells, not once on the table; striped, hoverable and the chosen row's fill are Table.Row states",
+        "the DataTable's Table is an exposed instance, so its rows slot and caption show on the DataTable, and its own variant control repeats the DataTable's variant",
+        "the page size field is an Input drawn as a closed Select (a CaretDown suffix), not a Select instance, whose nested Input keeps a 224 px minimum width that an instance cannot override",
+        "the exposed Pagination shows its own summary, Page 5 of 10, in the compact layout; the code's compact pager shows the range 1–10 of 47 there, which is set on the instance's text",
+        "the sort arrow is an xs Icon in the heading's colour, quiet at opacity/80; sort hover and focus are drawn, and the hover interaction goes from default to hover on the sortable headings",
+        "the loading cell draws one full-width Skeleton bar; the widths of the code's placeholder rows are a recipe",
+        "the resize handle has no extra end padding on the heading, which the code adds when a column can be resized",
+        "the focus ring of a clickable row, sticky columns and header, maxHeight and virtualize, the column menu and the row menus are not drawn; the spec frame gives a recipe for each",
+        "the toolbar and the footer are slots with a TableToolbar and a DataTable.Pagination as the default content; the toolbar's Selection bar is a TableToolbar.Selection instance placed in its row",
+      "only the Checkbox of a select cell and of a select heading is an exposed instance (the set would pass the 15-property limit otherwise, ADR-0260): select the expand button, the row actions button or the skeleton inside the cell to change them",
+      "the numbered pager does not wrap, as Pagination does not: below about 380 px it overflows, so use compact=always where the code's compactBelow applies"
+      ],
+      "notModelled": [
+        "DataTable.Pagination.align",
+        "DataTable.Pagination.announce",
+        "DataTable.Pagination.aria-label",
+        "DataTable.Pagination.aria-labelledby",
+        "DataTable.Pagination.boundaryCount",
+        "DataTable.Pagination.className",
+        "DataTable.Pagination.collapseBelow",
+        "DataTable.Pagination.compactBelow",
+        "DataTable.Pagination.data-testid",
+        "DataTable.Pagination.dir",
+        "DataTable.Pagination.formatNumber",
+        "DataTable.Pagination.getPageHref",
+        "DataTable.Pagination.id",
+        "DataTable.Pagination.labels",
+        "DataTable.Pagination.paginationLabels",
+        "DataTable.Pagination.showLabel",
+        "DataTable.Pagination.siblingCount",
+        "DataTable.Pagination.size",
+        "DataTable.Pagination.style",
+        "DataTable.Pagination.variant",
+        "actionsColumnWidth",
+        "allSelected",
+        "aria-describedby",
+        "aria-label",
+        "aria-labelledby",
+        "className",
+        "columnWidths",
+        "data-testid",
+        "defaultAllSelected",
+        "defaultColumnWidths",
+        "defaultExpanded",
+        "defaultHiddenColumns",
+        "defaultPage",
+        "defaultPageSize",
+        "defaultSelection",
+        "defaultSort",
+        "emptyState",
+        "expandMode",
+        "formatNumber",
+        "getRowId",
+        "getRowLabel",
+        "hiddenColumns",
+        "hoverable",
+        "id",
+        "isRowExpandable",
+        "isRowSelectable",
+        "labels",
+        "loadingRows",
+        "maxHeight",
+        "onAllSelectedChange",
+        "onColumnWidthsChange",
+        "onExpandedChange",
+        "onHiddenColumnsChange",
+        "onPageChange",
+        "onPageSizeChange",
+        "onRowClick",
+        "onSelectionChange",
+        "onSortChange",
+        "page",
+        "pageSize",
+        "rowContextMenu",
+        "rowContextMenuKeys",
+        "selectionColumnWidth",
+        "sortMode",
+        "stickyFirstColumn",
+        "stickyHeader",
+        "stickyLastColumn",
+        "striped",
+        "style",
+        "totalCount",
+        "virtualize"
+      ]
     }
   }
 }
