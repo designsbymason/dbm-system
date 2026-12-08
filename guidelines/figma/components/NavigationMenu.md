@@ -24,4 +24,4 @@ See `deviations` in the map. The main ones: the vertical and stacked variants hu
 
 ## Review
 
-Code Connect reads back as `NavigationMenu` at its source path (`packages/components/src/organisms/NavigationMenu/NavigationMenu.tsx`) on the menu variant sampled (stacked, vertical), and as `NavigationMenu.Content`, `.Link`, `.Group`, `.Feature` and `.Footer` at the same path on a variant of each; the nested `Navbar.Link`, Icon, Image and Link read back as theirs (2026-12-08). Not yet approved by the maintainer.
+Code Connect reads back as `NavigationMenu` at its source path (`packages/components/src/organisms/NavigationMenu/NavigationMenu.tsx`) on the menu variant sampled (stacked, vertical), and as `NavigationMenu.Content`, `.Link`, `.Group`, `.Feature` and `.Footer` at the same path on a variant of each; the nested `Navbar.Link`, Icon, Image and Link read back as theirs (2026-12-08). Approved by the maintainer 2026-12-08.

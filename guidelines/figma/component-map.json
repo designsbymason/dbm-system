@@ -18026,7 +18026,9 @@
       },
       "variants": 20,
       "status": {
-        "state": "drawn"
+        "state": "approved",
+        "reviewed": "2026-12-08",
+        "approved": "2026-12-08"
       },
       "partProps": [
         "NavigationMenu.Content",
