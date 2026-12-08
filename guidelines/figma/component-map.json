@@ -13262,7 +13262,7 @@
         "spec": "Spec: Navbar",
         "page": "Navigation"
       },
-      "variants": 134,
+      "variants": 242,
       "status": {
         "state": "approved",
         "reviewed": "2026-12-07",
@@ -13479,6 +13479,20 @@
             }
           }
         },
+        "Link: orientation": {
+          "kind": "variant",
+          "default": "horizontal",
+          "values": {
+            "horizontal": {
+              "props": {},
+              "note": "the link as the bar draws it: the current underline is under the label and the group caret turns down to up; no prop in code"
+            },
+            "vertical": {
+              "props": {},
+              "note": "a link of NavigationMenu in a column: the current line is a 2 px bar at the start edge and the caret points right, or left when open; no prop in code, NavigationMenu sets it"
+            }
+          }
+        },
         "Link: label": {
           "kind": "text",
           "maps": "Navbar.Link.children"
@@ -13597,7 +13611,7 @@
         "the variant default: the bar is drawn with outlined as its default, the code's; the map records ghost because the built manifest reads it (open-items.md)"
       ],
       "coverage": {
-        "note": "134 variants across three sets: Navbar 24 (variant 4 x size 3 x platform 2), Navbar.Link 108 (currentVariant 3 x size 3 x rounded 2 x state 6) and Navbar.Brand 2; under the budget. currentVariant only changes the current state, so the other states repeat across it so the set stays a full matrix. Size xs on the bar and xs and xl on the link, the hover of a current link, rows, sticky and contained are recipes."
+        "note": "242 variants across three sets: Navbar 24 (variant 4 x size 3 x platform 2), Navbar.Link 216 (currentVariant 3 x size 3 x rounded 2 x state 6 x orientation 2) and Navbar.Brand 2; under the budget. currentVariant only changes the current state, so the other states repeat across it so the set stays a full matrix. Size xs on the bar and xs and xl on the link, the hover of a current link, rows, sticky and contained are recipes."
       }
     },
     "Combobox": {
@@ -18315,10 +18329,10 @@
         "the mega columns panel is drawn 800 px wide because a wrapping row cannot hug its width; resize the instance for another width",
         "the featured block's 12 rem width is derived from panel-min-width (0.75 of it) and is unbound",
         "a hidden panel slot is shown by the open boolean, which a stacked variant has no layer for",
-        "in the vertical and stacked variants the current link marks a bar at the start edge, as the code does; the bar is a separate \"Current bar\" rectangle in the items slot and the link's own bottom marker is hidden, because a nested layer's position and size cannot be overridden: move the bar with the link, or detach the link",
         "the stacked variants and the examples with an open panel mark the current page in the panel's link, not on a top-level link, so the open group and the current link agree",
         "Group columns wrap instead of a fixed grid (a slot cannot be a grid): each link has a 240 px minimum, so 2 and 3 columns hold above about 484 and 724 px and fall to fewer columns below, as the code does under 40rem; fill a group with a multiple of its columns so no row stretches",
-        "the menu is drawn with its panel open (open defaults to true here, false in code): Products is the open trigger and the panel's Components link is the current page, so the open group and the current link agree; turn open off for the closed bar and mark a top-level link current instead"
+        "the menu is drawn with its panel open (open defaults to true here, false in code): Products is the trigger the pointer is on (hover) and the panel's Components link is the current page; Docs in the mega variants is the current page of a closed menu or another page; turn open off for the closed bar",
+        "the links in the vertical and stacked variants are Navbar.Link with orientation=vertical (a start-edge bar for the current link and a side caret); orientation is not a Navbar prop in code"
       ],
       "notModelled": [
         "aria-label",
