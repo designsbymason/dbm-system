@@ -14,7 +14,7 @@ What we have decided, what is recommended and what is not yet verified about pub
 | The listing is a published snapshot, separate from the working file. We keep a **private working file** and publish snapshots from it, so the working file is never addressable from a public repository ([01-plan.md](./01-plan.md) §3) | Recommended |
 | The library has its own version (1.0.0 first); the cover's version stamp carries it and each Changelog entry names the `@dbm-system` version it was drawn against ([ADR-0261](../adr/0261-the-figma-library-has-its-own-version-starting-at-1-0-0-and-each-version-records-the-code-version-it-was-drawn-against-over-sharing-the-npm-version.md)) | Decided |
 | **Library mode:** if Community libraries are available for our file, users could use the components, styles and variables in place, read-only, updating when we publish. It is the closest match to "use it but not edit it" | Recommended, unverified |
-| The licence is MIT, the same as the code (decided 2026-12-08), chosen in the publish dialog and stated on the Getting started page's License frame (second to last) | Decided |
+| The license is MIT, the same as the code (decided 2026-12-08), chosen in the publish dialog and stated on the Getting started page's License frame (second to last) | Decided |
 
 ## Code Connect
 
@@ -59,7 +59,7 @@ Code Connect links a Figma component to a code component with a prop mapping, so
 3. Done: ADR-0243 supersedes ADR-0241 (no `/figma-connect`; mappings are entered by hand), and ADR-0244 decides that the map ships in the components package and the MCP server serves it.
 4. Done (2026-12-08): ADR-0244 is built. The components build copies the map to `dist/figma-map.json` after `check-figma-map` passes, the package exports it as `@dbm-system/components/figma-map.json`, and `@dbm-system/mcp` serves it with `dbm_get_figma_map`; the changeset ships it in the next release.
 5. Done: Phase 5, the atoms. Under way: Phase 6, the molecules (ButtonGroup, AvatarGroup, List, Breadcrumb, Alert, Stat, EmptyState, PageHeader, FormField and FieldGroup are approved and mapped, in the build order in [components/README.md](./components/README.md)).
-6. The Phase 8 publication decisions: private working file with snapshots, library mode, the licence.
+6. The Phase 8 publication decisions: private working file with snapshots, library mode, the license.
 
 ## Related
 

@@ -109,6 +109,7 @@ The package ships a machine-readable index of every component, its props and par
 | `@dbm-system/components/manifest/utilities.json` | Every hook, function and constant |
 | `@dbm-system/components/manifest.json` | All of the above in one file |
 | `@dbm-system/components/manifest.schema.json` | The shape of each file |
+| `@dbm-system/components/figma-map.json` | For each component drawn in the [Figma library](https://www.figma.com/community/file/1712323693527203879): which Figma property and value is which prop and value; a component that is not in it is not drawn |
 
 `AGENTS.md`, at the root of this package, is the short guide for a coding agent: where to look, how to set up, the rules that hold across components, and every public name. The manifest is for the version you installed.
 
@@ -117,6 +118,7 @@ An agent that would rather ask than read can use the read-only MCP server, [`@db
 ## Links
 
 - Documentation and Storybook: https://dbm-system.com
+- Figma component library: https://www.figma.com/community/file/1712323693527203879
 - Issues: https://github.com/designsbymason/dbm-system/issues
 
 ## License

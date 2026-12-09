@@ -149,6 +149,7 @@ const preview: Preview = {
           "Guides/Hooks and utilities",
           "Guides/Composition patterns",
           "Guides/Icons",
+          "Guides/Figma library",
         ];
         const foundationsOrder = [
           "Foundations/Overview",

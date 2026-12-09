@@ -1,0 +1,92 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { FileTable, RelatedLinks } from "../../.storybook/blocks";
+import { ThemeSync } from "../../.storybook/blocks/foundations";
+import { VisuallyHidden } from "../atoms/VisuallyHidden";
+
+<Meta title="Guides/Figma library" />
+
+<ThemeSync />
+
+<VisuallyHidden asChild><h2>Intro</h2></VisuallyHidden>
+
+# Figma library
+
+The components are also drawn in Figma, from the same tokens, so a designer and a developer work from one set of
+names and values. The library is a Community file you can open, duplicate and build from:
+[DBM System on the Figma Community](https://www.figma.com/community/file/1712323693527203879).
+
+## What is in the file
+
+- **The components** the library draws, each a component set with its variants, a spec frame (properties, anatomy,
+  accessibility notes, the tokens it uses) and a link to its page here. The Components page in the file lists every
+  component, drawn or not, and a recipe or a note for each one that is not drawn.
+- **The variables and styles**, bound to the tokens: Primitives, Viewport, Component and Semantic collections, and the
+  text, effect and grid styles. Every fill, space and radius in the file is a variable or a style, never a literal value.
+- **Four themes and three viewports.** The Semantic collection has the two brands in light and dark; the Viewport
+  collection has mobile, tablet and desktop. Set a frame's variable mode to switch its theme.
+- **Icons**, the Phosphor glyphs the components use.
+- **Getting started and Foundations pages**, which explain how the file is organized and how to use its modes.
+
+## Using it
+
+Open the file on the Figma Community and duplicate it to get your own editable copy. A copy is a snapshot: it does not
+update when the library changes, and it has no link back to it. The file is under the MIT license, the same as the
+code.
+
+## Names and properties
+
+A component, a property and a value follow the code's names wherever Figma allows, so `variant`, `size` and `tone` mean
+what they mean in the code. Figma builds some properties differently (a slot, a boolean, a value drawn at one setting
+and so not a property), and a few differ for other reasons. Each difference is recorded in the map below, so a design
+that uses one can still be built correctly.
+
+Parts of a compound component are nested components named as the code names them (`Accordion.Item`). Two parts are
+hidden from the Assets panel and keep a leading period, `.NumberInput.Stepper` and `.Select.Option`; they are in the
+component's layers, where you can copy one.
+
+## For an agent building from a design
+
+<FileTable
+  label="The Figma map"
+  rows={[
+    {
+      name: "@dbm-system/components/figma-map.json",
+      description: "For each component drawn in Figma: its Figma set and page, which Figma property and value is which prop and value, what is drawn at one setting, what is not drawn and the recipe for it, the props Figma does not model, and where Figma differs from the code.",
+    },
+    {
+      name: "dbm_get_figma_map",
+      description: "The MCP server's tool for the same map: with no name it lists the drawn components, with a name it returns that component's entry.",
+    },
+  ]}
+/>
+
+A component that is not in the map is not drawn: build it from its props in the manifest. The map holds names only, never
+the address of a Figma file.
+
+## Versions
+
+The library has its own version, which is not the npm version: a code change does not always change the file, and a
+change to the file does not always change the code. The Changelog page in the file records each version, its date, what
+changed, and the `@dbm-system/components` version it was drawn against.
+
+## Related pages
+
+<RelatedLinks
+  items={[
+    {
+      name: "AI agents",
+      description: "The files an agent reads, including the Figma map.",
+      href: "/?path=/docs/getting-started-ai-agents--docs",
+    },
+    {
+      name: "MCP server",
+      description: "Ask instead of read: the tools, including dbm_get_figma_map.",
+      href: "/?path=/docs/getting-started-mcp-server--docs",
+    },
+    {
+      name: "Theming",
+      description: "The brands and modes the Figma variables mirror.",
+      href: "/?path=/docs/guides-theming--docs",
+    },
+  ]}
+/>

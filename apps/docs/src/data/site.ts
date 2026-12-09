@@ -51,6 +51,7 @@ export const docsGroups: SiteGroup[] = [
       { label: "Composition patterns", href: page("guides-composition-patterns"), description: "Putting components together" },
       { label: "Hooks and utilities", href: page("guides-hooks-and-utilities"), description: "The functions that ship with it" },
       { label: "Icons", href: page("guides-icons"), description: "Phosphor, sized and coloured" },
+      { label: "Figma library", href: page("guides-figma-library"), description: "The same components, drawn for designers" },
     ],
   },
 ];

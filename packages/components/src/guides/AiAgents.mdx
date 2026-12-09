@@ -109,6 +109,12 @@ dbm-system.com, for an agent that has not installed anything yet, or that reads 
 The copies are made from these pages when the site is built, so they match what is here. The Properties tables are the
 ones shown on each page, and a live example is a link to it.
 
+## Building from a Figma design
+
+The components are also drawn in a [Figma library](?path=/docs/guides-figma-library--docs). The package ships a map from
+each drawn component's Figma properties and values to its props, at `@dbm-system/components/figma-map.json`, so an agent
+building from a design made with the library does not guess. A component that is not in the map is not drawn.
+
 ## Ask instead of reading files
 
 An agent that would rather ask than read can use the [MCP server](?path=/docs/getting-started-mcp-server--docs),

@@ -18,6 +18,10 @@ claude mcp add dbm-system -- npx -y @dbm-system/mcp
 
 Other clients start it with the command `npx -y @dbm-system/mcp` over stdio.
 
+## Build from a Figma design
+
+The components are drawn in a Figma library. `@dbm-system/components/figma-map.json` says, for each drawn component, which Figma property and value is which prop and value, what is not drawn and where Figma differs from the code; the MCP server's `dbm_get_figma_map` reads it. A component that is not in the map is not drawn, so build it from the manifest's props.
+
 ## Set up
 
 ```bash

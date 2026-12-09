@@ -7,7 +7,7 @@ import { FigmaActions } from "./FigmaActions";
 
 const points = [
   { title: "The same tokens", detail: `Every fill, space and radius is a variable bound to the tokens, in ${facts.brands.join(" and ")}, each in light and dark. Switch a frame's mode to switch its theme.` },
-  { title: "The same names", detail: "A component, a property and a value are named as the code names them, so a name in a design is the name in the code." },
+  { title: "The same names", detail: "Components, properties and values follow the code's names wherever Figma allows. Where Figma builds one differently, the map records the difference." },
   { title: "Mapped to the code", detail: "Each Figma property is mapped to a prop and its value. An agent building from a design reads the map instead of guessing." },
 ];
 ---
@@ -17,7 +17,7 @@ const points = [
     <div class="figma__text">
       <h2 id="figma-heading" class="display figma__title">Design with the same components</h2>
       <p class="lede">
-        A Figma component library drawn from the same tokens: {facts.figma.drawn} components, with their variants, states and sizes, ready to place and resize. Free to use and duplicate under the MIT licence.
+        A Figma component library drawn from the same tokens: {facts.figma.drawn} components, with their variants, states and sizes, ready to place and resize.
       </p>
       <div class="figma__actions">
         <FigmaActions />

@@ -84,6 +84,7 @@ The API is pre-1.0: a breaking change before `1.0.0` bumps the minor version, an
 
 ## Documentation
 
+- The [Figma component library](https://www.figma.com/community/file/1712323693527203879) draws the components from the same tokens, free to duplicate under the MIT license; its map to the code ships in `@dbm-system/components` as `figma-map.json`
 - [Storybook](https://dbm-system.com/storybook/) is the documentation: the getting-started pages, guides, the foundations (tokens) and a page for every component with live examples, controls and accessibility checks; [dbm-system.com](https://dbm-system.com) is the home page
 - The [releases](https://github.com/designsbymason/dbm-system/releases) and each package's `CHANGELOG.md` for what changed and how to migrate
 - Each package's README for its install and use
