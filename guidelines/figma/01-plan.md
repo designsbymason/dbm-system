@@ -120,9 +120,9 @@ Each phase ends with a local checkpoint in the repository (guideline files only)
 | 5. Atoms | Each category in turn, in the order of `../04-component-inventory.md` | Per category: a review and a clean audit |
 | 6. Molecules | The same, built from the atom instances | The same |
 | 7. Organisms | The same, built from molecule and atom instances | The same |
-| 8. Finish | The Changelog started at the first complete published version (the Components page already holds what is not drawn); the library published to the team; ready for dev set; the publication decision (§8) | Every audit clean; the Changelog states the `@dbm-system` version the publish matches |
+| 8. Finish | The Changelog started at the first complete published version (the Components page already holds what is not drawn); the library published to the team; ready for dev set; the publication decision (§8) | Every audit clean; the Changelog states the Figma version and the `@dbm-system` version it matches |
 
-**Versioning rhythm:** the Changelog page is not tracked until the first complete version of the library is built and published (decided by the maintainer 2026-11-22); it says so until then. From that version a Figma library publish is tied to an npm release, and the version label in the cover's top line is updated at each publish; the Changelog page records the package version, the date and what changed in the file.
+**Versioning rhythm:** the Figma library has its own version, starting at 1.0.0 ([ADR-0261](../adr/0261-the-figma-library-has-its-own-version-starting-at-1-0-0-and-each-version-records-the-code-version-it-was-drawn-against-over-sharing-the-npm-version.md)). A version is cut at each library publish; the cover's top line carries it and the Changelog page has an entry for it with the date, what changed in the file and the `@dbm-system/components` version it was drawn against.
 
 ## 8. Risks, gaps and open questions
 

@@ -10,7 +10,7 @@ What we have decided, what is recommended and what is not yet verified about pub
 | Nothing in the repository grants access: the file key is gitignored, and a key alone gives no rights without edit access. Our commands write to a file only under the person's own sign-in | Decided |
 | A duplicate is the user's own copy: editable by them, never updated from ours, with no link back | Known Figma behaviour |
 | The listing is a published snapshot, separate from the working file. We keep a **private working file** and publish snapshots from it, so the working file is never addressable from a public repository ([01-plan.md](./01-plan.md) §3) | Recommended |
-| Each publish is tied to an npm version: the cover's version stamp and the Changelog page name the matching `@dbm-system` version ([01-plan.md](./01-plan.md) §7) | Decided |
+| The library has its own version (1.0.0 first); the cover's version stamp carries it and each Changelog entry names the `@dbm-system` version it was drawn against ([ADR-0261](../adr/0261-the-figma-library-has-its-own-version-starting-at-1-0-0-and-each-version-records-the-code-version-it-was-drawn-against-over-sharing-the-npm-version.md)) | Decided |
 | **Library mode:** if Community libraries are available for our file, users could use the components, styles and variables in place, read-only, updating when we publish. It is the closest match to "use it but not edit it" | Recommended, unverified |
 | The licence the listing carries, chosen in the publish dialog. The code is MIT; the file's should match the intent and be stated on the cover and in the README | Open, decide at Phase 8 |
 
