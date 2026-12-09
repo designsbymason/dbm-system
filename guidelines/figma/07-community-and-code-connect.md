@@ -12,7 +12,7 @@ What we have decided, what is recommended and what is not yet verified about pub
 | The listing is a published snapshot, separate from the working file. We keep a **private working file** and publish snapshots from it, so the working file is never addressable from a public repository ([01-plan.md](./01-plan.md) §3) | Recommended |
 | The library has its own version (1.0.0 first); the cover's version stamp carries it and each Changelog entry names the `@dbm-system` version it was drawn against ([ADR-0261](../adr/0261-the-figma-library-has-its-own-version-starting-at-1-0-0-and-each-version-records-the-code-version-it-was-drawn-against-over-sharing-the-npm-version.md)) | Decided |
 | **Library mode:** if Community libraries are available for our file, users could use the components, styles and variables in place, read-only, updating when we publish. It is the closest match to "use it but not edit it" | Recommended, unverified |
-| The licence the listing carries, chosen in the publish dialog. The code is MIT; the file's should match the intent and be stated on the cover and in the README | Open, decide at Phase 8 |
+| The licence is MIT, the same as the code (decided 2026-12-08), chosen in the publish dialog and stated on the Getting started page's License frame (second to last) | Decided |
 
 ## Code Connect
 
