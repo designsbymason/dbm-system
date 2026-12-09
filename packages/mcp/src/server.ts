@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/server";
 import type { DbmData } from "./data";
 import { registerComponentTools } from "./tools/components";
+import { registerFigmaTool } from "./tools/figma";
 import { registerGuideTool } from "./tools/guide";
 import { registerSearchTool } from "./tools/search";
 import { registerTokenTools } from "./tools/tokens";
@@ -19,6 +20,7 @@ export function createServer(data: DbmData): McpServer {
   registerComponentTools(server, data);
   registerUtilityTools(server, data);
   registerTokenTools(server, data);
+  registerFigmaTool(server, data);
   registerSearchTool(server, data);
   registerGuideTool(server, data);
   return server;

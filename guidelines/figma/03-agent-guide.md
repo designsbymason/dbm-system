@@ -4,7 +4,7 @@ Two agents can meet at this library without meeting each other: one designs a sc
 
 | Source | Authority for |
 |---|---|
-| [`component-map.json`](./component-map.json) | Which Figma property and value is which code prop and value, per drawn component. Machine-readable and checked against the manifest (`pnpm check-figma-map`) |
+| [`component-map.json`](./component-map.json) | Which Figma property and value is which code prop and value, per drawn component. Machine-readable and checked against the manifest (`pnpm check-figma-map`). Shipped in `@dbm-system/components` as `figma-map.json` and served by the MCP server's `dbm_get_figma_map` ([ADR-0244](../adr/0244-the-figma-map-ships-in-the-components-package-and-the-mcp-server-serves-it-over-leaving-it-in-the-repository-or-adding-it-to-the-manifest.md)) |
 | The component's spec frame in Figma | The same table for a person reading the file, plus the anatomy, the tokens used and the accessibility notes |
 | The component manifest and Storybook (`@dbm-system/mcp` serves the manifest) | The full props, types, defaults and usage of the code component; they win over the Figma file on anything the two disagree about |
 

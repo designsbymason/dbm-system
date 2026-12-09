@@ -28,6 +28,7 @@
       }
     },
     "./styles.css": "./dist/index.css",
+    "./figma-map.json": "./dist/figma-map.json",
     "./manifest.json": "./dist/manifest.json",
     "./manifest.schema.json": "./dist/manifest.schema.json",
     "./manifest/*": "./dist/manifest/*",
@@ -44,7 +45,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node scripts/dist-files.mjs clean && tsup && node scripts/dist-files.mjs prune && node scripts/dist-files.mjs mark && node ../manifest/dist/cli.js --root . --out dist/manifest.json --with-schema --split dist/manifest --quiet",
+    "build": "node scripts/dist-files.mjs clean && tsup && node scripts/dist-files.mjs prune && node scripts/dist-files.mjs mark && node ../manifest/dist/cli.js --root . --out dist/manifest.json --with-schema --split dist/manifest --quiet && node ../../scripts/check-figma-map.mjs && node scripts/dist-files.mjs figma-map",
     "dev": "tsup --watch",
     "lint": "eslint . && pnpm typecheck && pnpm typecheck:storybook",
     "typecheck": "tsc --noEmit",

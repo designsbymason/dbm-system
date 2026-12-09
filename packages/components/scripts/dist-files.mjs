@@ -12,8 +12,11 @@
  *   are in the client graph too. The directive cannot be written in the source, because the build drops it (Rollup's tree shaking with
  *   a warning, esbuild without one from a module that is not an entry). Each entry's source map gets a leading `;`, which is the one
  *   empty line the directive adds, so the map stays exact.
+ * - `figma-map`, last: copies the Figma library's map from each drawn component to the code (`guidelines/figma/component-map.json`) to
+ *   `dist/figma-map.json`, unchanged, and exports it as `@dbm-system/components/figma-map.json` (ADR-0244). It fails when the map is
+ *   missing, is not JSON or holds a file key, an address or a node id; `pnpm check-figma-map`, which the build runs just before it, checks it against the manifest.
  */
-import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -55,7 +58,31 @@ if (step === "clean") {
     }
   }
   console.log('dist-files: dist/index.js and dist/index.cjs start with "use client"');
+} else if (step === "figma-map") {
+  const source = fileURLToPath(new URL("../../../guidelines/figma/component-map.json", import.meta.url));
+  if (!existsSync(source)) {
+    console.error("dist-files: guidelines/figma/component-map.json is missing, so the package would ship without the Figma map (ADR-0244)");
+    process.exit(1);
+  }
+  const text = readFileSync(source, "utf8");
+  let map;
+  try {
+    map = JSON.parse(text);
+  } catch (error) {
+    console.error(`dist-files: the Figma map is not valid JSON: ${error.message}`);
+    process.exit(1);
+  }
+  if (typeof map.version !== "number" || typeof map.components !== "object") {
+    console.error('dist-files: the Figma map has no numeric "version" and "components" object');
+    process.exit(1);
+  }
+  if (/figma\.com|\bnode-id\b/i.test(text)) {
+    console.error("dist-files: the Figma map names a Figma address or a node id, which a published file must not hold");
+    process.exit(1);
+  }
+  copyFileSync(source, join(DIST, "figma-map.json"));
+  console.log(`dist-files: dist/figma-map.json holds the map for ${Object.keys(map.components).length} drawn components`);
 } else {
-  console.error('dist-files: pass "clean", "prune" or "mark"');
+  console.error('dist-files: pass "clean", "prune", "mark" or "figma-map"');
   process.exit(1);
 }

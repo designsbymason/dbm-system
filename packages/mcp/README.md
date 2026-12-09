@@ -18,6 +18,7 @@ All are read-only. Lists take `limit` and `offset` and say where the next page s
 | `dbm_get_utility` | One hook, function or constant in full |
 | `dbm_get_tokens` | Design tokens by name, layer, group or the component that uses them, with one theme's value on request |
 | `dbm_search` | Components, hooks, functions, constants and tokens by name and by what they do |
+| `dbm_get_figma_map` | How the Figma component library maps to the code: which components are drawn, and for one, which Figma property and value is which prop and value |
 | `dbm_get_agent_guide` | The consumer guide (`AGENTS.md`) that ships with the components package |
 
 ## Use it

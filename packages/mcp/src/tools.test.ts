@@ -42,12 +42,32 @@ async function allRows(name: string, key: string, args: Record<string, unknown> 
 describe("the tools", () => {
   it("lists exactly the planned tools, each read-only", async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name).sort()).toEqual(["dbm_get_agent_guide", "dbm_get_component", "dbm_get_tokens", "dbm_get_utility", "dbm_list_components", "dbm_list_utilities", "dbm_search"]);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(["dbm_get_agent_guide", "dbm_get_component", "dbm_get_figma_map", "dbm_get_tokens", "dbm_get_utility", "dbm_list_components", "dbm_list_utilities", "dbm_search"]);
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(true);
       expect(tool.annotations?.destructiveHint, tool.name).toBe(false);
       expect(tool.description, tool.name).toBeTruthy();
     }
+  });
+
+  describe("dbm_get_figma_map", () => {
+    it("lists the drawn components, and says one that is missing is not drawn", async () => {
+      const list = await call("dbm_get_figma_map");
+      expect(list.data?.total).toBeGreaterThan(80);
+      expect(list.data?.components.some((row: { name: string }) => row.name === "Button")).toBe(true);
+      const missing = await call("dbm_get_figma_map", { name: "Buton" });
+      expect(missing.result.isError).toBe(true);
+      expect(missing.text).toContain("Button");
+      expect(missing.text).toMatch(/not drawn/);
+    });
+
+    it("returns one component's entry, whole, without a file address", async () => {
+      const one = await call("dbm_get_figma_map", { name: "button" });
+      expect(one.data?.component).toBe("Button");
+      expect(one.data?.entry.properties.variant.default).toBeDefined();
+      expect(one.text.length).toBeLessThan(CHARACTER_LIMIT);
+      expect(one.text).not.toMatch(/figma\.com|node-id/i);
+    });
   });
 
   describe("dbm_list_components", () => {

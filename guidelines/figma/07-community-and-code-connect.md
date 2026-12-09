@@ -4,6 +4,8 @@ What we have decided, what is recommended and what is not yet verified about pub
 
 ## The Community file
 
+**Published 2026-12-08** (version 1.0.0, MIT). Whether library mode was available, and whether a mapping reaches a Community copy, are still unverified.
+
 | Point | Status |
 |---|---|
 | No one can edit the original. Only the owner and people given edit access in the file's sharing settings can; everyone else can view the listing and duplicate it | Known Figma behaviour; confirm in the publish dialog |
@@ -55,7 +57,7 @@ Code Connect links a Figma component to a code component with a prop mapping, so
 1. Done: Card is drawn and the pilot review gate is held (2026-11-22).
 2. Done: the file is published to the team library, the MCP route is refused, the Code Connect UI saves mappings that MCP reads, and a file that uses the library shows them (above). Every drawn component is mapped by path and name (all 36, each read back with `get_code_connect_map` when it was approved); a new component is mapped the same way when it is drawn.
 3. Done: ADR-0243 supersedes ADR-0241 (no `/figma-connect`; mappings are entered by hand), and ADR-0244 decides that the map ships in the components package and the MCP server serves it.
-4. Build what ADR-0244 decides (copy the map into the package at build, export it, add the MCP tool, with docs, tests and a changeset) at Phase 8, in the same release as the first complete library publish and after the atoms have settled the map's shape: until the library is public no one outside the team can use it.
+4. Done (2026-12-08): ADR-0244 is built. The components build copies the map to `dist/figma-map.json` after `check-figma-map` passes, the package exports it as `@dbm-system/components/figma-map.json`, and `@dbm-system/mcp` serves it with `dbm_get_figma_map`; the changeset ships it in the next release.
 5. Done: Phase 5, the atoms. Under way: Phase 6, the molecules (ButtonGroup, AvatarGroup, List, Breadcrumb, Alert, Stat, EmptyState, PageHeader, FormField and FieldGroup are approved and mapped, in the build order in [components/README.md](./components/README.md)).
 6. The Phase 8 publication decisions: private working file with snapshots, library mode, the licence.
 

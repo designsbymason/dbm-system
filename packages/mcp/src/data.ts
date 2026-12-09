@@ -58,8 +58,29 @@ export interface TokenIndex {
   tokens: TokenEntry[];
 }
 
+/** One drawn component's entry in `figma-map.json`: where it sits in the Figma library and which Figma property and value is which code prop and value. */
+export interface FigmaMapEntry {
+  tier: string;
+  category: string;
+  storybook: string;
+  figma: { set: string; spec: string; page: string };
+  variants: number;
+  status: { state: string; reviewed?: string; approved?: string };
+  properties: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+/** `figma-map.json`: the components drawn in the Figma library, by name. A component that is not in it is not drawn. */
+export interface FigmaMap {
+  version: number;
+  components: Record<string, FigmaMapEntry>;
+}
+
 /** The manifest schema version this server reads. A different version is refused rather than read wrongly. */
 export const SUPPORTED_SCHEMA_VERSION = 1;
+
+/** The Figma map version this server reads. */
+export const SUPPORTED_FIGMA_MAP_VERSION = 1;
 
 /** Which packages the data came from, for a tool to say what version it is describing. */
 export interface SourceInfo {
@@ -82,6 +103,8 @@ export interface DbmData {
   component(name: string): { row: IndexRow; entry: unknown } | undefined;
   utilities(): UtilitiesFile;
   tokens(): TokenIndex;
+  /** The map from each component drawn in the Figma library to the code; throws a `SourceError` when the installed package is older than the release that ships it. */
+  figmaMap(): FigmaMap;
   /** The consumer guide that ships with the components package. */
   agentsGuide(): string;
   /** Up to `limit` names from `candidates` that are close to `name`, for "did you mean" messages. */
@@ -170,6 +193,15 @@ export function openData(startDirs: string | readonly string[], warnings: readon
         return found;
       }),
     tokens: () => once("tokens", () => readJson<TokenIndex>(tokens().resolveExport("tokens.json"))),
+    figmaMap: () =>
+      once("figma-map", () => {
+        const pkg = components();
+        const found = readJson<FigmaMap>(pkg.resolveExport("figma-map.json"));
+        if (found.version !== SUPPORTED_FIGMA_MAP_VERSION) {
+          throw new SourceError(`${pkg.name}@${pkg.version} has a Figma map of version ${found.version}, and this server reads version ${SUPPORTED_FIGMA_MAP_VERSION}. Update @dbm-system/mcp.`);
+        }
+        return found;
+      }),
     agentsGuide: () => once("agents", () => readFileSync(join(components().root, "AGENTS.md"), "utf8")),
     suggest(name, candidates, limit = 3) {
       const wanted = name.toLowerCase();

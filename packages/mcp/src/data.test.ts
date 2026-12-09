@@ -43,6 +43,12 @@ describe("openData", () => {
     expect(data.agentsGuide()).toContain("@dbm-system/components");
   });
 
+  it("reads the Figma map", () => {
+    const map = data.figmaMap();
+    expect(map.version).toBe(1);
+    expect(map.components.Button?.figma.set).toBe("Button");
+  });
+
   it("suggests close names", () => {
     const names = data.index().components.map((row) => row.name);
     expect(data.suggest("Buton", names)).toContain("Button");
