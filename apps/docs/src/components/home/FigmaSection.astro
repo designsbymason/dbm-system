@@ -6,13 +6,11 @@ import { mcpServer } from "../../data/site";
 import { facts } from "./facts";
 import { FigmaActions } from "./FigmaActions";
 
-// Tokens sit in the middle: Figma and the code are both made from them, so the lines run out from Tokens. `link` is the line that leaves
-// a step toward the next one on its end side; `back` makes it flow toward the start (Figma on the left, away from Tokens).
-const steps = [
-  { id: "figma", title: "Figma", Icon: FigmaLogoIcon, link: "back", detail: "Components, properties and values follow the code's names wherever Figma allows. Where Figma builds one differently, the map records the difference." },
-  { id: "tokens", title: "Tokens", Icon: PaletteIcon, link: "out", detail: `Every fill, space and radius is a variable bound to the tokens, in ${facts.brands.join(" and ")}, each in light and dark. Switch a frame's mode to switch its theme.` },
-  { id: "code", title: "Code", Icon: CodeIcon, link: null, detail: "Each Figma property is mapped to a prop and its value. An agent building from a design reads the map instead of guessing." },
-];
+// Three points of a triangle: Tokens at the top feed Figma and Code, and the map joins Figma and Code both ways (a change on either side
+// shows what the other needs), so the line between them is its own, labelled.
+const tokens = { title: "Tokens", Icon: PaletteIcon, detail: `Every fill, space and radius is a variable bound to the tokens, in ${facts.brands.join(" and ")}, each in light and dark.` };
+const figma = { title: "Figma", Icon: FigmaLogoIcon, detail: "Components, properties and values follow the code's names wherever Figma allows." };
+const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is mapped to a prop and its value." };
 ---
 
 <section id="figma" class="figma site-frame" aria-labelledby="figma-heading">
@@ -26,24 +24,45 @@ const steps = [
         <FigmaActions />
       </div>
     </div>
-    <ul class="figma__flow">
-      {
-        steps.map(({ id, title, Icon, link, detail }) => (
-          <li class={`figma__step figma__step--${id}`}>
-            <span class="figma__icon" aria-hidden="true">
-              <Icon size={20} />
-            </span>
-            <div class="figma__stepText">
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </div>
-            {link && <span class={`figma__link figma__link--${link}`} aria-hidden="true" />}
-          </li>
-        ))
-      }
-    </ul>
+    <div class="figma__tri">
+      <div class="figma__node figma__node--tokens">
+        <div class="figma__nodeText">
+          <h3>{tokens.title}</h3>
+          <p>{tokens.detail}</p>
+        </div>
+        <span class="figma__icon" aria-hidden="true"><tokens.Icon size={20} /></span>
+      </div>
+      <div class="figma__base">
+        <svg class="figma__lines" aria-hidden="true" focusable="false">
+          <line class="figma__rule" x1="50%" y1="0%" x2="25%" y2="100%"></line>
+          <line class="figma__rule" x1="50%" y1="0%" x2="75%" y2="100%"></line>
+          <line class="figma__rule figma__rule--map" x1="25%" y1="100%" x2="75%" y2="100%"></line>
+          <line class="figma__beam figma__beam--glow figma__beam--out" x1="50%" y1="0%" x2="25%" y2="100%" pathLength="100"></line>
+          <line class="figma__beam figma__beam--core figma__beam--out" x1="50%" y1="0%" x2="25%" y2="100%" pathLength="100"></line>
+          <line class="figma__beam figma__beam--glow figma__beam--out" x1="50%" y1="0%" x2="75%" y2="100%" pathLength="100"></line>
+          <line class="figma__beam figma__beam--core figma__beam--out" x1="50%" y1="0%" x2="75%" y2="100%" pathLength="100"></line>
+          <line class="figma__beam figma__beam--glow figma__beam--map" x1="25%" y1="100%" x2="75%" y2="100%" pathLength="100"></line>
+          <line class="figma__beam figma__beam--core figma__beam--map" x1="25%" y1="100%" x2="75%" y2="100%" pathLength="100"></line>
+        </svg>
+        <div class="figma__node figma__node--figma">
+          <span class="figma__icon" aria-hidden="true"><figma.Icon size={20} /></span>
+          <div class="figma__nodeText">
+            <h3>{figma.title}</h3>
+            <p>{figma.detail}</p>
+          </div>
+        </div>
+        <div class="figma__node figma__node--code">
+          <span class="figma__icon" aria-hidden="true"><code.Icon size={20} /></span>
+          <div class="figma__nodeText">
+            <h3>{code.title}</h3>
+            <p>{code.detail}</p>
+          </div>
+        </div>
+        <span class="figma__mapLabel">The map</span>
+      </div>
+    </div>
     <p class="figma__note">
-      The map ships in <code>@dbm-system/components</code> and the <a href={mcpServer.href}>MCP server</a> serves it with <code>dbm_get_figma_map</code>.
+      Change either side and the map shows what the other needs. It ships in <code>@dbm-system/components</code> and the <a href={mcpServer.href}>MCP server</a> serves it with <code>dbm_get_figma_map</code>.
     </p>
   </div>
 </section>
@@ -54,7 +73,7 @@ const steps = [
   }
 
   .figma__text,
-  .figma__flow,
+  .figma__tri,
   .figma__note {
     grid-column: 1 / -1;
     min-inline-size: 0;
@@ -78,26 +97,50 @@ const steps = [
     margin-block-start: var(--dbm-space-2);
   }
 
-  /* Figma, Tokens and Code stack on a phone and sit in a row from `md`, Tokens in the middle either way. */
-  .figma__flow {
+  /* The triangle: Tokens on top, Figma and Code below, with the lines drawn between the icons' centres (the icon is one size, the drop
+     between the rows another, and the lines are an SVG that fills the drop, so they follow the layout at any width). */
+  .figma__tri {
     --figma-icon: var(--dbm-space-12);
-    --figma-gap: var(--dbm-space-8);
-    --figma-pulse: 4.5s;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    --figma-drop: var(--dbm-space-24);
+    --figma-pulse: 6s;
+    inline-size: 100%;
+    max-inline-size: 44rem;
+    margin-inline: auto;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--figma-gap);
+    justify-items: center;
   }
 
-  .figma__step {
+  .figma__node {
     position: relative;
+    z-index: 1;
     display: grid;
-    grid-template-columns: var(--figma-icon) minmax(0, 1fr);
-    column-gap: var(--dbm-space-4);
-    align-items: start;
+    justify-items: center;
+    row-gap: var(--dbm-space-4);
+    text-align: center;
     min-inline-size: 0;
+  }
+
+  .figma__node--tokens {
+    margin-block-end: calc(var(--figma-drop) - var(--figma-icon));
+    max-inline-size: 28rem;
+  }
+
+  .figma__nodeText {
+    display: grid;
+    gap: var(--dbm-space-2);
+    padding-inline: var(--dbm-space-2);
+  }
+
+  .figma__nodeText h3 {
+    margin: 0;
+    font-size: var(--dbm-font-size-md);
+    font-weight: var(--dbm-font-weight-semibold);
+  }
+
+  .figma__nodeText p {
+    margin: 0;
+    color: var(--site-graphite);
+    font-size: var(--dbm-font-size-sm);
   }
 
   .figma__icon {
@@ -111,52 +154,81 @@ const steps = [
     color: var(--site-accent);
   }
 
-  .figma__stepText {
+  .figma__base {
+    position: relative;
+    inline-size: 100%;
     display: grid;
-    gap: var(--dbm-space-2);
-    min-inline-size: 0;
-    padding-block-start: var(--dbm-space-2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
 
-  .figma__stepText h3 {
-    margin: 0;
-    font-size: var(--dbm-font-size-md);
-    font-weight: var(--dbm-font-weight-semibold);
-  }
-
-  .figma__stepText p {
-    margin: 0;
-    color: var(--site-graphite);
-    font-size: var(--dbm-font-size-sm);
-  }
-
-  /* The line a step sends on: a dashed rule with wide gaps and, over it, a beam of light that runs along it like a current. */
-  .figma__link {
-    --figma-dash: repeating-linear-gradient(180deg, var(--site-rule-strong) 0 4px, transparent 4px 14px);
+  /* From the middle of Tokens' icon (the top of the svg) to the middle of the two lower icons (its bottom), and across between them. */
+  .figma__lines {
     position: absolute;
-    inset-inline-start: calc(var(--figma-icon) / 2 - 0.75px);
-    inset-block: var(--figma-icon) calc(-1 * var(--figma-gap));
-    inline-size: 1.5px;
-    background: var(--figma-dash);
+    z-index: 0;
+    inset-inline: 0;
+    inset-block-start: calc(var(--figma-icon) / 2 - var(--figma-drop));
+    inline-size: 100%;
+    block-size: var(--figma-drop);
+    overflow: visible;
+    pointer-events: none;
   }
 
-  .figma__link::after {
-    content: "";
-    position: absolute;
-    inset: 0 -1px;
-    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--site-accent) 55%, transparent) 70%, color-mix(in srgb, var(--site-accent) 40%, white)) 0 -60% / 100% 35% no-repeat;
+  .figma__rule {
+    stroke: var(--site-rule-strong);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 10;
+    fill: none;
+  }
+
+  .figma__rule--map {
+    stroke: var(--site-accent);
+    stroke-opacity: 0.7;
+  }
+
+  /* The beams are only drawn when motion is welcome. */
+  .figma__beam {
+    display: none;
+    fill: none;
+    stroke: var(--site-accent);
+    stroke-linecap: butt;
+  }
+
+  .figma__beam--glow {
+    stroke-width: 4;
+    stroke-opacity: 0.8;
+    stroke-dasharray: 20 200;
+    stroke-dashoffset: 30;
+  }
+
+  .figma__beam--core {
+    stroke-width: 2;
+    stroke-dasharray: 20 200;
+    stroke-dashoffset: 30;
     filter: drop-shadow(0 0 3px var(--site-accent));
   }
 
-  /* The line between Figma and Tokens: the beam runs from Tokens up (or, from `md`, left) to Figma. */
-  .figma__link--back::after {
-    background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--site-accent) 55%, transparent) 70%, color-mix(in srgb, var(--site-accent) 40%, white)) 0 160% / 100% 35% no-repeat;
+  .figma__mapLabel {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: calc(var(--figma-icon) / 2);
+    translate: -50% -50%;
+    z-index: 1;
+    padding: var(--dbm-space-1) var(--dbm-space-3);
+    border: 1px solid var(--site-accent);
+    border-radius: var(--dbm-radius-full);
+    background: var(--site-sheet);
+    color: var(--site-accent);
+    font-size: var(--dbm-font-size-xs);
+    font-weight: var(--dbm-font-weight-medium);
+    white-space: nowrap;
   }
 
   .figma__note {
-    margin: var(--dbm-space-6) 0 0;
+    margin: var(--dbm-space-8) 0 0;
     color: var(--site-graphite);
     font-size: var(--dbm-font-size-sm);
+    text-align: center;
   }
 
   .figma__note a {
@@ -170,121 +242,55 @@ const steps = [
     border-radius: var(--dbm-radius-xs);
   }
 
-  @media (min-width: 768px) {
-    .figma__flow {
-      --figma-gap: var(--dbm-space-6);
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--figma-gap);
-    }
-
-    .figma__note {
-      text-align: center;
-    }
-
-    .figma__step {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto;
-      align-content: start;
-      justify-items: center;
-      row-gap: var(--dbm-space-4);
-      text-align: center;
-    }
-
-    .figma__stepText {
-      padding-block-start: 0;
-    }
-
-    /* From one icon's edge to the next icon's edge, across the column gap. */
-    .figma__link {
-      --figma-dash: repeating-linear-gradient(90deg, var(--site-rule-strong) 0 4px, transparent 4px 14px);
-      inset-inline-start: calc(50% + var(--figma-icon) / 2);
-      inset-inline-end: calc(-1 * (var(--figma-gap) + 50% - var(--figma-icon) / 2));
-      inset-block: calc(var(--figma-icon) / 2 - 0.75px) auto;
-      inline-size: auto;
-      block-size: 1.5px;
-    }
-
-    .figma__link::after {
-      inset: -1px 0;
-      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--site-accent) 55%, transparent) 70%, color-mix(in srgb, var(--site-accent) 40%, white)) -60% 0 / 35% 100% no-repeat;
-    }
-
-    .figma__link--back::after {
-      background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--site-accent) 55%, transparent) 70%, color-mix(in srgb, var(--site-accent) 40%, white)) 160% 0 / 35% 100% no-repeat;
-    }
-  }
-
-  /* The pulse leaves Tokens, runs out along both lines, and the two ends light up as it lands. Still when motion is reduced. */
+  /* A beam leaves Tokens down both lines, the two lower icons light up as it lands, then a quieter one runs along the map and back.
+     Still when motion is reduced. */
   @media (prefers-reduced-motion: no-preference) {
-    .figma__link::after {
-      animation: figma-pulse-y var(--figma-pulse) ease-in-out infinite;
+    .figma__beam {
+      display: inline;
     }
 
-    .figma__step--tokens .figma__icon {
+    .figma__beam--out {
+      animation: figma-beam-out var(--figma-pulse) ease-in-out infinite;
+    }
+
+    .figma__beam--map {
+      animation: figma-beam-map var(--figma-pulse) ease-in-out infinite;
+    }
+
+    .figma__node--tokens .figma__icon {
       animation: figma-source var(--figma-pulse) ease-out infinite;
     }
 
-    .figma__step--figma .figma__icon,
-    .figma__step--code .figma__icon {
+    .figma__node--figma .figma__icon,
+    .figma__node--code .figma__icon {
       animation: figma-land var(--figma-pulse) ease-out infinite;
     }
+  }
 
-    .figma__link--back::after {
-      animation-name: figma-pulse-y-back;
+  /* The glow and the core are the same length and move together, so the glow ends where the beam does. */
+  @keyframes figma-beam-out {
+    0%,
+    6% {
+      stroke-dashoffset: 30;
     }
-
-    @media (min-width: 768px) {
-      .figma__link--out::after {
-        animation-name: figma-pulse-x;
-      }
-
-      .figma__link--back::after {
-        animation-name: figma-pulse-x-back;
-      }
+    44%,
+    100% {
+      stroke-dashoffset: -100;
     }
   }
 
-  @keyframes figma-pulse-y {
+  @keyframes figma-beam-map {
     0%,
-    10% {
-      background-position: 0 -60%;
+    50% {
+      stroke-dashoffset: 30;
     }
-    55%,
+    66%,
+    72% {
+      stroke-dashoffset: -100;
+    }
+    90%,
     100% {
-      background-position: 0 160%;
-    }
-  }
-
-  @keyframes figma-pulse-y-back {
-    0%,
-    10% {
-      background-position: 0 160%;
-    }
-    55%,
-    100% {
-      background-position: 0 -60%;
-    }
-  }
-
-  @keyframes figma-pulse-x {
-    0%,
-    10% {
-      background-position: -60% 0;
-    }
-    55%,
-    100% {
-      background-position: 160% 0;
-    }
-  }
-
-  @keyframes figma-pulse-x-back {
-    0%,
-    10% {
-      background-position: 160% 0;
-    }
-    55%,
-    100% {
-      background-position: -60% 0;
+      stroke-dashoffset: 30;
     }
   }
 
@@ -302,13 +308,13 @@ const steps = [
 
   @keyframes figma-land {
     0%,
-    50% {
+    40% {
       background: var(--site-sheet);
     }
-    62% {
+    52% {
       background: color-mix(in srgb, var(--site-accent) 16%, var(--site-sheet));
     }
-    85%,
+    75%,
     100% {
       background: var(--site-sheet);
     }
