@@ -13,7 +13,7 @@ Nothing in Figma updates itself when the code changes ([01-plan.md](./01-plan.md
 | Every theme | A test frame on `bg/surface` with each Semantic mode set on it (`setExplicitVariableModeForCollection`), a sample of instances in it, and each text layer's colour and background resolved for that mode (`variable.resolveForConsumer(node)`), compared at 4.5:1 (3:1 from 24 px), then a screenshot; the frame is deleted afterwards. First run 2026-11-28: 13 components at their default states, 35 text layers in each of the four modes, all passed. A link on `bg/canvas` fails by design, so test on the surface | Before a component is approved, and after a token change |
 | Where the library stands | `/figma-status` | Start of a Figma session |
 | A component, step by step | `/plan-figma-component`, `/build-figma-component`, `/review-figma-component` | Each new component |
-| The first publish | `/figma-publish` | Once, when the first complete version is ready |
+| A publish | `/figma-publish` | Each time the library is published; each publish cuts a version, and the first, 1.0.0, was 2026-12-08 ([ADR-0261](../adr/0261-the-figma-library-has-its-own-version-starting-at-1-0-0-and-each-version-records-the-code-version-it-was-drawn-against-over-sharing-the-npm-version.md)) |
 
 ## When a code change touches a drawn component
 

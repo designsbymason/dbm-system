@@ -44,7 +44,7 @@ Code Connect links a Figma component to a code component with a prop mapping, so
 ## Not yet verified
 
 1. Whether a mapping carries over to a duplicate of the file (expected not, because it is tied to the original's components).
-2. Whether the mapping is visible to people outside the team who use the library, and on the Community listing; checked at Phase 8 against Figma's documentation, with the publishing rules for a file with variables.
+2. Whether the mapping is visible to people outside the team who use the library, and on the Community listing. The file is published as a Community file (2026-12-08) and this has not been tested from another account.
 
 ### Test plan, with one account (run 2026-11-22)
 
@@ -58,8 +58,8 @@ Code Connect links a Figma component to a code component with a prop mapping, so
 2. Done: the file is published to the team library, the MCP route is refused, the Code Connect UI saves mappings that MCP reads, and a file that uses the library shows them (above). Every drawn component is mapped by path and name (all 36, each read back with `get_code_connect_map` when it was approved); a new component is mapped the same way when it is drawn.
 3. Done: ADR-0243 supersedes ADR-0241 (no `/figma-connect`; mappings are entered by hand), and ADR-0244 decides that the map ships in the components package and the MCP server serves it.
 4. Done (2026-12-08): ADR-0244 is built. The components build copies the map to `dist/figma-map.json` after `check-figma-map` passes, the package exports it as `@dbm-system/components/figma-map.json`, and `@dbm-system/mcp` serves it with `dbm_get_figma_map`; the changeset ships it in the next release.
-5. Done: Phase 5, the atoms. Under way: Phase 6, the molecules (ButtonGroup, AvatarGroup, List, Breadcrumb, Alert, Stat, EmptyState, PageHeader, FormField and FieldGroup are approved and mapped, in the build order in [components/README.md](./components/README.md)).
-6. The Phase 8 publication decisions: private working file with snapshots, library mode, the license.
+5. Done: Phases 5 to 7, the atoms, molecules and organisms: all 87 drawable components are approved and mapped (the list is in [components/README.md](./components/README.md)).
+6. Done (2026-12-08): Phase 8, the publication: the library is at 1.0.0, published to the team and as a Community file under the MIT license.
 
 ## Related
 

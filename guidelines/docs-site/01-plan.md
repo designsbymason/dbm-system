@@ -17,11 +17,11 @@
 
 ## 2. Scope
 
-In: the home page (six sections, [03-landing-page-brief.md](./03-landing-page-brief.md)) with its header and footer; search over Storybook's index; the light and dark toggle; the 404; the Accessibility statement, Privacy Policy and Terms of Use ([ADR-0224](../adr/0224-the-website-carries-a-privacy-policy-and-terms-of-use-as-two-pages-of-its-own-over-putting-them-in-storybook-or-leaving-them-out.md)); the agent files at the root; in Storybook, the Getting started and Guides groups ([02-structure.md](./02-structure.md) §2), the All components page, a generated Changelog, indexing and a sitemap, the new logo; the Storybook bridge; the quality gates.
+In: the home page (seven sections, [03-landing-page-brief.md](./03-landing-page-brief.md)) with its header and footer; search over Storybook's index; the light and dark toggle; the 404; the Accessibility statement, Privacy Policy and Terms of Use ([ADR-0224](../adr/0224-the-website-carries-a-privacy-policy-and-terms-of-use-as-two-pages-of-its-own-over-putting-them-in-storybook-or-leaving-them-out.md)); the agent files at the root; in Storybook, the Getting started and Guides groups ([02-structure.md](./02-structure.md) §2), the All components page, a generated Changelog, indexing and a sitemap, the new logo; the Storybook bridge; the quality gates.
 
 Later: a grid view of All components with a glyph per component; a tokens page; versioned docs (from 1.0); a release banner.
 
-Out: docs pages on the website itself; a blog; analytics; a brand switcher or a text-direction switch for the site; a Figma library; an MCP server (it is its own package, `packages/mcp`; the site links to its Storybook page).
+Out: docs pages on the website itself; a blog; analytics; a brand switcher or a text-direction switch for the site; the Figma library itself (it is its own deliverable, `../figma/`; the home page has a section on it and the header links to its Community file); an MCP server (it is its own package, `packages/mcp`; the site links to its Storybook page).
 
 ## 3. Milestones
 
@@ -37,7 +37,7 @@ The milestones are inside the roadmap's Phase 9 (`01-vision-and-goals.md` §13).
 | **S1, Storybook docs**: the sidebar groups, the ported and merged pages, Getting started split, the Accessibility guide and statement merged, the generated Changelog, indexing with a sitemap and `robots.txt`, the "dbM system" logo in a light and a dark file | Built (`07-storybook-and-documentation-standards.md` §11) |
 | **S2, site trim and header**: the site is the home page, the 404 and the agent files; the new header (wordmark, version, Docs and Foundations menus, Components, search, the light and dark toggle, Storybook and GitHub, the phone menu panel); search over Storybook's index; the footer; the root `robots.txt` and `sitemap.xml` from Storybook's own | Built |
 
-| **S3, the home page**: the six sections of [03-landing-page-brief.md](./03-landing-page-brief.md), reviewed over rounds against the running page | Built; the maintainer called it done on 2026-11-17 |
+| **S3, the home page**: the first six sections of [03-landing-page-brief.md](./03-landing-page-brief.md), reviewed over rounds against the running page | Built; the maintainer called it done on 2026-11-17 |
 | **S4, the agent files**: a Markdown copy of every Storybook Docs page, `llms.txt`, `llms-full.txt`, `manifest.json` and `AGENTS.md` at the root, generated at assembly, with their check ([ADR-0228](../adr/0228-the-agent-files-are-generated-by-a-script-in-the-docs-app-from-storybooks-mdx-and-its-rendered-property-tables-over-an-astro-endpoint-a-storybook-addon-or-the-manifest.md)) | Built |
 
 The site is built and checked on every push and is published at the root: the workflow's `PUBLISH_DOCS_SITE` switch is `"true"`. Set to `"false"` it puts the placeholder back at the root (a rollback), and the workflow then still writes its `robots.txt` and `sitemap.xml` so Storybook's pages are indexed, and publishes the agent files at the root.
