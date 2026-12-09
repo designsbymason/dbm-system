@@ -1,14 +1,17 @@
 ---
 // The Figma library (the section after "Start in three steps"): the same components and tokens, drawn for designers. Nothing typed in
-// that could go out of date: the count comes from the map the components package ships (facts.ts), the brands from the token index.
+// that could go out of date: the brands come from the token index (facts.ts).
+import { CodeIcon, FigmaLogoIcon, PaletteIcon } from "@dbm-system/icons";
 import { mcpServer } from "../../data/site";
 import { facts } from "./facts";
 import { FigmaActions } from "./FigmaActions";
 
-const points = [
-  { title: "The same tokens", detail: `Every fill, space and radius is a variable bound to the tokens, in ${facts.brands.join(" and ")}, each in light and dark. Switch a frame's mode to switch its theme.` },
-  { title: "The same names", detail: "Components, properties and values follow the code's names wherever Figma allows. Where Figma builds one differently, the map records the difference." },
-  { title: "Mapped to the code", detail: "Each Figma property is mapped to a prop and its value. An agent building from a design reads the map instead of guessing." },
+// Tokens sit in the middle: Figma and the code are both made from them, so the lines run out from Tokens. `link` is the line that leaves
+// a step toward the next one on its end side; `back` makes it flow toward the start (Figma on the left, away from Tokens).
+const steps = [
+  { id: "figma", title: "Figma", Icon: FigmaLogoIcon, link: "back", detail: "Components, properties and values follow the code's names wherever Figma allows. Where Figma builds one differently, the map records the difference." },
+  { id: "tokens", title: "Tokens", Icon: PaletteIcon, link: "out", detail: `Every fill, space and radius is a variable bound to the tokens, in ${facts.brands.join(" and ")}, each in light and dark. Switch a frame's mode to switch its theme.` },
+  { id: "code", title: "Code", Icon: CodeIcon, link: null, detail: "Each Figma property is mapped to a prop and its value. An agent building from a design reads the map instead of guessing." },
 ];
 ---
 
@@ -17,18 +20,24 @@ const points = [
     <div class="figma__text">
       <h2 id="figma-heading" class="display figma__title">Design with the same components</h2>
       <p class="lede">
-        A Figma component library drawn from the same tokens: {facts.figma.drawn} components, with their variants, states and sizes, ready to place and resize.
+        A Figma component library drawn from the same tokens, with its variants, states and sizes, ready to place and resize.
       </p>
       <div class="figma__actions">
         <FigmaActions />
       </div>
     </div>
-    <ul class="figma__points">
+    <ul class="figma__flow">
       {
-        points.map((point) => (
-          <li class="figma__point">
-            <h3>{point.title}</h3>
-            <p>{point.detail}</p>
+        steps.map(({ id, title, Icon, link, detail }) => (
+          <li class={`figma__step figma__step--${id}`}>
+            <span class="figma__icon" aria-hidden="true">
+              <Icon size={20} />
+            </span>
+            <div class="figma__stepText">
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </div>
+            {link && <span class={`figma__link figma__link--${link}`} aria-hidden="true" />}
           </li>
         ))
       }
@@ -45,7 +54,7 @@ const points = [
   }
 
   .figma__text,
-  .figma__points,
+  .figma__flow,
   .figma__note {
     grid-column: 1 / -1;
     min-inline-size: 0;
@@ -55,7 +64,7 @@ const points = [
     display: grid;
     gap: var(--dbm-space-4);
     align-content: start;
-    margin-block-end: var(--dbm-space-8);
+    margin-block-end: var(--dbm-space-20);
   }
 
   .figma__title {
@@ -69,33 +78,78 @@ const points = [
     margin-block-start: var(--dbm-space-2);
   }
 
-  .figma__points {
+  /* Tokens lead on a phone (a line runs down from it); from `md` the three sit in a row with Tokens in the middle. */
+  .figma__flow {
+    --figma-icon: var(--dbm-space-12);
+    --figma-gap: var(--dbm-space-8);
+    --figma-pulse: 4.5s;
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--dbm-space-8);
+    gap: var(--figma-gap);
   }
 
-  .figma__point {
+  .figma__step--tokens {
+    order: -1;
+  }
+
+  .figma__step {
+    position: relative;
     display: grid;
-    gap: var(--dbm-space-3);
+    grid-template-columns: var(--figma-icon) minmax(0, 1fr);
+    column-gap: var(--dbm-space-4);
+    align-items: start;
     min-inline-size: 0;
-    padding-block-start: var(--dbm-space-4);
-    border-block-start: 1px solid var(--site-rule-strong);
   }
 
-  .figma__point h3 {
+  .figma__icon {
+    display: grid;
+    place-items: center;
+    inline-size: var(--figma-icon);
+    block-size: var(--figma-icon);
+    border-radius: var(--dbm-radius-full);
+    border: 1.5px solid var(--site-accent);
+    background: var(--site-sheet);
+    color: var(--site-accent);
+  }
+
+  .figma__stepText {
+    display: grid;
+    gap: var(--dbm-space-2);
+    min-inline-size: 0;
+    padding-block-start: var(--dbm-space-2);
+  }
+
+  .figma__stepText h3 {
     margin: 0;
     font-size: var(--dbm-font-size-md);
     font-weight: var(--dbm-font-weight-semibold);
   }
 
-  .figma__point p {
+  .figma__stepText p {
     margin: 0;
     color: var(--site-graphite);
     font-size: var(--dbm-font-size-sm);
+  }
+
+  /* The line a step sends on: a dashed rule with wide gaps and, over it, a beam of light that runs along it like a current. */
+  .figma__link {
+    --figma-dash: repeating-linear-gradient(180deg, var(--site-rule-strong) 0 4px, transparent 4px 14px);
+    position: absolute;
+    inset-inline-start: calc(var(--figma-icon) / 2 - 0.75px);
+    inset-block: var(--figma-icon) calc(-1 * var(--figma-gap));
+    inline-size: 1.5px;
+    background: var(--figma-dash);
+  }
+
+  .figma__link::after {
+    content: "";
+    position: absolute;
+    inset: 0 -1px;
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--site-accent) 55%, transparent) 70%, color-mix(in srgb, var(--site-accent) 40%, white)) 0 -60% / 100% 35% no-repeat;
+    filter: drop-shadow(0 0 3px var(--site-accent));
   }
 
   .figma__note {
@@ -115,18 +169,136 @@ const points = [
     border-radius: var(--dbm-radius-xs);
   }
 
-  @media (min-width: 1024px) {
-    .figma__text {
-      grid-column: 1 / span 4;
-      margin-block-end: 0;
+  @media (min-width: 768px) {
+    .figma__flow {
+      --figma-gap: var(--dbm-space-6);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--figma-gap);
     }
 
-    .figma__points {
-      grid-column: 5 / -1;
+    .figma__step--tokens {
+      order: 0;
     }
 
     .figma__note {
-      grid-column: 5 / -1;
+      text-align: center;
+    }
+
+    .figma__step {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-content: start;
+      justify-items: center;
+      row-gap: var(--dbm-space-4);
+      text-align: center;
+    }
+
+    .figma__stepText {
+      padding-block-start: 0;
+    }
+
+    /* From one icon's edge to the next icon's edge, across the column gap. */
+    .figma__link {
+      --figma-dash: repeating-linear-gradient(90deg, var(--site-rule-strong) 0 4px, transparent 4px 14px);
+      inset-inline-start: calc(50% + var(--figma-icon) / 2);
+      inset-inline-end: calc(-1 * (var(--figma-gap) + 50% - var(--figma-icon) / 2));
+      inset-block: calc(var(--figma-icon) / 2 - 0.75px) auto;
+      inline-size: auto;
+      block-size: 1.5px;
+    }
+
+    .figma__link::after {
+      inset: -1px 0;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--site-accent) 55%, transparent) 70%, color-mix(in srgb, var(--site-accent) 40%, white)) -60% 0 / 35% 100% no-repeat;
+    }
+
+    .figma__link--back::after {
+      background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--site-accent) 55%, transparent) 70%, color-mix(in srgb, var(--site-accent) 40%, white)) 160% 0 / 35% 100% no-repeat;
+    }
+  }
+
+  /* The pulse leaves Tokens, runs out along both lines, and the two ends light up as it lands. Still when motion is reduced. */
+  @media (prefers-reduced-motion: no-preference) {
+    .figma__link::after {
+      animation: figma-pulse-y var(--figma-pulse) ease-in-out infinite;
+    }
+
+    .figma__step--tokens .figma__icon {
+      animation: figma-source var(--figma-pulse) ease-out infinite;
+    }
+
+    .figma__step--figma .figma__icon,
+    .figma__step--code .figma__icon {
+      animation: figma-land var(--figma-pulse) ease-out infinite;
+    }
+
+    @media (min-width: 768px) {
+      .figma__link--out::after {
+        animation-name: figma-pulse-x;
+      }
+
+      .figma__link--back::after {
+        animation-name: figma-pulse-x-back;
+      }
+    }
+  }
+
+  @keyframes figma-pulse-y {
+    0%,
+    10% {
+      background-position: 0 -60%;
+    }
+    55%,
+    100% {
+      background-position: 0 160%;
+    }
+  }
+
+  @keyframes figma-pulse-x {
+    0%,
+    10% {
+      background-position: -60% 0;
+    }
+    55%,
+    100% {
+      background-position: 160% 0;
+    }
+  }
+
+  @keyframes figma-pulse-x-back {
+    0%,
+    10% {
+      background-position: 160% 0;
+    }
+    55%,
+    100% {
+      background-position: -60% 0;
+    }
+  }
+
+  @keyframes figma-source {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--site-accent) 35%, transparent);
+    }
+    22% {
+      box-shadow: 0 0 0 var(--dbm-space-3) transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  @keyframes figma-land {
+    0%,
+    50% {
+      background: var(--site-sheet);
+    }
+    62% {
+      background: color-mix(in srgb, var(--site-accent) 16%, var(--site-sheet));
+    }
+    85%,
+    100% {
+      background: var(--site-sheet);
     }
   }
 </style>

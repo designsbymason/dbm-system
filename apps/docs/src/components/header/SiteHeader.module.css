@@ -65,6 +65,11 @@
   }
 }
 
+/* In the phone menu the line between the navigation links and the tool links has room above and below it. */
+.panelDivider.panelDivider {
+  margin-block: var(--dbm-space-4);
+}
+
 /* In the phone menu (below `lg`) the links line up with the top-level labels: the stacked content's own start padding and its
    body's padding are taken back, so a link's text starts where "Docs" does and a group is as wide as its row, and a subtle line separates one group from the
    next. */

@@ -88,7 +88,7 @@ export function SiteHeader({ version, placements }: SiteHeaderProps) {
               <NavigationMenu.Item>
                 <NavigationMenu.Link href={allComponents.href} external={false}>Components</NavigationMenu.Link>
               </NavigationMenu.Item>
-              <NavigationMenu.Item className={styles.panelOnly}>
+              <NavigationMenu.Item className={`${styles.panelOnly} ${styles.panelDivider}`}>
                 <Divider />
               </NavigationMenu.Item>
               <NavigationMenu.Item className={styles.panelOnly}>
