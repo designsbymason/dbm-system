@@ -856,7 +856,7 @@ NavbarSkipLink.displayName = "Navbar.SkipLink";
  * place one yourself to put it elsewhere or give it another icon.
  */
 const NavbarMenuButton = forwardRef<HTMLButtonElement, NavbarMenuButtonProps>(
-  ({ icon = ListIcon, variant = "ghost", tone, size: ownSize, column: _column, className, "aria-label": ariaLabel, ...props }, ref) => {
+  ({ icon = ListIcon, variant: ownVariant, tone, size: ownSize, column: _column, className, "aria-label": ariaLabel, ...props }, ref) => {
     const { labels, size: barSize } = useNavbarContext("Navbar.MenuButton");
     const rowSize = useContext(NavbarRowContext)?.size;
     const size = ownSize ?? rowSize ?? barSize;
@@ -866,7 +866,7 @@ const NavbarMenuButton = forwardRef<HTMLButtonElement, NavbarMenuButtonProps>(
           {...props}
           ref={ref}
           icon={icon}
-          variant={variant}
+          variant={ownVariant ?? "ghost"}
           tone={tone}
           size={size}
           aria-label={ariaLabel ?? labels.menu}

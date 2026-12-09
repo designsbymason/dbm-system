@@ -13275,7 +13275,7 @@
       "properties": {
         "variant": {
           "kind": "variant",
-          "default": "ghost",
+          "default": "outlined",
           "values": {
             "outlined": {
               "props": {
@@ -13607,8 +13607,7 @@
         "frosted draws bg/surface at 90% as an unbound paint opacity (a paint opacity cannot bind opacity/90) with the Backdrop/blur effect style; the bar's minimum height is a derived number (the IconButton step plus the room above and below) and is unbound",
         "the focus ring is a 2 px border/focus inside stroke that does not change the layout (the code draws it outside with a space/1 offset), so a ring is never cut off by a bar that clips",
         "a disabled link is drawn at opacity/40 as a whole, as the code does, not text/disabled",
-        "the link's own badge is a Badge (solid brand xs) rather than the code's round 20 px; the phone panel, rows (Navbar.Row), the courtesy strip, sticky and contained are starter examples or recipes",
-        "the variant default: the bar is drawn with outlined as its default, the code's; the map records ghost because the built manifest reads it (open-items.md)"
+        "the link's own badge is a Badge (solid brand xs) rather than the code's round 20 px; the phone panel, rows (Navbar.Row), the courtesy strip, sticky and contained are starter examples or recipes"
       ],
       "coverage": {
         "note": "242 variants across three sets: Navbar 24 (variant 4 x size 3 x platform 2), Navbar.Link 216 (currentVariant 3 x size 3 x rounded 2 x state 6 x orientation 2) and Navbar.Brand 2; under the budget. currentVariant only changes the current state, so the other states repeat across it so the set stays a full matrix. Size xs on the bar and xs and xl on the link, the hover of a current link, rows, sticky and contained are recipes."
@@ -18424,7 +18423,7 @@
       "properties": {
         "variant": {
           "kind": "variant",
-          "default": "ghost",
+          "default": "outlined",
           "values": {
             "outlined": {
               "props": {
@@ -18905,7 +18904,6 @@
       },
       "deviations": [
         "Sidebar is an open container (ADR-0252): the column is drawn for its own surface and rail with a slot for each of the header, content and footer, and four parts as small public sets; the code takes Sidebar.Header, Content, Nav, Footer, Section, Item and the rest in any order",
-        "the code's default for variant is outlined and the set is drawn with outlined first, but the built manifest reads ghost (react-docgen-typescript takes Sidebar.Toggle's own variant default), which is what the map records; the row in guidelines/open-items.md covers Navbar and Sidebar",
         "size, currentVariant and rounded are the sidebar's props in code but each Sidebar.Item takes them in Figma, since a slot's content does not follow a property of its container; Sidebar.Item is its own set, not Navbar.Link, as in code",
         "slot content does not follow the column's collapsed property: a rail's slots hold collapsed items and accounts, and the default content differs between the two",
         "an item is 224 px wide in the set (the slot's width, 256 less space/2 on each side) and fills its slot; the rail's items and column hug",

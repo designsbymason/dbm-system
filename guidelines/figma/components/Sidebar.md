@@ -15,7 +15,7 @@ The plan's recommendations, taken as given when the build was started (2026-12-0
 - **The phone panel is a starter example**, a `Drawer` holding the parts, not a `platform` property: below `collapseBelow` the column leaves the page, so a variant would be empty.
 - **`side` is one value** (`start`) and so not a Figma property ([ADR-0253](../../adr/0253-a-property-drawn-at-one-value-is-not-a-figma-property-and-stays-in-the-map-as-fixed-over-a-one-value-variant-property.md)); `end` is a recipe.
 - **`floating` sits in a transparent wrapper with `space/2` padding**, the code's margin, so the box a designer lays out is the box the page does.
-- **The default of `variant` is `outlined`** as in code, and the manifest reads `ghost` (the same defect as Navbar's, [open-items.md](../../open-items.md)); the map records `ghost` because the checker compares against the manifest.
+- **The default of `variant` is `outlined`**, as in code, the manifest and the map.
 - **Separator, Skeleton, Toggle and MenuButton are recipes** from drawn parts (a `Divider`, `Skeleton` instances, a collapsed item, an `IconButton`), listed in the spec frame's "Open container" block.
 - **Four text styles were added,** `Components/Sidebar/Item/sm` and `Item/base` (medium, at the icon's height as the line height), `Description/xs` and `Section/xs` (medium, upper case), none of which an existing style has. They are in `scripts/figma-sync.mjs`. `sidebar/width` was already a variable.
 

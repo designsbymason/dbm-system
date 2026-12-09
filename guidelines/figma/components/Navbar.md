@@ -19,7 +19,7 @@ All nine were the plan's recommendations, taken as given when the build was star
 
 ## Differences from the code
 
-See `deviations` in the map. One is a defect outside the drawing: the built manifest reads `ghost` as the default of the bar's `variant`, where the code's default is `outlined` (react-docgen-typescript takes `Navbar.MenuButton`'s own `variant = "ghost"` for the bar's). The set is drawn with `outlined` first, as the code has it, and the map records `ghost` because `check-figma-map` compares against the manifest; the row is in [open-items.md](../../open-items.md).
+See `deviations` in the map.
 
 ## Not drawn
 

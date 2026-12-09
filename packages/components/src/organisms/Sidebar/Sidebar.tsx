@@ -1197,7 +1197,7 @@ SidebarAccount.displayName = "Sidebar.Account";
  * in the panel itself. Put it in the header or the footer, or outside the sidebar inside a `Sidebar.Provider`.
  */
 const SidebarToggle = forwardRef<HTMLButtonElement, SidebarToggleProps>(
-  ({ collapseIcon, expandIcon, variant = "ghost", tone = "neutral", size: ownSize, className, onClick, "aria-label": ariaLabel, ...props }, ref) => {
+  ({ collapseIcon, expandIcon, variant: ownVariant, tone = "neutral", size: ownSize, className, onClick, "aria-label": ariaLabel, ...props }, ref) => {
     const { state, labels, collapseBelow } = useSidebarStateContext("Sidebar.Toggle");
     const sidebar = useContext(SidebarContext);
     const inPanel = useContext(SidebarPanelContext);
@@ -1213,7 +1213,7 @@ const SidebarToggle = forwardRef<HTMLButtonElement, SidebarToggleProps>(
         {...props}
         ref={ref}
         icon={(state.collapsed ? expandIcon : collapseIcon) ?? (pointsLeft ? CaretLeftIcon : CaretRightIcon)}
-        variant={variant}
+        variant={ownVariant ?? "ghost"}
         tone={tone}
         size={ownSize ?? sidebar?.size ?? "md"}
         aria-label={name}
@@ -1236,7 +1236,7 @@ SidebarToggle.displayName = "Sidebar.Toggle";
  * when it closes.
  */
 const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
-  ({ icon = ListIcon, variant = "ghost", tone, size: ownSize, className, onClick, "aria-label": ariaLabel, ...props }, ref) => {
+  ({ icon = ListIcon, variant: ownVariant, tone, size: ownSize, className, onClick, "aria-label": ariaLabel, ...props }, ref) => {
     const { state, labels, collapseBelow, menuButtonRef } = useSidebarStateContext("Sidebar.MenuButton");
     const sidebar = useContext(SidebarContext);
     return (
@@ -1248,7 +1248,7 @@ const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
           else if (ref) ref.current = node;
         }}
         icon={icon}
-        variant={variant}
+        variant={ownVariant ?? "ghost"}
         tone={tone}
         size={ownSize ?? sidebar?.size ?? "md"}
         aria-label={ariaLabel ?? labels.menu}
