@@ -78,7 +78,7 @@ const steps = [
     margin-block-start: var(--dbm-space-2);
   }
 
-  /* Tokens lead on a phone (a line runs down from it); from `md` the three sit in a row with Tokens in the middle. */
+  /* Figma, Tokens and Code stack on a phone and sit in a row from `md`, Tokens in the middle either way. */
   .figma__flow {
     --figma-icon: var(--dbm-space-12);
     --figma-gap: var(--dbm-space-8);
@@ -89,10 +89,6 @@ const steps = [
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--figma-gap);
-  }
-
-  .figma__step--tokens {
-    order: -1;
   }
 
   .figma__step {
@@ -152,6 +148,11 @@ const steps = [
     filter: drop-shadow(0 0 3px var(--site-accent));
   }
 
+  /* The line between Figma and Tokens: the beam runs from Tokens up (or, from `md`, left) to Figma. */
+  .figma__link--back::after {
+    background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--site-accent) 55%, transparent) 70%, color-mix(in srgb, var(--site-accent) 40%, white)) 0 160% / 100% 35% no-repeat;
+  }
+
   .figma__note {
     margin: var(--dbm-space-6) 0 0;
     color: var(--site-graphite);
@@ -174,10 +175,6 @@ const steps = [
       --figma-gap: var(--dbm-space-6);
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: var(--figma-gap);
-    }
-
-    .figma__step--tokens {
-      order: 0;
     }
 
     .figma__note {
@@ -232,6 +229,10 @@ const steps = [
       animation: figma-land var(--figma-pulse) ease-out infinite;
     }
 
+    .figma__link--back::after {
+      animation-name: figma-pulse-y-back;
+    }
+
     @media (min-width: 768px) {
       .figma__link--out::after {
         animation-name: figma-pulse-x;
@@ -251,6 +252,17 @@ const steps = [
     55%,
     100% {
       background-position: 0 160%;
+    }
+  }
+
+  @keyframes figma-pulse-y-back {
+    0%,
+    10% {
+      background-position: 0 160%;
+    }
+    55%,
+    100% {
+      background-position: 0 -60%;
     }
   }
 
