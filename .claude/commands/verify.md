@@ -27,6 +27,8 @@ From the repo root, in this order (each stops the run on a failure you can't exp
 
 The docs site's own gates (the link, count, privacy, CSS and agent-files checks and the accessibility scan) are in `pages.yml`, not `ci.yml`, so they are not in this list; `/build` runs the agent-files and CSS checks on a fresh assembly.
 
+After the steps, run `pnpm figma-nudge` and report what it prints (it only prints, and never fails): the drawn Figma components or tokens this working tree touched, each with the command to run.
+
 With `quick`, run only 3, 10 and 12. With a step name, run just that step.
 
 For a failure: say whether it is a known flake (the flake rows in `guidelines/open-items.md`, my memory notes and the "Post-Finalization" entries in `guidelines/component-reviews/`) and rerun that one test or folder alone to see; a failure on code the working tree changed, or one that repeats alone, is not a flake until shown. Reproduce before proposing a fix, and propose it without applying it.

@@ -7,12 +7,21 @@ Nothing in Figma updates itself when the code changes ([01-plan.md](./01-plan.md
 | The map against the code | `pnpm check-figma-map`: every mapped prop and value exists in the built manifest, defaults agree, every prop is mapped or named as not modelled, the status table is current. Runs in CI on every push | Every push |
 | The values left undrawn | `pnpm check-figma-map` also checks that each enumerated property's drawn and undrawn values add up to every value the code's type allows, and that a set over the budget has a recorded exception | Every push |
 | The file against the code | `/figma-drift`: tokens and styles against `90-verify.js`, each drawn component's properties against the map and the manifest, every link in the file | Every release that changes a published package, and when a drawn component's code changes (`RELEASING.md`, item 7 of the sequence) |
+| Which drawn components changed | `pnpm figma-nudge`: the drawn components whose shipped source changed, and whether tokens changed, between `origin/main` and the working tree, with the command to run for each. It only prints and never blocks; `.githooks/pre-push` runs it before a push to main. It sees what `check-figma-map` cannot: a stylesheet, a state or a token change | Before a commit or a push that touches a drawn component |
 | The tokens into Figma | `/figma-sync`, which regenerates the payloads and sends them in order, then verifies | When a token changes |
 | Code Connect against the repository | `/figma-drift` reads each drawn component's mapping and reports a missing one, a wrong name or a source path that no longer exists; a mapping is edited by hand in Figma, so a moved or renamed source file stays stale until it is | When a drawn component's source file moves or is renamed |
 | Every theme | A test frame on `bg/surface` with each Semantic mode set on it (`setExplicitVariableModeForCollection`), a sample of instances in it, and each text layer's colour and background resolved for that mode (`variable.resolveForConsumer(node)`), compared at 4.5:1 (3:1 from 24 px), then a screenshot; the frame is deleted afterwards. First run 2026-11-28: 13 components at their default states, 35 text layers in each of the four modes, all passed. A link on `bg/canvas` fails by design, so test on the surface | Before a component is approved, and after a token change |
 | Where the library stands | `/figma-status` | Start of a Figma session |
 | A component, step by step | `/plan-figma-component`, `/build-figma-component`, `/review-figma-component` | Each new component |
 | The first publish | `/figma-publish` | Once, when the first complete version is ready |
+
+## When a code change touches a drawn component
+
+A change to the source of a component the map lists (its props, its styles, its states or the tokens it uses) is not done until its Figma twin has been checked, and the maintainer approves any change to Figma before it is made:
+
+1. Run `/figma-drift <Name>` (or `pnpm figma-nudge` to see which drawn components a change touched). It names what no longer matches the map or the file. Nothing is written.
+2. If something differs, run `/plan-figma-component <Name>` and show the maintainer the exact change: properties, variants, spec frame, tokens, the map entry. Change nothing in Figma until they approve it. If nothing differs, say so in the report.
+3. After approval, make the change (`/build-figma-component <Name>` for a redraw, `/figma-sync tokens` for a token) and carry on with the steps below. A change the maintainer defers is listed in `guidelines/open-items.md`.
 
 ## When a code component's props change
 

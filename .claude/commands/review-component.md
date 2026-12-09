@@ -18,6 +18,8 @@ Reply with one prioritized, ordered list of exactly what needs to change (added,
 - a missing Playground story is always first, a missing Docs page always last;
 - each item gives the checklist item it fails, the file and line, and a proposed fix.
 
+If the component is drawn in Figma (it is in `guidelines/figma/component-map.json`), say whether `/figma-drift <Name>` finds anything, and propose the Figma change for approval; change nothing in Figma.
+
 Then list the checks you could not run and why.
 
 Rules: don't name or link another design system in anything you write (`guidelines/06-engineering-standards.md` §8). If the component is Finalized, your findings are proposals that need my explicit go-ahead before any file is touched, and only I declare a component Finalized. Once the fixes I approve have landed, suggest `/verify` (everything CI runs, one step after another; `/verify quick` for lint, `check-guidelines` and the unit tests between edits) before any push. Then wait for my instruction.
