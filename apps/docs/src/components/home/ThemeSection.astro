@@ -247,12 +247,17 @@ const label = (theme: string) => {
     }
   }
 
+  /* Half and half, with the same wide gap as the Figma section. */
   @media (min-width: 1024px) {
+    .themes__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--dbm-space-20);
+    }
     .themes__text {
-      grid-column: 1 / span 5;
+      grid-column: 1;
     }
     .themes__copies {
-      grid-column: 7 / -1;
+      grid-column: 2;
     }
   }
 

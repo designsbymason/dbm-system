@@ -1,5 +1,5 @@
 ---
-// The Figma library (the section after "Start in three steps"): the same components and tokens, drawn for designers. Nothing typed in
+// The Figma library (the section before "Start in three steps"): the same components and tokens, drawn for designers. Nothing typed in
 // that could go out of date: the brands come from the token index (facts.ts).
 import { CodeIcon, FigmaLogoIcon, PaletteIcon } from "@dbm-system/icons";
 import { mcpServer } from "../../data/site";
@@ -14,7 +14,7 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
 ---
 
 <section id="figma" class="figma site-frame" aria-labelledby="figma-heading">
-  <div class="grid-12">
+  <div class="grid-12 figma__grid">
     <div class="figma__text">
       <h2 id="figma-heading" class="display figma__title">Design with the same components</h2>
       <p class="lede">
@@ -24,41 +24,51 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
         <FigmaActions />
       </div>
     </div>
-    <div class="figma__tri">
-      <div class="figma__node figma__node--tokens">
-        <div class="figma__nodeText">
-          <h3>{tokens.title}</h3>
-          <p>{tokens.detail}</p>
-        </div>
-        <span class="figma__icon" aria-hidden="true"><tokens.Icon size={20} /></span>
-      </div>
-      <div class="figma__base">
-        <svg class="figma__lines" aria-hidden="true" focusable="false">
-          <line class="figma__rule" x1="50%" y1="0%" x2="25%" y2="100%"></line>
-          <line class="figma__rule" x1="50%" y1="0%" x2="75%" y2="100%"></line>
-          <line class="figma__rule figma__rule--map" x1="25%" y1="100%" x2="75%" y2="100%"></line>
-          <line class="figma__beam figma__beam--glow figma__beam--out" x1="50%" y1="0%" x2="25%" y2="100%" pathLength="100"></line>
-          <line class="figma__beam figma__beam--core figma__beam--out" x1="50%" y1="0%" x2="25%" y2="100%" pathLength="100"></line>
-          <line class="figma__beam figma__beam--glow figma__beam--out" x1="50%" y1="0%" x2="75%" y2="100%" pathLength="100"></line>
-          <line class="figma__beam figma__beam--core figma__beam--out" x1="50%" y1="0%" x2="75%" y2="100%" pathLength="100"></line>
-          <line class="figma__beam figma__beam--glow figma__beam--map" x1="25%" y1="100%" x2="75%" y2="100%" pathLength="100"></line>
-          <line class="figma__beam figma__beam--core figma__beam--map" x1="25%" y1="100%" x2="75%" y2="100%" pathLength="100"></line>
-        </svg>
-        <div class="figma__node figma__node--figma">
-          <span class="figma__icon" aria-hidden="true"><figma.Icon size={20} /></span>
+    <div class="figma__plate">
+      <span class="figma__mark figma__mark--tl" aria-hidden="true"></span>
+      <span class="figma__mark figma__mark--tr" aria-hidden="true"></span>
+      <span class="figma__mark figma__mark--bl" aria-hidden="true"></span>
+      <span class="figma__mark figma__mark--br" aria-hidden="true"></span>
+      <div class="figma__tri">
+        <div class="figma__node figma__node--tokens">
           <div class="figma__nodeText">
-            <h3>{figma.title}</h3>
-            <p>{figma.detail}</p>
+            <h3>{tokens.title}</h3>
+            <p>{tokens.detail}</p>
           </div>
+          <span class="figma__icon" aria-hidden="true"><tokens.Icon size={20} /></span>
         </div>
-        <div class="figma__node figma__node--code">
-          <span class="figma__icon" aria-hidden="true"><code.Icon size={20} /></span>
-          <div class="figma__nodeText">
-            <h3>{code.title}</h3>
-            <p>{code.detail}</p>
+        <div class="figma__base">
+          <svg class="figma__lines" aria-hidden="true" focusable="false">
+            <line class="figma__rule" x1="50%" y1="0%" x2="25%" y2="100%"></line>
+            <line class="figma__rule" x1="50%" y1="0%" x2="75%" y2="100%"></line>
+            <line class="figma__rule figma__rule--map" x1="25%" y1="100%" x2="75%" y2="100%"></line>
+            <line class="figma__beam figma__beam--glow figma__beam--out" x1="50%" y1="0%" x2="25%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--core figma__beam--out" x1="50%" y1="0%" x2="25%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--glow figma__beam--out" x1="50%" y1="0%" x2="75%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--core figma__beam--out" x1="50%" y1="0%" x2="75%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--glow figma__beam--map" x1="25%" y1="100%" x2="75%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--core figma__beam--map" x1="25%" y1="100%" x2="75%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--glow figma__beam--hover figma__beam--fromFigma" x1="25%" y1="100%" x2="75%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--core figma__beam--hover figma__beam--fromFigma" x1="25%" y1="100%" x2="75%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--glow figma__beam--hover figma__beam--fromCode" x1="75%" y1="100%" x2="25%" y2="100%" pathLength="100"></line>
+            <line class="figma__beam figma__beam--core figma__beam--hover figma__beam--fromCode" x1="75%" y1="100%" x2="25%" y2="100%" pathLength="100"></line>
+          </svg>
+          <div class="figma__node figma__node--figma">
+            <span class="figma__icon" aria-hidden="true"><figma.Icon size={20} /></span>
+            <div class="figma__nodeText">
+              <h3>{figma.title}</h3>
+              <p>{figma.detail}</p>
+            </div>
           </div>
+          <div class="figma__node figma__node--code">
+            <span class="figma__icon" aria-hidden="true"><code.Icon size={20} /></span>
+            <div class="figma__nodeText">
+              <h3>{code.title}</h3>
+              <p>{code.detail}</p>
+            </div>
+          </div>
+          <span class="figma__mapLabel">The map</span>
         </div>
-        <span class="figma__mapLabel">The map</span>
       </div>
     </div>
     <p class="figma__note">
@@ -73,7 +83,7 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
   }
 
   .figma__text,
-  .figma__tri,
+  .figma__plate,
   .figma__note {
     grid-column: 1 / -1;
     min-inline-size: 0;
@@ -83,7 +93,7 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
     display: grid;
     gap: var(--dbm-space-4);
     align-content: start;
-    margin-block-end: var(--dbm-space-20);
+    margin-block-end: var(--dbm-space-12);
   }
 
   .figma__title {
@@ -97,12 +107,56 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
     margin-block-start: var(--dbm-space-2);
   }
 
-  /* The triangle: Tokens on top, Figma and Code below, with the lines drawn between the icons' centres (the icon is one size, the drop
-     between the rows another, and the lines are an SVG that fills the drop, so they follow the layout at any width). */
-  .figma__tri {
+  /* The plate the triangle sits on: a sheet with a faint dot grid and four corner marks, like a drawing. */
+  .figma__plate {
     --figma-icon: var(--dbm-space-12);
     --figma-drop: var(--dbm-space-24);
     --figma-pulse: 6s;
+    position: relative;
+    padding: var(--dbm-space-12) var(--dbm-space-4) var(--dbm-space-10);
+    border: 1px solid var(--site-rule);
+    border-radius: var(--dbm-radius-lg);
+    background-color: var(--site-sheet);
+    background-image: radial-gradient(color-mix(in srgb, var(--site-rule-strong) 20%, transparent) 1px, transparent 1.4px);
+    background-size: var(--dbm-space-5) var(--dbm-space-5);
+  }
+
+  .figma__mark {
+    position: absolute;
+    inline-size: var(--dbm-space-3);
+    block-size: var(--dbm-space-3);
+    border: 0 solid var(--site-accent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .figma__mark--tl {
+    inset: var(--dbm-space-3) auto auto var(--dbm-space-3);
+    border-block-start-width: 1.5px;
+    border-inline-start-width: 1.5px;
+  }
+
+  .figma__mark--tr {
+    inset: var(--dbm-space-3) var(--dbm-space-3) auto auto;
+    border-block-start-width: 1.5px;
+    border-inline-end-width: 1.5px;
+  }
+
+  .figma__mark--bl {
+    inset: auto auto var(--dbm-space-3) var(--dbm-space-3);
+    border-block-end-width: 1.5px;
+    border-inline-start-width: 1.5px;
+  }
+
+  .figma__mark--br {
+    inset: auto var(--dbm-space-3) var(--dbm-space-3) auto;
+    border-block-end-width: 1.5px;
+    border-inline-end-width: 1.5px;
+  }
+
+  /* The triangle: Tokens on top, Figma and Code below, with the lines drawn between the icons' centres (the icon is one size, the drop
+     between the rows another, and the lines are an SVG that fills the drop, so they follow the layout at any width). */
+  .figma__tri {
     inline-size: 100%;
     max-inline-size: 44rem;
     margin-inline: auto;
@@ -242,10 +296,36 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
     border-radius: var(--dbm-radius-xs);
   }
 
+  /* Wide screens: the plate on the start side, the words on the other. */
+  @media (min-width: 1024px) {
+    /* Half and half, with a wide gap between. */
+    .figma__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--dbm-space-20);
+    }
+
+    .figma__text {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+      margin-block-end: 0;
+    }
+
+    .figma__plate {
+      grid-column: 1;
+      grid-row: 1;
+      padding-inline: var(--dbm-space-8);
+    }
+
+    .figma__note {
+      grid-column: 1;
+    }
+  }
+
   /* A beam leaves Tokens down both lines, the two lower icons light up as it lands, then a quieter one runs along the map and back.
      Still when motion is reduced. */
   @media (prefers-reduced-motion: no-preference) {
-    .figma__beam {
+    .figma__beam:not(.figma__beam--hover) {
       display: inline;
     }
 
@@ -264,6 +344,23 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
     .figma__node--figma .figma__icon,
     .figma__node--code .figma__icon {
       animation: figma-land var(--figma-pulse) ease-out infinite;
+    }
+
+    /* Over the plate with a mouse: the hovered end sends a beam along the map to the other, which lights up as it lands. */
+    @media (hover: hover) {
+      .figma__beam--hover {
+        display: inline;
+      }
+
+      .figma__plate:has(.figma__node--figma:hover) .figma__beam--fromFigma,
+      .figma__plate:has(.figma__node--code:hover) .figma__beam--fromCode {
+        animation: figma-beam-hover 1.1s ease-in-out 1 both;
+      }
+
+      .figma__plate:has(.figma__node--figma:hover) .figma__node--code .figma__icon,
+      .figma__plate:has(.figma__node--code:hover) .figma__node--figma .figma__icon {
+        animation: figma-land-once 1.1s ease-out 1 both;
+      }
     }
   }
 
@@ -294,6 +391,15 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
     }
   }
 
+  @keyframes figma-beam-hover {
+    from {
+      stroke-dashoffset: 30;
+    }
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
   @keyframes figma-source {
     0% {
       box-shadow: 0 0 0 0 color-mix(in srgb, var(--site-accent) 35%, transparent);
@@ -315,6 +421,19 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
       background: color-mix(in srgb, var(--site-accent) 16%, var(--site-sheet));
     }
     75%,
+    100% {
+      background: var(--site-sheet);
+    }
+  }
+
+  @keyframes figma-land-once {
+    0%,
+    60% {
+      background: var(--site-sheet);
+    }
+    78% {
+      background: color-mix(in srgb, var(--site-accent) 16%, var(--site-sheet));
+    }
     100% {
       background: var(--site-sheet);
     }
