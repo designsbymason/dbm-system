@@ -1,5 +1,6 @@
 // Every figure on the home page is read here, at build, from the packages themselves (03-landing-page-brief.md §2).
 import components from "@dbm-system/components/package.json";
+import figmaMap from "@dbm-system/components/figma-map.json";
 import manifest from "@dbm-system/components/manifest.json";
 import { existsSync, readFileSync } from "node:fs";
 import icons from "@dbm-system/icons/package.json";
@@ -64,6 +65,10 @@ export const facts = {
     manifestComponent: `${components.name}/manifest/components/<Name>.json`,
     agents: `${components.name}/AGENTS.md`,
     tokens: `${tokensPackage.name}/tokens.json`,
+  },
+  /** The Figma library: how many components are drawn, read from the map the components package ships (ADR-0244). */
+  figma: {
+    drawn: Object.keys(figmaMap.components).length,
   },
   /** The MCP server, named from its package. */
   mcp: {

@@ -1,0 +1,132 @@
+---
+// The Figma library (the section after "Start in three steps"): the same components and tokens, drawn for designers. Nothing typed in
+// that could go out of date: the count comes from the map the components package ships (facts.ts), the brands from the token index.
+import { mcpServer } from "../../data/site";
+import { facts } from "./facts";
+import { FigmaActions } from "./FigmaActions";
+
+const points = [
+  { title: "The same tokens", detail: `Every fill, space and radius is a variable bound to the tokens, in ${facts.brands.join(" and ")}, each in light and dark. Switch a frame's mode to switch its theme.` },
+  { title: "The same names", detail: "A component, a property and a value are named as the code names them, so a name in a design is the name in the code." },
+  { title: "Mapped to the code", detail: "Each Figma property is mapped to a prop and its value. An agent building from a design reads the map instead of guessing." },
+];
+---
+
+<section id="figma" class="figma site-frame" aria-labelledby="figma-heading">
+  <div class="grid-12">
+    <div class="figma__text">
+      <h2 id="figma-heading" class="display figma__title">Design with the same components</h2>
+      <p class="lede">
+        A Figma component library drawn from the same tokens: {facts.figma.drawn} components, with their variants, states and sizes, ready to place and resize. Free to use and duplicate under the MIT licence.
+      </p>
+      <div class="figma__actions">
+        <FigmaActions />
+      </div>
+    </div>
+    <ul class="figma__points">
+      {
+        points.map((point) => (
+          <li class="figma__point">
+            <h3>{point.title}</h3>
+            <p>{point.detail}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="figma__note">
+      The map ships in <code>@dbm-system/components</code> and the <a href={mcpServer.href}>MCP server</a> serves it with <code>dbm_get_figma_map</code>.
+    </p>
+  </div>
+</section>
+
+<style>
+  .figma {
+    padding-block: var(--site-section-space);
+  }
+
+  .figma__text,
+  .figma__points,
+  .figma__note {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .figma__text {
+    display: grid;
+    gap: var(--dbm-space-4);
+    align-content: start;
+    margin-block-end: var(--dbm-space-8);
+  }
+
+  .figma__title {
+    font-size: var(--dbm-font-size-3xl);
+  }
+
+  .figma__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dbm-space-3);
+    margin-block-start: var(--dbm-space-2);
+  }
+
+  .figma__points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dbm-space-8);
+  }
+
+  .figma__point {
+    display: grid;
+    gap: var(--dbm-space-3);
+    min-inline-size: 0;
+    padding-block-start: var(--dbm-space-4);
+    border-block-start: 1px solid var(--site-rule-strong);
+  }
+
+  .figma__point h3 {
+    margin: 0;
+    font-size: var(--dbm-font-size-md);
+    font-weight: var(--dbm-font-weight-semibold);
+  }
+
+  .figma__point p {
+    margin: 0;
+    color: var(--site-graphite);
+    font-size: var(--dbm-font-size-sm);
+  }
+
+  .figma__note {
+    margin: var(--dbm-space-6) 0 0;
+    color: var(--site-graphite);
+    font-size: var(--dbm-font-size-sm);
+  }
+
+  .figma__note a {
+    color: var(--dbm-text-link);
+    text-underline-offset: 0.2em;
+  }
+
+  .figma__note a:focus-visible {
+    outline: 2px solid var(--dbm-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--dbm-radius-xs);
+  }
+
+  @media (min-width: 1024px) {
+    .figma__text {
+      grid-column: 1 / span 4;
+      margin-block-end: 0;
+    }
+
+    .figma__points {
+      grid-column: 5 / -1;
+    }
+
+    .figma__note {
+      grid-column: 5 / -1;
+    }
+  }
+</style>

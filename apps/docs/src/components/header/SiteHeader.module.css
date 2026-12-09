@@ -58,17 +58,11 @@
   gap: var(--dbm-space-1);
 }
 
-.panelActions {
-  display: flex;
-  align-items: center;
-  gap: var(--dbm-space-2);
-  inline-size: 100%;
-}
-
-/* The two buttons share the foot's width equally. */
-.panelButton.panelButton {
-  flex: 1 1 0;
-  justify-content: center;
+/* The divider and the three tool links (Storybook, GitHub, the Figma library) live in the phone menu only; the bar has icon buttons for two of them. */
+@media (min-width: 1024px) {
+  .panelOnly.panelOnly {
+    display: none;
+  }
 }
 
 /* In the phone menu (below `lg`) the links line up with the top-level labels: the stacked content's own start padding and its

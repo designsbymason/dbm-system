@@ -1,6 +1,6 @@
-import { Badge, Button, IconButton, Navbar, NavigationMenu } from "@dbm-system/components";
-import { BookOpenTextIcon, GithubLogoIcon } from "@dbm-system/icons";
-import { allComponents, docsGroups, docsPage, foundationsLinks } from "../../data/site";
+import { Badge, Divider, IconButton, Navbar, NavigationMenu } from "@dbm-system/components";
+import { BookOpenTextIcon, FigmaLogoIcon, GithubLogoIcon } from "@dbm-system/icons";
+import { allComponents, docsGroups, docsPage, figmaCommunityHref, foundationsLinks } from "../../data/site";
 import { Wordmark } from "../Wordmark";
 import { ModeToggle } from "./ModeToggle";
 import type { Placements } from "./searchIndex";
@@ -27,29 +27,23 @@ function GithubLink() {
   );
 }
 
-/**
- * The same two links in the menu panel, ghost buttons that share the width, with their names showing: a touch screen has no tooltip to read an icon from.
- * Storybook opens at its Introduction, the first page of the documentation, and not at its bare address.
- */
-function PanelToolLinks() {
+const figmaLabel = "DBM System Figma library";
+
+/** The Figma library as a tertiary icon button after GitHub, with an accessible name and a tooltip. */
+function FigmaLink() {
   return (
-    <>
-      <Button asChild variant="ghost" size="sm" leadingIcon={BookOpenTextIcon} className={styles.panelButton}>
-        <a href={docsPage("getting-started-introduction")}>Storybook</a>
-      </Button>
-      <Button asChild variant="ghost" size="sm" leadingIcon={GithubLogoIcon} className={styles.panelButton}>
-        <a href={githubHref}>GitHub</a>
-      </Button>
-    </>
+    <IconButton asChild icon={FigmaLogoIcon} aria-label={figmaLabel} tooltip="Figma library" variant="tertiary" size="md">
+      <a href={figmaCommunityHref} aria-label={figmaLabel} target="_blank" rel="noopener noreferrer" />
+    </IconButton>
   );
 }
 
 /**
  * The home page's header (guidelines/docs-site/02-structure.md §1, ADR-0220), a frosted bar that sticks. From `lg` it is three
  * columns: the wordmark and the version at the start, the Docs and Foundations menus and the Components link centred, and the
- * icon buttons (search, mode, GitHub) at the end. Below `lg` it is three columns too, the menu button, the wordmark
- * (centred), and search with the mode toggle; the menus become expandable groups in the menu panel, and Storybook and GitHub
- * move to its foot as labelled buttons. The columns below `lg` are `Navbar.Row`'s own, so the wordmark is centred however
+ * icon buttons (search, mode, GitHub, Figma) at the end. Below `lg` it is three columns too, the menu button, the wordmark
+ * (centred), and search with the mode toggle; the menus become expandable groups in the menu panel, and after Components, below a divider,
+ * Storybook, GitHub and the Figma library are links with a leading icon (and the external mark when they leave the site). The columns below `lg` are `Navbar.Row`'s own, so the wordmark is centred however
  * wide the two sides are. No link in the bar or its menus carries the external mark (`external={false}`): on the development server they are
  * absolute, because Storybook is on another port, and `NavigationMenu.Link` would otherwise open them in a new tab with an icon.
  */
@@ -94,6 +88,18 @@ export function SiteHeader({ version, placements }: SiteHeaderProps) {
               <NavigationMenu.Item>
                 <NavigationMenu.Link href={allComponents.href} external={false}>Components</NavigationMenu.Link>
               </NavigationMenu.Item>
+              <NavigationMenu.Item className={styles.panelOnly}>
+                <Divider />
+              </NavigationMenu.Item>
+              <NavigationMenu.Item className={styles.panelOnly}>
+                <NavigationMenu.Link href={docsPage("getting-started-introduction")} icon={BookOpenTextIcon} external={false}>Storybook</NavigationMenu.Link>
+              </NavigationMenu.Item>
+              <NavigationMenu.Item className={styles.panelOnly}>
+                <NavigationMenu.Link href={githubHref} icon={GithubLogoIcon} external>GitHub</NavigationMenu.Link>
+              </NavigationMenu.Item>
+              <NavigationMenu.Item className={styles.panelOnly}>
+                <NavigationMenu.Link href={figmaCommunityHref} icon={FigmaLogoIcon} external>Figma library</NavigationMenu.Link>
+              </NavigationMenu.Item>
             </NavigationMenu.List>
           </NavigationMenu>
         </Navbar.Links>
@@ -107,12 +113,10 @@ export function SiteHeader({ version, placements }: SiteHeaderProps) {
           <Navbar.Action hideBelow="lg">
             <GithubLink />
           </Navbar.Action>
+          <Navbar.Action hideBelow="lg">
+            <FigmaLink />
+          </Navbar.Action>
         </Navbar.Actions>
-        <Navbar.PanelActions>
-          <div className={styles.panelActions}>
-            <PanelToolLinks />
-          </div>
-        </Navbar.PanelActions>
       </Navbar.Row>
     </Navbar>
   );
