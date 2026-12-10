@@ -222,6 +222,11 @@ overrides:
   # "flushCharacters is not a function". Found 2026-11-16. Capped at `<9.0.0` per the §3.1 rule that every override
   # gets an upper bound. Remove once hast-util-raw declares the floor itself.
   "parse5@^8": ">=8.1.1 <9.0.0"
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff: css-what re-emits raw delimiters and overflows the stack on
+  # deeply nested selectors, vulnerable `<8.1.0`, patched in 8.1.0; flagged by `pnpm audit` in CI on 2026-12-10. Reached only through
+  # `astro` → `svgo` in apps/docs (build only, never shipped). `svgo` and `css-select@6` declare `^7`, so this is a major bump, capped
+  # at `<9.0.0`. Remove once svgo takes css-what 8.
+  css-what: ">=8.1.0 <9.0.0"
 patchedDependencies:
   # Bridges brace-expansion's >=2 export shape (see the brace-expansion
   # override above) so the >=5.0.8 override doesn't crash this package's
