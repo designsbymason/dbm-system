@@ -1,6 +1,5 @@
 // Every figure on the home page is read here, at build, from the packages themselves (03-landing-page-brief.md §2).
 import components from "@dbm-system/components/package.json";
-import figmaMap from "@dbm-system/components/figma-map.json";
 import manifest from "@dbm-system/components/manifest.json";
 import { existsSync, readFileSync } from "node:fs";
 import icons from "@dbm-system/icons/package.json";
@@ -38,6 +37,7 @@ inPackages(`tokens/build/css/${theme}.bundled.css`, "the home page's steps");
 inPackages(`components/dist/manifest/index.json`, "the agents section");
 inPackages(`components/dist/manifest/components`, "the agents section");
 inPackages(`components/AGENTS.md`, "the agents section");
+inPackages(`components/dist/figma-map.json`, "the agents section");
 inPackages(`tokens/build/tokens.json`, "the agents section");
 // The MCP server is named from its package, and its program has to be built.
 inPackages(`mcp/dist/index.js`, "the agents section");
@@ -65,10 +65,7 @@ export const facts = {
     manifestComponent: `${components.name}/manifest/components/<Name>.json`,
     agents: `${components.name}/AGENTS.md`,
     tokens: `${tokensPackage.name}/tokens.json`,
-  },
-  /** The Figma library: how many components are drawn, read from the map the components package ships (ADR-0244). */
-  figma: {
-    drawn: Object.keys(figmaMap.components).length,
+    figmaMap: `${components.name}/figma-map.json`,
   },
   /** The MCP server, named from its package. */
   mcp: {

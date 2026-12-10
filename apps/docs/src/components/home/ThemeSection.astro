@@ -10,6 +10,7 @@ import { ThemeSwitcher } from "./ThemeSwitcher";
 
 const brand = tokenValues("--dbm-bg-brand");
 const surface = tokenValues("--dbm-bg-surface");
+const subtle = tokenValues("--dbm-bg-brand-subtle");
 const brands = facts.themes.map((t) => t.split("-")[0]).filter((b, i, all) => all.indexOf(b) === i);
 const modes = facts.themes.map((t) => t.split("-")[1]).filter((m, i, all) => all.indexOf(m) === i);
 // The themes in the order the section steps through them. In light mode that is the token order (each brand light, then dark); when the
@@ -53,7 +54,7 @@ const label = (theme: string) => {
               ].map(([order, themes]) => (
                 <tbody data-order={order}>
                   {(themes as string[]).map((theme, index) => (
-                    <tr class="themes__row" data-theme-key={theme} style={`--i: ${index}; --row-anim: row-${position(index)}`}>
+                    <tr class="themes__row" data-theme-key={theme} style={`--i: ${index}; --row-anim: row-${position(index)}; --tint-light: ${subtle[`${theme.split("-")[0]}-light`]}; --tint-dark: ${subtle[`${theme.split("-")[0]}-dark`]}`}>
                       <th scope="row">{label(theme)}</th>
                       <td>
                         <span class="themes__swatch" style={`background: ${brand[theme]}`} />
@@ -126,6 +127,8 @@ const label = (theme: string) => {
     border-collapse: collapse;
     font-size: var(--dbm-font-size-sm);
     inline-size: 100%;
+    /* Fixed, so the columns don't shift when a row turns bold. */
+    table-layout: fixed;
   }
 
   .themes__readout th,
@@ -135,6 +138,10 @@ const label = (theme: string) => {
     padding-inline-end: var(--dbm-space-4);
     border-block-end: 1px solid var(--site-rule);
     font-weight: var(--dbm-font-weight-regular);
+  }
+
+  .themes__readout tr > :first-child {
+    padding-inline-start: var(--dbm-space-3);
   }
 
   .themes__readout thead th {
@@ -216,9 +223,19 @@ const label = (theme: string) => {
     display: none;
   }
 
+  /* The mark's background is the row's own brand's bg.brand-subtle, as the page's mode has it (so the page's text stays readable on it). */
+  .themes__row {
+    --row-tint: var(--tint-light);
+  }
+
+  :global(html[data-mode="dark"]) .themes__row {
+    --row-tint: var(--tint-dark);
+  }
+
   .themes__row[data-on] th,
   .themes__row[data-on] td {
     color: var(--site-ink);
+    background: var(--row-tint);
     font-weight: var(--dbm-font-weight-semibold);
   }
 
@@ -275,7 +292,14 @@ const label = (theme: string) => {
       .themes__row[data-on] th,
       .themes__row[data-on] td {
         color: inherit;
-        font-weight: var(--dbm-font-weight-regular);
+        background: transparent;
+        font-weight: inherit;
+      }
+
+      /* Scrolled, the row carries the mark (its keyframes), and its cells take it from the row. */
+      .themes__row th,
+      .themes__row td {
+        font-weight: inherit;
       }
 
       .themes__run {
@@ -328,18 +352,46 @@ const label = (theme: string) => {
       }
 
       @keyframes row-step {
-        0%, 100% { color: var(--site-pencil); }
-        12%, 88% { color: var(--site-ink); }
+        0%,
+        100% {
+          color: var(--site-pencil);
+          background-color: transparent;
+          font-weight: var(--dbm-font-weight-regular);
+        }
+        12%,
+        88% {
+          color: var(--site-ink);
+          background-color: var(--row-tint);
+          font-weight: var(--dbm-font-weight-semibold);
+        }
       }
 
       @keyframes row-first {
-        0%, 88% { color: var(--site-ink); }
-        100% { color: var(--site-pencil); }
+        0%,
+        88% {
+          color: var(--site-ink);
+          background-color: var(--row-tint);
+          font-weight: var(--dbm-font-weight-semibold);
+        }
+        100% {
+          color: var(--site-pencil);
+          background-color: transparent;
+          font-weight: var(--dbm-font-weight-regular);
+        }
       }
 
       @keyframes row-last {
-        0% { color: var(--site-pencil); }
-        12%, 100% { color: var(--site-ink); }
+        0% {
+          color: var(--site-pencil);
+          background-color: transparent;
+          font-weight: var(--dbm-font-weight-regular);
+        }
+        12%,
+        100% {
+          color: var(--site-ink);
+          background-color: var(--row-tint);
+          font-weight: var(--dbm-font-weight-semibold);
+        }
       }
     }
   }

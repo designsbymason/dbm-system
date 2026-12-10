@@ -67,7 +67,7 @@ export function ArtWhatItNeeds() {
       <circle cx={180} cy={88} r={26} className={cls(styles.c3, styles.pop)} style={at(100)} />
       <circle cx={180} cy={88} r={17} className={cls(styles.c4, styles.pop)} style={at(200)} />
       <circle cx={180} cy={88} r={7} className={cls(styles.c0, styles.pop)} style={at(300)} />
-      {/* Two things it uses, as a pair of hexagons, and a page, for its licence. */}
+      {/* Two things it uses, as a pair of hexagons, and a page, for its license. */}
       <path d="M84 24 L101 34 L101 54 L84 64 L67 54 L67 34 Z" className={cls(styles.c4, styles.pop)} style={at(650)} />
       <path d="M84 36 L93 41 L93 51 L84 56 L75 51 L75 41 Z" className={cls(styles.c0, styles.pop)} style={at(760)} />
       <path d="M84 112 L101 122 L101 142 L84 152 L67 142 L67 122 Z" className={cls(styles.c3, styles.pop)} style={at(820)} />

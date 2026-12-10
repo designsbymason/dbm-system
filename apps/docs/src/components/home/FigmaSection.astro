@@ -2,15 +2,14 @@
 // The Figma library (the section before "Start in three steps"): the same components and tokens, drawn for designers. Nothing typed in
 // that could go out of date: the brands come from the token index (facts.ts).
 import { CodeIcon, FigmaLogoIcon, PaletteIcon } from "@dbm-system/icons";
-import { mcpServer } from "../../data/site";
 import { facts } from "./facts";
 import { FigmaActions } from "./FigmaActions";
 
-// Three points of a triangle: Tokens at the top feed Figma and Code, and the map joins Figma and Code both ways (a change on either side
-// shows what the other needs), so the line between them is its own, labelled.
+// Three points of a triangle: Tokens at the top feed Figma and Code, and the map joins Figma and Code (the lookup
+// from a Figma property to a code prop), so the line between them is its own, labelled.
 const tokens = { title: "Tokens", Icon: PaletteIcon, detail: `Every fill, space and radius is a variable bound to the tokens, in ${facts.brands.join(" and ")}, each in light and dark.` };
 const figma = { title: "Figma", Icon: FigmaLogoIcon, detail: "Components, properties and values follow the code's names wherever Figma allows." };
-const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is mapped to a prop and its value." };
+const code = { title: "Code", Icon: CodeIcon, detail: "Typed React components, with the same names and variants." };
 ---
 
 <section id="figma" class="figma site-frame" aria-labelledby="figma-heading">
@@ -72,7 +71,7 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
       </div>
     </div>
     <p class="figma__note">
-      Change either side and the map shows what the other needs. It ships in <code>@dbm-system/components</code> and the <a href={mcpServer.href}>MCP server</a> serves it with <code>dbm_get_figma_map</code>.
+      When it's time to build, your developer or their agent uses the map to turn each Figma property into the right prop.
     </p>
   </div>
 </section>
@@ -283,17 +282,6 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Each Figma property is ma
     color: var(--site-graphite);
     font-size: var(--dbm-font-size-sm);
     text-align: center;
-  }
-
-  .figma__note a {
-    color: var(--dbm-text-link);
-    text-underline-offset: 0.2em;
-  }
-
-  .figma__note a:focus-visible {
-    outline: 2px solid var(--dbm-border-focus);
-    outline-offset: 2px;
-    border-radius: var(--dbm-radius-xs);
   }
 
   /* Wide screens: the plate on the start side, the words on the other. */
