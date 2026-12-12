@@ -115,6 +115,7 @@ export const CarouselIndicators = forwardRef<HTMLDivElement, CarouselIndicatorsP
           ref={ref}
           className={className}
           {...props}
+          {...(carousel.hasArrows ? { "data-compact": "" } : undefined)}
           count={carousel.stops.length}
           activeIndex={carousel.stopPlace}
           onIndexChange={(place) => carousel.request(carousel.stops[place] ?? 0)}

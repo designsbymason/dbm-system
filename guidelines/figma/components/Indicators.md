@@ -5,6 +5,7 @@
 ## Decisions
 
 - **Five steps, the first active.** `count` and `activeIndex` are numbers that change the look, so by the rules they are not properties ([02-component-rules.md](../02-component-rules.md) §2). Five is the number the code's examples use, and the first being active shows the elongated or thicker active look next to four inactive steps. Both are recipes in the spec frame.
+- **The steps stand 24 px apart, centre to centre** (2026-12-12, WCAG 2.5.8): `space/4` between `md` dots, 18 and 14 px between `sm` and `lg` (`calc()` results), `space/2` between bars. `Carousel` drawings with previous and next buttons override the gap to `space/2`, as the code does; those with `controls=hidden` keep the wider one.
 - **Sizes `sm`, `md` and `lg`, over the default.** `xs` (4 px) and `xl` (12 px) are recipes with the token to use. No exception is recorded: 3 × 3 × 3 × 2 = 54 is inside the budget.
 - **`hover` and `focus` are one `state` property,** drawn on the step where each applies. The code styles hover only on an inactive step (`bg/neutral`, and for `outlined` a `border/strong` ring), so the second step is the hovered one. Focus follows the active step through the roving tabindex, so the ring is on the first step (`border/focus`, 2 px, 4 px outside).
 - **The orientation is a variant property,** because it changes the shape of the frame, and `showLabel` is a boolean that shows or hides the label (the wrapper's gap, `space/4`, separates it from the steps).

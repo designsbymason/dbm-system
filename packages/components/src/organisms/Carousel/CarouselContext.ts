@@ -11,6 +11,8 @@ export interface CarouselContextValue {
   /** Where the previous and next buttons go when a part doesn't say: the carousel's `controls`. */
   controlsPlacement: "overlay" | "bar" | "auto" | "hidden";
   indicatorsVariant: "dots" | "outlined" | "bars";
+  /** Whether the previous and next buttons are drawn, which lets the dots stand close together. */
+  hasArrows: boolean;
   indicatorsPlacement: "below" | "overlay";
   count: number;
   /** The index of the first slide in view. */

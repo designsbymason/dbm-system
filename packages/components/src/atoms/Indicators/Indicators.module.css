@@ -160,3 +160,36 @@
 .sizeXl {
   --dot-size: var(--dbm-indicators-size-xl);
 }
+
+/* Each dot is a target of at least 24 by 24 (WCAG 2.5.8): the steps stand far enough apart for that, and each has an unseen
+   box to press. A `Carousel` that draws its previous and next buttons keeps them close (`data-compact`), since those do the same. */
+.root:not([data-compact]) {
+  flex-wrap: wrap;
+  gap: max(var(--dbm-space-2), calc(var(--dbm-space-6) - var(--dot-size)));
+  justify-content: center;
+  /* The room the unseen boxes need, so they don't reach into what is above or below. */
+  min-block-size: var(--dbm-space-6);
+}
+
+.root.bars:not([data-compact]) {
+  gap: max(var(--dbm-space-2), calc(var(--dbm-space-6) - var(--dot-size) * 3));
+}
+
+.root.vertical:not([data-compact]) {
+  flex-wrap: nowrap;
+  min-inline-size: var(--dbm-space-6);
+}
+
+.root:not([data-compact]) .dot {
+  position: relative;
+}
+
+.root:not([data-compact]) .dot::after {
+  block-size: max(100%, var(--dbm-space-6));
+  content: "";
+  inline-size: max(100%, var(--dbm-space-6));
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}

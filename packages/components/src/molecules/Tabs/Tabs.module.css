@@ -240,11 +240,13 @@
    the same idea, rotated onto the other axis. */
 .listWrapper[data-orientation="horizontal"] .scrollButton {
   block-size: 100%;
+  min-inline-size: var(--dbm-space-6);
   padding-inline: var(--dbm-space-1);
 }
 
 .listWrapper[data-orientation="vertical"] .scrollButton {
   inline-size: 100%;
+  min-block-size: var(--dbm-space-6);
   padding-block: var(--dbm-space-1);
 }
 

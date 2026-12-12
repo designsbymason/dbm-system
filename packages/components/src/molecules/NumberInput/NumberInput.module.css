@@ -25,9 +25,11 @@
    `Input.module.css` itself composes from — not a guessed pixel value —
    so `.wrapper` renders at its normal, plain-`Input`-matching height
    instead of growing. */
+/* Side by side, each 24 by 24 (WCAG 2.5.8). The box keeps the field's content height, set per size below, and the buttons are
+   centred on it, so the field stays as tall as an `Input`. */
 .stepper {
+  align-items: center;
   display: flex;
-  flex-direction: column;
   flex-shrink: 0;
 }
 
@@ -40,11 +42,12 @@
   background-color: transparent;
   border: none;
   color: var(--dbm-icon-default);
+  block-size: var(--dbm-space-6);
   cursor: pointer;
   display: flex;
-  flex: 1 1 0;
+  flex: none;
+  inline-size: var(--dbm-space-6);
   justify-content: center;
-  min-height: 0;
   padding-inline: var(--dbm-space-1);
   transition: background-color var(--dbm-motion-duration-fast)
     var(--dbm-motion-easing-standard);

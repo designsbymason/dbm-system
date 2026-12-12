@@ -6246,10 +6246,10 @@
       "deviations": [
         "the field is pre-composed with an Input instance, because a Figma property cannot reach text or a variant inside a nested instance: the placeholder, value, leading icon and clear button are edited on the exposed Input, and each variant sets the Input's size, state and filled",
         "the stepper is its own part, .NumberInput.Stepper (size md, sm, lg and disabled none, increase, decrease or both, 12 variants, in the same Section), swapped in place on the Input's suffix; the code builds it inside NumberInput and it has no Storybook page of its own",
-        "the stepper takes the Input's suffix slot size, a 20, 16 or 24 px square, because a size override on a nested instance does not take: its buttons are 10, 8 and 12 px tall where the code's are 9, 7.5 and 11, and at sm it is 16 px wide where the code's is 20",
+        "the stepper is 48 px wide and as tall as the Input's suffix slot (20, 16 or 24 px), its two 24 px buttons side by side and overflowing the shorter heights, as the code centres them on the content height; the buttons' hover fill and focus ring are not drawn",
         "limit is a variant property named for what it shows: the code's min and max are numbers, and a button is disabled when the value is at one; it is drawn only when filled, and disabled only with limit none, since a limit needs a value and a disabled field disables both buttons",
         "filled is a variant property with no code prop of its own: it only changes the text colour (placeholder or value)",
-        "the code's suffix is reserved for the stepper, so the exposed Input's suffix stays on; the buttons' hover fill, padded hit area and focus ring are not drawn",
+        "the code's suffix is reserved for the stepper, so the exposed Input's suffix stays on; the buttons' hover fill and focus ring are not drawn",
         "the Figma variants are 280 px wide by default with a minimum of 224 px (field-group/field-min-width) where the code takes the width of its container; the height per size is the Input's",
         "error and disabled together, readOnly (both stepper buttons disabled), xs and xl are not drawn"
       ],
@@ -7813,7 +7813,7 @@
         "the hover state shows the pointer over the fourth star at every fill level; the code previews up to whichever star is under the pointer, and only for a mouse",
         "the focus ring is a boolean on each star, set on the chosen star (the first when none is chosen); the code puts it on whichever radio has focus",
         "the row is 320 px wide and wraps (the number and the stars together, then the name, the count and the suffix), at least as wide as the stars and the number (212, 187 and 258 px at md, sm and lg); the code hugs its content and wraps the stars themselves for a long scale, which a hugging Figma frame cannot, so a long scale is a recipe",
-        "the number's tabular numerals are not drawn, since the plugin API cannot set a font feature; max, a glyph other than the star, right-to-left, half-step targets and the touch behaviour are not drawn either; each has a recipe in the spec frame"
+        "the number's tabular numerals are not drawn, since the plugin API cannot set a font feature; max, a glyph other than the star, right-to-left, the wider spacing of an editable half-step rating (48 px a star) and the touch behaviour are not drawn either; each has a recipe in the spec frame"
       ],
       "coverage": {
         "exception": "Narrowed: the tones brand and highlight (the colour of the filled stars; the four status tones are recipes), sizes sm, md and lg, every state at every size and four fill levels, which makes 144 variants (2 x 3 x 6 x 4), under the budget; the star part has 36 variants (2 tones x 3 sizes x 6 states); xs, xl, the other tones, other values and scales are recipes."
@@ -10915,7 +10915,7 @@
       "deviations": [
         "the field is drawn with Input's values, as the code draws its own box with them; it hugs its segments, as the code's inline-flex field does",
         "the vertical padding is the code's calc() (space/3 or space/4 less the border's width) and is drawn unbound, as Input's is",
-        "each segment is a fixed width, 2.25 digits of the field's font in code (time-picker/segment-width is in ch, which Figma cannot express): 18, 21.6 and 26.1 px at sm, md and lg, and the AM/PM segment 3 digits",
+        "each segment is a fixed width, 2.25 digits of the field's font in code (time-picker/segment-width is in ch, which Figma cannot express): 24, 24 and 26.1 px at sm, md and lg (at least 24 px wide), and the AM/PM segment 3 digits",
         "the clear and clock buttons are local frames holding an Icon, as in the code, padded space/2 and as tall as the text, where the code keeps the field's height with a negative margin; their own hover and focus are recipes",
         "the open picker is a boolean that shows a frame drawn like a Popover (surface, border, radius, elevation, padding space/2, no arrow) absolutely under the field's end, space/1 below it, hugging its wheels; it is the field's own frame rather than a Popover instance, so its wheels, a hidden part .TimePicker.Wheels (4 variants: hourCycle and showSeconds), are exposed on the set and the Popover's side, align and arrow properties, which do not apply inside the field, are not shown; each field variant sets its own wheels",
         "the wheel rows fade with their distance from the chosen row at 68% and 35% opacity, drawn as numbers: the time-picker/wheel-*-opacity variables hold fractions, which Figma reads as a percentage; the rows are not scaled (0.9 and 0.8 in code), since a scale has nothing to bind to in Figma",

@@ -20,7 +20,7 @@ Booleans show the clock button (`showPicker`), the clear button (`clearable`) an
   - 39, 42 and 54 px tall at `sm`, `md` and `lg`, Input's heights. It hugs its segments, as the code's `inline-flex` field does.
 - **The segments:**
   - Hour, minute, second (`showSeconds`) and AM/PM (`hourCycle` 12), `space/1` apart, in `Control/Regular/sm`, `base` and `md`, with `:` separators in `text/tertiary`.
-  - Each is a fixed width with its digits centred: 2.25 digits of the field's font in code. `time-picker/segment-width` is in `ch`, which Figma cannot express, so the widths are drawn as numbers measured from the font: 18, 21.6 and 26.1 px, and 24, 28.8 and 34.8 px for AM/PM (3 digits).
+  - Each is a fixed width with its digits centred: 2.25 digits of the field's font in code. `time-picker/segment-width` is in `ch`, which Figma cannot express, so the widths are drawn as numbers measured from the font: 24, 24 and 26.1 px (a segment is at least 24 px wide, WCAG 2.5.8, 2026-12-12), and 24, 28.8 and 34.8 px for AM/PM (3 digits). The focused segment is drawn 24 px tall, overflowing its row so the field keeps its height.
   - Empty, each shows "––" in `text/tertiary`.
   - The focus variants show the hour segment focused, on `bg/brand` in `text/on-brand`.
 - **`hourCycle` and `showSeconds` are variants,** not booleans: each adds or removes a segment and a wheel, and the wheels are a nested instance a field boolean cannot reach, so each variant pre-sets its own wheels.

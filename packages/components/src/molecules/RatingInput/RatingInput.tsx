@@ -213,7 +213,7 @@ export const RatingInput = forwardRef<HTMLDivElement, RatingInputProps>(
       const preview = previewing ? portion(shown) : undefined;
       const steps = step === 0.5 ? [position - 0.5, position] : [position];
       return (
-        <span key={position} className={styles.item} data-fill={fill} data-preview={preview}>
+        <span key={position} className={cx(styles.item, step === 0.5 && !readOnly && styles.itemHalves)} data-fill={fill} data-preview={preview}>
           <span className={styles.icons} style={{ "--fill": fill, "--preview": preview ?? 0 } as CSSProperties} aria-hidden="true">
             <Icon {...iconProps("bold", hasError ? "danger" : "secondary")} />
             <span className={styles.preview}>

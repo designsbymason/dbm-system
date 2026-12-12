@@ -425,3 +425,7 @@ indicator looks under all three placements of the buttons and requires both butt
 ## Resolved: the inactive dot clears 3:1 (2026-12-12)
 
 The accepted exception above is closed: `bg.track-strong` is now 3.25:1 light and 6.08:1 dark against `bg.surface` ([ADR-0263](../adr/0263-an-unchecked-switch-and-an-inactive-dot-use-track-strong-at-3-to-1-over-darkening-every-track.md)). No change to the component.
+
+## Resolved: the steps are 24px targets (2026-12-12)
+
+Used on its own, or in a `Carousel` with no previous and next buttons, the steps now stand far enough apart for a 24 by 24 box each. Inside a `Carousel` with those buttons they stay close (`data-compact`), under the criterion's equivalent-control exception.

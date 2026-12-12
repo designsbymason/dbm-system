@@ -190,8 +190,8 @@ outermost box; `ref`, `id`, `data-testid` and the `aria-*` props go on the eleme
 ## Best practices
 
 - Choose a `size` that fits the space. A long scale that doesn't fit wraps onto a second row rather than make the page
-  scroll sideways. At whole steps every choice is a target of at least 24px at every size; at half steps each half is
-  narrower (see Accessibility).
+  scroll sideways. Every choice is a target of at least 24px at every size; a rating with half steps that a person can
+  change is twice as wide per icon for that.
 - Show a rating's number or name as text somewhere near it as well when it matters; the icons alone are a quick,
   approximate read.
 - A required rating that is missing should say so with `hasError` and an error message, not only by colour.
@@ -211,9 +211,8 @@ outermost box; `ref`, `id`, `data-testid` and the `aria-*` props go on the eleme
   arrow keys move and choose in one step, as in any radio group.
 - With `clearable`, Backspace, Delete and Escape take the rating back and pressing the chosen icon again does the
   same; a rating that is not clearable can't be emptied once it has a value.
-- At `precision={0.5}` each icon's two halves are separate pointer targets, so at the smaller sizes a half is narrower
-  than 24px (a half is 12px wide at `xs`, 16px at `md`, and reaches 24px only at `xl`). Prefer whole steps, or `xl`,
-  on a touch screen; the keyboard reaches every half at any size.
+- At `precision={0.5}` each icon's two halves are separate pointer targets, so an editable rating gives each icon 48px
+  (24px a half, WCAG 2.5.8). A read-only rating has nothing to press and stays compact.
 - Escape clears a `clearable` rating, but inside a dialog the dialog's own Escape handling runs first and closes it,
   so Backspace and Delete are the reliable keys there.
 - A half step has its own choice ("2.5 out of 5") and is reached by the arrow keys as well as by pressing the left

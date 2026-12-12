@@ -260,6 +260,7 @@ const CarouselRoot = forwardRef<HTMLDivElement, CarouselProps>(
       controlsPlacement: controls,
       indicatorsVariant: indicators === false ? "dots" : indicators,
       indicatorsPlacement,
+      hasArrows: stops.length > 1 && (controls !== "hidden" || Boolean(previousPart && nextPart)),
       count,
       value,
       perView,

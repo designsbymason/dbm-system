@@ -58,6 +58,11 @@
   position: relative;
 }
 
+/* With half steps each half of an icon is its own target, so the item is twice as wide: 24 a half (WCAG 2.5.8). */
+.itemHalves {
+  min-inline-size: calc(var(--dbm-space-6) * 2);
+}
+
 .item:has(:focus-visible) {
   outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
 }

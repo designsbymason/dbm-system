@@ -90,7 +90,10 @@
   font-variant-numeric: tabular-nums;
   inline-size: var(--dbm-time-picker-segment-width);
   line-height: inherit;
-  min-width: 0;
+  /* A segment is a target of at least 24 by 24 (WCAG 2.5.8). The negative margin keeps the field's height where the text is shorter. */
+  margin-block: min(0px, calc((var(--dbm-line-height-tight) * 1em - var(--dbm-space-6)) / 2));
+  min-block-size: var(--dbm-space-6);
+  min-inline-size: var(--dbm-space-6);
   outline: none;
   padding: 0;
   text-align: center;

@@ -59,7 +59,7 @@ export interface RatingInputProps
    */
   roundTo?: RatingInputPrecision;
   /**
-   * The icon's box, on the shared size scale. At whole steps every choice is a target of at least 24px; at half steps each half is half an icon's width.
+   * The icon's box, on the shared size scale. At whole steps every choice is a target of at least 24px; at half steps an editable rating widens each icon to 48px, so each half is 24px.
    * @default "md"
    */
   size?: InputSize;

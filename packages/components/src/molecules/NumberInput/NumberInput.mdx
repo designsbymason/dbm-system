@@ -162,6 +162,7 @@ import { NumberInput } from "@dbm-system/components";
 - Renders a real native `<input type="number">` — the browser's own Up/Down arrow-key stepping,
   keyboard numeric input handling, and `min`/`max`/`step` constraint validation all apply
   automatically, on top of the visible stepper buttons this component adds.
+- The stepper buttons sit side by side, each 24 by 24 px (WCAG 2.5.8), and leave the field as tall as an `Input`.
 - The stepper buttons are real, independently-focusable `<button aria-label="Increase value">` /
   `<button aria-label="Decrease value">` elements, each disabled natively (not just visually) once
   the value reaches `max`/`min` — a screen reader announces them as unavailable, not just dimmed.

@@ -13,6 +13,7 @@
 - **Two text properties, `placeholder` and `value`,** because one text property would force the same text onto empty and filled variants.
 - **The focus ring is a layer** drawn on the field's own edge (2 px inside), as the code does, so the box does not change size. The error ring is danger-coloured.
 - **The state `error-focus`** exists because the ring stays danger-coloured while the field is invalid.
+- **The trailing slot takes the width of what is swapped into it** (set 2026-12-12 on all 36 variants, for NumberInput's side-by-side stepper). The placeholder icon and every existing drawing kept their sizes; an icon swapped in from now on keeps its own size rather than the slot's.
 - **Prefix and suffix are booleans with a nested icon** (tone `secondary`), swapped in place; a text affix is typed over the icon. A slot would carry the per-variant property trap.
 
 ## Differences from the code
