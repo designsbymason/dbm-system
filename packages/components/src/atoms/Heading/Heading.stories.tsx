@@ -472,6 +472,7 @@ export const Trim: Story = {
     const boxStyle = {
       background: "var(--dbm-bg-canvas)",
       display: "inline-block",
+      maxWidth: "100%",
     } as const;
     const labelStyle = {
       color: "var(--dbm-text-secondary)",

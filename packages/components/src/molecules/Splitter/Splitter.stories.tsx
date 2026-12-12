@@ -209,7 +209,7 @@ export const Fixed: Story = {
   name: "Fixed width",
   parameters: { docs: { source: { code: splitterSnippets.fixed } } },
   render: (args) => (
-    <div style={{ ...frame(), width: "100%", maxWidth: "60rem", resize: "horizontal", overflow: "auto", minWidth: "20rem" }}>
+    <div style={{ ...frame(), width: "100%", maxWidth: "60rem", resize: "horizontal", overflow: "auto", minWidth: "min(20rem, 100%)" }}>
       <Splitter {...args} defaultLayout={[30, 70]}>
         <Splitter.Pane fixed minSize="10rem" label="Sidebar">
           <Demo label="Fixed: keeps its width as the box is resized — drag the corner to try" tint />

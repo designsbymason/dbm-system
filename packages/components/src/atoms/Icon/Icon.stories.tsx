@@ -179,7 +179,7 @@ export const AllSizes: Story = {
   parameters: { docs: { source: { code: iconSnippets.allSizes } } },
   argTypes: disableAllAxes,
   render: () => (
-    <div style={{ alignItems: "center", display: "flex", gap: "var(--dbm-space-4)" }}>
+    <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)" }}>
       {(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
         <Icon key={size} icon={WalletIcon} size={size} tone="brand" />
       ))}
@@ -192,7 +192,7 @@ export const AllWeights: Story = {
   parameters: { docs: { source: { code: iconSnippets.allWeights } } },
   argTypes: disableAllAxes,
   render: () => (
-    <div style={{ alignItems: "center", display: "flex", gap: "var(--dbm-space-4)" }}>
+    <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)" }}>
       {(["thin", "light", "regular", "bold", "fill", "duotone"] as const).map(
         (weight) => (
           <Icon

@@ -13,7 +13,7 @@ import { Text } from "../../atoms/Text";
 import { Tooltip } from "../../atoms/Tooltip";
 import { ToggleGroup } from "./ToggleGroup";
 import { toggleGroupPlaygroundSnippet, toggleGroupSnippets } from "./ToggleGroup.snippets";
-import type { ToggleGroupSize, ToggleGroupVariant } from "./ToggleGroup.types";
+import type { ToggleGroupProps, ToggleGroupSize, ToggleGroupVariant } from "./ToggleGroup.types";
 
 // The Playground's own args: every `ToggleGroup` prop, plus two Storybook-only ones. A group's value has a different
 // shape for `single` (a string) and `multiple` (an array), which one control can't edit, so the demo takes a count of
@@ -60,7 +60,7 @@ const demoItems = [
 ] as const;
 
 /** The group the Playground and most stories show: `count` items, with `chosen` chosen at first. */
-function Demo({ count, chosen, type, deselectable, ...rest }: Omit<PlaygroundArgs, "aria-label"> & { "aria-label"?: string }) {
+function Demo({ count, chosen, type, deselectable, ...rest }: Omit<PlaygroundArgs, "aria-label" | "orientation"> & { "aria-label"?: string; orientation?: ToggleGroupProps["orientation"] }) {
   const shown = demoItems.slice(0, count);
   const start = shown.some(([value]) => value === chosen) ? chosen : undefined;
   // Remount when what the demo starts from changes, since an uncontrolled group ignores a changed `defaultValue`.
@@ -266,7 +266,7 @@ export const AllSizes: Story = {
   render: (args) => (
     <div style={column}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <Demo key={size} {...args} size={size} aria-label={`Size ${size}`} />
+        <Demo key={size} {...args} size={size} aria-label={`Size ${size}`} orientation={args.orientation === "vertical" ? "vertical" : { base: "vertical", sm: "horizontal" }} />
       ))}
     </div>
   ),
@@ -298,7 +298,7 @@ export const WithIcons: Story = {
         <ToggleGroup.Item value="italic" icon={TextItalicIcon} aria-label="Italic" />
         <ToggleGroup.Item value="underline" icon={TextUnderlineIcon} aria-label="Underline" />
       </ToggleGroup>
-      <ToggleGroup {...args} variant="outlined" aria-label="Text alignment" defaultValue="left">
+      <ToggleGroup {...args} variant="outlined" orientation={{ base: "vertical", sm: "horizontal" }} aria-label="Text alignment" defaultValue="left">
         <ToggleGroup.Item value="left" icon={TextAlignLeftIcon}>
           Left
         </ToggleGroup.Item>

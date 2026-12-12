@@ -211,7 +211,7 @@ export const AllTones: Story = {
   // review).
   argTypes: { tone: { control: false }, label: { control: false } },
   render: (args) => (
-    <div style={{ display: "flex", gap: "var(--dbm-space-4)", alignItems: "center" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)", alignItems: "center" }}>
       {(["brand", "info", "success", "warning", "danger"] as const).map(
         (tone) => (
           <ProgressCircle key={tone} {...args} tone={tone} label={tone} />
@@ -229,7 +229,7 @@ export const AllSizes: Story = {
   // `showValueLabel`) stays live and shared via `{...args}`.
   argTypes: { size: { control: false }, label: { control: false } },
   render: (args) => (
-    <div style={{ display: "flex", gap: "var(--dbm-space-4)", alignItems: "center" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)", alignItems: "center" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
         <ProgressCircle
           key={size}

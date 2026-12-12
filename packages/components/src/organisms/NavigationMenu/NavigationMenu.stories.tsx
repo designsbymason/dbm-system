@@ -262,7 +262,7 @@ export const Stacked: Story = {
   name: "Stacked",
   argTypes: pinned("presentation", "defaultValue", ...stackedIgnores),
   render: (args) => (
-    <div style={{ inlineSize: "18rem" }}>
+    <div style={{ inlineSize: "18rem", maxInlineSize: "100%" }}>
       <DemoMenu {...menuArgs(args)} presentation="stacked" defaultValue="products" />
     </div>
   ),
@@ -436,7 +436,7 @@ export const StackedSeveralOpen: Story = {
   name: "Stacked, several open",
   argTypes: pinned("presentation", "exclusive", "currentPath", "defaultValue", ...stackedIgnores),
   render: (args) => (
-    <div style={{ inlineSize: "18rem" }}>
+    <div style={{ inlineSize: "18rem", maxInlineSize: "100%" }}>
       <DemoMenu {...menuArgs(args)} presentation="stacked" exclusive={false} currentPath="/analytics" />
     </div>
   ),

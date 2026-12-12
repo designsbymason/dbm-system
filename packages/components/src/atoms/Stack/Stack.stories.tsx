@@ -153,7 +153,7 @@ export const Row: Story = {
     },
   },
   argTypes: disableAllAxes,
-  args: { direction: "row", gap: 4 },
+  args: { direction: "row", wrap: true, gap: 4 },
   render: (args) => (
     <Stack {...args}>
       <Swatches />
@@ -165,14 +165,14 @@ export const AlignAndJustify: Story = {
   name: "Align + justify",
   parameters: { docs: { source: { code: stackSnippets.alignAndJustify } } },
   argTypes: disableAllAxes,
-  args: { direction: "row", gap: 4, align: "center", justify: "between" },
+  args: { direction: "row", wrap: true, gap: 4, align: "center", justify: "between" },
   render: (args) => (
     <Stack
       {...args}
       style={{
         background: "var(--dbm-bg-neutral-subtle)",
         borderRadius: "var(--dbm-radius-md)",
-        height: "var(--dbm-space-24)",
+        height: "var(--dbm-space-32)",
         padding: "var(--dbm-space-3)",
       }}
     >
@@ -204,7 +204,7 @@ export const AllGapSteps: Story = {
   render: () => (
     <Stack gap={6}>
       {([0, 1, 2, 4, 8, 16, 32] as const).map((gap) => (
-        <Stack key={gap} direction="row" gap={gap} align="center">
+        <Stack key={gap} direction="row" gap={gap} align="center" wrap>
           <span style={{ color: "var(--dbm-text-secondary)", width: "var(--dbm-space-16)" }}>
             gap={gap}
           </span>
@@ -272,6 +272,7 @@ export const AsUnorderedList: Story = {
     <Stack
       as="ul"
       direction="row"
+      wrap
       gap={3}
       style={{ listStyle: "none", margin: 0, padding: 0 }}
     >

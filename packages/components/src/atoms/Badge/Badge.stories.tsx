@@ -195,7 +195,7 @@ export const AllTonesSubtle: Story = {
   argTypes: { tone: { control: false }, children: { control: false } },
   args: { variant: "subtle" },
   render: (args) => (
-    <div style={{ display: "flex", gap: "var(--dbm-space-2)" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-2)" }}>
       {(["brand", "neutral", "info", "success", "warning", "highlight", "danger"] as const).map(
         (tone) => (
           <Badge key={tone} {...args} tone={tone}>
@@ -213,7 +213,7 @@ export const AllTonesSolid: Story = {
   argTypes: { tone: { control: false }, children: { control: false } },
   args: { variant: "solid" },
   render: (args) => (
-    <div style={{ display: "flex", gap: "var(--dbm-space-2)" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-2)" }}>
       {(["brand", "neutral", "info", "success", "warning", "highlight", "danger"] as const).map(
         (tone) => (
           <Badge key={tone} {...args} tone={tone}>
@@ -421,7 +421,7 @@ export const AnchorOverlapComparison: Story = {
   argTypes: { anchor: { control: false } },
   args: { tone: "danger", variant: "solid", children: 3 },
   render: (args) => (
-    <div style={{ alignItems: "center", display: "flex", gap: "var(--dbm-space-8)" }}>
+    <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-8)" }}>
       <Badge {...args} anchor={<Icon icon={Bell} size="lg" />} />
       <Badge
         {...args}

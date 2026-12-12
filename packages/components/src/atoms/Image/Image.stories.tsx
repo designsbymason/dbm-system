@@ -175,7 +175,7 @@ export const Playground: Story = {
   // see the `width`/`height`-wins-and-warns behavior.
   args: { width: 200, height: 150 },
   render: (args) => (
-    <div style={{ width: "16rem" }}>
+    <div style={{ width: "16rem", maxWidth: "100%" }}>
       <Image {...args} />
     </div>
   ),
@@ -197,7 +197,7 @@ export const Default: Story = {
   parameters: { docs: { source: { code: imageSnippets.default } } },
   argTypes: disableAllAxes,
   render: () => (
-    <div style={{ width: "16rem" }}>
+    <div style={{ width: "16rem", maxWidth: "100%" }}>
       <Image src={PLACEHOLDER_IMAGE_URL} alt="Placeholder image" />
     </div>
   ),
@@ -301,7 +301,7 @@ export const AspectRatio169: Story = {
   argTypes: disableWidthHeight,
   args: { aspectRatio: 16 / 9 },
   render: (args) => (
-    <div style={{ width: "20rem" }}>
+    <div style={{ width: "20rem", maxWidth: "100%" }}>
       <Image {...args} />
     </div>
   ),

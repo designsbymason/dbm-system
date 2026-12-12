@@ -207,6 +207,7 @@ export const Sides: Story = {
     <div
       style={{
         display: "flex",
+        flexWrap: "wrap",
         gap: "var(--dbm-space-8)",
         padding: "var(--dbm-space-12)",
       }}

@@ -181,7 +181,7 @@ export const AllSizes: Story = {
   render: ({ count, ...args }) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-5)", alignItems: "flex-start" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <ButtonGroup key={size} {...args} size={size} aria-label={`Size ${size}`}>
+        <ButtonGroup key={size} {...args} size={size} aria-label={`Size ${size}`} orientation={args.orientation === "vertical" ? "vertical" : { base: "vertical", sm: "horizontal" }}>
           <DemoButtons count={count} />
         </ButtonGroup>
       ))}

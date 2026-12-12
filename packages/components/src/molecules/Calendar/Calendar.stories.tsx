@@ -76,7 +76,7 @@ const inMonth = (day: number): string => `${MONTH}-${String(day).padStart(2, "0"
 const FIXED_MONTH = "2026-10";
 const FIXED_TODAY = "2026-10-14";
 
-const labelled: CSSProperties = { display: "flex", flexDirection: "column", gap: "var(--dbm-space-2)" };
+const labelled: CSSProperties = { display: "flex", flexDirection: "column", gap: "var(--dbm-space-2)", maxInlineSize: "100%" };
 const row: CSSProperties = { display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-8)", alignItems: "flex-start" };
 
 // Every fixed-render story below ignores the Playground's own `args`, so each one suppresses every control it

@@ -218,7 +218,7 @@ export function DensityDemo({ data: _data, columns: _columns, size: _size, ...pr
   const [density, setDensity] = useState<Density>("md");
   return (
     <div style={demoColumn}>
-      <ToggleGroup aria-label="Row density" size="sm" value={density} onValueChange={(next) => next && setDensity(next as Density)}>
+      <ToggleGroup aria-label="Row density" size="sm" orientation={{ base: "vertical", sm: "horizontal" }} value={density} onValueChange={(next) => next && setDensity(next as Density)}>
         <ToggleGroup.Item value="sm">Compact</ToggleGroup.Item>
         <ToggleGroup.Item value="md">Comfortable</ToggleGroup.Item>
         <ToggleGroup.Item value="lg">Spacious</ToggleGroup.Item>

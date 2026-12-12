@@ -99,7 +99,7 @@ export const Default: Story = {
   // story's own point (same reasoning as Skeleton's `DefaultSizes`).
   argTypes: { ratio: { control: false }, children: { control: false } },
   render: () => (
-    <div style={{ width: "20rem" }}>
+    <div style={{ width: "20rem", maxWidth: "100%" }}>
       <AspectRatio ratio={16 / 9}>
         <div style={{ width: "100%", height: "100%", background: "var(--dbm-bg-canvas)" }} />
       </AspectRatio>
@@ -124,7 +124,7 @@ export const VideoEmbed: Story = {
   parameters: { docs: { source: { code: aspectRatioSnippets.videoEmbed } } },
   argTypes: { ratio: { control: false }, children: { control: false } },
   render: () => (
-    <div style={{ width: "24rem" }}>
+    <div style={{ width: "24rem", maxWidth: "100%" }}>
       <AspectRatio ratio={21 / 9}>
         <div
           style={{

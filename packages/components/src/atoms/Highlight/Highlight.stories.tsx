@@ -101,7 +101,7 @@ export const AllTones: Story = {
     caseSensitive: { control: false },
   },
   render: () => (
-    <div style={{ display: "flex", gap: "var(--dbm-space-4)" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)" }}>
       {(["warning", "highlight", "success", "info", "danger"] as const).map((tone) => (
         <Highlight key={tone} tone={tone}>
           {tone}

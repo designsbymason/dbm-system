@@ -18,7 +18,7 @@ import { quote } from "../../snippetHelpers";
 export const imageSnippets = {
   default: `{/* An Image fills the width of its container, so size the container. alt is required: describe the
     image, or pass alt="" when it's purely decorative. */}
-<div style={{ width: "16rem" }}>
+<div style={{ width: "16rem", maxWidth: "100%" }}>
   <Image src="/hero.jpg" alt="Product photo" />
 </div>`,
 
@@ -111,5 +111,5 @@ export function imagePlaygroundSnippet(args: ImagePlaygroundSnippetArgs, contain
   if (args.position && args.position !== "center") attributes.push(`position="${args.position}"`);
   if (args.radius && args.radius !== "none") attributes.push(`radius="${args.radius}"`);
   if (args.loading && args.loading !== "lazy") attributes.push(`loading="${args.loading}"`);
-  return `<div style={{ width: "${containerWidth}" }}>\n  <Image ${attributes.join(" ")} />\n</div>`;
+  return `<div style={{ width: "${containerWidth}", maxWidth: "100%" }}>\n  <Image ${attributes.join(" ")} />\n</div>`;
 }

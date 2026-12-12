@@ -1,6 +1,8 @@
 .root {
   line-height: var(--dbm-line-height-normal);
   margin: 0;
+  /* A word longer than the line (a long compound at a large size, on a phone) breaks, not overflows (WCAG 1.4.10). */
+  overflow-wrap: break-word;
 }
 
 .fontFamilyPrimary {

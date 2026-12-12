@@ -346,9 +346,9 @@ export const WithCaption: Story = {
   // `tone`, `variant` and `label` are the point of this grid: each row sets its own tone, and each button its variant and caption.
   argTypes: { tone: { control: false }, variant: { control: false }, icon: { control: false }, label: { control: false }, "aria-label": { control: false } },
   render: (args) => (
-    <div style={{ display: "grid", gap: "var(--dbm-space-4)" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--dbm-space-4)" }}>
       {(["brand", "neutral"] as const).map((tone) => (
-        <div key={tone} style={{ display: "flex", gap: "var(--dbm-space-4)" }}>
+        <div key={tone} style={{ display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)" }}>
           {(["primary", "secondary", "tertiary", "ghost", "destructive"] as const).map((variant) => (
             <IconButton
               key={variant}
@@ -397,7 +397,7 @@ export const AllSizes: Story = {
     "aria-label": { control: false },
   },
   render: (args) => (
-    <div style={{ alignItems: "center", display: "flex", gap: "var(--dbm-space-4)" }}>
+    <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
         <IconButton
           key={size}

@@ -267,7 +267,7 @@ export const FiltersAsASheet: Story = {
   parameters: { docs: { source: { code: tableToolbarSnippets.filtersSheet } } },
   argTypes: { "aria-label": noControls },
   render: (args) => (
-    <div style={{ inlineSize: "24rem" }}>
+    <div style={{ inlineSize: "24rem", maxInlineSize: "100%" }}>
       <FiltersDemo size={args.size} />
     </div>
   ),
@@ -279,7 +279,7 @@ export const FilterWithAValue: Story = {
   parameters: { docs: { source: { code: tableToolbarSnippets.filterValue } } },
   argTypes: { "aria-label": noControls },
   render: (args) => (
-    <div style={{ inlineSize: "60rem" }}>
+    <div style={{ inlineSize: "60rem", maxInlineSize: "100%" }}>
       <FiltersDemo size={args.size} labelPlacement="before" />
     </div>
   ),

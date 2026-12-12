@@ -19,7 +19,7 @@ export const stackSnippets = {
   alignAndJustify: `{/* align is the cross axis, justify the main axis. Both only show when the stack has room, so it needs a
     height here. align: "stretch" (default) | "start" | "center" | "end" | "baseline".
     justify: "start" (default) | "center" | "end" | "between" | "around" | "evenly". */}
-<Stack direction="row" gap={4} align="center" justify="between" style={{ height: "6rem" }}>
+<Stack direction="row" wrap gap={4} align="center" justify="between" style={{ height: "8rem" }}>
 ${three}
 </Stack>`,
 
@@ -29,7 +29,7 @@ ${three}
 </Stack>`,
 
   allGapSteps: `{/* gap is a step on the spacing scale (0 by default) */}
-<Stack direction="row" gap={8} align="center">
+<Stack direction="row" gap={8} align="center" wrap>
 ${three}
 </Stack>`,
 
@@ -60,7 +60,7 @@ ${three}
 </Stack>`,
 
   asUnorderedList: `{/* as="ul" renders a real list, with the stack's layout. Reset the list's own styling if you don't want it. */}
-<Stack as="ul" direction="row" gap={3} style={{ listStyle: "none", margin: 0, padding: 0 }}>
+<Stack as="ul" direction="row" wrap gap={3} style={{ listStyle: "none", margin: 0, padding: 0 }}>
   <li>One</li>
   <li>Two</li>
   <li>Three</li>

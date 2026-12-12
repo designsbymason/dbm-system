@@ -154,15 +154,17 @@ const LiveToggleDemo = () => {
   return (
     <ThemeProvider brand={brand} mode={mode}>
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-4)" }}>
-        <div style={{ display: "flex", gap: "var(--dbm-space-2)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-2)" }}>
           <Button
             variant="primary"
+            style={{ whiteSpace: "normal" }}
             onClick={() => setBrand((current) => (current === "purple" ? "emerald" : "purple"))}
           >
             Toggle brand (currently {brand})
           </Button>
           <Button
             variant="primary"
+            style={{ whiteSpace: "normal" }}
             onClick={() => setMode((current) => (current === "light" ? "dark" : "light"))}
           >
             Toggle mode (currently {mode})

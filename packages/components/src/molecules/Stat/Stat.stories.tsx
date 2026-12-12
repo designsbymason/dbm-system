@@ -40,7 +40,8 @@ const allSizes: StatSize[] = ["xs", "sm", "md", "lg", "xl"];
 const gridStyle = (columns: number): CSSProperties => ({
   display: "grid",
   gap: "var(--dbm-space-4)",
-  gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+  // At most `columns` across, fewer where each would be under 12rem.
+  gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, max(12rem, (100% - ${columns - 1} * var(--dbm-space-4)) / ${columns})), 1fr))`,
 });
 
 const demoContainerStyle = { maxWidth: "48rem", marginInline: "auto" } as const;
@@ -475,7 +476,7 @@ export const FitValue: Story = {
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "var(--dbm-space-4)" }}>
       {["9rem", "13rem", "18rem"].map((width) => (
-        <div key={width} style={{ inlineSize: width }}>
+        <div key={width} style={{ inlineSize: width, maxInlineSize: "100%" }}>
           <Stat variant="outlined" tone="brand" fitValue>
             <Stat.Label>Balance due</Stat.Label>
             <Stat.Value>$9,851.50</Stat.Value>

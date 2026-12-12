@@ -382,7 +382,7 @@ export const AllSizes: Story = {
   parameters: { docs: { source: { code: avatarSnippets.allSizes } } },
   argTypes: { size: { control: false } },
   render: (args) => (
-    <div style={{ alignItems: "center", display: "flex", gap: "var(--dbm-space-4)" }}>
+    <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
         <Avatar key={size} {...args} size={size} />
       ))}
@@ -407,7 +407,7 @@ export const AllStatuses: Story = {
   parameters: { docs: { source: { code: avatarSnippets.allStatuses } } },
   argTypes: { status: { control: false } },
   render: (args) => (
-    <div style={{ alignItems: "center", display: "flex", gap: "var(--dbm-space-4)" }}>
+    <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)" }}>
       {(["online", "offline", "busy", "away"] as const).map((status) => (
         <Avatar key={status} {...args} status={status} />
       ))}
@@ -429,7 +429,7 @@ export const SizeStatusMatrix: Story = {
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
         <div
           key={size}
-          style={{ alignItems: "center", display: "flex", gap: "var(--dbm-space-4)" }}
+          style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-4)" }}
         >
           {(["online", "offline", "busy", "away"] as const).map((status) => (
             <Avatar key={status} {...args} size={size} status={status} />

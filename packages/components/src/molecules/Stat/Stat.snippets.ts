@@ -122,7 +122,7 @@ ${iconNote}
 
   grid: `${iconNote}
 {/* Several stats side by side, in a plain CSS grid (or the Grid molecule). */}
-<div style={{ display: "grid", gap: "var(--dbm-space-4)", gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+<div style={{ display: "grid", gap: "var(--dbm-space-4)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 12rem), 1fr))" }}>
   <Stat variant="outlined" size="sm">
     <Stat.Label>Active users</Stat.Label>
     <Stat.Value>
