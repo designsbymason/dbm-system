@@ -13,7 +13,7 @@ const meta: Meta<typeof Stat.Value> = {
     children: {
       control: "text",
       description:
-        "The metric itself, already formatted however you want it shown (\"1,204\", \"$42.5K\", \"98%\") — write it however you like, this component doesn't reformat it. Usually followed by a Stat.Trend, which this renders beside it on the same line.",
+        "The metric itself, already formatted however you want it shown (\"1,204\", \"$42.5K\", \"98%\") — write it however you like, this component doesn't reformat it. Usually followed by a Stat.Trend, which this renders beside it on the same line, or below it where there is no room.",
     },
     id: {
       control: false,

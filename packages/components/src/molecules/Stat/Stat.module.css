@@ -270,17 +270,22 @@ p.label {
    number's own baseline rather than its box (a taller trend icon would
    otherwise push the number down to its own middle). Digits keep a fixed
    width per character, so a value that changes in place (a live dashboard)
-   doesn't shift the layout next to it as it gains or loses digits. Doesn't
-   wrap or break: a metric that doesn't fit its container overflows rather
-   than splitting mid-number — give it enough room instead. */
+   doesn't shift the layout next to it as it gains or loses digits. Where
+   both don't fit, the trend drops to the next line; the number itself never
+   splits — give it enough room. */
 .value {
   align-items: baseline;
   column-gap: var(--dbm-space-2);
   display: inline-flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   font-variant-numeric: tabular-nums;
   line-height: var(--dbm-line-height-tight);
   white-space: nowrap;
+}
+
+/* `fitValue` shrinks the value until both fit on one line, so it does not wrap. */
+.valueFit {
+  flex-wrap: nowrap;
 }
 
 .trend {

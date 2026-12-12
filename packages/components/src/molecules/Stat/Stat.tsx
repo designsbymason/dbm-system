@@ -318,8 +318,9 @@ const StatLabel = forwardRef<HTMLParagraphElement, StatLabelProps>(({ className,
 StatLabel.displayName = "Stat.Label";
 
 /**
- * The metric itself, bold and large, sized to the stat's `size`. Lays out a following `Stat.Trend` beside it on the same line. It keeps
- * that size and never wraps, unless the stat has `fitValue`, which shrinks it just enough to fit inside the stat's border.
+ * The metric itself, bold and large, sized to the stat's `size`. Lays out a following `Stat.Trend` beside it on the same line, or below
+ * it where the stat is too narrow for both. The number keeps that size and never splits, unless the stat has `fitValue`, which shrinks the
+ * value and trend just enough to fit on one line inside the stat's border.
  */
 const StatValue = forwardRef<HTMLParagraphElement, StatValueProps>(({ className, style, ...props }, ref) => {
   const size = useContext(StatSizeContext);
@@ -332,7 +333,7 @@ const StatValue = forwardRef<HTMLParagraphElement, StatValueProps>(({ className,
       ref={mergeRefs(ref, valueRef)}
       size={valueSize[size]}
       weight="bold"
-      className={cx(styles.value, className)}
+      className={cx(styles.value, fit && styles.valueFit, className)}
       // The fit is a scale on the full size (`--stat-value-fit`, set while measuring); unset it is 1, so the size is the one `size` gives.
       style={fit ? { fontSize: `calc(var(--dbm-font-size-${valueSize[size]}) * var(${fitProperty}, 1))`, ...style } : style}
     />

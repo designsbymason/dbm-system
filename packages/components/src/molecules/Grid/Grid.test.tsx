@@ -62,7 +62,7 @@ describe("Grid", () => {
   it("overrides the column template with minChildWidth when set", () => {
     render(<Grid data-testid="grid" columns={4} minChildWidth="12rem" />);
     expect(screen.getByTestId("grid")).toHaveStyle({
-      gridTemplateColumns: "repeat(auto-fill, minmax(12rem, 1fr))",
+      gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 12rem), 1fr))",
     });
   });
 

@@ -254,7 +254,8 @@
   color: var(--dbm-text-primary);
   font-weight: var(--dbm-font-weight-regular);
   margin: 0;
-  overflow-wrap: break-word;
+  /* `anywhere`, not `break-word`: it also lets a long word narrow the grid column that holds it. */
+  overflow-wrap: anywhere;
 }
 
 .numeric {

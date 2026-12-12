@@ -30,6 +30,8 @@
 /* A strip of many steps scrolls on its own instead of squeezing them. */
 .scroller {
   overflow-x: auto;
+  /* Holds the visually hidden status text inside the strip; without it that text widens the page. */
+  position: relative;
 }
 
 /* Focusable only while it scrolls and holds nothing else to focus; the ring is drawn inside, where the box cannot clip it. */

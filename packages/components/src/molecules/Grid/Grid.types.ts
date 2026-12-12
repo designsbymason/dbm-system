@@ -63,8 +63,9 @@ export type GridProps<E extends ElementType = "div"> = {
   columns?: ResponsiveColumns;
   /**
    * Renders a fluid grid — as many columns as fit, each at least this CSS
-   * size wide (e.g. `"12rem"`) — via
-   * `repeat(auto-fill, minmax(minChildWidth, 1fr))`, instead of a fixed or
+   * size wide (e.g. `"12rem"`), or the
+   * grid's own width where that is narrower — via
+   * `repeat(auto-fill, minmax(min(100%, minChildWidth), 1fr))`, instead of a fixed or
    * responsive column count. Takes precedence over `columns` when set.
    */
   minChildWidth?: string;

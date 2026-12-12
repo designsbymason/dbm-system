@@ -94,7 +94,7 @@ const GridImpl = forwardRef<HTMLElement, GridProps<ElementType>>(function Grid(
         ),
         ...(minChildWidth !== undefined
           ? {
-              gridTemplateColumns: `repeat(auto-fill, minmax(${minChildWidth}, 1fr))`,
+              gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minChildWidth}), 1fr))`,
             }
           : {}),
         ...(autoFlow !== undefined ? { gridAutoFlow: autoFlow } : {}),

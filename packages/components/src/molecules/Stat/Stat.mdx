@@ -98,7 +98,7 @@ straight through.
 ### Stat.Value properties
 
 The metric itself, bold and large, sized to the stat's `size`. Lays out a following `Stat.Trend` beside it on
-the same line. Also accepts any other native `<p>` attribute beyond what's listed here (e.g. `onClick`, `lang`)
+the same line, or below it where there is no room. Also accepts any other native `<p>` attribute beyond what's listed here (e.g. `onClick`, `lang`)
 — passed straight through.
 
 <PropertiesTable of={StatValueStories} order={valuePropOrder} />
@@ -188,7 +188,7 @@ the very first value shown is never announced, only a later change. Click the bu
   component doesn't reformat it).
 - Set `Stat.Trend`'s `goodDirection` whenever a decrease is the improvement — support tickets, error rate, cost,
   churn — not just for metrics where more is better.
-- Put `Stat.Trend` inside `Stat.Value` (as its last child) so the two sit on the same line, aligned to the
+- Put `Stat.Trend` inside `Stat.Value` (as its last child) so the two sit on the same line (the trend drops below where there is no room), aligned to the
   number's own baseline.
 - Use `variant="ghost"` (the default) inside a container that already draws a boundary — a `Card`, a dashboard
   grid cell — so the two borders don't double up. Use `outlined` or `filled` for a self-contained "stat card"

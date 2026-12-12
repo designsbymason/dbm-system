@@ -18,6 +18,8 @@
   line-height: var(--dbm-line-height-normal);
   min-inline-size: 0;
   overflow: auto;
+  /* Holds visually hidden text inside the scrolling box; without it that text widens the page. */
+  position: relative;
 }
 
 .sizeXs {
