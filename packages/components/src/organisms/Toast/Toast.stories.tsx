@@ -167,7 +167,7 @@ const meta: Meta<PlaygroundArgs> = {
     },
     dismissible: {
       control: "boolean",
-      description: "Adds a button that dismisses it.",
+      description: "Adds a button that dismisses it. A toast that waits for its action (an action and no duration of its own) always has one.",
       table: { defaultValue: { summary: "true" } },
     },
     role: {
@@ -185,7 +185,7 @@ const meta: Meta<PlaygroundArgs> = {
       control: "select",
       options: [2000, 5000, 10000],
       description:
-        "How long a toast stays, in milliseconds. Paused while the pointer is over the toasts or focus is inside them. null keeps it until it is dismissed.",
+        "How long a toast stays, in milliseconds. Paused while the pointer is over the toasts or focus is inside them. null keeps it until it is dismissed. A toast with an action waits, whatever this says.",
       table: { defaultValue: { summary: "5000" } },
     },
     placement: {
@@ -346,7 +346,7 @@ export const Playground: Story = {
       options: [2000, 5000, 10000, "Until dismissed"],
       mapping: { 2000: 2000, 5000: 5000, 10000: 10000, "Until dismissed": null },
       description:
-        "How long a toast stays, in milliseconds. Paused while the pointer is over the toasts or focus is inside them. \"Until dismissed\" is null.",
+        "How long a toast stays, in milliseconds. Paused while the pointer is over the toasts or focus is inside them. \"Until dismissed\" is null. A toast with an action waits, whatever this says.",
     },
     hotkey: {
       control: "select",

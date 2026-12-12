@@ -324,3 +324,4 @@ Same rule as the rest of `guidelines/` (see its own `README.md`): the repo is pu
 | [0262](./0262-form-control-edges-use-the-state-identifying-border-tokens-over-a-new-control-border-token-or-keeping-them-decorative.md) | Form control edges use the state-identifying border tokens, over a new control-border token or keeping them decorative | Accepted |
 | [0263](./0263-an-unchecked-switch-and-an-inactive-dot-use-track-strong-at-3-to-1-over-darkening-every-track.md) | An unchecked Switch and an inactive dot use `track-strong` at 3:1, over darkening every track | Accepted |
 | [0264](./0264-a-resize-handle-is-picked-up-and-placed-by-taps-over-adding-step-buttons.md) | A resize handle is picked up and placed by taps, over adding step buttons | Accepted |
+| [0265](./0265-a-toast-with-an-action-stays-until-used-or-dismissed-over-a-longer-default-time.md) | A toast with an action stays until it is used or dismissed, over a longer default time | Accepted |

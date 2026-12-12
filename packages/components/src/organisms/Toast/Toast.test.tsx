@@ -1167,3 +1167,77 @@ describe("swipeThreshold", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "swipe" });
   });
 });
+
+describe("a toast with an action and its time", () => {
+  const undo = { label: "Undo", altText: "Undo from the Edit menu" };
+  const pass = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  const raise = (run: () => void) =>
+    act(() => {
+      run();
+    });
+
+  it("stays until dismissed, whatever the provider's duration", () => {
+    vi.useFakeTimers();
+    const onOpenChange = vi.fn();
+    render(<Provider duration={1000} />);
+    raise(() => api.toast({ title: "Deleted", action: undo, onOpenChange }));
+    pass(60000);
+    expect(toasts()).toHaveLength(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "dismiss" });
+  });
+
+  it("is timed when given a duration of its own", () => {
+    vi.useFakeTimers();
+    const onOpenChange = vi.fn();
+    render(<Provider />);
+    raise(() => api.toast({ title: "Deleted", action: undo, duration: 1000, onOpenChange }));
+    pass(1001);
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "timeout" });
+  });
+
+  it("stops timing out when an action is added to it, or its time is taken away, while open", () => {
+    vi.useFakeTimers();
+    const onOpenChange = vi.fn();
+    render(<Provider duration={1000} />);
+    raise(() => {
+      api.toast({ id: "a", title: "Saved", onOpenChange });
+      api.toast({ id: "b", title: "Offline", onOpenChange });
+    });
+    raise(() => {
+      api.update("a", { action: undo });
+      api.update("b", { duration: null });
+    });
+    pass(5000);
+    expect(toasts().length).toBeGreaterThanOrEqual(2);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps its close button when `dismissible` is false, unless it is timed", () => {
+    render(<Provider />);
+    raise(() => api.toast({ id: "a", title: "Deleted", action: undo, dismissible: false }));
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
+    raise(() => api.toast({ id: "a", title: "Deleted", action: undo, dismissible: false, duration: 9000 }));
+    expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
+  });
+
+  it("waits in the declarative form too", () => {
+    vi.useFakeTimers();
+    const onOpenChange = vi.fn();
+    render(
+      <Provider duration={1000}>
+        <Toast dismissible={false} onOpenChange={onOpenChange}>
+          <Toast.Title>Deleted</Toast.Title>
+          <Toast.Action altText="Undo from the Edit menu">Undo</Toast.Action>
+        </Toast>
+      </Provider>,
+    );
+    pass(60000);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
+  });
+});

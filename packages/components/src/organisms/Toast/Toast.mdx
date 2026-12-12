@@ -110,7 +110,7 @@ export const actionPropOrder = [
 <ComponentHeader title="Toast" tier="Organism" />
 
 A short message that appears at the edge of the screen, tells the person something happened, and goes
-away by itself: "Saved", "Link copied", "Conversation archived · Undo". It never takes focus and never
+away by itself (unless it has an action, which waits to be used or dismissed): "Saved", "Link copied", "Conversation archived · Undo". It never takes focus and never
 blocks the page, so it is for news that can wait, not for a decision. A toast is raised from code: put
 a `Toast.Provider` once near the root of the app, and call `toast()` from `useToast()` anywhere under
 it. Toasts queue (`limit` show at once, the rest wait their turn), pause while the pointer is over them
@@ -199,8 +199,13 @@ The same three treatments `Alert` has. Set `variant` on the provider for every t
 ### With an action
 
 The action runs its handler and then closes the toast. `altText` is required: it is read out in place
-of the button and says how to do the same thing without the toast, because a toast goes away by
-itself.
+of the button and says how to do the same thing without the toast, because a toast can be dismissed.
+
+A toast with an action does not time out: it stays until the action is used or it is dismissed, whatever the
+provider's `duration`, and always has a dismiss button. Give the toast a `duration` of its own to time it.
+Each one waiting holds a place under `limit`, so later toasts queue until it is closed. If your code does
+something when an undo toast times out (`onOpenChange` with the reason `timeout`), do it on `dismiss`, `escape`
+and `swipe` too, or give that toast a `duration`.
 
 <Canvas of={ToastStories.WithAction} />
 
@@ -325,8 +330,8 @@ When the message belongs to your own state, draw it as parts with `open` and `on
 
 - Don't use a toast for something the person must answer, or that blocks their work: that is an
   `AlertDialog` or a `ConfirmDialog`.
-- Don't make a toast the only place something can be done or read. It goes away by itself, and a person
-  using a screen reader or a keyboard may never reach it in time.
+- Don't make a toast the only place something can be done or read. It can be dismissed or go away by
+  itself, and a person using a screen reader or a keyboard may never reach it in time.
 - Don't use it for a message that belongs in the page (a form's error, a plan's expiry): that is an
   `Alert`, which stays.
 - Don't raise a toast for every small thing, or several at once: a person can read about three.
@@ -343,6 +348,7 @@ When the message belongs to your own state, draw it as parts with `open` and `on
 - Leave `duration` at its default unless there is a reason. Time is paused while the pointer is over the
   toasts or focus is inside them, and while the window is in the background, so a person who is reading
   is never raced.
+- Give a toast with an action a `duration` only when the action stops being possible after that time.
 - Use `duration: null` sparingly, with a way to dismiss it, for a state that stays true.
 - Keep `limit` low. Past about three, toasts hide the page; raise fewer rather than more.
 - A toast raised from a handler that also changes the page (archiving a row) should say what changed,
@@ -388,7 +394,9 @@ When the message belongs to your own state, draw it as parts with `open` and `on
 - While an action's promise runs, its button is marked `aria-busy` and `aria-disabled` and stays
   focusable, so focus isn't lost from a button the person has just pressed.
 - The time is paused while the pointer is over the toasts, while focus is inside them and while the
-  window is in the background, and a toast can be kept until it is dismissed (`duration: null`).
+  window is in the background, and a toast can be kept until it is dismissed (`duration: null`). A toast with an
+  action stays until used or dismissed (WCAG 2.2.1). A toast without one is timed, so for people who need longer
+  give the app a setting that sets the provider's `duration={null}`.
 - The dismiss button and the action are at least 24 by 24 pixels at every size.
 - A swipe toward the edge the toast sits against dismisses it; it is a convenience, and the dismiss
   button and `Escape` always work.

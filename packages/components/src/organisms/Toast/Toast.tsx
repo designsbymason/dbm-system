@@ -159,6 +159,8 @@ interface ToastItemValue {
   setBusy: (busy: boolean) => void;
   /** Closes the toast from inside it, for an action that finished. */
   close: (reason: ToastOpenChangeReason) => void;
+  /** Tells the toast it holds an action, which changes how long it stays. Returns the undo. */
+  addAction: () => () => void;
 }
 const ToastItemContext = createContext<ToastItemValue | null>(null);
 
@@ -269,12 +271,15 @@ ToastDescription.displayName = "Toast.Description";
  * One thing the person can do about the message — a `Button` that takes its colours (and its size) from the toast
  * around it, so it reads against any tone and variant. Pressing it closes the toast after its own `onClick` has run;
  * if `onClick` returns a promise the toast stays open, with a spinner on the button, until it resolves, and a
- * rejection keeps it open and goes to `onClickError`. `altText` is required: a toast goes away by itself, so say how
- * to do the same thing without it.
+ * rejection keeps it open and goes to `onClickError`. A toast holding an action does not time out unless it is given a
+ * `duration`. `altText` is required: a toast can be dismissed, so say how to do the same thing without it.
  */
 const ToastAction = forwardRef<HTMLButtonElement, ToastActionProps>(
   ({ variant = "primary", altText, asChild = false, className, onClick, onClickError, onClickCapture, children, ...props }, ref) => {
     const item = useContext(ToastItemContext);
+    const addAction = item?.addAction;
+    // Before paint, so a toast with an action is never drawn without its close button.
+    useIsomorphicLayoutEffect(() => addAction?.(), [addAction]);
     const known = variant in actionVariantClass;
     const resolved: ToastActionVariant = known ? variant : "primary";
     const [busy, setBusy] = useState(false);
@@ -382,7 +387,8 @@ ToastAction.displayName = "Toast.Action";
  * `toast()` from `useToast()`, which draws the same thing from data.
  *
  * It is a non-blocking, transient message: it never takes focus, closes by itself after `duration` (paused while the
- * pointer is over it or focus is inside it), and can be swiped toward the screen edge or dismissed with Escape. It is
+ * pointer is over it or focus is inside it) unless it holds a `Toast.Action`, when it stays until the action is used or
+ * it is dismissed (give it a `duration` of its own to time it), and can be swiped toward the screen edge or dismissed with Escape. It is
  * announced as a live region, following the tone (`"alert"` for `danger` and `warning`, `"status"` otherwise).
  *
  * @example
@@ -435,6 +441,13 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
     }, [isControlled, defaultOpen]);
 
     const busy = useRef(false);
+    const [actionCount, setActionCount] = useState(0);
+    const addAction = useCallback(() => {
+      setActionCount((count) => count + 1);
+      return () => setActionCount((count) => count - 1);
+    }, []);
+    // A toast with something to do waits to be used or dismissed (WCAG 2.2.1), unless given a time of its own.
+    const waits = actionCount > 0 && typeof durationProp !== "number";
     const markReason = useCallback((next: ToastOpenChangeReason | null) => {
       reason.current = next;
     }, []);
@@ -445,6 +458,9 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
       const why = reason.current ?? "timeout";
       reason.current = null;
       if (!next && busy.current && why !== "action") return;
+      // Radix does not stop a timer it has started when the time changes to "none", so a toast given an action or
+      // `duration={null}` while open would still time out. That close is ignored here.
+      if (!next && why === "timeout" && (waits || durationProp === null)) return;
       if (!isControlled) setUncontrolledOpen(next);
       onOpenChange?.(next, { reason: why });
     };
@@ -460,8 +476,8 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
       latestClose.current(false);
     }, []);
     const contextValue = useMemo<ToastItemValue>(
-      () => ({ variant, size, markReason, setBusy, close }),
-      [variant, size, markReason, setBusy, close],
+      () => ({ variant, size, markReason, setBusy, close, addAction }),
+      [variant, size, markReason, setBusy, close, addAction],
     );
 
     useKeepHeight(panelRef, open);
@@ -496,7 +512,8 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
         <ToastItemContext.Provider value={contextValue}>
           {leading && <span className={styles.icon}>{leading}</span>}
           <div className={styles.body}>{children}</div>
-          {dismissible && (
+          {/* A toast that waits for its action must have a way out, whatever `dismissible` says. */}
+          {(dismissible || waits) && (
             <ToastPrimitive.Close asChild>
               <button
                 type="button"
@@ -586,7 +603,8 @@ function ToastEntryView({ entry }: { entry: ToastEntry }) {
       icon={options.icon}
       loading={options.loading}
       dismissible={options.dismissible}
-      duration={options.duration === undefined && options.loading ? null : options.duration}
+      // Known here before the first draw, so no timer is started at all.
+      duration={options.duration === undefined && (options.loading || action) ? null : options.duration}
       role={options.role}
       open={open}
       onOpenChange={handleOpenChange}

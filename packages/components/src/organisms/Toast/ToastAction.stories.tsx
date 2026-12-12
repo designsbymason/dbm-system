@@ -12,7 +12,7 @@ const meta: Meta<typeof Toast.Action> = {
     altText: {
       control: "text",
       description:
-        "How to do the same thing without the toast — required. A toast goes away by itself, and a screen reader user or a keyboard user may never reach it in time, so this is read out with the toast in place of the button. The action must never be the only way.",
+        "How to do the same thing without the toast — required. A toast can be dismissed, and a screen reader user or a keyboard user may never reach it, so this is read out with the toast in place of the button. The action must never be the only way.",
     },
     variant: {
       control: "select",

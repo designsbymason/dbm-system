@@ -114,7 +114,7 @@ export interface ToastActionOptions {
   /**
    * How to do the same thing without the toast, for a screen reader user or a keyboard user who will not reach it in
    * time ("Undo from the Edit menu", "Open Settings to change this"). It is read out with the toast, in place of
-   * the button, and **required**: a toast goes away by itself, so the action must never be the only way.
+   * the button, and **required**: a toast can be dismissed, so the action must never be the only way.
    */
   altText: string;
   /**
@@ -175,7 +175,8 @@ export interface ToastOptions {
   /**
    * How long it stays, in milliseconds, before it closes by itself — paused while the pointer is over the toasts or
    * focus is inside them, and while the window is in the background. `null` keeps it until it is dismissed. Left
-   * out, the provider's `duration` applies. Changing it on an update starts the time again.
+   * out, the provider's `duration` applies, except to a toast with an `action`, which stays until the action is used
+   * or it is dismissed. Changing it on an update starts the time again.
    */
   duration?: number | null;
   /**
@@ -183,7 +184,8 @@ export interface ToastOptions {
    */
   role?: ToastRole;
   /**
-   * Adds a button that dismisses it.
+   * Adds a button that dismisses it. A toast that waits for its action (an action and no `duration` of its own)
+   * always has one.
    * @default true
    */
   dismissible?: boolean;
@@ -273,6 +275,7 @@ export interface ToastProviderProps
   /**
    * How long a toast stays, in milliseconds, unless it says otherwise. `null` keeps toasts until they are dismissed.
    * Paused while the pointer is over the toasts or focus is inside them, and while the window is in the background.
+   * It does not apply to a toast with an action, which waits unless given a `duration` of its own.
    * @default 5000
    */
   duration?: number | null;
@@ -375,13 +378,14 @@ export interface ToastProps extends Omit<ComponentPropsWithoutRef<"li">, "classN
    */
   loading?: boolean;
   /**
-   * Adds a button that dismisses it.
+   * Adds a button that dismisses it. A toast that waits for its action (an action and no `duration` of its own)
+   * always has one.
    * @default true
    */
   dismissible?: boolean;
   /**
-   * How long it stays, in milliseconds. `null` keeps it until it is dismissed. The provider's `duration` when left
-   * out.
+   * How long it stays, in milliseconds. `null` keeps it until it is dismissed. Left out, the provider's `duration`
+   * applies, except to a toast holding a `Toast.Action`, which stays until the action is used or it is dismissed.
    */
   duration?: number | null;
   /** Whether it is showing, when controlled. Pair with `onOpenChange`. */
@@ -454,8 +458,8 @@ export interface ToastActionProps extends Omit<ButtonProps, "variant" | "size" |
   /** The action's label (or, with `asChild`, the element it is drawn onto). */
   children?: ButtonProps["children"];
   /**
-   * How to do the same thing without the toast — **required**. A toast goes away by itself, and a screen reader user
-   * or a keyboard user may never reach it in time, so this is read out with the toast in place of the button
+   * How to do the same thing without the toast — **required**. A toast can be dismissed, and a screen reader user
+   * or a keyboard user may never reach it, so this is read out with the toast in place of the button
    * ("Undo from the Edit menu"). The action must never be the only way.
    */
   altText: string;
