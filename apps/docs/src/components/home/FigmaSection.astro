@@ -76,6 +76,23 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Typed React components, w
   </div>
 </section>
 
+<script is:inline>
+  // The beams play one pass each time the plate scrolls into view (the CSS below runs them only for a reader who has not asked for reduced motion).
+  (function () {
+    var plate = document.querySelector("#figma .figma__plate");
+    if (!plate || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) plate.setAttribute("data-seen", "");
+          else plate.removeAttribute("data-seen");
+        });
+      },
+      { threshold: 0.4 },
+    ).observe(plate);
+  })();
+</script>
+
 <style>
   .figma {
     padding-block: var(--site-section-space);
@@ -110,7 +127,7 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Typed React components, w
   .figma__plate {
     --figma-icon: var(--dbm-space-12);
     --figma-drop: var(--dbm-space-24);
-    --figma-pulse: 6s;
+    --figma-pulse: 4.5s;
     position: relative;
     padding: var(--dbm-space-12) var(--dbm-space-4) var(--dbm-space-10);
     border: 1px solid var(--site-rule);
@@ -311,27 +328,27 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Typed React components, w
   }
 
   /* A beam leaves Tokens down both lines, the two lower icons light up as it lands, then a quieter one runs along the map and back.
-     Still when motion is reduced. */
+     One pass each time the plate comes into view, under 5s so it needs no way to pause it (WCAG 2.2.2). Still when motion is reduced. */
   @media (prefers-reduced-motion: no-preference) {
     .figma__beam:not(.figma__beam--hover) {
       display: inline;
     }
 
-    .figma__beam--out {
-      animation: figma-beam-out var(--figma-pulse) ease-in-out infinite;
+    .figma__plate[data-seen] .figma__beam--out {
+      animation: figma-beam-out var(--figma-pulse) ease-in-out;
     }
 
-    .figma__beam--map {
-      animation: figma-beam-map var(--figma-pulse) ease-in-out infinite;
+    .figma__plate[data-seen] .figma__beam--map {
+      animation: figma-beam-map var(--figma-pulse) ease-in-out;
     }
 
-    .figma__node--tokens .figma__icon {
-      animation: figma-source var(--figma-pulse) ease-out infinite;
+    .figma__plate[data-seen] .figma__node--tokens .figma__icon {
+      animation: figma-source var(--figma-pulse) ease-out;
     }
 
-    .figma__node--figma .figma__icon,
-    .figma__node--code .figma__icon {
-      animation: figma-land var(--figma-pulse) ease-out infinite;
+    .figma__plate[data-seen] .figma__node--figma .figma__icon,
+    .figma__plate[data-seen] .figma__node--code .figma__icon {
+      animation: figma-land var(--figma-pulse) ease-out;
     }
 
     /* Over the plate with a mouse: the hovered end sends a beam along the map to the other, which lights up as it lands. */
@@ -347,7 +364,10 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Typed React components, w
 
       .figma__plate:has(.figma__node--figma:hover) .figma__node--code .figma__icon,
       .figma__plate:has(.figma__node--code:hover) .figma__node--figma .figma__icon {
-        animation: figma-land-once 1.1s ease-out 1 both;
+        /* `figma-land` stays first in the list so that it does not start again when the pointer leaves. */
+        animation:
+          figma-land var(--figma-pulse) ease-out,
+          figma-land-once 1.1s ease-out 1 both;
       }
     }
   }

@@ -163,11 +163,11 @@
     animation: spec-press 0.55s ease-in-out var(--d, 0ms) both;
   }
 
-  /* The lines come in, then their dashes keep moving along them for as long as the drawing is in view. */
+  /* The lines come in, then their dashes move along them twice. It ends within 5s, so it needs no way to pause it (WCAG 2.2.2). */
   .art[data-seen] .flow {
     animation:
       spec-fade 0.6s ease var(--d, 0ms) both,
-      spec-flow 1.6s linear calc(var(--d, 0ms) + 0.6s) infinite;
+      spec-flow 1.6s linear calc(var(--d, 0ms) + 0.6s) 2;
   }
 }
 

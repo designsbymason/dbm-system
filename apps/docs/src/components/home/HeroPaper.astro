@@ -2,11 +2,12 @@
 // The hero's illustration (03-landing-page-brief.md §3, ADR-0217, ADR-0222): a page of the manual. On desktop it glides down like a feather, in
 // wide swings and slightly bent, showing a specimen of the primitive tokens while it falls; once it is in position the specimen breaks up and
 // the JSON an agent reads resolves in its place (a real token entry, `bg.brand-subtle`, read from the token index at build). It tilts, skews
-// and lifts as the page scrolls and returns when it scrolls back, leans toward the pointer, and floats a little at rest. On a phone it does not
+// and lifts as the page scrolls and returns when it scrolls back, and leans toward the pointer. On a phone it does not
 // fall or tilt: the specimen breaks into the JSON when the page scrolls into view.
 // Everything that moves is added on top of a finished state, which is the base style: the JSON page, still. Reduced motion, a browser
 // without scroll timelines, or no script all get that complete page. It is a picture, so it is hidden from assistive technology and inert.
 import tokens from "@dbm-system/tokens/tokens.json" with { type: "json" };
+import { HeroSkip } from "./HeroSkip";
 
 type Token = { name: string; layer: string; group: string; type: string; values: Record<string, string>; aliases: Record<string, string>; usedBy: string[] };
 
@@ -58,6 +59,7 @@ const sizes = ["xs", "sm", "base", "md", "lg", "xl"];
 ---
 
 
+<div class="hero-paper">
 <div class="paper" aria-hidden="true" inert>
   <div class="paper__stage">
     <div class="paper__hover">
@@ -229,8 +231,57 @@ const sizes = ["xs", "sm", "base", "md", "lg", "xl"];
     });
   })();
 </script>
+<div class="hero-paper__skip" hidden>
+  <HeroSkip />
+</div>
+<script is:inline>
+  // The button shows while the desktop sequence plays (a phone's is under 5s), and jumps it to the finished page.
+  (function () {
+    var skip = document.currentScript && document.currentScript.previousElementSibling;
+    var paper = skip && skip.parentElement && skip.parentElement.querySelector(".paper");
+    if (!paper || !paper.getAnimations) return;
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference) and (min-width: 768px)").matches) return;
+    var playing = paper.getAnimations({ subtree: true }).filter(function (animation) {
+      return /^paper-(fall|shadow|break|lock|sweep)$/.test(animation.animationName);
+    });
+    if (playing.length === 0) return;
+    skip.hidden = false;
+    skip.addEventListener("click", function () {
+      playing.forEach(function (animation) {
+        animation.finish();
+      });
+      skip.hidden = true;
+    });
+    Promise.allSettled(
+      playing.map(function (animation) {
+        return animation.finished;
+      }),
+    ).then(function () {
+      // Not from under a keyboard user: with focus on it, it leaves when focus does.
+      if (!skip.contains(document.activeElement)) skip.hidden = true;
+      else
+        skip.addEventListener("focusout", function () {
+          skip.hidden = true;
+        });
+    });
+  })();
+</script>
+</div>
 
 <style>
+  .hero-paper {
+    position: relative;
+  }
+
+  /* Below the page, out of the flow, so nothing moves when it goes. */
+  .hero-paper__skip {
+    position: absolute;
+    inset-block-start: calc(100% + var(--dbm-space-4));
+    inset-inline: 0;
+    z-index: 1;
+    text-align: center;
+  }
+
   /*
    * The finished state is the base style: the first JSON page, drawn still. Everything that moves is added below, inside `prefers-reduced-motion:
    * no-preference`, so a reader who asked for no motion (or a browser that cannot animate) gets the complete page.
@@ -248,6 +299,7 @@ const sizes = ["xs", "sm", "base", "md", "lg", "xl"];
 
   .paper {
     /* When each part of the sequence begins. The fall takes --fall; the specimen breaks up as the page lands; the JSON resolves in its place. */
+    /* On desktop it runs for more than 5s, so the "Skip animation" button below it stops it (WCAG 2.2.2). */
     --fall: 4.6s;
     --t0: calc(var(--fall) + 0.4s);
     --n: 1;
@@ -534,12 +586,6 @@ const sizes = ["xs", "sm", "base", "md", "lg", "xl"];
       .paper__shadow {
         animation: paper-shadow var(--fall) ease-out both;
       }
-
-      /* Once it is down it floats, barely: a few pixels over several seconds. */
-      .paper__body {
-        animation: paper-float 7s ease-in-out infinite alternate;
-        animation-delay: var(--fall);
-      }
     }
 
     /* The specimen breaks up block by block, in coarse steps, like a signal losing its lock... */
@@ -638,17 +684,6 @@ const sizes = ["xs", "sm", "base", "md", "lg", "xl"];
     100% {
       opacity: 1;
       transform: translateZ(-1px);
-    }
-  }
-
-  @keyframes paper-float {
-    from {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    to {
-      translate: 0 calc(-1 * var(--dbm-space-1));
-      rotate: 0.3deg;
     }
   }
 
