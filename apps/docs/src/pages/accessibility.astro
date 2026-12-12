@@ -9,7 +9,7 @@ import { accessibility } from "../data/site";
 <Legal
   title="Accessibility"
   description="The accessibility standard DBM System's website and documentation aim for, what is checked and what is not, and how to report a problem."
-  updated="16 November 2026"
+  updated="12 December 2026"
 >
   <p>
     We want everyone to be able to use this website and the documentation in Storybook, whatever they use to read it. This
@@ -36,8 +36,15 @@ import { accessibility } from "../data/site";
       Light mode is the default, and the toggle in the header switches to dark. Neither relies on colour alone to show
       meaning.
     </li>
-    <li>Animation is reduced or removed when your device asks for reduced motion.</li>
-    <li>Pages are built for phone, tablet and desktop widths.</li>
+    <li>
+      Animation is reduced or removed when your device asks for reduced motion. Otherwise, nothing on this website moves by
+      itself for more than five seconds unless you can stop it: the opening animation on wide screens has a "Skip
+      animation" button.
+    </li>
+    <li>
+      Pages are built for phone, tablet and desktop widths. The pages of this website fit a screen 320 pixels wide without
+      scrolling sideways.
+    </li>
     <li>Every button, link and field has a name that matches what you see, so voice control works as you would expect.</li>
   </ul>
 
@@ -48,8 +55,8 @@ import { accessibility } from "../data/site";
       with and without reduced motion. A violation of WCAG 2.2 level A or AA stops the change from being published.
     </li>
     <li>
-      Every example in the documentation is run through the same tool in a real browser, and each interactive component is
-      tested for its keyboard and focus behaviour.
+      Every example in the documentation is run through the same tool in a real browser, in the light theme only, and each
+      interactive component is tested for its keyboard and focus behaviour.
     </li>
     <li>
       Each component is also reviewed against a written checklist before it is called finished, and pages are checked by
@@ -70,11 +77,9 @@ import { accessibility } from "../data/site";
   </p>
   <ul>
     <li>
-      <strong>Borders, tracks and placeholders.</strong> Decorative borders are
-      light by design. The tracks of sliders, progress bars and scrollbars
-      are lighter in both modes than the 3:1 that WCAG 1.4.11 asks for. We treat them as decoration, because the thumb, the fill or the label carries the meaning,
-      but a strict reading of the guideline may disagree. Loading placeholders are lighter still, and are hidden from
-      assistive technology.
+      <strong>Tracks.</strong> The tracks of sliders, progress bars and scrollbars are lighter in both modes than the 3:1
+      that WCAG 1.4.11 asks for. We treat them as decoration, because the thumb, the fill or the label carries the meaning,
+      but a strict reading of the guideline may disagree.
     </li>
     <li>
       <strong>A few text pairings.</strong> Some colour pairings, such as tertiary text on a hover fill, fall below the
@@ -84,8 +89,15 @@ import { accessibility } from "../data/site";
       <strong>Optional effects.</strong> The optional fade effects of the Carousel dim the text on a slide below the level
       for text while it is dimmed. They are off unless you turn them on.
     </li>
+  </ul>
+  <p>Two things are not about contrast:</p>
+  <ul>
     <li>
-      <strong>Error text.</strong> Error text aims for the higher AAA level. It meets AA in light mode and AAA in dark mode.
+      Some pages of the documentation, mostly ones with wide tables, still scroll sideways on a screen 320 pixels wide.
+    </li>
+    <li>
+      A notification with no action closes by itself, after 5 seconds by default. It waits while the pointer or keyboard
+      focus is on it. One with an action stays until you use or close it.
     </li>
   </ul>
   <p>
