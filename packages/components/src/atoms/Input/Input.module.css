@@ -1,7 +1,7 @@
 .wrapper {
   align-items: center;
   background-color: var(--dbm-bg-surface);
-  border: var(--dbm-border-width-1) solid var(--dbm-border-default);
+  border: var(--dbm-border-width-1) solid var(--dbm-border-neutral-strong);
   border-radius: var(--dbm-radius-md);
   display: inline-flex;
   font-family: var(--dbm-font-family-primary);
@@ -21,7 +21,7 @@
 }
 
 .wrapper:hover:not(.disabled):not(.error) {
-  border-color: var(--dbm-border-neutral);
+  border-color: var(--dbm-border-strong);
 }
 
 /* The focus ring of a field is drawn on the field's own edge, not floating off it: a 2px outline pulled inward by

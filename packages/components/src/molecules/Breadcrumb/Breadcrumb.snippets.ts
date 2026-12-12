@@ -39,7 +39,7 @@ export const breadcrumbSnippets = {
 ${trail('size="sm"')}`,
 
   tones: `{/* tone: "info" (default, the standard link colour) | "brand" | "neutral". The current page is
-    always primary text. Put info and brand links on a surface, not on the canvas. */}
+    always primary text. */}
 ${trail('tone="brand"')}`,
 
   underline: `{/* underline keeps every link underlined; without it a link is underlined only on hover,

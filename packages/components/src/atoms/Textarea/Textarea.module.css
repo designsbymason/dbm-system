@@ -1,6 +1,6 @@
 .wrapper {
   background-color: var(--dbm-bg-surface);
-  border: var(--dbm-border-width-1) solid var(--dbm-border-default);
+  border: var(--dbm-border-width-1) solid var(--dbm-border-neutral-strong);
   border-radius: var(--dbm-radius-md);
   display: flex;
   flex-direction: column;
@@ -27,7 +27,7 @@
 }
 
 .wrapper:hover:not(.disabled):not(.error) {
-  border-color: var(--dbm-border-neutral);
+  border-color: var(--dbm-border-strong);
 }
 
 /* The focus ring is drawn on the box's own edge, as `Input`'s is (see its comment). */

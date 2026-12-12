@@ -11,7 +11,7 @@
 - **`showAttribution` is off by default,** as the code's `attribution` is unset, and the spec frame shows both.
 - **Four new text styles,** added to `scripts/figma-sync.mjs`, which gained an italic option and a numeric line height for this: `Components/Blockquote/Main/md` and `2xl` (Lora Italic at the relaxed line height), `Components/Blockquote/Mark/6xl` (Lora Regular, line height 100%) and `Components/Blockquote/Footer/sm`. The family and size are bound; the italic styles leave the weight unbound, because italic is a font style no variable holds.
 - **The quote mark overlaps the text by 8 px** through a negative gap, a number, since a negative of a variable cannot be bound.
-- **Contrast.** `text/secondary` is 6.88:1 and 10.47:1 on the surface and 6.05:1 and 5.10:1 on the canvas. The decorative quote mark, `text/brand` on the canvas, is 3.16:1 to 6.48:1 and needs none.
+- **Contrast.** `text/secondary` is 6.88:1 and 10.47:1 on the surface and 6.59:1 and 7.47:1 on the canvas. The decorative quote mark, `text/brand` on the canvas, is 4.63:1 to 7.07:1; no contrast is required of it.
 
 ## Differences from the code
 

@@ -136,7 +136,7 @@ const meta: Meta<PlaygroundArgs> = {
       control: "select",
       options: ["neutral", "brand", "info"],
       description:
-        "The colour of the links: info (the standard link colour, text.link), brand (the brand theme's accent text) or neutral (quiet secondary text that darkens on hover). The current page is always primary text. Place info and brand links on a surface, not on the canvas.",
+        "The colour of the links: info (the standard link colour, text.link), brand (the brand theme's accent text) or neutral (quiet secondary text that darkens on hover). The current page is always primary text. ",
       table: { defaultValue: { summary: '"info"' } },
     },
     underline: {

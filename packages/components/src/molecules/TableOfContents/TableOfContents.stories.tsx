@@ -210,7 +210,7 @@ const meta: Meta<PlaygroundArgs> = {
       control: "select",
       options: ["brand", "neutral"],
       description:
-        "The colour of the current entry and its marker: brand (the brand theme's accent) or neutral (primary text and a strong neutral marker). Place a brand outline on a surface, not on the canvas; neutral is safe on either. No effect with the row layout.",
+        "The colour of the current entry and its marker: brand (the brand theme's accent) or neutral (primary text and a strong neutral marker).  No effect with the row layout.",
       table: { defaultValue: { summary: '"brand"' } },
     },
     numbered: {

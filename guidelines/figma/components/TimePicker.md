@@ -14,9 +14,9 @@ Booleans show the clock button (`showPicker`), the clear button (`clearable`) an
 ## Decisions
 
 - **The field is drawn, not built on Input.** The code draws its own box with Input's values (a group of small inputs, not one), so the field has Input's fill, edge, radius, padding and states:
-  - `bg/surface` with a `border-width/1` `border/default` edge that counts in the size, and `radius/md`;
+  - `bg/surface` with a `border-width/1` `border/neutral-strong` edge that counts in the size, and `radius/md`;
   - padded `space/3` (`space/4` at `lg`), with the vertical padding the code's `calc()`, one border width less, drawn unbound as Input's is;
-  - hover `border/neutral`; focus `border/focus` with a `border-width/2` ring inside; error `border/danger`; error-focus with a danger ring; disabled `opacity/40`;
+  - hover `border/strong`; focus `border/focus` with a `border-width/2` ring inside; error `border/danger`; error-focus with a danger ring; disabled `opacity/40`;
   - 39, 42 and 54 px tall at `sm`, `md` and `lg`, Input's heights. It hugs its segments, as the code's `inline-flex` field does.
 - **The segments:**
   - Hour, minute, second (`showSeconds`) and AM/PM (`hourCycle` 12), `space/1` apart, in `Control/Regular/sm`, `base` and `md`, with `:` separators in `text/tertiary`.
@@ -97,7 +97,7 @@ Contrast in the four Semantic modes:
 - **The focus ring:** `border/focus`, 4.2:1 and up.
 - **The error edge:** `border/danger`, 5.1:1 and up.
 
-The field's resting edge, `border/default`, is 1.35:1, the value Input draws and the code uses: the field is identified by its fill, its values and the clock button, not its edge alone.
+The field's resting edge is `border/neutral-strong`, 4.70:1 on the surface in the light themes, as Input draws it (ADR-0262).
 
 Not checked: a pixel comparison with Storybook.
 

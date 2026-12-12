@@ -41,7 +41,7 @@ ${stepper('size="lg"')}`,
 ${stepper('variant="outlined"')}`,
 
   tones: `{/* tone: "brand" (default) | "info" | "highlight" | "neutral" — the colour of the progress.
-    A step with an error is always red. Put "highlight" on a surface, not on the canvas. */}
+    A step with an error is always red.  */}
 ${stepper('tone="info"')}`,
 
   descriptions: `{/* description: a line under the title. optional: marks a step that may be left out. */}

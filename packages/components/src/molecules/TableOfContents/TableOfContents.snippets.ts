@@ -34,8 +34,7 @@ export const tableOfContentsSnippets = {
   sizes: `{/* size: "xs" | "sm" | "md" (default) | "lg" | "xl" — text and spacing */}
 ${toc(['size="sm"'])}`,
 
-  tones: `{/* tone: "brand" (default) | "neutral". Neutral keeps the current entry in primary text, and is the one to
-    use on bg.canvas, where brand text falls under the contrast floor. */}
+  tones: `{/* tone: "brand" (default) | "neutral". Neutral keeps the current entry in primary text. */}
 ${toc(['tone="neutral"'])}`,
 
   highlighted: `{/* The current entry has a subtle background in the tone's own tint (brand-subtle for

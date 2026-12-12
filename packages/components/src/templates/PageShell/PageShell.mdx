@@ -294,7 +294,7 @@ An `EmptyState` in the content, with the way back: its title is the page's `h1`,
 - **`width="full"`** (or `size="full"`): no width limit, so its content runs edge to edge. `paddingInline={0}` takes the side padding away too.
 - **`bleed`**: a band as wide as `Main` (edge to edge) whose content is still kept to the page's width and padding (`width`, `size` and `paddingInline`), so
   it lines up with the rest of the page. `paddingBlock` is the band's. `className`, `style`, `id` and the `ref` are on the band, so a token in `style`
-  tints it (`background: "var(--dbm-bg-canvas)"`); `text.tertiary` does not pass AA on that fill, so keep tertiary text off a tinted band. `as="section"` with an
+  tints it (`background: "var(--dbm-bg-canvas)"`). `as="section"` with an
   `aria-label` makes it a named part of the page (a `section` is a landmark only when it is named).
 
 The story shows the three, top to bottom: the full-width section (its text at the window's edge), the `bleed` band under it (the same width, its text lined
@@ -569,7 +569,7 @@ The skip link is `SkipLink`, which lists its own tokens.
   href="/?path=/docs/atoms-layout-container--docs"
 >
   <Container style={{ border: "var(--dbm-border-width-1) dashed var(--dbm-border-neutral)", width: "100%" }}>
-    <Box style={{ width: 20, height: 20, margin: "0 auto", background: "var(--dbm-bg-canvas)", borderRadius: "var(--dbm-radius-xs)" }} />
+    <Box style={{ width: 20, height: 20, margin: "0 auto", background: "var(--dbm-bg-neutral-subtle-hover)", borderRadius: "var(--dbm-radius-xs)" }} />
   </Container>
 </RelatedCard>
 <RelatedCard

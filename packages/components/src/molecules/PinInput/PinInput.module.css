@@ -42,7 +42,7 @@
   align-items: center;
   aspect-ratio: 1;
   background-color: var(--dbm-bg-surface);
-  border: var(--dbm-border-width-1) solid var(--dbm-border-default);
+  border: var(--dbm-border-width-1) solid var(--dbm-border-neutral-strong);
   border-radius: var(--dbm-radius-md);
   box-sizing: border-box;
   color: var(--dbm-text-primary);
@@ -61,7 +61,7 @@
 }
 
 .root:not(.error):not(.disabled) .field:hover .cell:not([data-active="true"]) {
-  border-color: var(--dbm-border-neutral);
+  border-color: var(--dbm-border-strong);
 }
 
 .error .cell {

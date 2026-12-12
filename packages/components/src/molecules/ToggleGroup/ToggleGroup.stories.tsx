@@ -579,13 +579,13 @@ export const LooksInteraction: Story = {
   ),
   play: async ({ canvasElement }) => {
     const one = cssPx("--dbm-border-width-1", 1);
-    const neutral = resolveColor("--dbm-border-neutral");
+    const neutral = resolveColor("--dbm-border-neutral-strong");
     const brand = resolveColor("--dbm-border-brand");
     const brandSubtle = resolveColor("--dbm-bg-brand-subtle");
     const brandFill = resolveColor("--dbm-bg-brand");
     const transparent = "rgba(0, 0, 0, 0)";
 
-    // Outlined: every item has a neutral border; the chosen one a brand border and a soft tint, drawn above its neighbours.
+    // Outlined: every item has a strong neutral border; the chosen one a brand border and a soft tint, drawn above its neighbours.
     const outlined = trio(canvasElement, "outlined");
     let [a, b] = outlined;
     const c = outlined[2];

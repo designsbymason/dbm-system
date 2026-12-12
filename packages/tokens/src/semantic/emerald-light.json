@@ -2,8 +2,8 @@
   "bg": {
     "canvas": {
       "$type": "color",
-      "$value": "{color.gray.100}",
-      "$description": "Usage redefined (2026-08-08) to \"canvas and playground container\" — narrower than the prior \"page/app background\" meaning, now specifically the live-preview/demo container surface. Value moved off neutral.white (was briefly byte-identical to bg.surface/bg.neutral-subtle) to gray.100, one step past bg.neutral-subtle (gray.50), so it reads as a visually distinct container again. Contrast re-verified: text.primary 12.41:1, text.secondary 6.05:1 — both clear AA. text.tertiary fails here at 4.13:1 (found 2026-09-03, during an unrelated Image atom review's incidental Storybook-suite run — previously unmeasured against this token specifically) — don't place text.tertiary literal text directly on bg.canvas, matching the already-documented dark-mode failure (see that theme's own description). Byte-identical to border.neutral-subtle (also gray.100) — nothing currently pairs the two, flagged here in case a future component draws a border.neutral-subtle border directly on bg.canvas."
+      "$value": "{color.gray.50}",
+      "$description": "The demo and playground container fill. gray.50 since 2026-12-12 (was gray.100), so that every text, icon and control-edge colour clears its WCAG floor on it: text.primary 13.53:1, text.secondary 6.59:1, text.tertiary 4.51:1 (the tightest), text.link 4.52:1, text.warning 4.58:1, icon.secondary 3.12:1, icon.highlight 3.09:1. It sits 1.04:1 from bg.surface and is the same value as bg.neutral-subtle, so a neutral-subtle fill does not show on it."
     },
     "overlay": {
       "$type": "color",
@@ -322,7 +322,7 @@
     "highlight": {
       "$type": "color",
       "$value": "{color.yellow.800}",
-      "$description": "New token family (2026-10-04), the general highlight and accent colour on the new yellow scale, shared across both brands and not a status tone. Light yellow.800 as literal text: 6.89:1 vs bg.surface, 6.64:1 on bg.highlight-subtle and 6.13:1 on bg.highlight-subtle-hover. yellow.700 would be 4.67:1 on the surface but 4.50:1 on the subtle fill and only 4.16:1 on its hover, so it is not used. It is 6.06:1 on bg.canvas."
+      "$description": "New token family (2026-10-04), the general highlight and accent colour on the new yellow scale, shared across both brands and not a status tone. Light yellow.800 as literal text: 6.89:1 vs bg.surface, 6.64:1 on bg.highlight-subtle and 6.13:1 on bg.highlight-subtle-hover. yellow.700 would be 4.67:1 on the surface but 4.50:1 on the subtle fill and only 4.16:1 on its hover, so it is not used. It is 6.61:1 on bg.canvas."
     },
     "syntax-keyword": {
       "$type": "color",
@@ -488,7 +488,7 @@
     "highlight": {
       "$type": "color",
       "$value": "{color.yellow.600}",
-      "$description": "State-identifying highlight border. Light yellow.600, the scale's anchor: 3.23:1 vs bg.surface, which clears the 3:1 non-text floor with little to spare; 2.84:1 on bg.canvas, so not for a boundary on the canvas."
+      "$description": "State-identifying highlight border. Light yellow.600, the scale's anchor: 3.23:1 vs bg.surface, which clears the 3:1 non-text floor with little to spare; 3.09:1 on bg.canvas."
     },
     "highlight-subtle": {
       "$type": "color",
@@ -520,7 +520,7 @@
     "default": {
       "$type": "color",
       "$value": "{color.gray.700}",
-      "$description": "Mapped to gray.700 (2026-10-18, at explicit direction; was gray.600), the same step as text.secondary, so a default icon and secondary text read at one strength, and no longer the step text.tertiary shares. Verified vs bg.surface: 6.88:1; vs bg.neutral-subtle: 6.59:1; vs bg.neutral-subtle-hover and bg.canvas: 6.05:1 — all clear the 3:1 non-text floor, and the 4.5:1 text one, comfortably. Also Image's fallback icon, its default state."
+      "$description": "Mapped to gray.700 (2026-10-18, at explicit direction; was gray.600), the same step as text.secondary, so a default icon and secondary text read at one strength, and no longer the step text.tertiary shares. Verified vs bg.surface: 6.88:1; vs bg.neutral-subtle: 6.59:1; vs bg.neutral-subtle-hover: 6.05:1; vs bg.canvas: 6.59:1 — all clear the 3:1 non-text floor, and the 4.5:1 text one, comfortably. Also Image's fallback icon, its default state."
     },
     "secondary": {
       "$type": "color",
@@ -583,7 +583,7 @@
     "highlight": {
       "$type": "color",
       "$value": "{color.yellow.600}",
-      "$description": "Standalone highlight-tone icon. Light yellow.600, the scale's anchor: 3.23:1 vs bg.surface (non-text floor 3:1), 3.09:1 on bg.neutral-subtle, 3.11:1 on bg.highlight-subtle, but 2.84:1 on bg.canvas and 2.87:1 on bg.highlight-subtle-hover, where text.highlight's step should be used instead."
+      "$description": "Standalone highlight-tone icon. Light yellow.600, the scale's anchor: 3.23:1 vs bg.surface (non-text floor 3:1), 3.09:1 on bg.neutral-subtle, 3.11:1 on bg.highlight-subtle, 3.09:1 on bg.canvas, but 2.87:1 on bg.highlight-subtle-hover, where text.highlight's step should be used instead."
     },
     "on-highlight": {
       "$type": "color",

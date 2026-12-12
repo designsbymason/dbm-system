@@ -4,7 +4,7 @@
 .trigger {
   align-items: center;
   background-color: var(--dbm-bg-surface);
-  border: var(--dbm-border-width-1) solid var(--dbm-border-default);
+  border: var(--dbm-border-width-1) solid var(--dbm-border-neutral-strong);
   border-radius: var(--dbm-radius-md);
   color: var(--dbm-text-primary);
   cursor: pointer;
@@ -29,7 +29,7 @@
 }
 
 .trigger:hover:not(:disabled):not(.error) {
-  border-color: var(--dbm-border-neutral);
+  border-color: var(--dbm-border-strong);
 }
 
 /* The ring is drawn on the trigger's own edge, as `Input`'s is (see its comment). */

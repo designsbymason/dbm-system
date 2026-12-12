@@ -10,7 +10,7 @@
 - **All four states at every size.** The focus ring is a layer 4 px outside the link, and disabled is the whole link at the `opacity/40` variable.
 - **The icon is `Icon` (`ArrowSquareOut`)** (bold, tone `info`) one em square, its width and height bound to the `font-size/<size>` Viewport variable, so it scales with the type as the code's `1em` does. `icon/info` is the same colour as `text/link` in all four themes, so no new icon tone was needed.
 
-- **A link is not placed on `bg/canvas`.** `text/link` is 4.15:1 (light) and 4.00:1 (dark) there, under 4.5:1, and the token spec already says never to put it on the canvas; links go on `bg/surface` (4.71:1 and 8.20:1). The spec frame says so.
+- **A link may sit on `bg/canvas`.** `text/link` is 4.52:1 (light) and 5.85:1 (dark) there since the canvas changed on 2026-12-12; on `bg/surface` it is 4.71:1 and 8.20:1.
 
 ## Differences from the code
 

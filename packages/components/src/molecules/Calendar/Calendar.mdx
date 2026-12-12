@@ -340,8 +340,7 @@ same function.
   calendar warns in development.
 - Don't use `isDateDisabled` for a rule that is slow to compute: it is called for each of the 42 days on every render.
 - Don't use it to choose a time as well. It chooses a day; pair it with a `TimePicker` for a time of day.
-- Don't put it on `bg.canvas`: the neighbouring months' days use the quietest text colour, which doesn't reach the
-  4.5:1 floor on the canvas. The ordinary page background is what it is checked on.
+
 - Don't rely on the month buttons for a far-off date (a birth date): use `captionLayout="dropdown"`, or a field you can
   type into.
 - Don't put a lot into a marker's `content`: it sits under the number in a slot as high as the text, and it is hidden from

@@ -338,13 +338,10 @@ it back.) A disabled link stays in the tab order, marked `aria-disabled`, matchi
 **Contrast**, measured in light and dark. On `bg.surface`, an `"info"` link (`text.link`) is 4.71:1 in
 light and 8.20:1 in dark, and a `"brand"` link (`text.brand`) is 7.37:1 (Purple) or 6.08:1 (Emerald) in
 light and 7.45:1 or 6.49:1 in dark. A `"neutral"` link (`text.secondary`) is 6.88:1 and 10.47:1, and
-the current page and a hovered neutral link (`text.primary`) are 14.11:1 and 13.53:1. **Place `"info"`
-and `"brand"` trails on `bg.surface`, not `bg.canvas`**, where they fall under the 4.5:1 text floor
-(`"info"` is 4.15:1 in light and 4.00:1 in dark there; `"brand"` is 3.63:1 and 3.16:1 in dark). A
-`"neutral"` trail is 6.05:1 and 5.10:1 on the canvas, so it is the one to use there. The separators
-are `icon.default`: 4.70:1 and 8.21:1 on the surface, and 4.13:1 (light) and 2.96:1 (dark) on the
-canvas — a hair under 3:1 in dark mode on the canvas, which the separators are exempt from since
-they are decorative and repeat what the list structure and the spacing already show.
+the current page and a hovered neutral link (`text.primary`) are 14.11:1 and 13.53:1. All three tones
+work on `bg.canvas` as well: `"info"` is 4.52:1 in light and 5.85:1 in dark there, `"brand"` 7.07:1 (Purple) and 5.83:1
+(Emerald) in light and 5.32:1 and 4.63:1 in dark, and `"neutral"` 6.59:1 and 7.47:1. The separators are
+`icon.default`: 6.88:1 and 10.47:1 on the surface, and 6.59:1 and 7.47:1 on the canvas.
 
 A coloured link with no underline at rest is told apart from the current page by its colour and by
 the current page's heavier weight; `underline` adds a cue that doesn't depend on colour at all.

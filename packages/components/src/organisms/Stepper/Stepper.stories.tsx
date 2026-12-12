@@ -325,7 +325,7 @@ export const Variants: Story = {
 export const Tones: Story = {
   argTypes: { ...except("variant") },
   render: (args) => (
-    // The surface the tone colours were measured against: the highlight ring falls under 3:1 on the canvas.
+    // The surface the tone colours were measured against.
     <div style={{ display: "grid", gap: "var(--dbm-space-6)", background: "var(--dbm-bg-surface)", padding: "var(--dbm-space-4)" }}>
       {allTones.map((tone) => (
         <Demo key={tone} tone={tone} variant={args.variant} aria-label={`Tone ${tone}`} />

@@ -4027,8 +4027,7 @@
         "the attribution is a dash layer and a citation layer in a row, so a long citation wraps inside its own box and not under the dash, where the code wraps them as one line of text",
         "the quote's two styles are italic, which no variable holds, so Components/Blockquote/Main/md and 2xl bind their size and family but not their weight",
         "the quote mark overlaps the text by 8 px through a negative gap, drawn as a number because a negative of a variable cannot be bound",
-        "the quote mark's line height of 1 has no token, so Components/Blockquote/Mark/6xl sets it as 100%",
-        "the text/brand quote mark is below 3:1 on the dark canvas (3.16:1 and 3.63:1), as decoration that is aria-hidden"
+        "the quote mark's line height of 1 has no token, so Components/Blockquote/Mark/6xl sets it as 100%"
       ]
     },
     "ListItem": {
@@ -15222,7 +15221,7 @@
         "exception": "Hex at sizes md, sm and lg in six states (default, hover, focus, error, error-focus, disabled), empty or filled: 36 variants; rgb, hsl and oklch at md, default, filled only: 3 more, 39 in all (a structure variant is drawn at the default state, 02-component-rules.md section 3), well under the budget. side, align, presentation and inline are drawn at one value each and are recipes beyond it."
       },
       "deviations": [
-        "the field is drawn with Input's and DatePicker's values (the code draws its own box with Input's): bg/surface, a border-width/1 border/default edge counted in the size, radius/md, padding space/3 (space/4 at lg) with the vertical padding the code's calc() drawn unbound, 39, 42 and 54 px tall; it hugs its content",
+        "the field is drawn with Input's and DatePicker's values (the code draws its own box with Input's): bg/surface, a border-width/1 border/neutral-strong edge counted in the size, radius/md, padding space/3 (space/4 at lg) with the vertical padding the code's calc() drawn unbound, 39, 42 and 54 px tall; it hugs its content",
         "the chosen color, the area's hue and gradients, the hue and opacity tracks, the thumbs' fills and every swatch fill are the color itself, raw values and not variables (the stylesheet says the same: they are the data, not design colors)",
         "the chip button and the clear button are local frames holding the chip or an Icon, drawn as tall as the text so the field keeps Input's height; the 20 px chip overflows its 18 px button as DatePicker's icon does",
         "the open panel is the field's own frame, styled like a Popover (a Popover's side, align and arrow do nothing inside the field), absolutely placed under the field's start, 280 px wide (color-picker/panel-width); it is pre-composed and none of its nested instances is exposed, as the rows are many and fixed (ADR-0255); the two slots are the only content a designer fills",

@@ -29,9 +29,8 @@ export type BreadcrumbCompact = "never" | "auto" | "always";
  * - `"brand"` — the active brand theme's accent text colour (`text.brand`).
  * - `"neutral"` — quiet secondary text (`text.secondary`) that darkens to the primary text colour on hover.
  *
- * The current page is always primary text, whatever the tone. Place `"info"` and `"brand"` links on
- * `bg.surface` (or another background they were measured against), not on `bg.canvas`, where they fall under the
- * 4.5:1 text contrast floor; a `"neutral"` trail is safe on either.
+ * The current page is always primary text, whatever the tone. Every tone clears 4.5:1
+ * on `bg.surface` and `bg.canvas`.
  */
 export type BreadcrumbTone = "neutral" | "brand" | "info";
 

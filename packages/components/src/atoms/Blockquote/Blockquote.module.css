@@ -35,9 +35,8 @@
   /*
    * text.secondary, not text.tertiary — Blockquote's own hardcoded default,
    * not a consumer-chosen color, so it must stay compliant wherever a
-   * consumer plausibly places it. text.tertiary fails WCAG AA's 4.5:1 text
-   * floor against bg.canvas (4.13:1 light / 2.96:1 dark, per
-   * 03-token-system-spec.md's own documented exception) — a very likely
+   * consumer plausibly places it. text.tertiary has the least room over
+   * the 4.5:1 floor (4.51:1 on bg.canvas in light) — and the canvas is a likely
    * background for an editorial/typography atom like this one, since
    * Storybook's own default canvas backdrop (bg.surface) hid the failure
    * from every prior live check.

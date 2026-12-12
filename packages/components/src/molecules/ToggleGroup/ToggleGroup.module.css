@@ -181,7 +181,7 @@
 /* --- Variant: outlined --- every item has the border in every state, so nothing moves when the choice does. */
 
 .variantOutlined {
-  border: var(--dbm-border-width-1) solid var(--dbm-border-neutral);
+  border: var(--dbm-border-width-1) solid var(--dbm-border-neutral-strong);
 }
 
 .variantOutlined[data-state="on"] {
@@ -201,7 +201,7 @@
 /* --- Variant: solid --- the borders stay, so the group reads as one control; the chosen item is filled. */
 
 .variantSolid {
-  border: var(--dbm-border-width-1) solid var(--dbm-border-neutral);
+  border: var(--dbm-border-width-1) solid var(--dbm-border-neutral-strong);
 }
 
 .variantSolid[data-state="on"] {

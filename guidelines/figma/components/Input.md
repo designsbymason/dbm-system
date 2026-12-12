@@ -34,3 +34,5 @@ Hover on `error` or `disabled` (no style in the CSS), `disabled` with `error`, `
 2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to `hover` while hovering. Read back; not played, since the API cannot run a prototype.
 
 2026-12-05 (the maintainer's change, not a reopened review): `Components/Field` renamed `Control/Regular` ([ADR-0257](../../adr/0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.
+
+2026-12-12: The field edges are `border.neutral-strong` at rest and `border.strong` on hover, which closes the edge-colour shortfall noted above (ADR-0262).

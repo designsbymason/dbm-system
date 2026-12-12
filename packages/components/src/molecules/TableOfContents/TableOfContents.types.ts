@@ -14,7 +14,7 @@ export type TableOfContentsSize = "xs" | "sm" | "md" | "lg" | "xl";
  *
  * - `"brand"` (the default) — the active brand theme's accent (`text.brand`, `border.brand`).
  * - `"neutral"` — primary text (`text.primary`) and a strong neutral marker (`border.neutral-strong`), for an outline
- *   that should stay quiet, or that sits on `bg.canvas`, where brand text falls under the 4.5:1 floor.
+ *   that should stay quiet.
  */
 export type TableOfContentsTone = "brand" | "neutral";
 

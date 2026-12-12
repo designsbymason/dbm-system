@@ -109,8 +109,7 @@ Each entry of `items` is an object with these fields.
 ### Tones
 
 `"brand"` (the default) colours the current entry and its marker with the brand theme's accent;
-`"neutral"` keeps the current entry in primary text with a strong neutral marker — the one to use on
-`bg.canvas`, where brand text is under the contrast floor.
+`"neutral"` keeps the current entry in primary text with a strong neutral marker.
 
 <Canvas of={TableOfContentsStories.Tones} />
 
@@ -285,7 +284,7 @@ the prop decides; while `activeId` is set, scrolling no longer changes the mark 
 - Pass `items` for a server-rendered page, or one whose outline must be there before scripts run.
 - Name each outline with `aria-label` when a page holds more than one.
 - Where a column has no room (a phone or tablet), use `layout="row"` at the top of the page, with `sticky` so it stays under the header; sections inside a section are in a panel from the pill.
-- Put a `"brand"` outline on `bg.surface`; use `"neutral"` on `bg.canvas`.
+
 
 </Callout>
 <Callout tone="danger" title="Don't">
@@ -390,10 +389,9 @@ pixels tall at every size.
 10.47:1, and a hovered or `"neutral"`-current entry (`text.primary`) is 14.11:1 and 13.53:1. A
 `"brand"`-current entry (`text.brand`) is 7.37:1 (Purple) or 6.08:1 (Emerald) in light, and 7.45:1 or
 6.49:1 in dark; its bar (`border.brand`) is 7.37:1 and 6.08:1 in light, 7.45:1 and 8.51:1 in dark. The
-`"neutral"` bar (`border.neutral-strong`) is 4.70:1 and 6.08:1. **Put a `"brand"` outline on
-`bg.surface`, not `bg.canvas`**, where brand text falls under the 4.5:1 floor in dark mode (3.63:1 Purple,
-3.16:1 Emerald). The `"neutral"` tone is 6.05:1 and 5.10:1 for entries and 12.41:1 and 6.59:1 for the
-current one there. By default (`highlightActive`), the current entry's text sits on its tone's fill: `text.brand` on `bg.brand-subtle` is
+`"neutral"` bar (`border.neutral-strong`) is 4.70:1 and 6.08:1. Both tones work on `bg.canvas` too: brand text
+is 7.07:1 (Purple) and 5.83:1 (Emerald) in light, 5.32:1 and 4.63:1 in dark there; the `"neutral"` tone is 6.59:1 and
+7.47:1 for entries and 13.53:1 and 9.66:1 for the current one. By default (`highlightActive`), the current entry's text sits on its tone's fill: `text.brand` on `bg.brand-subtle` is
 7.03:1 (Purple) and 5.83:1 (Emerald) in light, 8.29:1 and 7.22:1 in dark; `text.primary` on
 `bg.neutral-subtle` is 13.53:1 and 9.66:1. In dark mode `bg.brand-subtle` is a step darker than the surface and
 only about 1.1:1 from it, which is why the bar stays the main cue. The track the bars sit on (`border.default`) is a decorative line and isn't held to 3:1.

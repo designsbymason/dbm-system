@@ -330,7 +330,7 @@ export interface PageShellContentProps extends Omit<ComponentPropsWithoutRef<"di
    * Makes the section a band as wide as `PageShell.Main` (edge to edge) with its content kept to the page's width: `width`, `size` and `paddingInline`
    * still decide that, so the content lines up with the rest of the page. `className`, `style`, `id`, the native props and the `ref` are then on the band,
    * so a token in `style` (`background: "var(--dbm-bg-canvas)"`) tints it. Write it inside `PageShell.Main`, not inside a `PageShell.Body`, whose width
-   * would hold the band. `text.tertiary` does not pass AA on `bg.canvas`.
+   * would hold the band. 
    * @default false
    */
   bleed?: boolean;

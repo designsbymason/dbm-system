@@ -14,9 +14,9 @@ Booleans show the calendar button (`showPicker`), the clear button (`clearable`)
 All six were the plan's recommendations, approved by the maintainer 2026-12-06.
 
 - **The field is drawn, not built on Input,** with the same values TimePicker's field uses (the code draws its own box with Input's values, because it is a group of small inputs):
-  - `bg/surface` with a `border-width/1` `border/default` edge that counts in the size, and `radius/md`;
+  - `bg/surface` with a `border-width/1` `border/neutral-strong` edge that counts in the size, and `radius/md`;
   - padded `space/3` (`space/4` at `lg`), with the vertical padding the code's `calc()`, one border width less, drawn unbound as Input's is;
-  - hover `border/neutral`; focus `border/focus` with a `border-width/2` ring inside; error `border/danger`; error-focus with a danger ring; disabled `opacity/40`;
+  - hover `border/strong`; focus `border/focus` with a `border-width/2` ring inside; error `border/danger`; error-focus with a danger ring; disabled `opacity/40`;
   - 39, 42 and 54 px tall at `sm`, `md` and `lg`, Input's heights. It hugs its segments.
 - **The segments** are month, day and year, `space/1` apart, in `Control/Regular/sm`, `base` and `md`, with `/` separators in `text/tertiary`.
   - The month and day are 2.25 digits of the field's font wide and the year 4.25. `date-picker/segment-width` and `year-width` are in `ch`, which Figma cannot express, so the widths are numbers measured from the font: 18, 21.6 and 26.1 px, and 34, 40.8 and 49.3 px.
