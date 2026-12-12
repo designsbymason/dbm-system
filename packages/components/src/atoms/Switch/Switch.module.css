@@ -16,12 +16,9 @@
       (var(--switch-thumb-inset) * 2)
   );
 
-  /* `track`, not `track-strong` — the off-state track's own contrast isn't
-     what conveys the switch's boundary/state; the thumb (always visible,
-     regardless of state) already does that. See ADR-0016 (03-token-system-
-     spec.md) for the full reasoning behind moving off the earlier
-     interactivity-based rule this token had been held to. */
-  background-color: var(--dbm-bg-track);
+  /* `track-strong`: the thumb is the surface's own colour, so the fill is what
+     identifies an unchecked switch and it must clear 3:1 (ADR-0263). */
+  background-color: var(--dbm-bg-track-strong);
   border: none;
   border-radius: var(--dbm-radius-full);
   cursor: pointer;
@@ -36,7 +33,7 @@
 }
 
 .root:hover:not(:disabled) {
-  background-color: var(--dbm-bg-track-strong);
+  background-color: var(--dbm-bg-neutral);
 }
 
 .root[data-state="checked"] {

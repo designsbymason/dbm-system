@@ -421,3 +421,7 @@ least 24 × 24 px. It is a reading of the criterion, not a change to the compone
 JSDoc and the Docs page say so (provide a previous and next button of your own, or use `bars` from `sm` up). No style, token, prop or behaviour changed: by question 1 of the three-question test
 (`06-engineering-standards.md` §9) this is wording, so the component stays Finalized. `Carousel`'s hidden `Checks` group gained `IndicatorsHaveAnEquivalentControl`, which draws all three
 indicator looks under all three placements of the buttons and requires both buttons to be there and at least 24 × 24 px; it fails when they are hidden.
+
+## Resolved: the inactive dot clears 3:1 (2026-12-12)
+
+The accepted exception above is closed: `bg.track-strong` is now 3.25:1 light and 6.08:1 dark against `bg.surface` ([ADR-0263](../adr/0263-an-unchecked-switch-and-an-inactive-dot-use-track-strong-at-3-to-1-over-darkening-every-track.md)). No change to the component.

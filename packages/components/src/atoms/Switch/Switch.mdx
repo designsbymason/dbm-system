@@ -148,10 +148,9 @@ import { Switch } from "@dbm-system/components";
   inside a `<form>`, Radix automatically renders a hidden native `<input type="checkbox">` that
   actually participates in submission (including an uncontrolled form with no JS handler), using
   `name`/`value` as its own name/value.
-- The checked track (`bg.brand`) is checked against real WCAG contrast ratios. The unchecked track
-  (`bg.track`) deliberately doesn't clear the 3:1 non-text floor — an accepted exception, since the
-  thumb (always visible, in either state) already carries the boundary/state information a user
-  needs (see `03-token-system-spec.md`'s "Notable exceptions" and ADR-0016) — not an oversight.
+- Both tracks clear the 3:1 non-text floor: the checked one (`bg.brand`) and the unchecked one
+  (`bg.track-strong`, 3.25:1 light and 6.08:1 dark on `bg.surface`). The thumb is the surface's own
+  colour, so the track is what identifies the control (ADR-0263).
 
 </Callout>
 
@@ -170,8 +169,8 @@ import { Switch } from "@dbm-system/components";
 
 ## Design tokens used
 
-<TokenRow token="bg.track" usage="unchecked resting track fill — a deliberate sub-3:1 exception, since the thumb already carries the boundary/state information (ADR-0016)" />
-<TokenRow token="bg.track-strong" usage="unchecked hover track fill" />
+<TokenRow token="bg.track-strong" usage="unchecked resting track fill" />
+<TokenRow token="bg.neutral" usage="unchecked hover track fill" />
 <TokenRow token="bg.brand" usage="checked track fill" />
 <TokenRow token="bg.brand-hover" usage="checked hover track fill" />
 <TokenRow token="bg.surface" usage="thumb fill" />

@@ -202,23 +202,23 @@
     },
     "track-strong": {
       "$type": "color",
-      "$value": "{color.gray.600}",
-      "$description": "New token (2026-08-30), added for Switch's unchecked-state track fill — was reusing bg.neutral-subtle, the exact 'existing token reused for an unverified new purpose' bug already fixed twice (bg.skeleton, Phase 18; bg.track, above). Dark value requested as gray.900 initially — checked directly against bg.surface (gray.800) and found to measure only 1.4:1, reproducing the same near-invisible defect in dark mode instead of fixing it, so gray.400 was used instead: 4.34:1 vs bg.surface, the same already-verified value border.neutral-strong (Phase 23) established for this identical 'needs to read as a real UI boundary in dark mode' case. Brand-agnostic. **Moved to gray.600 (2026-09-15, at explicit direction)** — Switch's own *resting* unchecked state no longer consumes this token (moved to bg.track, see ADR-0016), leaving Indicators' inactive-dot fill as its resting-state consumer; measures ~3.00:1 against bg.surface (gray.900) — right at the 3:1 non-text floor, a razor-thin pass rather than gray.400's comfortable 4.34:1 margin, worth re-measuring if the primitive scale or bg.surface itself is ever regenerated. **Also reused, same day, at explicit direction, for Switch's own unchecked-hover state** — replacing bg.neutral there (gray.600 light / gray.300 dark, 3.25:1/8.21:1), which had been this token's own hover-state pairing back when this token was Switch's resting color. Since Switch's resting state is now bg.track (gray.700 dark), the hover step to this token (gray.600, one primitive step) reads as a clear, perceptible lightening — confirmed via computed style (`rgb(91,88,107)` → `rgb(117,113,135)`) and live screenshot, not just computed."
+      "$value": "{color.gray.400}",
+      "$description": "The fill of an unchecked Switch and of Indicators' inactive dot, which identify the control by themselves, so it clears the 3:1 non-text floor (WCAG 1.4.11): 6.08:1 against bg.surface, 4.34:1 against bg.canvas and bg.neutral-subtle (ADR-0263). A track whose thumb or fill already identifies the control uses bg.track."
     },
     "code": {
       "$type": "color",
-      "$value": "{color.gray.800}",
-      "$description": "Dark value moved from blue.950 to gray.700 (2026-08-09) at explicit direction — code pill drops the blue tint in dark mode specifically, moving to a neutral gray fill instead. Light mode is unchanged (blue.50). Moved again, from gray.700 to gray.800 (2026-09-06, at explicit direction), part of a coordinated darker-dark-mode retuning pass covering several bg.* tokens at once. text.secondary on the new value measures 7.47:1 (was 5.10:1 against the old gray.700) — a real improvement. **Real side effect, not carried through this pass**: border.code's own dark value stayed at gray.700 (not part of this pass's token list), so the two are no longer byte-identical — previously the pill's border was deliberately invisible against its own fill (an explicit flat/borderless dark-mode treatment, not an oversight, see border.code's own description); now they diverge at 1.46:1, so the border becomes visibly present in dark mode where it previously wasn't. Flagged as a real, visible consequence of this change, not silently absorbed — revisit border.code's own dark value if the flat/borderless look is still wanted. Retired 2026-08-20 in favor of bg.info-subtle directly, restored the same day, reversing that retirement. Adopted by the real Code.tsx atom (2026-09-06, at explicit direction, during its own review pass, earlier the same day as this token's own value change) — see that token's own light-mode description."
+      "$value": "{color.gray.400}",
+      "$description": "The fill of an unchecked Switch and of Indicators' inactive dot, which identify the control by themselves, so it clears the 3:1 non-text floor (WCAG 1.4.11): 6.08:1 against bg.surface, 4.34:1 against bg.canvas and bg.neutral-subtle (ADR-0263). A track whose thumb or fill already identifies the control uses bg.track."
     },
     "code-highlight": {
       "$type": "color",
-      "$value": "{color.gray.800}",
-      "$description": "New token (2026-09-26), for `CodeBlock`'s highlighted lines. gray.800 (the same value as `bg.code`), a step lighter than the block (`bg.code-block`, gray.900), so a highlighted line reads as emphasised. A band lighter still cannot work in dark mode: every syntax colour falls to 3.6–4.1:1 on gray.700. Every `text.syntax-*` colour clears 4.5:1 on it (5.3:1 or more), and so does `text.secondary`, which the line numbers use."
+      "$value": "{color.gray.400}",
+      "$description": "The fill of an unchecked Switch and of Indicators' inactive dot, which identify the control by themselves, so it clears the 3:1 non-text floor (WCAG 1.4.11): 6.08:1 against bg.surface, 4.34:1 against bg.canvas and bg.neutral-subtle (ADR-0263). A track whose thumb or fill already identifies the control uses bg.track."
     },
     "code-block": {
       "$type": "color",
-      "$value": "{color.gray.900}",
-      "$description": "New token (2026-09-26), the background of `CodeBlock`. gray.900 in dark mode, a step darker than `bg.code` (gray.800), the inline pill's fill — so that a highlighted line (`bg.code-highlight`, gray.800) is the *lighter* band, as an emphasised line reads, while every syntax colour still clears 4.5:1 on both (7.4:1 or more on the block, 5.3:1 or more on the band). Equal to `bg.surface` in this theme, so a block is set apart from the page by its border, `border.code` (gray.700). Every `text.syntax-*` colour and `text.secondary` (line numbers, the title) is measured against it."
+      "$value": "{color.gray.400}",
+      "$description": "The fill of an unchecked Switch and of Indicators' inactive dot, which identify the control by themselves, so it clears the 3:1 non-text floor (WCAG 1.4.11): 6.08:1 against bg.surface, 4.34:1 against bg.canvas and bg.neutral-subtle (ADR-0263). A track whose thumb or fill already identifies the control uses bg.track."
     }
   },
   "text": {

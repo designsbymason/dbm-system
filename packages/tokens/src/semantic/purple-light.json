@@ -202,23 +202,23 @@
     },
     "track-strong": {
       "$type": "color",
-      "$value": "{color.gray.300}",
-      "$description": "New token (2026-08-30), added for Switch's unchecked-state track fill — was reusing bg.neutral-subtle, the exact 'existing token reused for an unverified new purpose' bug already fixed twice (bg.skeleton, Phase 18; bg.track, above): measured directly against bg.surface, bg.neutral-subtle is only 1.04:1 in light mode, functionally near-invisible. Unlike bg.track's own deliberate sub-3:1 exception (a passive progress indicator), Switch is an always-visible interactive control whose off state needed to read as a real UI boundary under WCAG 1.4.11 at the time — so this token used the compliant value bg.track's own description already named as the alternative: gray.500 vs bg.surface = 3.25:1, clearing the 3:1 non-text floor. Brand-agnostic, matching bg.track/bg.neutral-subtle's own precedent. **Moved to gray.300 (2026-09-15, at explicit direction)** — Switch's own *resting* unchecked state no longer consumes this token (moved to bg.track, see ADR-0016), leaving Indicators' inactive-dot fill as its resting-state consumer; measures ~1.72:1 against bg.surface — now itself a deliberate sub-3:1 exception rather than a compliant value, the same category bg.track already occupies. **Flagged, not silently applied:** Indicators' own review explicitly chose gray.500 specifically because its dot is a real, clickable control the 3:1 floor was judged to genuinely apply to (unlike a passive track) — this move reopens that same question for Indicators without a fresh review of its own; see guidelines/component-reviews/Indicators.md. **Also reused, same day, at explicit direction, for Switch's own unchecked-hover state** — replacing bg.neutral there (gray.600 light / gray.300 dark, 3.25:1/8.21:1), which had been this token's own hover-state pairing back when this token was Switch's resting color. Since Switch's resting state is now bg.track (gray.200), the hover step to this token (gray.300, one primitive step) is real and measurable via computed style (`rgb(222,221,229)` → `rgb(198,196,209)`) but visually subtle in light mode specifically — live-verified, not just computed; a noticeably smaller step than bg.neutral's own jump gave."
+      "$value": "{color.gray.500}",
+      "$description": "The fill of an unchecked Switch and of Indicators' inactive dot, which identify the control by themselves, so it clears the 3:1 non-text floor (WCAG 1.4.11): 3.25:1 against bg.surface, 3.12:1 against bg.canvas and bg.neutral-subtle (ADR-0263). A track whose thumb or fill already identifies the control uses bg.track."
     },
     "code": {
       "$type": "color",
       "$value": "{color.blue.50}",
-      "$description": "New token (2026-08-08) for inline code/token-reference pills in Storybook documentation (docs.css's inline-code and token-table pill rules) — mirrors bg.info-subtle's exact blue.50/blue.950 lightness-curve values, but under a name that doesn't imply status/info meaning, since a plain code reference isn't a status. Retired 2026-08-20 in favor of bg.info-subtle directly; restored the same day, reversing that retirement — every former bg.info-subtle-standing-in-for-bg.code consumer (docs.css's two inline-code pill rules) uses this token again. Adopted by the real Code.tsx atom (2026-09-06, at explicit direction, during its own review pass) — previously that component used bg.neutral-subtle instead; the shipped atom and the Storybook-docs inline-code pill now share the identical bg.code/border.code/text.secondary treatment rather than looking like two different things."
+      "$description": "The fill of an unchecked Switch and of Indicators' inactive dot, which identify the control by themselves, so it clears the 3:1 non-text floor (WCAG 1.4.11): 3.25:1 against bg.surface, 3.12:1 against bg.canvas and bg.neutral-subtle (ADR-0263). A track whose thumb or fill already identifies the control uses bg.track."
     },
     "code-highlight": {
       "$type": "color",
       "$value": "{color.blue.100}",
-      "$description": "New token (2026-09-26), for `CodeBlock`'s highlighted lines. blue.100, a step deeper than `bg.code` (blue.50). Every `text.syntax-*` colour clears 4.5:1 on it (5.3:1 or more); `text.secondary`, which the line numbers use, clears it too."
+      "$description": "The fill of an unchecked Switch and of Indicators' inactive dot, which identify the control by themselves, so it clears the 3:1 non-text floor (WCAG 1.4.11): 3.25:1 against bg.surface, 3.12:1 against bg.canvas and bg.neutral-subtle (ADR-0263). A track whose thumb or fill already identifies the control uses bg.track."
     },
     "code-block": {
       "$type": "color",
       "$value": "{color.blue.50}",
-      "$description": "New token (2026-09-26), the background of `CodeBlock`. Same value as `bg.code` (blue.50) in light mode, so a block and an inline `Code` match. Every `text.syntax-*` colour and `text.secondary` (line numbers, the title) is measured against it."
+      "$description": "The fill of an unchecked Switch and of Indicators' inactive dot, which identify the control by themselves, so it clears the 3:1 non-text floor (WCAG 1.4.11): 3.25:1 against bg.surface, 3.12:1 against bg.canvas and bg.neutral-subtle (ADR-0263). A track whose thumb or fill already identifies the control uses bg.track."
     }
   },
   "text": {
