@@ -1,5 +1,6 @@
 import { cx, mergeRefs } from "@dbm-system/utils";
 import * as MenubarPrimitive from "@radix-ui/react-menubar";
+import { Slottable } from "@radix-ui/react-slot";
 import {
   forwardRef,
   useContext,
@@ -20,6 +21,15 @@ import { MenubarContext, MenubarMenuContext } from "./MenubarContext";
 import type { MenubarActionProps, MenubarTriggerProps } from "./Menubar.types";
 
 /** What a trigger or an action draws inside its button: an optional icon, the label, optional trailing content and the reason, hidden, that describes it. */
+/** A disabled reason, read through `aria-describedby` and kept out of the element's name. */
+function Reason({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <VisuallyHidden id={id} aria-hidden="true">
+      {children}
+    </VisuallyHidden>
+  );
+}
+
 function TriggerBody({
   icon,
   trailing,
@@ -49,9 +59,7 @@ function TriggerBody({
         <span className={styles.trailing}>{trailing}</span>
       )}
       {reason !== undefined && reason !== null && (
-        <VisuallyHidden id={reasonId} aria-hidden="true">
-          {reason}
-        </VisuallyHidden>
+        <Reason id={reasonId}>{reason}</Reason>
       )}
     </>
   );
@@ -142,7 +150,19 @@ export const MenubarTrigger = forwardRef<
         {...(hasReason ? { "aria-disabled": true, "data-disabled": "" } : {})}
       >
         {asChild ? (
-          children
+          hasReason ? (
+            // `Slottable` puts the reason inside the element given, so `aria-describedby` has something to point at.
+            <Slottable child={children}>
+              {(own: ReactNode) => (
+                <>
+                  {own}
+                  <Reason id={reasonId}>{disabledReason}</Reason>
+                </>
+              )}
+            </Slottable>
+          ) : (
+            children
+          )
         ) : (
           <TriggerBody
             icon={icon}
@@ -169,7 +189,7 @@ MenubarTrigger.displayName = "Menubar.Trigger";
 /**
  * A button in the bar that opens no menu ("Run", "Help"). It takes its place in the bar's arrow-key order beside the
  * triggers and runs `onSelect` on a click, Enter or Space; choosing it closes any menu that is open, and so does moving
- * onto it. With `asChild` it is the element you give it, such as a link.
+ * onto it. With `asChild` it is the element you give it, such as a link, drawn as the button is.
  */
 export const MenubarAction = forwardRef<HTMLButtonElement, MenubarActionProps>(
   (
@@ -183,6 +203,7 @@ export const MenubarAction = forwardRef<HTMLButtonElement, MenubarActionProps>(
       className,
       children,
       onClick,
+      onClickCapture,
       onKeyDown,
       "aria-describedby": ariaDescribedBy,
       ...props
@@ -225,14 +246,26 @@ export const MenubarAction = forwardRef<HTMLButtonElement, MenubarActionProps>(
     const hasReason =
       disabled && disabledReason !== undefined && disabledReason !== null;
     const unavailable = disabled || hasReason;
+    const hasTrailing = trailing !== undefined && trailing !== null;
     const action = (
       <MenubarPrimitive.Trigger
         ref={mergedRef}
         asChild={asChild}
-        className={asChild ? className : cx(styles.trigger, className)}
+        className={cx(styles.trigger, className)}
         data-menubar-item=""
         {...props}
         disabled={disabled && !hasReason}
+        // A link has no `disabled`: it is told as unavailable and its click is stopped, in the capture phase so that
+        // the element's own handler does not run either (`05` §3).
+        {...(asChild && unavailable ? { "aria-disabled": true } : {})}
+        onClickCapture={(event) => {
+          if (asChild && unavailable) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          onClickCapture?.(event);
+        }}
         onClick={(event) => {
           onClick?.(event);
           // A click a key made (detail 0) was handled on the key itself.
@@ -263,7 +296,23 @@ export const MenubarAction = forwardRef<HTMLButtonElement, MenubarActionProps>(
         {...(hasReason ? { "aria-disabled": true, "data-disabled": "" } : {})}
       >
         {asChild ? (
-          children
+          // The element given is drawn as the built-in button is. With nothing to add it keeps its own content.
+          icon || hasTrailing || hasReason ? (
+            <Slottable child={children}>
+              {(own: ReactNode) => (
+                <TriggerBody
+                  icon={icon}
+                  trailing={trailing}
+                  reason={hasReason ? disabledReason : undefined}
+                  reasonId={reasonId}
+                >
+                  {own}
+                </TriggerBody>
+              )}
+            </Slottable>
+          ) : (
+            children
+          )
         ) : (
           <TriggerBody
             icon={icon}

@@ -1,4 +1,4 @@
-import { FileIcon } from "@dbm-system/icons";
+import { FileIcon, PlayIcon } from "@dbm-system/icons";
 import {
   act,
   fireEvent,
@@ -12,6 +12,7 @@ import { createRef, StrictMode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Menu } from "../Menu";
 import { Menubar, useMenubarController } from "./Menubar";
+import styles from "./Menubar.module.css";
 import type { MenubarController, MenubarProps } from "./Menubar.types";
 
 function Bar({
@@ -936,5 +937,66 @@ describe("in StrictMode", () => {
     await waitFor(() =>
       expect(screen.getAllByRole("menuitem")).toHaveLength(3),
     );
+  });
+});
+
+describe("a part drawn as the element it is given", () => {
+  it("gives an action the bar's look, its icon and its trailing content", () => {
+    render(
+      <Menubar aria-label="Application menu">
+        <Menubar.Action asChild icon={PlayIcon} trailing={<span data-testid="count">3</span>}>
+          <a href="#help">Help</a>
+        </Menubar.Action>
+      </Menubar>,
+    );
+    const link = screen.getByRole("menuitem", { name: "Help 3" });
+    expect(link.tagName).toBe("A");
+    expect(link).toHaveClass(styles.trigger as string);
+    expect(link.querySelector("svg")).not.toBeNull();
+    expect(link).toContainElement(screen.getByTestId("count"));
+  });
+
+  it("draws the disabled reason inside it, so the description exists", () => {
+    render(
+      <Menubar aria-label="Application menu">
+        <Menubar.Menu value="file">
+          <Menubar.Trigger asChild disabled disabledReason="Open a file first">
+            <button type="button">File</button>
+          </Menubar.Trigger>
+          <Menubar.Content>
+            <Menubar.Item>New</Menubar.Item>
+          </Menubar.Content>
+        </Menubar.Menu>
+        <Menubar.Action asChild disabled disabledReason="Nothing to run">
+          <a href="#run">Run</a>
+        </Menubar.Action>
+      </Menubar>,
+    );
+    expect(screen.getByRole("menuitem", { name: "File" })).toHaveAccessibleDescription("Open a file first");
+    expect(screen.getByRole("menuitem", { name: "Run" })).toHaveAccessibleDescription("Nothing to run");
+  });
+});
+
+describe("an unavailable action drawn as a link", () => {
+  it.each([
+    ["disabled", {}],
+    ["disabled with a reason", { disabledReason: "Nothing to open" }],
+  ])("does not follow the link or run the link's own handler when %s", (_name, extra) => {
+    const onLink = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <Menubar aria-label="Application menu">
+        <Menubar.Action asChild disabled {...extra} onSelect={onSelect}>
+          <a href="#run" onClick={onLink}>
+            Run
+          </a>
+        </Menubar.Action>
+      </Menubar>,
+    );
+    const link = screen.getByRole("menuitem", { name: "Run" });
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onLink).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 });

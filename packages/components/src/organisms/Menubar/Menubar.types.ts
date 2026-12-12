@@ -227,7 +227,7 @@ export interface MenubarActionProps extends Omit<
   onSelect?: (event: SyntheticEvent | Event) => void;
   /**
    * Renders as the single child element (through Radix `Slot`), such as a link, which keeps its own element and
-   * receives the action's role and keys. The action then draws no icon or trailing content of its own.
+   * receives the action's role, keys and look. `icon` and `trailing` are drawn inside it, around its own content.
    * @default false
    */
   asChild?: boolean;

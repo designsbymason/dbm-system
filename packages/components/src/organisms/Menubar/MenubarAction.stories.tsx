@@ -12,7 +12,7 @@ const meta: Meta<typeof Menubar.Action> = {
       // A single element child is what asChild needs; the story's text child can't stand in for one.
       control: false,
       description:
-        "Renders as a single provided child element (Radix Slot) instead of the built-in <button>, which receives the action's role and keys. Use it to make a link an action; the action then draws no icon or trailing content of its own.",
+        "Renders as a single provided child element (Radix Slot) instead of the built-in <button>, which receives the action's role, keys and look, with icon and trailing drawn inside it. Use it to make a link an action.",
       table: { defaultValue: { summary: "false" } },
     },
     children: {

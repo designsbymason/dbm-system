@@ -166,6 +166,8 @@
   padding-block: var(--menubar-pad-block);
   padding-inline: var(--menubar-pad-inline);
   position: relative;
+  /* An `asChild` action may be a link. */
+  text-decoration: none;
   transition: background-color var(--dbm-motion-duration-fast)
     var(--dbm-motion-easing-standard);
   white-space: nowrap;
