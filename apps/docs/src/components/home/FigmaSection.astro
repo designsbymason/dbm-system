@@ -123,6 +123,13 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Typed React components, w
     margin-block-start: var(--dbm-space-2);
   }
 
+  /* Under 360px the button is wider than the column at its own padding (WCAG 1.4.10). */
+  @media not all and (min-width: 360px) {
+    .figma__actions > :global(a) {
+      padding-inline: var(--dbm-space-3);
+    }
+  }
+
   /* The plate the triangle sits on: a sheet with a faint dot grid and four corner marks, like a drawing. */
   .figma__plate {
     --figma-icon: var(--dbm-space-12);

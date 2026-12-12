@@ -58,6 +58,17 @@
   gap: var(--dbm-space-1);
 }
 
+/* Under 360px the two icon buttons stick out of the bar: the columns close up and the buttons touch (WCAG 1.4.10). */
+@media not all and (min-width: 360px) {
+  .row.row > div {
+    column-gap: var(--dbm-space-1);
+  }
+
+  .actions.actions {
+    gap: 0;
+  }
+}
+
 /* The divider and the three tool links (Storybook, GitHub, the Figma library) live in the phone menu only; the bar has icon buttons for two of them. */
 @media (min-width: 1024px) {
   .panelOnly.panelOnly {
