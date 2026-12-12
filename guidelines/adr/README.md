@@ -326,3 +326,4 @@ Same rule as the rest of `guidelines/` (see its own `README.md`): the repo is pu
 | [0264](./0264-a-resize-handle-is-picked-up-and-placed-by-taps-over-adding-step-buttons.md) | A resize handle is picked up and placed by taps, over adding step buttons | Accepted |
 | [0265](./0265-a-toast-with-an-action-stays-until-used-or-dismissed-over-a-longer-default-time.md) | A toast with an action stays until it is used or dismissed, over a longer default time | Accepted |
 | [0266](./0266-an-aschild-menubar-action-takes-the-bars-look-over-leaving-the-element-unstyled.md) | An `asChild` `Menubar.Action` takes the bar's look, over leaving the element unstyled | Accepted |
+| [0267](./0267-a-highlighted-row-or-card-gives-its-text-a-stronger-step-over-changing-the-resting-text-colours-or-the-hover-fills.md) | A highlighted row or card gives its text a stronger step, over changing the resting text colours or the hover fills | Accepted |

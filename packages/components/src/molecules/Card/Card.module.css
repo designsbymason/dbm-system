@@ -426,6 +426,19 @@
   box-shadow: var(--card-shadow-active);
 }
 
+/* On the hover or pressed fill, coloured and dim text takes its stronger step, or it falls under 4.5:1 (WCAG 1.4.3). The
+   colour tokens are re-pointed for the card, so a `Link` or `Text` inside follows. */
+.interactive:not(.disabled):hover,
+.interactive:not(.disabled):active {
+  --dbm-text-link: var(--dbm-text-link-strong);
+  --dbm-text-brand: var(--dbm-text-brand-strong);
+  --dbm-text-danger: var(--dbm-text-danger-strong);
+  --dbm-text-warning: var(--dbm-text-warning-strong);
+  --dbm-text-success: var(--dbm-text-success-strong);
+  --dbm-text-info: var(--dbm-text-info-strong);
+  --dbm-text-tertiary: var(--dbm-text-secondary);
+}
+
 /* An interactive card that is out of use: dimmed like every other disabled
    control in the system (`Link`, `Button`), a not-allowed cursor, and — via the
    `:not(.disabled)` above — no hover or pressed feedback. Deliberately no

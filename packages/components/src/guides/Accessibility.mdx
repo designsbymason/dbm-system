@@ -68,14 +68,11 @@ WCAG 1.4.11 could dispute. They are listed so you can judge them for your own pr
   rows={[
     ["Tracks of `ProgressBar`, `ProgressCircle`, `Slider`, `RangeSlider` and the `ScrollArea` scrollbar (`bg.track`)", "1.35:1 light, 2.05:1 dark on `bg.surface`", "Documented exception (ADR-0016, ADR-0263). The thumb, fill or handle carries the boundary and state, not the track."],
     ["Default borders (`border.default`)", "1.29:1 to 1.40:1 on `bg.surface` and `bg.canvas`; 1.00:1 on `bg.canvas` in dark, where the two are the same colour", "Treated as decorative. Recorded as an accepted gap."],
-    ["Decorative accents and subtle fills (`border.brand-subtle`, `border.danger-subtle`, the `-subtle` backgrounds)", "about 1.0:1 to 1.3:1", "Decorative, not used to identify a control or a state."],
+    ["Decorative accents and subtle fills (`border.brand-subtle`, `border.danger-subtle`, the `-subtle` backgrounds)", "about 1.0:1 to 1.7:1", "Decorative, not used to identify a control or a state."],
     ["`skeleton` placeholders", "about 1.35:1 light, 1.11:1 dark on `bg.surface`", "Decorative and hidden from assistive technology."],
-    ["`icon.highlight` and `border.highlight` in light mode, on `bg.highlight-subtle-hover`", "2.87:1 on that surface (3.23:1 on `bg.surface`)", "Not used on that surface."],
     ["`text.danger` and `text.on-danger` in light mode, the error and critical-alert text that aims for 7:1", "5.10:1 on `bg.surface`, 4.86:1 on `bg.danger-subtle`; `text.on-danger` on `bg.danger` 5.10:1", "Meets AA, short of the AAA target. Dark mode clears 7:1 (7.94:1 to 10.32:1). Accepted (ADR-0178)."],
-    ["`text.danger` on `bg.danger-subtle-hover`", "4.44:1 light", "Fails AA in light. Components keep danger text off that fill."],
     ["Text on a `Carousel` slide dimmed by the `fade` or `fade-scale` effect", "Down to 60% opacity at the edge of the view; about 3.9:1 measured part-way for the default slide text", "Below 4.5:1 while a slide is dimmed. The effect is optional and off by default; do not use it where the edge slides must stay readable."],
-    ["`text.link`, `text.tertiary`, `text.info`, `text.warning`, `text.success`, `text.brand` and `text.danger` on hover fills (`bg.neutral-subtle-hover`, `bg.brand-subtle-hover`, `bg.danger-subtle-hover`)", "3.16:1 to 4.48:1, depending on the pair and theme", "Fails AA. It shows when the pointer is over a row or card holding such text, such as a link in a `Table` or `DataTable` row. Not yet fixed."],
-    ["`text.info` on `bg.info-subtle`", "4.5068:1 light", "Passes narrowly. Flagged to revisit if the colour scale is regenerated."],
+    ["`text.link`, `text.tertiary` and the other coloured text on a `-subtle-hover` fill", "3.16:1 to 4.48:1, depending on the pair and theme", "A highlighted `Table` row and a hovered or pressed `Card` switch to stronger steps (`text.*-strong`, ADR-0267), so their contents pass. Do the same in your own hover styles."],
   ]}
 />
 

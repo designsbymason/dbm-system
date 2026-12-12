@@ -517,3 +517,6 @@ the like) are meant to sit above the page, so they are not in this list.
 
 Three components were confirmed, so the rule is in `06-engineering-standards.md` §9 ("a part with a `z-index` at or above `dropdown` sits in a stacking
 context of its own") and not here.
+
+## Text contrast on the highlight fill (2026-12-12)
+At explicit direction, from the accessibility audit ([ADR-0267](../adr/0267-a-highlighted-row-or-card-gives-its-text-a-stronger-step-over-changing-the-resting-text-colours-or-the-hover-fills.md)): hovered and chosen rows now give link, coloured and tertiary text a stronger step. Measured in a real browser in all four themes: 5.03:1 or more.

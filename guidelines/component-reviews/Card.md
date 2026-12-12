@@ -276,3 +276,6 @@ click-through navigation both land on `EmptyState`'s Docs page. The page's table
 
 **Finalized status is unchanged.** A docs-only, purely additive change (no component code, props, stories, or tokens touched), made only
 after the user asked for it — the first of the three-question test (`06-engineering-standards.md` §9) answers "no".
+
+## Text contrast on the highlight fill (2026-12-12)
+At explicit direction, from the accessibility audit ([ADR-0267](../adr/0267-a-highlighted-row-or-card-gives-its-text-a-stronger-step-over-changing-the-resting-text-colours-or-the-hover-fills.md)): a hovered or pressed interactive card now gives link, coloured and tertiary text a stronger step. Measured in a real browser in all four themes: 5.03:1 or more.

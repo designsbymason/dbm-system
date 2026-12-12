@@ -280,10 +280,20 @@
       "$value": "{color.blue.300}",
       "$description": "Token update (2026-08-20), at explicit direction — moved off the brand anchor (was emerald.400 in this theme, purple.300 in the other) to a shared blue.300, now literally identical across both brand themes and both modes. De-brands link color entirely — see purple-light.json's own text.link description for the full rationale, including the two real consumers (Avatar's default fill, Storybook's own toolbar) moved to text.brand to preserve their previous appearance. blue.300 vs bg.surface (gray.800) = 5.85:1, still comfortably passes AA (was 4.63:1 on the old emerald.400 — an improvement, and this theme's own tightest text.link margin before this change). Byte-identical to text.info's own dark value as a direct consequence."
     },
+    "link-strong": {
+      "$type": "color",
+      "$value": "{color.blue.200}",
+      "$description": "`text.link` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 5.10:1 or more (ADR-0267)."
+    },
     "brand": {
       "$type": "color",
       "$value": "{color.emerald.400}",
       "$description": "Accent text drawn from the brand color (2026-07-27) — for emphasis/labels, not links. Originally reused text.link's own resolved value; text.link was de-branded to a shared blue (2026-08-20, see that token's own description), so this token now stands on its own — value unchanged, still emerald.400. emerald.600 (the literal brand anchor) on bg.surface (gray.800) is only 2.42:1, failing AA — emerald.400 gives 4.63:1, freshly re-verified (2026-08-20); an earlier recorded figure of 3.39:1 here had been computed against a stale gray.900 value predating Phase 9's bg.surface revert and was never corrected until now."
+    },
+    "brand-strong": {
+      "$type": "color",
+      "$value": "{color.emerald.200}",
+      "$description": "`text.brand` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 5.14:1 or more (ADR-0267)."
     },
     "danger": {
       "$type": "color",
@@ -295,6 +305,11 @@
       "$value": "{color.red.300}",
       "$description": "The label colour of a subtle or outlined tag, or the initials of an interactive colorful avatar, while the pointer is over it; dark mode already clears 4.5:1 on `bg.danger-subtle-hover`, so it is the same colour as `text.danger`."
     },
+    "danger-strong": {
+      "$type": "color",
+      "$value": "{color.red.200}",
+      "$description": "`text.danger` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 5.02:1 or more (ADR-0267)."
+    },
     "warning": {
       "$type": "color",
       "$value": "{color.amber.300}",
@@ -305,10 +320,20 @@
       "$value": "{color.amber.300}",
       "$description": "The label colour of a subtle or outlined tag, or the initials of an interactive colorful avatar, while the pointer is over it; dark mode already clears 4.5:1 on `bg.warning-subtle-hover`, so it is the same colour as `text.warning`."
     },
+    "warning-strong": {
+      "$type": "color",
+      "$value": "{color.amber.200}",
+      "$description": "`text.warning` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 5.09:1 or more (ADR-0267)."
+    },
     "success": {
       "$type": "color",
       "$value": "{color.green.300}",
       "$description": "Unchanged by the 2026-08-20 success token consolidation (already green.300) — now also the shared value bg.success, border.success, and icon.success resolve to in dark mode. See purple-light.json's own text.success description for the consolidation this is part of."
+    },
+    "success-strong": {
+      "$type": "color",
+      "$value": "{color.green.200}",
+      "$description": "`text.success` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 5.17:1 or more (ADR-0267)."
     },
     "info": {
       "$type": "color",
@@ -319,6 +344,11 @@
       "$type": "color",
       "$value": "{color.blue.300}",
       "$description": "The label colour of a subtle or outlined tag, or the initials of an interactive colorful avatar, while the pointer is over it; dark mode already clears 4.5:1 on `bg.info-subtle-hover`, so it is the same colour as `text.info`."
+    },
+    "info-strong": {
+      "$type": "color",
+      "$value": "{color.blue.200}",
+      "$description": "`text.info` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 5.10:1 or more (ADR-0267)."
     },
     "highlight": {
       "$type": "color",

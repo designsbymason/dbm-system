@@ -359,6 +359,20 @@
   background-color: var(--row-tint);
 }
 
+/* Under a hover tint or the chosen row's fill, coloured and dim text takes its stronger step, or it falls under 4.5:1
+   (WCAG 1.4.3). The colour tokens are re-pointed for the row, so a `Link` or `Text` in a cell follows. */
+.bodyHoverable > tr:not(.statusRow):hover,
+.bodyHoverableTinted > tr:not(.statusRow):hover,
+tr.rowSelected {
+  --dbm-text-link: var(--dbm-text-link-strong);
+  --dbm-text-brand: var(--dbm-text-brand-strong);
+  --dbm-text-danger: var(--dbm-text-danger-strong);
+  --dbm-text-warning: var(--dbm-text-warning-strong);
+  --dbm-text-success: var(--dbm-text-success-strong);
+  --dbm-text-info: var(--dbm-text-info-strong);
+  --dbm-text-tertiary: var(--dbm-text-secondary);
+}
+
 /* A chosen row (`Table.Row selected`): the brand's subtle fill, one step stronger than the `brand` tone's stripe (`bg.brand-subtle`)
    so a chosen row isn't mistaken for a striped one, replacing a stripe or a hover tint. `:nth-child(n)` gives the selector the
    same specificity as the stripe rule it has to beat, and it is declared after both stripes and hovers; the pointer doesn't change

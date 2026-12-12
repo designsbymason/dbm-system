@@ -279,10 +279,20 @@
       "$value": "{color.blue.600}",
       "$description": "Token update (2026-08-20), at explicit direction — moved off the brand anchor (was purple.600 in this theme, emerald.700 in the other) to a shared blue.600, now literally identical across both brand themes and both modes (this file and emerald-light.json both use blue.600; both dark files use blue.300). De-brands link color entirely — links no longer visually match the active brand identity, instead using a fixed, universal link-blue regardless of theme, matching the broader web convention this token's own name implies. blue.600 vs bg.surface (white) = 4.71:1, still comfortably passes AA (was 7.37:1 on the old purple.600 — a real margin drop, but not a near-miss). Byte-identical to text.info's own light value as a direct consequence — not a problem (separate tokens, independently tracked, just a coincidental shared step), but worth knowing. text.brand (below) is NOT changed by this — it keeps the brand-anchor value this token used to share, and its own description no longer claims equivalence with this token. Two real consumers that relied on text.link's old brand-matching behavior (Avatar's default `.content` fill, Storybook's own toolbar `colorSecondary`) were moved to text.brand instead, to preserve their existing, previously-verified appearance (see Phase 11/12 above) — every other consumer (Heading/Text/Link's own `colorLink` variants) picks up the new blue as intended."
     },
+    "link-strong": {
+      "$type": "color",
+      "$value": "{color.blue.700}",
+      "$description": "`text.link` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 6.03:1 or more (ADR-0267)."
+    },
     "brand": {
       "$type": "color",
       "$value": "{color.purple.600}",
       "$description": "Accent text drawn from the brand color (2026-07-27) — for emphasis/labels, not links. Originally reused text.link's own resolved value (both needed an AA-safe brand-colored text color on bg.surface); text.link was de-branded to a shared blue (2026-08-20, see that token's own description), so this token now stands on its own — value unchanged, still purple.600 on white = 7.37:1. NOT a literal 'primitive step 600 in every theme' constant — emerald-light/both dark themes use a different step (see emerald-light.json / *-dark.json)."
+    },
+    "brand-strong": {
+      "$type": "color",
+      "$value": "{color.purple.700}",
+      "$description": "`text.brand` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 9.34:1 or more (ADR-0267)."
     },
     "danger": {
       "$type": "color",
@@ -294,6 +304,11 @@
       "$value": "{color.red.700}",
       "$description": "The label colour of a subtle or outlined tag, or the initials of an interactive colorful avatar, while the pointer is over it, one step darker than `text.danger` so it keeps 4.5:1 on `bg.danger-subtle-hover`."
     },
+    "danger-strong": {
+      "$type": "color",
+      "$value": "{color.red.700}",
+      "$description": "`text.danger` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 6.43:1 or more (ADR-0267)."
+    },
     "warning": {
       "$type": "color",
       "$value": "{color.amber.600}",
@@ -304,10 +319,20 @@
       "$value": "{color.amber.700}",
       "$description": "The label colour of a subtle or outlined tag, or the initials of an interactive colorful avatar, while the pointer is over it, one step darker than `text.warning` so it keeps 4.5:1 on `bg.warning-subtle-hover`."
     },
+    "warning-strong": {
+      "$type": "color",
+      "$value": "{color.amber.700}",
+      "$description": "`text.warning` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 6.05:1 or more (ADR-0267)."
+    },
     "success": {
       "$type": "color",
       "$value": "{color.green.700}",
       "$description": "Token consolidation (2026-08-20) — moved from green.800 to green.700, so text.success now shares the same primitive step as bg.success/border.success/icon.success in light mode. green.700 vs bg.surface (white) = 6.50:1, still comfortably passes AA (was 9.56:1) — a much smaller margin drop than warning's own equivalent move, since green.800 was only one step off the shared target rather than two. See guidelines/03-token-system-spec.md's token-consolidation phase for the full rationale and contrast table."
+    },
+    "success-strong": {
+      "$type": "color",
+      "$value": "{color.green.700}",
+      "$description": "`text.success` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 5.65:1 or more (ADR-0267)."
     },
     "info": {
       "$type": "color",
@@ -318,6 +343,11 @@
       "$type": "color",
       "$value": "{color.blue.700}",
       "$description": "The label colour of a subtle or outlined tag, or the initials of an interactive colorful avatar, while the pointer is over it, one step darker than `text.info` so it keeps 4.5:1 on `bg.info-subtle-hover`."
+    },
+    "info-strong": {
+      "$type": "color",
+      "$value": "{color.blue.700}",
+      "$description": "`text.info` on a highlighted surface (a hovered or chosen row or card), one step further from the background so it clears 4.5:1 on every hover fill: 6.03:1 or more (ADR-0267)."
     },
     "highlight": {
       "$type": "color",

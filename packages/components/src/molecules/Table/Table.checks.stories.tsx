@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
+import { Link } from "../../atoms/Link";
+import { Text } from "../../atoms/Text";
 import { Navbar } from "../../organisms/Navbar";
 import { Table } from "./Table";
 
@@ -63,5 +65,40 @@ export const PinnedPartsStayUnderAStickyBar: Story = {
     const hit = document.elementFromPoint(x, y);
     await expect(hit).not.toBeNull();
     await expect(bar.contains(hit)).toBe(true);
+  },
+};
+
+const luminance = (color: string) => {
+  const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map((part) => {
+    const value = Number(part) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+// A chosen row draws the same fill and takes the same stronger text steps as a hovered one, and needs no pointer to show.
+export const ChosenRowKeepsTextContrast: Story = {
+  name: "A link and dim text in a chosen row clear 4.5:1 on its fill",
+  render: () => (
+    <Table aria-label="Files">
+      <Table.Body>
+        <Table.Row selected>
+          <Table.Cell>
+            <Link href="#report">Report</Link> <Text as="span" color="tertiary">Draft</Text>
+          </Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = canvas.getByRole("row");
+    await waitFor(() => {
+      const fill = luminance(getComputedStyle(row).backgroundColor);
+      for (const text of [canvas.getByRole("link"), canvas.getByText("Draft")]) {
+        const ink = luminance(getComputedStyle(text).color);
+        expect((Math.max(ink, fill) + 0.05) / (Math.min(ink, fill) + 0.05)).toBeGreaterThanOrEqual(4.5);
+      }
+    });
   },
 };
