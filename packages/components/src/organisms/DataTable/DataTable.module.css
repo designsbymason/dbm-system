@@ -395,6 +395,7 @@ tr[data-selected] > .selectCell {
   transition: opacity var(--dbm-motion-duration-fast) var(--dbm-motion-easing-standard);
 }
 
+.resizeHandle[data-dragging]::after,
 .resizeHandle:hover::after,
 .resizeHandle:focus-visible::after {
   opacity: 1;

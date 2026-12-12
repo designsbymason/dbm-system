@@ -1,4 +1,4 @@
-import { cx, mergeDefined, mergeRefs, useIsScrollable, useResolvedResponsiveValue } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs, useAnnouncement, useIsScrollable, useResolvedResponsiveValue } from "@dbm-system/utils";
 import {
   Children,
   createContext,
@@ -18,6 +18,7 @@ import {
 } from "react";
 import styles from "./Splitter.module.css";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { SeparatorHandle, startSeparatorDrag } from "../../internal/separator";
 import {
   type PaneConstraints,
@@ -190,11 +191,14 @@ const defaultLabels = (formatNumber: (value: number) => string): SplitterLabels 
         : "Resize panels",
   valueText: (percent) => `${formatNumber(percent)}%`,
   collapsed: "Collapsed",
+  resizePicked: "Resize handle picked up. Click or tap where it should go, or press Escape to cancel.",
+  resizePlaced: "Resize handle placed",
+  resizeCancelled: "Resize cancelled",
 });
 
 /**
  * A row or column of panes divided by draggable handles, for dashboards and editors: pull a handle (or use the
- * arrow keys on it) to give one pane space from its neighbour. Each handle is a focusable `role="separator"`
+ * arrow keys on it, or click it and then click where it should go) to give one pane space from its neighbour. Each handle is a focusable `role="separator"`
  * that reports the size of the pane before it, and a pane can be allowed to collapse. It holds no content of
  * its own and keeps no storage: read the layout with `onLayoutChange` / `onLayoutCommit`, hold it yourself with
  * `layout`.
@@ -240,6 +244,7 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
     const dir = useDirection(dirProp);
     const baseId = useId();
     const rootRef = useRef<HTMLDivElement>(null);
+    const { message: announcement, announce } = useAnnouncement();
     const resolvedOrientation = useResolvedResponsiveValue<SplitterOrientation>(orientation, "horizontal");
     const horizontal = resolvedOrientation === "horizontal";
 
@@ -507,8 +512,12 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
         const percent = share > 0 ? (distance / share) * 100 : 0;
         request(resizePair(base, index, (base[index] ?? 0) + percent, latest.current.constraints));
       };
+      const say = (key: "resizePicked" | "resizePlaced" | "resizeCancelled") => announce(mergeDefined(defaultLabels(formatNumber), labels)[key]);
       const stop = startSeparatorDrag(event, {
         onMove: move,
+        onPick: () => say("resizePicked"),
+        onPlace: () => say("resizePlaced"),
+        onCancel: () => say("resizeCancelled"),
         onEnd: () => {
           dragCleanupRef.current?.();
           latest.current.onLayoutCommit?.(latest.current.layout);
@@ -659,6 +668,7 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
         className={cx(styles.root, horizontal ? styles.horizontal : styles.vertical, className)}
       >
         {items}
+        {resizableCount > 0 && <VisuallyHidden role="status">{announcement}</VisuallyHidden>}
       </div>
     );
   },

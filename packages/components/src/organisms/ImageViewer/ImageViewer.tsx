@@ -751,11 +751,19 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
 
     // A tap on the image hides and shows the controls. `"auto"` asks the stylesheet, at the moment of the tap, whether the controls
     // are floating over the picture (it marks the layout), so nothing is measured while drawing; and the pointer is a finger.
-    const handleImageTap = () => {
-      if (tapToToggleControls === "auto") {
-        const floating = layoutRef.current !== null && getComputedStyle(layoutRef.current).getPropertyValue("--iv-floating").trim() === "1";
-        if (inline || !floating || !window.matchMedia?.("(pointer: coarse)").matches) return;
+    const tapTogglesControls = () => {
+      if (tapToToggleControls !== "auto") return tapToToggleControls;
+      const floating = layoutRef.current !== null && getComputedStyle(layoutRef.current).getPropertyValue("--iv-floating").trim() === "1";
+      return !inline && floating && window.matchMedia?.("(pointer: coarse)").matches === true;
+    };
+    // One tap does one thing: brings hidden controls back, or moves a zoomed image to the tapped point, or hides the controls.
+    const handleImageTap = (recentre: (() => void) | undefined) => {
+      const toggles = tapTogglesControls();
+      if (recentre && !(toggles && chromeHidden)) {
+        recentre();
+        return;
       }
+      if (!toggles) return;
       if (!chromeHidden) setMoreOpen(false);
       setChromeHidden(!chromeHidden);
     };
@@ -901,7 +909,7 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
               onBackgroundPress={() => {
                 if (closeOnOutsideClick && !inline) closeFor("outside");
               }}
-              onImageTap={tapToToggleControls ? handleImageTap : undefined}
+              onImageTap={handleImageTap}
             />
           )}
           {showControls && canNavigate && (

@@ -27,6 +27,12 @@ export interface SplitterLabels {
   valueText: (percent: number) => string;
   /** What a handle reads while the pane before it is collapsed. Default: "Collapsed". */
   collapsed: string;
+  /** Announced when a click or tap picks a resize handle up. @default 'Resize handle picked up. Click or tap where it should go, or press Escape to cancel.' */
+  resizePicked: string;
+  /** Announced when a picked-up handle is placed. @default 'Resize handle placed' */
+  resizePlaced: string;
+  /** Announced when a picked-up handle is put back. @default 'Resize cancelled' */
+  resizeCancelled: string;
 }
 
 export interface SplitterProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "dir"> {

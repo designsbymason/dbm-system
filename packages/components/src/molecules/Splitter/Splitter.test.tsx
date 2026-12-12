@@ -1443,4 +1443,16 @@ describe("Splitter", () => {
       expect(await axe(container)).toHaveNoViolations();
     });
   });
+
+  it("announces a handle picked up by a click, and placed by the next one", async () => {
+    render(two());
+    fireEvent.pointerDown(first(), { pointerId: 1, button: 0, clientX: 10 });
+    fireEvent.pointerUp(window, { pointerId: 1, button: 0, clientX: 10 });
+    expect(await screen.findByText(/Resize handle picked up/)).toHaveAttribute("role", "status");
+    expect(first()).toHaveAttribute("data-state", "dragging");
+    fireEvent.pointerDown(document.body, { pointerId: 2, button: 0, clientX: 80 });
+    fireEvent.pointerUp(document.body, { pointerId: 2, button: 0, clientX: 80 });
+    expect(await screen.findByText("Resize handle placed")).toBeInTheDocument();
+    expect(first()).toHaveAttribute("data-state", "idle");
+  });
 });

@@ -515,6 +515,8 @@ doesn't read the page's direction, so wrap the app in a `DirectionProvider` (or 
 - A chosen row's fill is `bg.brand-subtle-hover` with `text.primary` over it, and it is quiet (1.14:1 against the surface in Purple
   light), so it is never the only mark: the checked checkbox and a 4px marker in `border.brand` on the edge of its checkbox cell
   say it too. Forced colours drops the fill and draws the marker in the system's highlight colour.
+- A column is resized without a drag too (WCAG 2.5.7): a click or tap on its handle picks it up and the next one places it,
+  activating nothing under it (a heading does not sort); Escape cancels and each step is announced.
 - A resize handle is a focusable `separator` (the window-splitter pattern) named "Resize Name column", with `aria-valuenow`,
   `aria-valuemin` and, when there is one, `aria-valuemax` in pixels, and a hidden hint about its keys. The arrow keys follow the
   page's direction (right is wider in a left-to-right page and narrower in a right-to-left one), the hit area is 24px wide, and a drag

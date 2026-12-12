@@ -249,6 +249,9 @@ own and narrow the window to watch the panes stack.
 
 <Callout tone="info" title="The window splitter pattern: every handle is a focusable separator">
 
+- Dragging is never the only way (WCAG 2.5.7): click or tap a handle to pick it up, then click or tap where it should go.
+  That press activates nothing under it, Escape or a tap on the handle again puts it back, and each step is announced
+  (`labels.resizePicked`, `resizePlaced`, `resizeCancelled`).
 - Each handle is a `role="separator"` in the tab order, with `aria-orientation` (a vertical bar for panes side by
   side), `aria-valuenow`/`aria-valuemin`/`aria-valuemax` for the pane before it as a percentage,
   `aria-valuetext` ("30%", or "Collapsed"), `aria-controls` naming the two panes it resizes, and a name

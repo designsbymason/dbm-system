@@ -1,5 +1,6 @@
 import { cx } from "@dbm-system/utils";
-import { useCallback, useEffect, useRef, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { startSeparatorDrag } from "../../internal/separator";
 import styles from "./DataTable.module.css";
 import { readLengthToken } from "./DataTable.length";
 
@@ -26,6 +27,8 @@ export interface ColumnResizeHandleProps {
   onResize: (width: number) => void;
   /** Called to put the column back to the width it began with. */
   onReset: () => void;
+  /** Called as a click or tap picks the handle up, places it or puts it back, so the table can announce it. */
+  onPickUp: (step: "picked" | "placed" | "cancelled") => void;
 }
 
 /**
@@ -33,9 +36,10 @@ export interface ColumnResizeHandleProps {
  * pointer, or moved with the arrow keys (Shift for larger steps, Home for the narrowest, End for the widest, Enter to reset). The
  * keys follow the page's direction, since "right" means wider in a left-to-right page and narrower in a right-to-left one.
  */
-export function ColumnResizeHandle({ label, name, hintId, minimum, maximum, tinted, onResize, onReset }: ColumnResizeHandleProps) {
+export function ColumnResizeHandle({ label, name, hintId, minimum, maximum, tinted, onResize, onReset, onPickUp }: ColumnResizeHandleProps) {
   const handle = useRef<HTMLSpanElement>(null);
   const stop = useRef<(() => void) | undefined>(undefined);
+  const [dragging, setDragging] = useState(false);
   const cellOf = () => handle.current?.closest("th") ?? null;
 
   // The column's own width, read from its header cell and read again whenever it changes, however it was changed.
@@ -56,7 +60,8 @@ export function ColumnResizeHandle({ label, name, hintId, minimum, maximum, tint
   const ceiling = maximum;
   const clamp = (value: number) => Math.round(Math.min(ceiling ?? Number.POSITIVE_INFINITY, Math.max(floor, value)));
 
-  // A drag listens on the window and ends however the pointer ends (`06-engineering-standards.md` §9), and is dropped on unmount.
+  // A drag, or a picked-up handle, listens on the window and ends however the pointer ends (`06-engineering-standards.md` §9), and is
+  // dropped on unmount.
   useEffect(() => () => stop.current?.(), []);
 
   const press = (event: ReactPointerEvent<HTMLSpanElement>) => {
@@ -68,23 +73,18 @@ export function ColumnResizeHandle({ label, name, hintId, minimum, maximum, tint
     const rtl = getComputedStyle(cell).direction === "rtl";
     const startX = event.clientX;
     const startWidth = cell.getBoundingClientRect().width;
-    try {
-      handle.current?.setPointerCapture(event.pointerId);
-    } catch {
-      // A synthetic or already-ended pointer can't be captured; the window listeners below still follow it.
-    }
-    const move = (next: PointerEvent) => onResize(clamp(startWidth + (rtl ? startX - next.clientX : next.clientX - startX)));
-    const end = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
-      stop.current = undefined;
-    };
     stop.current?.();
-    stop.current = end;
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
+    setDragging(true);
+    stop.current = startSeparatorDrag(event, {
+      onMove: (next) => onResize(clamp(startWidth + (rtl ? startX - next.clientX : next.clientX - startX))),
+      onEnd: () => {
+        stop.current = undefined;
+        setDragging(false);
+      },
+      onPick: () => onPickUp("picked"),
+      onPlace: () => onPickUp("placed"),
+      onCancel: () => onPickUp("cancelled"),
+    });
   };
 
   const key = (event: ReactKeyboardEvent<HTMLSpanElement>) => {
@@ -123,6 +123,7 @@ export function ColumnResizeHandle({ label, name, hintId, minimum, maximum, tint
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         data-column={label}
+        data-dragging={dragging ? "" : undefined}
         className={cx(styles.resizeHandle, tinted && styles.resizeHandleTinted)}
         onPointerDown={press}
         onKeyDown={key}

@@ -74,6 +74,9 @@ const makeLabels = (formatNumber: (value: number) => string): DataTableLabels =>
   expandColumn: "Details",
   resizeColumn: (column) => `Resize ${column} column`,
   resizeHint: "Arrow keys resize, Shift for larger steps, Home and End for the limits, Enter resets",
+  resizePicked: "Resize handle picked up. Click or tap where it should go, or press Escape to cancel.",
+  resizePlaced: "Resize handle placed",
+  resizeCancelled: "Resize cancelled",
   empty: "No results",
   loading: "Loading",
   rowsShown: (count, total) => `Showing ${formatNumber(count)} of ${formatNumber(total)} rows`,
@@ -535,6 +538,7 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
             label={label}
             name={labels.resizeColumn(label)}
             hintId={resizeHintId}
+            onPickUp={(step) => announce(step === "picked" ? labels.resizePicked : step === "placed" ? labels.resizePlaced : labels.resizeCancelled)}
             minimum={lengthToPx(column.minWidth)}
             maximum={lengthToPx(column.maxWidth)}
             tinted={tone !== "neutral"}

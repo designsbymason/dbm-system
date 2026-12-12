@@ -126,6 +126,12 @@ export interface DataTableLabels {
   resizeColumn: (column: string) => string;
   /** What is said after the handle's name, about its keys. */
   resizeHint: string;
+  /** Announced when a click or tap picks a resize handle up. @default 'Resize handle picked up. Click or tap where it should go, or press Escape to cancel.' */
+  resizePicked: string;
+  /** Announced when a picked-up handle is placed. @default 'Resize handle placed' */
+  resizePlaced: string;
+  /** Announced when a picked-up handle is put back. @default 'Resize cancelled' */
+  resizeCancelled: string;
   /** What an empty table says when there is no `emptyState`. */
   empty: string;
   /** What a screen reader hears while rows are loading. */
@@ -363,7 +369,7 @@ export interface DataTableProps<TRow>
   onHiddenColumnsChange?: (hidden: string[]) => void;
   /**
    * Lets a person resize every column by dragging the end edge of its heading, or by keyboard on the handle (arrow keys, Shift for
-   * larger steps, Home and End for the limits, Enter to reset). A column's own `resizable` turns it off or on for it. Each handle is a
+   * larger steps, Home and End for the limits, Enter to reset). A click or tap on the handle also picks it up, and the next one places it. A column's own `resizable` turns it off or on for it. Each handle is a
    * tab stop, so a table with many resizable columns adds that many; turn it on where it is wanted.
    * @default false
    */

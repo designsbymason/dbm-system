@@ -48,6 +48,12 @@ export type AppShellRailBelow = Exclude<Breakpoint, "base"> | "never";
 export interface AppShellSidebarLabels {
   /** The resize handle's accessible name. @default 'Resize sidebar' */
   resize: string;
+  /** Announced when a click or tap picks a resize handle up. @default 'Resize handle picked up. Click or tap where it should go, or press Escape to cancel.' */
+  resizePicked: string;
+  /** Announced when a picked-up handle is placed. @default 'Resize handle placed' */
+  resizePlaced: string;
+  /** Announced when a picked-up handle is put back. @default 'Resize cancelled' */
+  resizeCancelled: string;
 }
 
 /** The element `AppShell.Header` renders: a plain `div`, or a real `<header>` for a header that does not hold a `Navbar`. */
@@ -267,7 +273,7 @@ export interface AppShellSidebarProps extends Omit<ComponentPropsWithoutRef<"div
   /** The `Sidebar`. The column is as wide as the sidebar and is absent from the page while the sidebar is in its phone panel. */
   children?: ReactNode;
   /**
-   * Puts a handle on the column's inner edge that the reader drags, or moves with the arrow keys, to set the sidebar's width (Home and End jump
+   * Puts a handle on the column's inner edge that the reader drags, moves with the arrow keys, or picks up with a click or tap and places with the next, to set the sidebar's width (Home and End jump
    * to the least and the most, a double press gives it back its own width). The width is the shell's (`sidebarWidth`, `persistKey`), set on the
    * column as `--sidebar-width`, so leave `width` off the `Sidebar` inside: its own `width` would win. There is no handle while the sidebar is
    * a rail or in its phone panel.

@@ -577,6 +577,25 @@ export const TapHidesTheControlsAndAKeyShowsThem: Story = {
   },
 };
 
+export const ATapOnAZoomedImageCentresThatPoint: Story = {
+  name: "While zoomed, a single tap brings the tapped point to the middle, so the image moves without a drag",
+  render: () => <Harness />,
+  play: async () => {
+    const dialog = await openViewer();
+    const box = boxOf(dialog);
+    await userEvent.keyboard("{+}{+}");
+    await waitFor(() => expect(scaleOf(box)).toBeCloseTo(2.25, 5));
+    await settled(dialog);
+    const stage = stageOf(dialog).getBoundingClientRect();
+    const before = box.getBoundingClientRect();
+    await realClickAt(stage.left + stage.width / 2 + 40, stage.top + stage.height / 2 + 30);
+    await waitFor(() => expect(Math.round(box.getBoundingClientRect().left - before.left)).toBe(-40), { timeout: 2000 });
+    await waitFor(() => expect(Math.round(box.getBoundingClientRect().top - before.top)).toBe(-30), { timeout: 2000 });
+    await expect(dialog).not.toHaveAttribute("data-chrome");
+    await closeWithEscape();
+  },
+};
+
 export const DragPastAnEdgeGivesThenSettles: Story = {
   name: "A drag past an edge is followed a little way, and the image settles back inside when let go",
   render: () => <Harness />,

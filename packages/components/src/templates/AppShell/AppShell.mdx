@@ -463,6 +463,8 @@ own header slot is a plain `div` by default so that a `Navbar` is never wrapped 
   />
 
   Menus, tooltips and dialogs sit on the steps above all of these.
+- Resizing does not need a drag (WCAG 2.5.7): a click or tap on the handle picks it up and the next one places it, with
+  Escape to cancel and each step announced.
 - The resize handle is a `separator` (`aria-orientation="vertical"`) that takes focus and reports its
   width and its bounds (`aria-valuenow`, `aria-valuemin`, `aria-valuemax`). The arrow keys move it (Shift
   moves it four times as far, Home and End go to the least and the most), so a keyboard user can resize

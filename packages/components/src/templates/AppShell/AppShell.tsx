@@ -1,5 +1,5 @@
 import { TrayIcon, WarningCircleIcon } from "@dbm-system/icons";
-import { cx, mergeDefined, mergeRefs, readPersistentValue, useIsScrollable, writePersistentValue } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs, readPersistentValue, useAnnouncement, useIsScrollable, writePersistentValue } from "@dbm-system/utils";
 import { Children, forwardRef, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { Container } from "../../atoms/Container";
@@ -36,7 +36,12 @@ import type {
 } from "./AppShell.types";
 
 const defaultAsideLabels: AppShellAsideLabels = { title: "Details", close: "Close" };
-const defaultSidebarLabels: AppShellSidebarLabels = { resize: "Resize sidebar" };
+const defaultSidebarLabels: AppShellSidebarLabels = {
+  resize: "Resize sidebar",
+  resizePicked: "Resize handle picked up. Click or tap where it should go, or press Escape to cancel.",
+  resizePlaced: "Resize handle placed",
+  resizeCancelled: "Resize cancelled",
+};
 const defaultMainLabels: AppShellMainLabels = { loading: "Loading" };
 
 // Before paint where there is a browser, so a remembered layout or a rail is in place on the first frame and nothing jumps; the plain effect on
@@ -422,6 +427,7 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
     const { sidebarWidth, setSidebarWidth, collapsed, dir, sidebarSide } = useAppShellContext();
     const labels = mergeDefined(defaultSidebarLabels, labelsProp);
     const slotRef = useRef<HTMLDivElement>(null);
+    const { message: resizeMessage, announce } = useAnnouncement();
     const [slotWidth, setSlotWidth] = useState(0);
     const [dragging, setDragging] = useState(false);
 
@@ -466,6 +472,9 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
       setDragging(true);
       // The drag keeps hearing the pointer when it leaves the handle (`startSeparatorDrag`, shared with `Splitter`).
       stopDragRef.current = startSeparatorDrag(event, {
+        onPick: () => announce(labels.resizePicked),
+        onPlace: () => announce(labels.resizePlaced),
+        onCancel: () => announce(labels.resizeCancelled),
         onMove: (move) => {
           if (slotRef.current === null) return;
           const rect = slotRef.current.getBoundingClientRect();
@@ -492,6 +501,13 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
     };
 
     const showHandle = resizable && !collapsed && slotWidth > 0;
+    // A handle that goes away (the sidebar collapsed) is no longer in hand.
+    useEffect(() => {
+      if (showHandle || stopDragRef.current === null) return;
+      stopDragRef.current();
+      stopDragRef.current = null;
+      setDragging(false);
+    }, [showHandle]);
     const { min, max } = showHandle ? bounds() : { min: 0, max: 0 };
     return (
       <div
@@ -504,6 +520,7 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
         style={{ ...(sidebarWidth !== undefined ? ({ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties) : undefined), ...style }}
       >
         {children}
+        {resizable && <VisuallyHidden role="status">{resizeMessage}</VisuallyHidden>}
         {showHandle && (
           <SeparatorHandle
             orientation="vertical"

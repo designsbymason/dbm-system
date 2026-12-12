@@ -26,7 +26,11 @@ export interface ZoomGestureHandlers {
   /** A tap on the stage outside the image. */
   onBackgroundPress: () => void;
   /** A single tap or click on the image (after the wait for a second one, where double tap zooms). */
-  onImageTap?: () => void;
+  /**
+   * A single click or tap on the image. While it is zoomed, `recentre` moves the tapped point to the middle, so the image can be
+   * moved without dragging (WCAG 2.5.7).
+   */
+  onImageTap?: (recentre: (() => void) | undefined) => void;
 }
 
 export interface ImageZoomOptions extends ZoomGestureHandlers {
@@ -415,14 +419,19 @@ export function useImageZoom(options: ImageZoomOptions): { fitted: Size; fit: nu
       }
       lastTap = { time: now, x: event.clientX, y: event.clientY };
       if (current.onImageTap) {
+        const point = centred(event.clientX, event.clientY);
+        const tapped = () => {
+          const { scale, x, y } = view.current;
+          latest.current.onImageTap?.(scale > 1.001 ? () => write(constrained({ scale, x: x - point.x, y: y - point.y }), true) : undefined);
+        };
         if (current.doubleClickZoom) {
           // Where a second tap zooms, a single tap is only known to be single once the wait for it has passed.
           clearTapTimer();
           tapTimer = setTimeout(() => {
             tapTimer = null;
-            latest.current.onImageTap?.();
+            tapped();
           }, DOUBLE_TAP_MS + 20);
-        } else current.onImageTap();
+        } else tapped();
       }
     };
 
