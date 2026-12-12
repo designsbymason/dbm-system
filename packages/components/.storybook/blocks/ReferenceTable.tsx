@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { renderInline } from "./PropertiesTable";
+import { ScrollFrame } from "./ScrollFrame";
 
 /** The first column holds names: each name in a comma-separated list is its own code pill. A name never breaks: the column is as wide as its longest name, and a list of names stacks. */
 function firstColumn(cell: string, cellIndex: number, plain: boolean): ReactNode {
@@ -37,16 +38,14 @@ export function ReferenceTable({
   firstColumnWidth?: string;
   /**
    * A width (a CSS length) the table keeps on a narrow screen, so a table of sentences scrolls sideways inside its frame instead of squeezing every
-   * column to a few words. Left out, the table shrinks to fit, as it always did. With it, give the table a `label` too.
+   * column to a few words. Left out, the table shrinks to fit, as far as its content allows.
    */
   minWidth?: string;
-  /** The name of the frame that scrolls (needed with `minWidth`): the frame is a tab stop, so the keyboard can scroll it, and a named region. */
+  /** The name of the box while it scrolls; the column labels, if left out. */
   label?: string;
 }) {
-  const scrolls = minWidth !== undefined && label !== undefined;
   return (
-    // A scrolling region is reached by the keyboard (WCAG 2.1.1), so the frame is a tab stop.
-    <div style={{ overflowX: "auto" }} {...(scrolls ? { role: "region", "aria-label": label, tabIndex: 0 } : undefined)}>
+    <ScrollFrame label={label ?? `Table: ${columns.join(", ")}`}>
       <table
         className={["dbm-proptable", "dbm-reftable", plainFirstColumn && "dbm-reftable-prose", firstColumnWidth && "dbm-reftable-fixed"].filter(Boolean).join(" ")}
         style={
@@ -74,6 +73,6 @@ export function ReferenceTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollFrame>
   );
 }

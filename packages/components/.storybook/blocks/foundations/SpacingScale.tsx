@@ -1,4 +1,5 @@
 import { primitives } from "@dbm-system/tokens";
+import { ScrollFrame } from "../ScrollFrame";
 
 /**
  * Foundations-only spacing-scale reference table — one row per step, each
@@ -19,7 +20,7 @@ export function SpacingScale() {
     // narrow viewport it (and the largest `space.*` steps' preview bars,
     // rendered at their literal token width) just overflowed the page
     // instead of scrolling within its own box.
-    <div style={{ overflowX: "auto" }}>
+    <ScrollFrame label="Spacing table">
       <table className="dbm-proptable dbm-tokentable">
         <thead>
           <tr>
@@ -49,6 +50,6 @@ export function SpacingScale() {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollFrame>
   );
 }

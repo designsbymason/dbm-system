@@ -76,12 +76,8 @@ WCAG 1.4.11 could dispute. They are listed so you can judge them for your own pr
   ]}
 />
 
-Two exceptions are not about contrast:
-
-- A `Toast` with no action closes by itself, after 5 seconds by default. It waits while the pointer or
-  keyboard focus is on it. `duration={null}` keeps it until it is closed.
-- Some of these documentation pages, mostly ones with wide tables, scroll sideways on a screen 320 pixels
-  wide.
+One exception is not about contrast: a `Toast` with no action closes by itself, after 5 seconds by default.
+It waits while the pointer or keyboard focus is on it. `duration={null}` keeps it until it is closed.
 
 Form fields and toggle groups draw their edge in `border.neutral-strong`, which clears 3:1 (4.70:1 light,
 6.08:1 dark on `bg.surface`). Use it for a boundary that identifies a control of your own.

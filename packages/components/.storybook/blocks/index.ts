@@ -23,4 +23,5 @@ export { PropertiesTable } from "./PropertiesTable";
 export { ReferenceTable } from "./ReferenceTable";
 export { RelatedCard } from "./RelatedCard";
 export { RelatedLinks } from "./RelatedLinks";
+export { MarkdownTable, ScrollFrame } from "./ScrollFrame";
 export { TokenRow } from "./TokenRow";

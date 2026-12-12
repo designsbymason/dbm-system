@@ -2,6 +2,7 @@ import { useOf } from "@storybook/addon-docs/blocks";
 import type { Of } from "@storybook/addon-docs/blocks";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
+import { ScrollFrame } from "./ScrollFrame";
 import { sortEntriesByOrder } from "./sortEntriesByOrder";
 
 interface ArgTypeLike {
@@ -111,13 +112,8 @@ export function PropertiesTable({ of, order }: { of: Of; order?: string[] }) {
   const rows = sortEntriesByOrder(filtered, order);
 
   return (
-    // Scroll container (2026-08-10) — this table's 4 columns (Value
-    // options can hold several pills, Description holds prose) don't fit
-    // a narrow viewport; without this wrapper the table just overflowed
-    // the whole page instead of scrolling within its own box, confirmed
-    // via `.dbm-proptable`'s parent computing `overflow-x: visible` with
-    // no scroll boundary anywhere above it.
-    <div style={{ overflowX: "auto" }}>
+    // Four columns do not fit a narrow screen, so the table scrolls in its own box.
+    <ScrollFrame label="Properties table">
       <table className="dbm-proptable">
         <thead>
           <tr>
@@ -164,6 +160,6 @@ export function PropertiesTable({ of, order }: { of: Of; order?: string[] }) {
           })}
         </tbody>
       </table>
-    </div>
+    </ScrollFrame>
   );
 }

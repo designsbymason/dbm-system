@@ -1,3 +1,5 @@
+import { ScrollFrame } from "../ScrollFrame";
+
 export interface TokenReferenceRow {
   name: string;
   value: string;
@@ -18,7 +20,7 @@ export function TokenReferenceTable({ rows }: { rows: TokenReferenceRow[] }) {
     // bounding box with `overflow-x: auto`, so a wide row (long token
     // name/usage text) overflowed the page instead of scrolling within
     // its own box on a narrow viewport.
-    <div style={{ overflowX: "auto" }}>
+    <ScrollFrame label="Token table">
       <table className="dbm-proptable dbm-tokentable">
         <thead>
           <tr>
@@ -41,6 +43,6 @@ export function TokenReferenceTable({ rows }: { rows: TokenReferenceRow[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollFrame>
   );
 }

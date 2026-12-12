@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { propName, renderInline } from "./PropertiesTable";
+import { ScrollFrame } from "./ScrollFrame";
 
 export interface FieldRow {
   /** The field's name. */
@@ -23,7 +24,7 @@ const dash: ReactNode = <span className="dbm-proptable-empty">—</span>;
  */
 export function FieldsTable({ rows }: { rows: FieldRow[] }) {
   return (
-    <div style={{ overflowX: "auto" }}>
+    <ScrollFrame label="Fields table">
       <table className="dbm-proptable">
         <thead>
           <tr>
@@ -64,6 +65,6 @@ export function FieldsTable({ rows }: { rows: FieldRow[] }) {
           })}
         </tbody>
       </table>
-    </div>
+    </ScrollFrame>
   );
 }

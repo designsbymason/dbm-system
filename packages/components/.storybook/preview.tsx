@@ -1,4 +1,5 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
+import { MarkdownTable } from "./blocks/ScrollFrame";
 import { DbmDocsContainer } from "./DbmDocsContainer";
 
 // The two typefaces, self-hosted (ADR-0215): bundled into Storybook, no third-party request.
@@ -74,6 +75,8 @@ const preview: Preview = {
       // instead of a static `theme` — this overrides Docs.tsx's own theme
       // prop entirely, so no `theme` key is set here.
       container: DbmDocsContainer,
+      // Every Markdown table scrolls in its own box on a narrow screen, so the page does not.
+      components: { table: MarkdownTable },
       // Restricted to `h2` only (default is `h2, h3`) so the TOC reflects
       // just the template's fixed section list (Overview, Import,
       // Playground, ...) — identical across every component's Docs page —

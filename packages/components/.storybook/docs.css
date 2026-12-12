@@ -139,6 +139,30 @@
   margin-block: var(--dbm-space-6) var(--dbm-space-2);
 }
 
+/* A long name in a heading (`registerCodeLanguage`) breaks on a narrow screen instead of widening the page. */
+.sbdocs-content :is(h2, h3):not(.sbdocs-preview *) {
+  overflow-wrap: anywhere;
+}
+
+/* The box a docs table scrolls in (.storybook/blocks/ScrollFrame.tsx). Around a Markdown table it takes over the table's own
+   spacing, which would otherwise sit inside the box. */
+.dbm-scrollframe {
+  overflow-x: auto;
+}
+
+.dbm-scrollframe:focus-visible {
+  outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
+  outline-offset: var(--dbm-space-1);
+}
+
+.dbm-scrollframe--markdown {
+  margin-block: var(--dbm-space-4);
+}
+
+.sbdocs-content .dbm-scrollframe--markdown > table {
+  margin-block: 0;
+}
+
 /* `overflow-wrap: break-word` (2026-08-10) — prose here is
    markdown-authored, so there's no per-usage control over whether a
    sentence happens to contain an unbreakable run of text (e.g.
@@ -895,6 +919,19 @@
     align-items: flex-start !important;
     flex-direction: column;
   }
+
+  /* The motion rows stretch, and the use goes under the name, so a row is never wider than the screen. */
+  .dbm-motion-demo-row {
+    align-items: stretch !important;
+  }
+
+  .dbm-motion-demo-row > div:first-child {
+    flex-wrap: wrap;
+  }
+
+  .dbm-motion-demo-row > div:first-child > span {
+    flex-basis: 100% !important;
+  }
 }
 
 /* Overview page's "Shadows" card pictogram (2026-08-09) — box-shadow has
@@ -1090,6 +1127,12 @@
 /* Icons guide: the searchable gallery. `auto-fill` with a real minimum fits
    as many cells as the page allows with no breakpoint, 2 up on a phone. A
    cell is a real button, so it takes a keyboard and a focus ring. */
+/* The link to Phosphor wraps on a narrow screen. */
+.dbm-icon-gallery > a {
+  text-align: center;
+  white-space: normal;
+}
+
 .dbm-icon-gallery__controls {
   display: grid;
   gap: var(--dbm-space-3);
