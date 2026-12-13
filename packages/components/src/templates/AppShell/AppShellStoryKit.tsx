@@ -130,7 +130,13 @@ export const demoCopy = {
 const faLabels = {
   shell: { navigation: "پیمایش اصلی", collapse: "جمع کردن نوار کناری", expand: "باز کردن نوار کناری", menu: "منو", close: "بستن", loading: "در حال بارگذاری", externalLink: "پیوند خارجی" },
   navbar: { menu: "منو", navigation: "پیمایش اصلی", close: "بستن", skipLink: "رفتن به محتوا", externalLink: "پیوند خارجی" },
-  sidebarSlot: { resize: "تغییر اندازه نوار کناری" },
+  sidebarSlot: {
+    resize: "تغییر اندازه نوار کناری",
+    resizePicked: "دستگیره تغییر اندازه برداشته شد. روی جای تازه بزنید یا برای لغو Escape را بزنید.",
+    resizePlaced: "دستگیره تغییر اندازه جا گرفت",
+    resizeCancelled: "تغییر اندازه لغو شد",
+    resizeReset: "پهنای نوار کناری به حالت اول برگشت",
+  },
   main: { loading: "در حال بارگذاری" },
   aside: { title: "جزئیات", close: "بستن" },
   asideToggle: { open: "نمایش جزئیات" },

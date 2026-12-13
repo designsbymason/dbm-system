@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, StrictMode, useState } from "react";
@@ -828,6 +828,8 @@ describe("AppShell.Sidebar's resize handle", () => {
   });
 
   const handle = () => screen.getByRole("separator", { name: "Resize sidebar" });
+  // The width is written inside a `clamp()` of the two limits.
+  const widthInSlot = () => screen.getByTestId("slot").style.getPropertyValue("--sidebar-width").split(", ")[1] ?? "";
 
   it("is a named vertical separator with the column's width, and its bounds, when the sidebar is resizable", () => {
     render(<Railed sidebarProps={{ resizable: true }} />);
@@ -851,11 +853,11 @@ describe("AppShell.Sidebar's resize handle", () => {
     render(<Railed sidebarProps={{ resizable: true }} onSidebarWidthChange={(width) => widths.push(width)} />);
     handle().focus();
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("272px");
+    expect(widthInSlot()).toBe("272px");
     await user.keyboard("{ArrowLeft}{ArrowLeft}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("240px");
+    expect(widthInSlot()).toBe("240px");
     await user.keyboard("{Shift>}{ArrowRight}{/Shift}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("304px");
+    expect(widthInSlot()).toBe("304px");
     expect(widths).toEqual([272, 256, 240, 304]);
   });
 
@@ -864,23 +866,23 @@ describe("AppShell.Sidebar's resize handle", () => {
     render(<Railed sidebarProps={{ resizable: true, minWidth: 200, maxWidth: "20rem" }} />);
     handle().focus();
     await user.keyboard("{Home}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("200px");
+    expect(widthInSlot()).toBe("200px");
     await user.keyboard("{ArrowLeft}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("200px");
+    expect(widthInSlot()).toBe("200px");
     await user.keyboard("{End}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("320px");
+    expect(widthInSlot()).toBe("320px");
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("320px");
+    expect(widthInSlot()).toBe("320px");
   });
 
   it("gives the sidebar its own width back with a double press, and reports undefined", async () => {
     const user = userEvent.setup();
     const widths: Array<number | undefined> = [];
     render(<Railed sidebarProps={{ resizable: true }} defaultSidebarWidth={300} onSidebarWidthChange={(width) => widths.push(width)} />);
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("300px");
+    expect(widthInSlot()).toBe("300px");
     await user.dblClick(handle());
     expect(widths).toEqual([undefined]);
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("");
+    expect(widthInSlot()).toBe("");
   });
 
   it("flips the arrows for the end side and for right to left, where wider is the other way", async () => {
@@ -888,11 +890,11 @@ describe("AppShell.Sidebar's resize handle", () => {
     const { rerender } = render(<Railed sidebarSide="end" sidebarProps={{ resizable: true }} />);
     handle().focus();
     await user.keyboard("{ArrowLeft}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("272px");
+    expect(widthInSlot()).toBe("272px");
     rerender(<Railed dir="rtl" sidebarSide="end" sidebarProps={{ resizable: true }} sidebarWidth={256} />);
     handle().focus();
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("256px");
+    expect(widthInSlot()).toBe("256px");
   });
 
   it("remembers the width through persistKey, and forgets it when it is given back", async () => {
@@ -923,6 +925,73 @@ describe("AppShell.Sidebar's resize handle", () => {
   it("takes its name through labels, and an undefined override keeps the default", () => {
     render(<Railed sidebarProps={{ resizable: true, labels: { resize: "Redimensionner" } }} />);
     expect(screen.getByRole("separator", { name: "Redimensionner" })).toBeInTheDocument();
+  });
+
+  it("keeps a stored width inside the limits, and steps from the limit rather than from the stored number", async () => {
+    window.localStorage.setItem("dbm-app-shell:wide", JSON.stringify({ width: 5000 }));
+    render(<Railed persistKey="wide" sidebarProps={{ resizable: true, maxWidth: 400 }} />);
+    expect(screen.getByTestId("slot").style.getPropertyValue("--sidebar-width")).toBe("clamp(12rem, 5000px, 400px)");
+    handle().focus();
+    await userEvent.setup().keyboard("{ArrowLeft}");
+    expect(widthInSlot()).toBe("384px");
+  });
+
+  it("reports and stores a width only when it changes", async () => {
+    const onSidebarWidthChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Railed onSidebarWidthChange={onSidebarWidthChange} sidebarProps={{ resizable: true }} />);
+    handle().focus();
+    await user.keyboard("{End}{End}");
+    expect(onSidebarWidthChange.mock.calls).toEqual([[448]]);
+  });
+
+  it("warns about a limit in a unit it can't use, and keeps the default", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<Railed sidebarProps={{ resizable: true, minWidth: "20%" }} />);
+    expect(handle()).toHaveAttribute("aria-valuemin", "192");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toMatch(/"20%" is not a width/);
+  });
+
+  it("says the width was reset after a double press", async () => {
+    const user = userEvent.setup();
+    render(<Railed sidebarProps={{ resizable: true }} />);
+    handle().focus();
+    await user.keyboard("{End}");
+    fireEvent.doubleClick(handle());
+    await waitFor(() => expect(screen.getByText("Sidebar width reset")).toBeInTheDocument());
+  });
+});
+
+describe("AppShell's controlled and stored state", () => {
+  afterEach(() => window.localStorage.clear());
+
+  it("asks again when a controlled collapsed value was not taken, and stores none of it", async () => {
+    const onCollapsedChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Railed persistKey="held" collapsed={false} onCollapsedChange={onCollapsedChange} />);
+    const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
+    await user.click(toggle);
+    await user.click(toggle);
+    expect(onCollapsedChange.mock.calls).toEqual([[true], [true]]);
+    expect(window.localStorage.getItem("dbm-app-shell:held")).toBeNull();
+  });
+
+  it("never reports the drawer open while the aside can't be one", async () => {
+    function Probe() {
+      const { asideOpen, setAsideOpen } = useAppShell();
+      return <button onClick={() => setAsideOpen(true)}>{String(asideOpen)}</button>;
+    }
+    const user = userEvent.setup();
+    render(
+      <AppShell asideCollapseBelow="never">
+        <AppShell.Main>
+          <Probe />
+        </AppShell.Main>
+      </AppShell>,
+    );
+    await user.click(screen.getByRole("button", { name: "false" }));
+    expect(screen.getByRole("button")).toHaveTextContent("false");
   });
 });
 

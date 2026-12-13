@@ -313,6 +313,31 @@
   transition: background-color var(--dbm-motion-duration-base) var(--dbm-motion-easing-standard);
 }
 
+/* While something in the column scrolls, the handle lies wholly outside it, so neither its strip nor its target covers that scrollbar. The line
+   stays on the column's edge. */
+.sidebar[data-side="start"][data-scrolls] > .resizeHandle {
+  inset-inline-end: calc(-1 * var(--dbm-space-2));
+}
+
+.sidebar[data-side="end"][data-scrolls] > .resizeHandle {
+  inset-inline-start: calc(-1 * var(--dbm-space-2));
+}
+
+.sidebar[data-scrolls] > .resizeHandle::before,
+.sidebar[data-scrolls] > .resizeHandle::after {
+  inset-inline-start: 0;
+}
+
+.sidebar[data-side="end"][data-scrolls] > .resizeHandle::before,
+.sidebar[data-side="end"][data-scrolls] > .resizeHandle::after {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.sidebar[data-scrolls] > .resizeHandle::after {
+  margin-inline: calc(-1 * var(--dbm-border-width-1));
+}
+
 .resizeHandle:hover::after,
 .sidebar[data-dragging] .resizeHandle::after {
   background-color: var(--dbm-bg-brand);
@@ -417,7 +442,6 @@
   }
 }
 
-/* The skip link: out of sight until it takes keyboard focus, then drawn over the top corner of the page, above everything. */
 /* --- A busy main area --- */
 /* Zero tall and stuck to the top of the main area (below the banner and the header when the page scrolls under them), so the bar lies along its
    edge however far the content has scrolled and takes no room. */

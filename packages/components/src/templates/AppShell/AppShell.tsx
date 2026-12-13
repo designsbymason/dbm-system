@@ -41,6 +41,7 @@ const defaultSidebarLabels: AppShellSidebarLabels = {
   resizePicked: "Resize handle picked up. Click or tap where it should go, or press Escape to cancel.",
   resizePlaced: "Resize handle placed",
   resizeCancelled: "Resize cancelled",
+  resizeReset: "Sidebar width reset",
 };
 const defaultMainLabels: AppShellMainLabels = { loading: "Loading" };
 
@@ -84,10 +85,13 @@ function rootFontSize(): number {
   return Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 }
 
+/** The lengths `minWidth` and `maxWidth` take: a number of pixels in `rem` or `px`. */
+const WIDTH_LIMIT = /^\s*(\d+|\d*\.\d+)\s*(rem|px)\s*$/;
+
 /** A length in pixels from a number or a `rem` or `px` string, or `fallback` when it is none of those. */
 function toPixels(value: number | string | undefined, fallback: number): number {
   if (typeof value === "number") return value;
-  const match = typeof value === "string" ? /^\s*([\d.]+)\s*(rem|px)\s*$/.exec(value) : null;
+  const match = typeof value === "string" ? WIDTH_LIMIT.exec(value) : null;
   if (match === null) return fallback;
   const amount = Number.parseFloat(match[1] as string);
   return match[2] === "rem" ? amount * rootFontSize() : amount;
@@ -100,7 +104,8 @@ function toPixels(value: number | string | undefined, fallback: number): number 
  * phone panel.
  *
  * Slots: `AppShell.SkipLink` and `AppShell.Header` first in the markup (so the skip link is the first tab stop), then `AppShell.Sidebar`,
- * `AppShell.Main`, `AppShell.Aside` and `AppShell.Footer`. By default the frame is as tall as the window and only `AppShell.Main` scrolls
+ * `AppShell.Main`, `AppShell.Aside` and `AppShell.Footer`, with `AppShell.Banner` above them all, and `AppShell.Content` or `AppShell.State`
+ * inside the main area. By default the frame is as tall as the window and only `AppShell.Main` scrolls
  * (`scroll="content"`); with `scroll="page"` the page scrolls as a whole and the header and sidebar stay in view. Below the sidebar's
  * `collapseBelow` width the sidebar leaves the page and its column disappears, so the main area takes the full width; the aside does the
  * same below `asideCollapseBelow`, becoming a drawer opened from `AppShell.AsideToggle` (or nothing, with `asideCollapseTo="hidden"`).
@@ -194,11 +199,14 @@ const AppShellRoot = forwardRef<HTMLDivElement, AppShellProps>(
     const changeCollapsed = useCallback(
       (next: boolean, source: "reader" | "auto" | "restore") => {
         if (next === collapsedRef.current) return;
-        if (collapsedProp === undefined) setCollapsedState(next);
-        else if (source === "restore") return; // a collapsed state the app holds is the app's to restore
-        collapsedRef.current = next;
+        if (collapsedProp !== undefined && source === "restore") return; // a collapsed state the app holds is the app's to restore
+        // A controlled value is only asked for: until the app passes it back, the next request is compared with what is on screen.
+        if (collapsedProp === undefined) {
+          collapsedRef.current = next;
+          setCollapsedState(next);
+        }
         onCollapsedChange?.(next);
-        if (source === "reader" && persistKeyRef.current !== undefined) writeLayout(persistKeyRef.current, { collapsed: next });
+        if (source === "reader" && collapsedProp === undefined && persistKeyRef.current !== undefined) writeLayout(persistKeyRef.current, { collapsed: next });
       },
       [collapsedProp, onCollapsedChange],
     );
@@ -207,11 +215,17 @@ const AppShellRoot = forwardRef<HTMLDivElement, AppShellProps>(
     // The sidebar's width in pixels, once resized: controlled by `sidebarWidth` or held here.
     const [widthState, setWidthState] = useState<number | undefined>(defaultSidebarWidth);
     const sidebarWidth = sidebarWidthProp ?? widthState;
+    const sidebarWidthRef = useRef(sidebarWidth);
+    sidebarWidthRef.current = sidebarWidth;
     const setSidebarWidth = useCallback(
       (next: number | undefined) => {
-        if (sidebarWidthProp === undefined) setWidthState(next);
+        if (next === sidebarWidthRef.current) return;
+        if (sidebarWidthProp === undefined) {
+          sidebarWidthRef.current = next;
+          setWidthState(next);
+        }
         onSidebarWidthChange?.(next);
-        if (persistKeyRef.current !== undefined) {
+        if (sidebarWidthProp === undefined && persistKeyRef.current !== undefined) {
           if (next === undefined) writeLayout(persistKeyRef.current, { clearWidth: true });
           else writeLayout(persistKeyRef.current, { width: next });
         }
@@ -294,7 +308,7 @@ const AppShellRoot = forwardRef<HTMLDivElement, AppShellProps>(
 
     // The aside's drawer: controlled by `asideOpen` or held here, and only ever open while the aside is a drawer.
     const [asideOpenState, setAsideOpenState] = useState(defaultAsideOpen);
-    const asideOpen = (asideOpenProp ?? asideOpenState) && asideCollapseTo === "drawer";
+    const asideOpen = (asideOpenProp ?? asideOpenState) && asideCollapseTo === "drawer" && asideCollapseBelow !== "never";
     const setAsideOpen = useCallback(
       (open: boolean) => {
         if (asideOpenProp === undefined) setAsideOpenState(open);
@@ -450,6 +464,42 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
       }
     }, [resizable, children]);
 
+    const hasWarnedLimitRef = useRef(false);
+    useEffect(() => {
+      if (process.env.NODE_ENV === "production" || hasWarnedLimitRef.current) return;
+      const bad = [minWidth, maxWidth].find((limit) => typeof limit === "string" && !WIDTH_LIMIT.test(limit));
+      if (bad === undefined) return;
+      hasWarnedLimitRef.current = true;
+      console.warn(`AppShell: "${bad}" is not a width \`AppShell.Sidebar\` can use. Give \`minWidth\` and \`maxWidth\` as a number of pixels, or a length in rem or px. The default is used.`);
+    }, [minWidth, maxWidth]);
+
+    // Whether something in the column scrolls: the handle's target then lies outside the column, so it does not cover that scrollbar.
+    const [scrolls, setScrolls] = useState(false);
+    useEffect(() => {
+      const slot = slotRef.current;
+      if (!resizable || slot === null) return undefined;
+      const read = () =>
+        setScrolls(
+          Array.from(slot.querySelectorAll<HTMLElement>("*")).some(
+            (element) => element.scrollHeight > element.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(element).overflowY),
+          ),
+        );
+      read();
+      const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+      resize?.observe(slot);
+      const mutations = typeof MutationObserver === "undefined" ? null : new MutationObserver(read);
+      mutations?.observe(slot, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-state", "hidden"] });
+      // A group that opens with a transition has its full height only once it ends.
+      slot.addEventListener("transitionend", read);
+      slot.addEventListener("animationend", read);
+      return () => {
+        resize?.disconnect();
+        mutations?.disconnect();
+        slot.removeEventListener("transitionend", read);
+        slot.removeEventListener("animationend", read);
+      };
+    }, [resizable]);
+
     // The handle's bounds, read when it is used (rem is the page's font size).
     const bounds = () => {
       const min = toPixels(minWidth, toPixels("12rem", 192));
@@ -488,7 +538,7 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
     };
     const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
       const { min, max } = bounds();
-      const current = sidebarWidth ?? slotWidth;
+      const current = clamp(sidebarWidth ?? slotWidth);
       const step = rootFontSize() * (event.shiftKey ? 4 : 1);
       let next: number | undefined;
       if (event.key === "ArrowRight") next = current + (growsRightward ? step : -step);
@@ -498,6 +548,14 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
       else return;
       event.preventDefault();
       setSidebarWidth(clamp(next));
+    };
+
+    // A width that was stored or passed in is kept within the limits by CSS, which reads `rem` the same on the server as in the page.
+    const columnWidth = (width: number) => {
+      if (!resizable) return `${width}px`;
+      const limit = (value: number | string | undefined, fallback: string) =>
+        typeof value === "number" ? `${value}px` : value !== undefined && WIDTH_LIMIT.test(value) ? value.replace(/\s+/g, "") : fallback;
+      return `clamp(${limit(minWidth, "12rem")}, ${width}px, ${limit(maxWidth, "28rem")})`;
     };
 
     const showHandle = resizable && !collapsed && slotWidth > 0;
@@ -516,8 +574,9 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
         data-side={sidebarSide}
         data-resizable={resizable ? "" : undefined}
         data-dragging={dragging ? "" : undefined}
+        data-scrolls={scrolls ? "" : undefined}
         className={cx(styles.sidebar, className)}
-        style={{ ...(sidebarWidth !== undefined ? ({ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties) : undefined), ...style }}
+        style={{ ...(sidebarWidth !== undefined ? ({ "--sidebar-width": columnWidth(sidebarWidth) } as CSSProperties) : undefined), ...style }}
       >
         {children}
         {resizable && <VisuallyHidden role="status">{resizeMessage}</VisuallyHidden>}
@@ -531,7 +590,12 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
             className={styles.resizeHandle}
             onPointerDown={onPointerDown}
             onKeyDown={onKeyDown}
-            onDoubleClick={() => setSidebarWidth(undefined)}
+            onDoubleClick={() => {
+              if (sidebarWidth === undefined) return;
+              setSidebarWidth(undefined);
+              // The two presses read as picking the handle up and putting it back, so say what happened instead.
+              announce(labels.resizeReset);
+            }}
           />
         )}
       </div>

@@ -54,6 +54,8 @@ export interface AppShellSidebarLabels {
   resizePlaced: string;
   /** Announced when a picked-up handle is put back. @default 'Resize cancelled' */
   resizeCancelled: string;
+  /** Announced when a double press gives the sidebar its own width back. @default 'Sidebar width reset' */
+  resizeReset: string;
 }
 
 /** The element `AppShell.Header` renders: a plain `div`, or a real `<header>` for a header that does not hold a `Navbar`. */
@@ -173,8 +175,8 @@ export interface AppShellProps extends Omit<ComponentPropsWithoutRef<"div">, "di
    */
   dir?: AppShellDirection;
   /**
-   * Shows a shadow under the header while the content is scrolled down from its top, and over the footer while there is more below, so
-   * the reader can see that the page continues. A line is always drawn between them and the content. Off, the shadows are not drawn.
+   * Shows a shadow under the header while the content is scrolled down from its top, and a line over the footer while there is more
+   * below, so the reader can see that the page continues. Off, neither is drawn.
    * @default true
    */
   scrolledEdge?: boolean;

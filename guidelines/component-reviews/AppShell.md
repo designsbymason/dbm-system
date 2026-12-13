@@ -2,7 +2,7 @@
 
 **Tier:** Template · **Category:** Shells · **Finalized:** ✅ 2026-11-07 (declared by the owner after the final review below)
 
-First template, built 2026-11-04 under [ADR-0179](../adr/0179-templates-ship-as-composable-shells-in-the-components-package-with-story-only-example-pages-over-shipping-finished-pages-or-keeping-all-templates-storybook-only.md) with the `06-engineering-standards.md` §9 checklist applied as it was written. **Not Finalized**: that is the maintainer's to declare.
+First template, built 2026-11-04 under [ADR-0179](../adr/0179-templates-ship-as-composable-shells-in-the-components-package-with-story-only-example-pages-over-shipping-finished-pages-or-keeping-all-templates-storybook-only.md) with the `06-engineering-standards.md` §9 checklist applied as it was written.
 
 ## Decisions
 - Compound `AppShell` with `AppShell.Header`, `.Sidebar`, `.Main` and `.Footer`; layout and wiring only. The `Sidebar` and `Navbar` go in the slots with every prop they already have, so nothing is duplicated or hidden.
@@ -127,3 +127,17 @@ Registrations: the `componentDescriptions.ts` line names the aside. **Not checke
 
 ## Post-Finalization: the print check waits for each part to stick (2026-11-11), test-only
 `PrintsStickyPartsWhereTheyBelong` failed a few times in full local real-browser runs (2026-11-07, -08, -10 and 11) with `relative` where it expected `sticky`, in its precondition before the print emulation starts, and never alone, with the other templates, under six CPU burners, or in seven further full runs with a diagnostic in place; no cause was found. The check now waits (`waitFor`, 4s) for each part to be `position: sticky` and, if one never is, fails naming the part and the shell's attributes, so a repeat says what state the shell was in. Broken once (the footer's `position: sticky` made `relative`) and it failed with that message. No component change; the three-question test is not engaged.
+
+## Review pass (2026-12-13)
+Eleven findings, all fixed with the maintainer's go-ahead:
+1. A controlled `collapsed` the app didn't take at once swallowed later presses.
+2. The resize handle's target covered the sidebar's scrollbar; it now lies outside the column while something in it scrolls (beside the header and footer, which paint above it, there is then nothing to grab).
+3. Four examples had a sidebar with no menu button, or the reverse.
+4. `persistKey` also stored controlled values.
+5. A stored or default width ignored `minWidth` and `maxWidth`; the column's width is now written inside a `clamp()`.
+6. A limit in another unit was ignored silently.
+7. `asideOpen` could be `true` with `asideCollapseBelow="never"`.
+8. A double-press reset announced "Resize cancelled" (new `resizeReset` label).
+9. An unchanged width was reported and stored on every pointer move.
+10. No real-browser check for click-to-place, Escape, Left, Shift+arrows or the page keys.
+11. Stale text in a JSDoc, the token table, a code example, a Controls description and a CSS comment.

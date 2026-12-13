@@ -75,6 +75,7 @@ ${shell('scroll="page"', [header, sidebar(), main])}`,
       </Navbar.Actions>
     </Navbar>
   </AppShell.Header>
+${sidebar()}
   <AppShell.Main>
     <h1>Orders</h1>
   </AppShell.Main>
@@ -256,6 +257,7 @@ ${shell('railBelow="xl"', [header, sidebar("", { toggle: true }), main])}`,
     least and the most, a double press to reset). minWidth and maxWidth set the limits (12rem and 28rem unless you change them). Leave width off
     the Sidebar inside: the shell sets the width. */}
 <AppShell>
+${header}
   <AppShell.Sidebar resizable>
     <Sidebar>
       <Sidebar.Content>
@@ -276,6 +278,7 @@ ${shell('railBelow="xl"', [header, sidebar("", { toggle: true }), main])}`,
   remembered: `{/* persistKey remembers the reader's collapsed state and the sidebar's width in localStorage and restores them after the page loads.
     Only what you leave uncontrolled is stored; pass collapsed or sidebarWidth to keep it somewhere else yourself. */}
 <AppShell persistKey="my-app">
+${header}
   <AppShell.Sidebar resizable>
     <Sidebar>
       <Sidebar.Content>

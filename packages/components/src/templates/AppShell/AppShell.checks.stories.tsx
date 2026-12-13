@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { nextFrame, wheel } from "../_shared/realInput";
+import { Sidebar } from "../../organisms/Sidebar";
 import { AppShell } from "./AppShell";
 import { DemoLayersShell, DemoNavigationShell, DemoPlainHeaderShell, DemoShell, DemoStickyBarShell } from "./AppShellStoryKit";
 
@@ -1410,5 +1411,110 @@ export const NavbarStickyIsInertInContentMode: Story = {
     await expect(Math.abs(header.getBoundingClientRect().top)).toBeLessThan(1);
     await expect(header).not.toHaveAttribute("data-away");
     main.scrollTop = 0;
+  },
+};
+
+async function realKey(key: "ArrowLeft" | "ArrowRight" | "Escape" | "PageDown" | "PageUp", windowsVirtualKeyCode: number, modifiers = 0) {
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode, modifiers });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode, modifiers });
+}
+
+/** A real click at a point of the story's own page. */
+async function realClickAt(x: number, y: number) {
+  const frame = window.frameElement?.getBoundingClientRect();
+  const scale = frame ? frame.width / window.innerWidth : 1;
+  const at = { x: (frame?.left ?? 0) + x * scale, y: (frame?.top ?? 0) + y * scale };
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at, button: "left", clickCount: 1 });
+}
+
+export const ResizeHandlePickAndKeysInteraction: Story = {
+  tags: ["!dev"],
+  name: "A clicked handle is placed by the next click, Escape puts it back, and Left and Shift+arrows step it — interaction test",
+  render: () => <DemoShell resizable />,
+  play: async ({ canvasElement }) => {
+    window.localStorage.clear();
+    const column = sidebarColumn(canvasElement);
+    const handle = within(canvasElement).getByRole("separator", { name: "Resize sidebar" });
+    const width = () => Math.round(column.getBoundingClientRect().width);
+    const centre = () => {
+      const box = handle.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    };
+    const start = width();
+
+    await realClickAt(centre().x, centre().y);
+    await waitFor(() => expect(column).toHaveAttribute("data-dragging"));
+    await realClickAt(column.getBoundingClientRect().left + start + 64, centre().y);
+    await waitFor(() => expect(width()).toBe(start + 64));
+    await waitFor(() => expect(column).not.toHaveAttribute("data-dragging"));
+
+    await realClickAt(centre().x, centre().y);
+    await waitFor(() => expect(column).toHaveAttribute("data-dragging"));
+    await realKey("Escape", 27);
+    await waitFor(() => expect(column).not.toHaveAttribute("data-dragging"));
+    await expect(width()).toBe(start + 64);
+
+    const rem = Math.round(rootRem());
+    handle.focus();
+    await realKey("ArrowLeft", 37);
+    await waitFor(() => expect(width()).toBe(start + 64 - rem));
+    await realKey("ArrowLeft", 37, 8);
+    await waitFor(() => expect(width()).toBe(start + 64 - 5 * rem));
+    await realKey("ArrowRight", 39, 8);
+    await waitFor(() => expect(width()).toBe(start + 64 - rem));
+  },
+};
+
+export const ResizeHandleOutsideAScrollingSidebar: Story = {
+  tags: ["!dev"],
+  name: "While the sidebar scrolls, the handle's target lies outside it, clear of its scrollbar — layout test",
+  render: () => (
+    <AppShell style={{ blockSize: "16rem" }}>
+      <AppShell.Sidebar resizable>
+        <Sidebar>
+          <Sidebar.Content>
+            <Sidebar.Nav aria-label="Main">
+              {Array.from({ length: 30 }, (_, index) => (
+                <Sidebar.Item key={index} href="#" onClick={(event) => event.preventDefault()}>
+                  Page {index + 1}
+                </Sidebar.Item>
+              ))}
+            </Sidebar.Nav>
+          </Sidebar.Content>
+        </Sidebar>
+      </AppShell.Sidebar>
+      <AppShell.Main>
+        <h1>Billing</h1>
+      </AppShell.Main>
+    </AppShell>
+  ),
+  play: async ({ canvasElement }) => {
+    window.localStorage.clear();
+    const handle = await within(canvasElement).findByRole("separator", { name: "Resize sidebar" });
+    const column = handle.parentElement as HTMLElement;
+    await waitFor(() => expect(column).toHaveAttribute("data-scrolls"));
+    column.scrollIntoView();
+    const edge = column.getBoundingClientRect().right;
+    const middle = column.getBoundingClientRect().top + column.getBoundingClientRect().height / 2;
+    // 4px in from the edge is scrollbar; the line's own pixel is the handle's.
+    await expect(document.elementFromPoint(edge - 4, middle)).not.toBe(handle);
+    await expect(document.elementFromPoint(edge + 20, middle)).toBe(handle);
+  },
+};
+
+export const PageKeysScrollMain: Story = {
+  tags: ["!dev"],
+  name: "Page Down and Page Up scroll a focused main area — keyboard test",
+  render: () => <DemoNavigationShell />,
+  play: async ({ canvasElement }) => {
+    const main = within(canvasElement).getByRole("main");
+    await waitFor(() => expect(main).toHaveAttribute("tabindex", "0"));
+    main.focus();
+    await realKey("PageDown", 34);
+    await waitFor(() => expect(main.scrollTop).toBeGreaterThan(main.clientHeight / 2));
+    await realKey("PageUp", 33);
+    await waitFor(() => expect(main.scrollTop).toBeLessThan(2));
   },
 };

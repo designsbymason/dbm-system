@@ -18,7 +18,7 @@ const meta: Meta<PlaygroundArgs> = {
   argTypes: {
     children: {
       control: false,
-      description: "The shell's slots: AppShell.SkipLink and AppShell.Header (first, so the skip link is the first tab stop), AppShell.Sidebar, AppShell.Main, AppShell.Aside and AppShell.Footer. Only AppShell.Main is needed.",
+      description: "The shell's slots: AppShell.SkipLink and AppShell.Header (first, so the skip link is the first tab stop), AppShell.Banner, AppShell.Sidebar, AppShell.Main, AppShell.Aside and AppShell.Footer. Only AppShell.Main is needed.",
     },
     scroll: {
       control: "radio",

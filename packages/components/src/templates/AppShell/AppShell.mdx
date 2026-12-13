@@ -468,7 +468,10 @@ own header slot is a plain `div` by default so that a `Navbar` is never wrapped 
 - The resize handle is a `separator` (`aria-orientation="vertical"`) that takes focus and reports its
   width and its bounds (`aria-valuenow`, `aria-valuemin`, `aria-valuemax`). The arrow keys move it (Shift
   moves it four times as far, Home and End go to the least and the most), so a keyboard user can resize
-  without a pointer. It is not drawn while the sidebar is a rail or in its phone panel.
+  without a pointer. A double press gives the sidebar its own width back, and says so. It is not drawn while the sidebar is a rail or in its
+  phone panel.
+- The handle's target is 24px across, centred on the column's edge. While something in the column scrolls it lies wholly outside the column,
+  so the scrollbar stays free.
 - The scrolled-edge cue (a shadow under the header, a line over the footer) is not the only way to tell
   that a page scrolls, and forced colours, which drop shadows, get a line instead. Motion on it respects
   `prefers-reduced-motion`.
@@ -564,7 +567,11 @@ own header slot is a plain `div` by default so that a `Navbar` is never wrapped 
 // A header that is not a Navbar, and a sticky bar that reads the header's height
 function Filters() {
   const { headerHeight } = useAppShell();
-  return <div style={{ position: "sticky", top: "var(--app-shell-header-height, 0px)" }}>{headerHeight}px</div>;
+  return (
+    <div style={{ position: "sticky", top: "var(--app-shell-header-height, 0px)", zIndex: "var(--app-shell-layer-content)", background: "var(--dbm-bg-surface)" }}>
+      {headerHeight}px
+    </div>
+  );
 }
 
 <AppShell scroll="page">
@@ -582,6 +589,14 @@ function Frame({ children }: { children: ReactNode }) {
   const { pathname } = useLocation(); // from your router
   return (
     <AppShell pageKey={pathname} pageTitle={titleFor(pathname)}>
+      <AppShell.Header>
+        <Navbar>
+          <Navbar.SkipLink />
+          <Navbar.Actions>
+            <Sidebar.MenuButton />
+          </Navbar.Actions>
+        </Navbar>
+      </AppShell.Header>
       <AppShell.Sidebar>
         <Sidebar>
           <Sidebar.Content>
@@ -625,7 +640,7 @@ The skip link is `SkipLink`, which lists its own tokens.
 <TokenRow token="space.6" usage="the padding around a whole-page state; how wide the resize handle's grabbable target is (24px)" />
 <TokenRow token="space.1" usage="how far the resize handle reaches past the sidebar's edge" />
 <TokenRow token="shadow.light-md" usage="the header's shadow while the content is scrolled, in the light themes" />
-<TokenRow token="shadow.dark-md" usage="the same two, in the dark themes" />
+<TokenRow token="shadow.dark-md" usage="the header's shadow while the content is scrolled, in the dark themes" />
 
 ## Related components
 
