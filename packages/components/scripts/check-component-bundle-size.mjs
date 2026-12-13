@@ -125,7 +125,8 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // whether or not it uses the part, as `Toolbar`'s overflow menu and `TableOfContents`' row are: 23.95KB of JS and 10.81KB of CSS measured against the
 // defaults of 10KB and 5KB, budgeted at 25KB and 11.5KB. `DataTable` draws the bar, so it holds it too: 38.31KB and 14.16KB against 32KB and 10KB, budgeted
 // at 40KB and 15KB.
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 25, AppShell: 29, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 40, DatePicker: 18, DateRangePicker: 22, PageShell: 12, EditorTabs: 16, FileUpload: 14, ImageViewer: 13, Menubar: 12, MultiSelect: 18, Navbar: 22, Sidebar: 23, TimeRangePicker: 12, Toolbar: 13, TableOfContents: 17, Tour: 16 };
+// DataTable (2026-12-12): the accessibility fixes, among them resizing a column by tapping (ADR-0264), take its JS to 40.49KB, so the budget is 41KB.
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 25, AppShell: 29, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 41, DatePicker: 18, DateRangePicker: 22, PageShell: 12, EditorTabs: 16, FileUpload: 14, ImageViewer: 13, Menubar: 12, MultiSelect: 18, Navbar: 22, Sidebar: 23, TimeRangePicker: 12, Toolbar: 13, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,
