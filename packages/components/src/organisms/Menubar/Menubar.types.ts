@@ -49,7 +49,7 @@ export interface MenubarController {
   /**
    * Opens the menu named `value` and puts keyboard focus on its first item, as the key that opens it would. Returns
    * `false`, and does nothing, when there is no such menu (it is not mounted, or has moved into the "More" menu), when
-   * it is a `Menubar.Action`, or when its trigger is disabled with a reason.
+   * it is a `Menubar.Action`, or when its trigger is disabled.
    */
   open: (value: string) => boolean;
   /** Closes the open menu. Does nothing if none is open. */
@@ -105,7 +105,7 @@ export interface MenubarProps extends Omit<
    * What the bar does when its menus do not fit its container: `scroll` (sideways, with a fade at each end that has
    * more behind it) or `menu` (the menus that do not fit move into a "More" menu, each as a submenu). Each
    * `Menubar.Menu` and `Menubar.Action` tells the bar what it is, so they can sit inside a component of your own. `menu`
-   * sizes the bar against its container, which has to be sized by the layout and not by the bar. A menu that moves into "More" is drawn again there, so a checkbox or radio item that must keep its state holds it in your own state (`checked`, `value`), not its own (`defaultChecked`).
+   * sizes the bar against its container, which has to be sized by the layout and not by the bar. In "More", an action keeps its icon, label, trailing content, disabled reason and handlers, and with `asChild` its element is the item; an icon-only one shows its `aria-label`. A menu becomes a submenu, or, disabled with a reason, a disabled item that says why. A menu that moves into "More" is drawn again there, so a checkbox or radio item that must keep its state holds it in your own state (`checked`, `value`), not its own (`defaultChecked`).
    * @default 'scroll'
    */
   overflow?: MenubarOverflow;
@@ -179,7 +179,8 @@ export interface MenubarTriggerProps extends Omit<
   /** The trigger's label: "File", "Edit". */
   children?: ReactNode;
   /**
-   * Renders as the single child element (through Radix `Slot`) instead of the built-in `<button>`.
+   * Renders as the single child element (through Radix `Slot`) instead of the built-in `<button>`. `icon` and
+   * `trailing` are drawn inside it, around its own content.
    * @default false
    */
   asChild?: boolean;

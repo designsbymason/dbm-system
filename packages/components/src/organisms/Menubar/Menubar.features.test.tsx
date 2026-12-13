@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
@@ -998,5 +999,254 @@ describe("an unavailable action drawn as a link", () => {
     expect(fireEvent.click(link)).toBe(false);
     expect(onLink).not.toHaveBeenCalled();
     expect(onSelect).not.toHaveBeenCalled();
+  });
+});
+
+describe("what More draws from an item that moved", () => {
+  // Each item is 100px, the "More" trigger 40px and the container 150px, so only the first item stays in the bar.
+  const narrow = () =>
+    vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        const width = this.hasAttribute("data-menubar-more")
+          ? 40
+          : this.hasAttribute("data-menubar-item")
+            ? 100
+            : this.dataset.room !== undefined
+              ? 150
+              : 0;
+        return new DOMRect(0, 0, width, 24);
+      });
+  const Narrow = ({ children }: { children: React.ReactNode }) => (
+    <div data-room="">
+      <Menubar aria-label="Application menu" overflow="menu">
+        <Menubar.Action>First</Menubar.Action>
+        {children}
+      </Menubar>
+    </div>
+  );
+  const openMore = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole("menuitem", { name: "More" }));
+    return screen.getByRole("menu");
+  };
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("draws an asChild link as the item itself, so Enter and a click follow it", async () => {
+    narrow();
+    const user = userEvent.setup();
+    const onFollow = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    render(
+      <Narrow>
+        <Menubar.Action asChild>
+          <a href="/help" onClick={onFollow}>
+            Help
+          </a>
+        </Menubar.Action>
+      </Narrow>,
+    );
+    const menu = await openMore(user);
+    const link = within(menu).getByRole("menuitem", { name: "Help" });
+    expect(link.tagName).toBe("A");
+    expect(menu.querySelectorAll("a")).toHaveLength(1);
+    act(() => link.focus());
+    await user.keyboard("{Enter}");
+    expect(onFollow).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops the click of a disabled link", async () => {
+    narrow();
+    const user = userEvent.setup();
+    const onFollow = vi.fn();
+    render(
+      <Narrow>
+        <Menubar.Action asChild disabled disabledReason="Not yet">
+          <a href="/help" onClick={onFollow}>
+            Help
+          </a>
+        </Menubar.Action>
+      </Narrow>,
+    );
+    const link = within(await openMore(user)).getByRole("menuitem", {
+      name: "Help",
+    });
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onFollow).not.toHaveBeenCalled();
+  });
+
+  it("keeps an action's handlers, name, reason and trailing content", async () => {
+    narrow();
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Narrow>
+        <Menubar.Action onClick={onClick}>Click</Menubar.Action>
+        <Menubar.Action icon={PlayIcon} aria-label="Run it" />
+        <Menubar.Action disabled disabledReason="No file" trailing="3">
+          Build
+        </Menubar.Action>
+      </Narrow>,
+    );
+    const menu = await openMore(user);
+    expect(
+      within(menu).getByRole("menuitem", { name: "Run it" }),
+    ).toHaveTextContent("Run it");
+    const build = within(menu).getByRole("menuitem", { name: /Build/ });
+    expect(build).toHaveTextContent("3");
+    expect(build).toHaveAccessibleDescription("No file");
+    await user.click(within(menu).getByRole("menuitem", { name: "Click" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("names a submenu from a wrapped or icon-only trigger, and keeps its reason", async () => {
+    narrow();
+    const user = userEvent.setup();
+    const Wrapped = () => <Menubar.Trigger>Wrapped</Menubar.Trigger>;
+    render(
+      <Narrow>
+        <Menubar.Menu value="w">
+          <Wrapped />
+          <Menubar.Content>
+            <Menubar.Item>Inside</Menubar.Item>
+          </Menubar.Content>
+        </Menubar.Menu>
+        <Menubar.Menu value="i">
+          <Menubar.Trigger icon={PlayIcon} aria-label="Play" trailing="2" />
+          <Menubar.Content />
+        </Menubar.Menu>
+        <Menubar.Menu value="d">
+          <Menubar.Trigger disabled disabledReason="Open a file">
+            View
+          </Menubar.Trigger>
+          <Menubar.Content />
+        </Menubar.Menu>
+      </Narrow>,
+    );
+    const menu = await openMore(user);
+    expect(
+      within(menu).getByRole("menuitem", { name: "Wrapped" }),
+    ).toHaveAttribute("aria-haspopup", "menu");
+    expect(
+      within(menu).getByRole("menuitem", { name: "Play" }),
+    ).toHaveTextContent("Play2");
+    const view = within(menu).getByRole("menuitem", { name: "View" });
+    expect(view).toHaveAttribute("aria-disabled", "true");
+    expect(view).toHaveAccessibleDescription("Open a file");
+  });
+});
+
+describe("a disabled trigger with no reason", () => {
+  it("can't be opened by the controller or a hotkey", () => {
+    const controller = createRef<MenubarController>();
+    render(
+      <Menubar
+        aria-label="Application menu"
+        controllerRef={controller}
+        hotkeys={{ view: "alt+v" }}
+      >
+        <Menubar.Menu value="view">
+          <Menubar.Trigger disabled>View</Menubar.Trigger>
+          <Menubar.Content>
+            <Menubar.Item>Zoom</Menubar.Item>
+          </Menubar.Content>
+        </Menubar.Menu>
+      </Menubar>,
+    );
+    let opened: boolean | undefined;
+    act(() => {
+      opened = controller.current?.open("view");
+    });
+    expect(opened).toBe(false);
+    fireEvent.keyDown(document, { key: "v", code: "KeyV", altKey: true });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
+
+describe("an asChild trigger's pieces", () => {
+  it("draws the icon and trailing content inside the element given", () => {
+    render(
+      <Menubar aria-label="Application menu">
+        <Menubar.Menu value="file">
+          <Menubar.Trigger asChild icon={FileIcon} trailing="4">
+            <button type="button">File</button>
+          </Menubar.Trigger>
+        </Menubar.Menu>
+      </Menubar>,
+    );
+    const trigger = screen.getByRole("menuitem", { name: "File 4" });
+    expect(trigger.querySelector("svg")).not.toBeNull();
+  });
+});
+
+describe("More while the bar grows", () => {
+  const room = { current: 150 };
+  const observers: Array<() => void> = [];
+  const grow = async (width: number) => {
+    room.current = width;
+    await act(async () => {
+      observers.forEach((notify) => notify());
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+  };
+
+  beforeEach(() => {
+    room.current = 150;
+    observers.length = 0;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: (entries: unknown[]) => void) {
+          observers.push(() => callback([]));
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        const width = this.hasAttribute("data-menubar-more")
+          ? 40
+          : this.hasAttribute("data-menubar-item")
+            ? 100
+            : this.dataset.room !== undefined
+              ? room.current
+              : 0;
+        return new DOMRect(0, 0, width, 24);
+      },
+    );
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const Three = () => (
+    <div data-room="">
+      <Menubar aria-label="Application menu" overflow="menu">
+        <Menubar.Action>One</Menubar.Action>
+        <Menubar.Action>Two</Menubar.Action>
+        <Menubar.Action>Three</Menubar.Action>
+      </Menubar>
+    </div>
+  );
+
+  it("hands its focus to the first item that comes back", async () => {
+    render(<Three />);
+    await grow(150);
+    act(() => screen.getByRole("menuitem", { name: "More" }).focus());
+    await grow(600);
+    expect(screen.queryByRole("menuitem", { name: "More" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Two" })).toHaveFocus();
+  });
+
+  it("stays while its menu is open", async () => {
+    const user = userEvent.setup();
+    render(<Three />);
+    await grow(150);
+    await user.click(screen.getByRole("menuitem", { name: "More" }));
+    await grow(600);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 });

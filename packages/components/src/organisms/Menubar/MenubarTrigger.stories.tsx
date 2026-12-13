@@ -12,7 +12,7 @@ const meta: Meta<typeof Menubar.Trigger> = {
       // A single element child is what asChild needs; the story's text child can't stand in for one.
       control: false,
       description:
-        "Renders as a single provided child element (Radix Slot) instead of the built-in <button>, which receives the trigger's role, keys and open state. The bar styles its own trigger, so reach for this only to put the behaviour on an element of your own.",
+        "Renders as a single provided child element (Radix Slot) instead of the built-in <button>, which receives the trigger's role, keys and open state; icon and trailing are drawn inside it. The bar styles its own trigger, so reach for this only to put the behaviour on an element of your own.",
       table: { defaultValue: { summary: "false" } },
     },
     children: {

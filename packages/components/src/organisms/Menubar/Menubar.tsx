@@ -18,6 +18,7 @@ import { menuSharedParts } from "../../internal/menu/menuParts";
 import { useControllableState } from "../../internal/menu/MenuContext";
 import {
   INERT_CONTROLLER,
+  MORE_MENU,
   MenubarContext,
   MenubarControllerContext,
   type MenubarEntry,
@@ -136,16 +137,25 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(
     );
     const barRef = useRef<HTMLDivElement | null>(null);
     const mergedRef = useMemo(() => mergeRefs(ref, barRef), [ref]);
-    const { overflowStart, overflowEnd } = useScrollEdges(barRef, "horizontal");
+    // The hidden markers that keep each item's place under `overflow="menu"` have no box, so they are left out: the
+    // first of them would read as an item out of view, and fade the first trigger.
+    const { overflowStart, overflowEnd } = useScrollEdges(
+      barRef,
+      "horizontal",
+      {
+        itemSelector: ":scope > :not([data-menubar-slot])",
+      },
+    );
     const latest = useRef({ onOpenChangeComplete, value, setValueRaw });
     useEffect(() => {
       latest.current = { onOpenChangeComplete, value, setValueRaw };
     });
-    const reportComplete = useCallback(
-      (menu: string, open: boolean) =>
-        latest.current.onOpenChangeComplete?.(menu, open),
-      [],
-    );
+    // Set once the overflow hook below has run: "More" was held in the bar while open, and is settled once it has closed.
+    const refitRef = useRef<() => void>(() => undefined);
+    const reportComplete = useCallback((menu: string, open: boolean) => {
+      latest.current.onOpenChangeComplete?.(menu, open);
+      if (menu === MORE_MENU && !open) refitRef.current();
+    }, []);
 
     // A menubar is a landmark-like widget a page may hold more than one of, so it needs a name to be told apart.
     const named = Boolean(props["aria-label"] || props["aria-labelledby"]);
@@ -226,8 +236,10 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(
       Array<{ id: string; info: MenubarItemInfo }>
     >([]);
     const registerItem = useCallback((id: string, info: MenubarItemInfo) => {
+      const previous = infos.current.get(id);
       infos.current.set(id, info);
-      bumpVersion();
+      // An item reports whenever its props object is new, which can be every render: only a change redraws the bar.
+      if (!previous || !sameItem(previous, info)) bumpVersion();
     }, []);
     const unregisterItem = useCallback((id: string) => {
       if (infos.current.delete(id)) bumpVersion();
@@ -253,20 +265,25 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(
       });
       setOrdered(entries);
     }, [version, overflowMenu]);
-    const signature = `${size}|${dir}|${labels.more}|${ordered.map(({ id, info }) => `${id}:${typeof info.label === "string" ? info.label : ""}`).join("|")}`;
-    const shown = useMenubarOverflow({
+    const signature = `${size}|${dir}|${labels.more}|${ordered.map(({ id, info }) => `${id}:${labelText(info)}`).join("|")}`;
+    const { shown, refit } = useMenubarOverflow({
       enabled: overflowMenu,
       barRef,
       count: ordered.length,
       signature,
     });
+    useEffect(() => {
+      refitRef.current = refit;
+    }, [refit]);
     const hidden = useMemo(() => ordered.slice(shown), [ordered, shown]);
     const hiddenIds = useMemo<ReadonlySet<string>>(
       () => new Set(hidden.map(({ id }) => id)),
       [hidden],
     );
     // A menu that has moved into "More" can't stay open under its own name.
-    const hiddenNames = hidden.map(({ info }) => info.value ?? "").join("|");
+    const hiddenNames = hidden
+      .map(({ info }) => (info.kind === "menu" ? info.value : ""))
+      .join("|");
     useEffect(() => {
       if (hiddenNames && value !== "" && hiddenNames.split("|").includes(value))
         latest.current.setValueRaw("");
@@ -335,10 +352,7 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(
         >
           {children}
           {overflowMenu && hidden.length > 0 && (
-            <MenubarMoreMenu
-              hidden={hidden.map(({ info }) => info)}
-              label={labels.more}
-            />
+            <MenubarMoreMenu hidden={hidden} label={labels.more} />
           )}
         </div>
       </MenubarPrimitive.Root>
@@ -363,6 +377,41 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(
   },
 );
 MenubarRoot.displayName = "Menubar";
+
+/** The label of an item as text, or nothing when it is not plain text. */
+function labelText(info: MenubarItemInfo) {
+  const label =
+    info.kind === "menu" ? info.trigger?.children : info.props.children;
+  return typeof label === "string" ? label : "";
+}
+
+function sameProps(a: object | undefined, b: object | undefined) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) =>
+      Object.is(
+        (a as Record<string, unknown>)[key],
+        (b as Record<string, unknown>)[key],
+      ),
+    )
+  );
+}
+
+/** Whether two reports of an item would draw it the same. */
+function sameItem(a: MenubarItemInfo, b: MenubarItemInfo) {
+  if (a.kind === "menu" && b.kind === "menu")
+    return (
+      a.value === b.value &&
+      sameProps(a.trigger, b.trigger) &&
+      sameProps(a.content, b.content)
+    );
+  return (
+    a.kind === "action" && b.kind === "action" && sameProps(a.props, b.props)
+  );
+}
 
 /** Scrolls the bar just far enough to bring `target` fully into view, clear of its `scroll-padding`. */
 function revealInBar(bar: HTMLElement | null, target: EventTarget) {

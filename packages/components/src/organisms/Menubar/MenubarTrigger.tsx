@@ -20,7 +20,6 @@ import { MenuRootContext } from "../../internal/menu/MenuContext";
 import { MenubarContext, MenubarMenuContext } from "./MenubarContext";
 import type { MenubarActionProps, MenubarTriggerProps } from "./Menubar.types";
 
-/** What a trigger or an action draws inside its button: an optional icon, the label, optional trailing content and the reason, hidden, that describes it. */
 /** A disabled reason, read through `aria-describedby` and kept out of the element's name. */
 function Reason({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -30,6 +29,7 @@ function Reason({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
+/** What a trigger or an action draws inside its button: an optional icon, the label, optional trailing content and the reason, hidden, that describes it. */
 function TriggerBody({
   icon,
   trailing,
@@ -73,117 +73,135 @@ function TriggerBody({
 export const MenubarTrigger = forwardRef<
   HTMLButtonElement,
   MenubarTriggerProps
->(
-  (
-    {
-      asChild = false,
-      icon,
-      trailing,
-      disabled = false,
-      disabledReason,
-      className,
-      children,
-      onKeyDown,
-      onPointerDown,
-      "aria-describedby": ariaDescribedBy,
-      ...props
-    },
-    ref,
-  ) => {
-    const { open, openToLast, inputRef, triggerRef } =
-      useContext(MenuRootContext);
-    const menu = useContext(MenubarMenuContext);
-    const reasonId = useId();
-    const mergedRef = useMemo(
-      () => mergeRefs(ref, triggerRef),
-      [ref, triggerRef],
-    );
-    const hasReason =
-      disabled && disabledReason !== undefined && disabledReason !== null;
-    const reasonWithoutDisabled =
-      !disabled && disabledReason !== undefined && disabledReason !== null;
-    const setBlocked = menu?.setBlocked;
-    // A trigger with a reason is not disabled to Radix (it would leave the tab order and the arrow keys): the bar
-    // refuses to open it instead, and it says it is unavailable itself.
-    useEffect(() => {
-      if (!setBlocked) return undefined;
-      setBlocked(hasReason);
-      return () => setBlocked(false);
-    }, [setBlocked, hasReason]);
-    useEffect(() => {
-      if (reasonWithoutDisabled) {
-        warnOnce(
-          "Menubar.Trigger: `disabledReason` has no effect on a trigger that is not `disabled` — it explains why a trigger can't be opened. Add `disabled`, or remove `disabledReason`.",
-        );
+>((triggerProps, ref) => {
+  const {
+    asChild = false,
+    icon,
+    trailing,
+    disabled = false,
+    disabledReason,
+    className,
+    children,
+    onKeyDown,
+    onPointerDown,
+    "aria-describedby": ariaDescribedBy,
+    ...props
+  } = triggerProps;
+  const { open, openToLast, inputRef, triggerRef } =
+    useContext(MenuRootContext);
+  const menu = useContext(MenubarMenuContext);
+  const reasonId = useId();
+  const mergedRef = useMemo(
+    () => mergeRefs(ref, triggerRef),
+    [ref, triggerRef],
+  );
+  const hasReason =
+    disabled && disabledReason !== undefined && disabledReason !== null;
+  const reasonWithoutDisabled =
+    !disabled && disabledReason !== undefined && disabledReason !== null;
+  const setBlocked = menu?.setBlocked;
+  // A disabled trigger can't be opened from code either. One with a reason is not disabled to Radix (it would leave
+  // the tab order and the arrow keys): the bar refuses to open it instead, and it says it is unavailable itself.
+  useEffect(() => {
+    if (!setBlocked) return undefined;
+    setBlocked(disabled);
+    return () => setBlocked(false);
+  }, [setBlocked, disabled]);
+  const reportPart = menu?.reportPart;
+  useEffect(
+    () => reportPart?.({ trigger: triggerProps }),
+    [reportPart, triggerProps],
+  );
+  const hasTrailing = trailing !== undefined && trailing !== null;
+  useEffect(() => {
+    if (reasonWithoutDisabled) {
+      warnOnce(
+        "Menubar.Trigger: `disabledReason` has no effect on a trigger that is not `disabled` — it explains why a trigger can't be opened. Add `disabled`, or remove `disabledReason`.",
+      );
+    }
+  }, [reasonWithoutDisabled]);
+  // Moved into "More": mounted only to report itself.
+  if (menu?.hidden) return null;
+  const trigger = (
+    <MenubarPrimitive.Trigger
+      ref={mergedRef}
+      asChild={asChild}
+      className={asChild ? className : cx(styles.trigger, className)}
+      data-menubar-item=""
+      {...props}
+      disabled={disabled && !hasReason}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        inputRef.current = "pointer";
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        inputRef.current = "keyboard";
+        // ArrowDown, Enter and Space are Radix's. ArrowUp opens too, onto the last item, as the menu-button pattern
+        // allows.
+        if (event.defaultPrevented || event.key !== "ArrowUp" || disabled)
+          return;
+        event.preventDefault();
+        openToLast();
+      }}
+      role="menuitem"
+      aria-haspopup="menu"
+      aria-expanded={open}
+      aria-describedby={
+        [ariaDescribedBy, hasReason ? reasonId : undefined]
+          .filter(Boolean)
+          .join(" ") || undefined
       }
-    }, [reasonWithoutDisabled]);
-    const trigger = (
-      <MenubarPrimitive.Trigger
-        ref={mergedRef}
-        asChild={asChild}
-        className={asChild ? className : cx(styles.trigger, className)}
-        data-menubar-item=""
-        {...props}
-        disabled={disabled && !hasReason}
-        onPointerDown={(event) => {
-          onPointerDown?.(event);
-          inputRef.current = "pointer";
-        }}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          inputRef.current = "keyboard";
-          // ArrowDown, Enter and Space are Radix's. ArrowUp opens too, onto the last item, as the menu-button pattern
-          // allows.
-          if (event.defaultPrevented || event.key !== "ArrowUp" || disabled)
-            return;
-          event.preventDefault();
-          openToLast();
-        }}
-        role="menuitem"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-describedby={
-          [ariaDescribedBy, hasReason ? reasonId : undefined]
-            .filter(Boolean)
-            .join(" ") || undefined
-        }
-        {...(hasReason ? { "aria-disabled": true, "data-disabled": "" } : {})}
-      >
-        {asChild ? (
-          hasReason ? (
-            // `Slottable` puts the reason inside the element given, so `aria-describedby` has something to point at.
-            <Slottable child={children}>
-              {(own: ReactNode) => (
-                <>
-                  {own}
-                  <Reason id={reasonId}>{disabledReason}</Reason>
-                </>
-              )}
-            </Slottable>
-          ) : (
-            children
-          )
+      {...(hasReason ? { "aria-disabled": true, "data-disabled": "" } : {})}
+    >
+      {asChild ? (
+        icon || hasTrailing ? (
+          // The pieces are drawn inside the element given, around its own content.
+          <Slottable child={children}>
+            {(own: ReactNode) => (
+              <TriggerBody
+                icon={icon}
+                trailing={trailing}
+                reason={hasReason ? disabledReason : undefined}
+                reasonId={reasonId}
+              >
+                {own}
+              </TriggerBody>
+            )}
+          </Slottable>
+        ) : hasReason ? (
+          // `Slottable` puts the reason inside the element given, so `aria-describedby` has something to point at.
+          <Slottable child={children}>
+            {(own: ReactNode) => (
+              <>
+                {own}
+                <Reason id={reasonId}>{disabledReason}</Reason>
+              </>
+            )}
+          </Slottable>
         ) : (
-          <TriggerBody
-            icon={icon}
-            trailing={trailing}
-            reason={hasReason ? disabledReason : undefined}
-            reasonId={reasonId}
-          >
-            {children}
-          </TriggerBody>
-        )}
-      </MenubarPrimitive.Trigger>
-    );
-    return hasReason ? (
-      <Tooltip content={disabledReason} side="bottom">
-        {trigger}
-      </Tooltip>
-    ) : (
-      trigger
-    );
-  },
-);
+          children
+        )
+      ) : (
+        <TriggerBody
+          icon={icon}
+          trailing={trailing}
+          reason={hasReason ? disabledReason : undefined}
+          reasonId={reasonId}
+        >
+          {children}
+        </TriggerBody>
+      )}
+    </MenubarPrimitive.Trigger>
+  );
+  return hasReason ? (
+    <Tooltip content={disabledReason} side="bottom">
+      {trigger}
+    </Tooltip>
+  ) : (
+    trigger
+  );
+});
 MenubarTrigger.displayName = "Menubar.Trigger";
 
 /**
@@ -192,8 +210,8 @@ MenubarTrigger.displayName = "Menubar.Trigger";
  * onto it. With `asChild` it is the element you give it, such as a link, drawn as the button is.
  */
 export const MenubarAction = forwardRef<HTMLButtonElement, MenubarActionProps>(
-  (
-    {
+  (actionProps, ref) => {
+    const {
       asChild = false,
       icon,
       trailing,
@@ -207,9 +225,7 @@ export const MenubarAction = forwardRef<HTMLButtonElement, MenubarActionProps>(
       onKeyDown,
       "aria-describedby": ariaDescribedBy,
       ...props
-    },
-    ref,
-  ) => {
+    } = actionProps;
     const bar = useContext(MenubarContext);
     const name = useId();
     const reasonId = useId();
@@ -235,13 +251,10 @@ export const MenubarAction = forwardRef<HTMLButtonElement, MenubarActionProps>(
       if (!overflowMenu || !registerItem) return;
       registerItem(name, {
         kind: "action",
-        label: children,
-        icon,
-        disabled,
-        onSelect,
+        props: actionProps,
         slot: () => slotRef.current,
       });
-    }, [overflowMenu, registerItem, name, children, icon, disabled, onSelect]);
+    }, [overflowMenu, registerItem, name, actionProps]);
     useEffect(() => () => unregisterItem?.(name), [unregisterItem, name]);
     const hasReason =
       disabled && disabledReason !== undefined && disabledReason !== null;

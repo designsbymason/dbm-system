@@ -25,8 +25,8 @@ const primitiveKit: MenuPrimitiveKit = MenubarPrimitive;
  * when taller than the room there is, and takes the row size for every item inside it (by default the bar's).
  */
 export const MenubarContent = forwardRef<HTMLDivElement, MenubarContentProps>(
-  (
-    {
+  (contentProps, ref) => {
+    const {
       size: sizeProp,
       align = "start",
       side = "bottom",
@@ -44,9 +44,7 @@ export const MenubarContent = forwardRef<HTMLDivElement, MenubarContentProps>(
       onInteractOutside,
       onCloseAutoFocus,
       ...props
-    },
-    ref,
-  ) => {
+    } = contentProps;
     const bar = useContext(MenubarContext);
     const {
       open,
@@ -62,6 +60,11 @@ export const MenubarContent = forwardRef<HTMLDivElement, MenubarContentProps>(
     // Whether the menu was closed by a press elsewhere on the page, which leaves focus where that press put it.
     const outsideRef = useRef(false);
     const menu = useContext(MenubarMenuContext);
+    const reportPart = menu?.reportPart;
+    useEffect(
+      () => reportPart?.({ content: contentProps }),
+      [reportPart, contentProps],
+    );
     // Opened by a key of the app's own (`hotkeys`, or the controller): put focus on the first item that can have it,
     // as the key on the trigger would.
     useEffect(() => {
@@ -92,6 +95,7 @@ export const MenubarContent = forwardRef<HTMLDivElement, MenubarContentProps>(
       return () => cancelAnimationFrame(frame);
     }, [open, focusLastRef]);
     const resolvedSide = useResolvedResponsiveValue(side, "bottom");
+    if (menu?.hidden) return null;
     return (
       <MenubarPrimitive.Portal container={container}>
         <MenubarPrimitive.Content

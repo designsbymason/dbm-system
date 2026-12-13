@@ -1,15 +1,11 @@
 import * as MenubarPrimitive from "@radix-ui/react-menubar";
 import {
-  Children,
-  isValidElement,
   useCallback,
   useContext,
   useEffect,
   useId,
   useMemo,
   useRef,
-  type ReactElement,
-  type ReactNode,
 } from "react";
 import {
   DEFAULT_MENU_LABELS,
@@ -20,11 +16,9 @@ import {
   MenubarContext,
   MenubarMenuContext,
 } from "./MenubarContext";
-import { MenubarContent } from "./MenubarContent";
-import { MenubarTrigger } from "./MenubarTrigger";
 import type {
+  MenubarContentProps,
   MenubarMenuProps,
-  MenubarSize,
   MenubarTriggerProps,
 } from "./Menubar.types";
 
@@ -74,25 +68,30 @@ export function MenubarMenu({ value, children }: MenubarMenuProps) {
       }),
     [register, value],
   );
-  // What the "More" menu needs to draw this menu as a submenu: its label, icon and items, read from its own children.
-  useEffect(() => {
-    if (!overflowMenu || isMore || !registerItem) return;
-    const inside = Children.toArray(children).filter(
-      isValidElement,
-    ) as ReactElement<Record<string, unknown>>[];
-    const trigger = inside.find((node) => node.type === MenubarTrigger);
-    const panel = inside.find((node) => node.type === MenubarContent);
-    registerItem(id, {
-      kind: "menu",
-      value,
-      label: (trigger?.props.children as ReactNode) ?? null,
-      icon: trigger?.props.icon as MenubarTriggerProps["icon"],
-      disabled: Boolean(trigger?.props.disabled),
-      content: panel?.props.children as ReactNode,
-      contentSize: panel?.props.size as MenubarSize | undefined,
-      slot: () => slotRef.current,
-    });
-  }, [overflowMenu, isMore, registerItem, id, value, children]);
+  // What the "More" menu needs to draw this menu: its trigger's and panel's props, which each reports for itself, so a
+  // trigger wrapped in a component of the app's own is read too.
+  const partsRef = useRef<{
+    trigger?: MenubarTriggerProps;
+    content?: MenubarContentProps;
+  }>({});
+  const reportPart = useCallback(
+    (part: {
+      trigger?: MenubarTriggerProps;
+      content?: MenubarContentProps;
+    }) => {
+      Object.assign(partsRef.current, part);
+      if (!overflowMenu || isMore) return;
+      registerItem?.(id, {
+        kind: "menu",
+        value,
+        ...partsRef.current,
+        slot: () => slotRef.current,
+      });
+    },
+    [overflowMenu, isMore, registerItem, id, value],
+  );
+  // The parts' effects run first; this one covers a menu with neither.
+  useEffect(() => reportPart({}), [reportPart]);
   useEffect(() => () => unregisterItem?.(id), [unregisterItem, id]);
   const openToLast = useCallback(() => {
     focusLastRef.current = true;
@@ -136,23 +135,25 @@ export function MenubarMenu({ value, children }: MenubarMenuProps) {
     return had;
   }, []);
   const menu = useMemo(
-    () => ({ value, setBlocked, takeFocusFirst }),
-    [value, setBlocked, takeFocusFirst],
+    () => ({ value, setBlocked, takeFocusFirst, hidden, reportPart }),
+    [value, setBlocked, takeFocusFirst, hidden, reportPart],
   );
   return (
     <>
       {overflowMenu && !isMore && (
         <span hidden ref={slotRef} data-menubar-slot="" />
       )}
-      {hidden ? null : (
-        <MenubarMenuContext.Provider value={menu}>
-          <MenuRootContext.Provider value={context}>
+      <MenubarMenuContext.Provider value={menu}>
+        <MenuRootContext.Provider value={context}>
+          {hidden ? (
+            children
+          ) : (
             <MenubarPrimitive.Menu value={value}>
               {children}
             </MenubarPrimitive.Menu>
-          </MenuRootContext.Provider>
-        </MenubarMenuContext.Provider>
-      )}
+          )}
+        </MenuRootContext.Provider>
+      </MenubarMenuContext.Provider>
     </>
   );
 }

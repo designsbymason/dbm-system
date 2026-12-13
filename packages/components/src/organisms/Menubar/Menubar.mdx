@@ -257,7 +257,7 @@ a button or a key of your own needs no state of its own. Its methods say whether
 
 - `open(value)` opens the menu named `value` and puts focus on its first item, as the key that opens it would. It returns `false`, and does
   nothing, when there is no such menu (not mounted, or moved into the "More" menu), when `value` names a `Menubar.Action`, or when
-  its trigger is disabled with a reason.
+  its trigger is disabled.
 - `close()` closes the open menu, and does nothing if none is open.
 - `value` reads the open menu's name now (an empty string when none is open). It is a getter on a stable object: the object never changes, so keep it.
 
@@ -449,7 +449,7 @@ with a media query; the story below swaps at `48rem`.
 - Use a `Menubar` for the commands of an application window or editor, grouped under a few short headings (File, Edit,
   View, Help) that people already know.
 - Name the bar with `aria-label` ("Application menu"); a page with more than one needs one on each.
-- Keep each trigger's label to one word, so the bar stays short and typeahead is unambiguous.
+- Keep each trigger's label to one word, so the bar stays short.
 - Put the destructive action last in its menu, after a `Menubar.Separator`, with `tone="danger"`.
 - Open a menu from a key with the bar's `hotkeys` (`{ file: "alt+f" }`), and bind the keys a `shortcut` hint shows yourself. Write a hint with `mod` (`"mod+s"`) to have it drawn as ⌘S or Ctrl+S.
 - Give a `disabledReason` to a trigger or an action that is unavailable for a reason a person can act on.
@@ -478,9 +478,7 @@ with a media query; the story below swaps at `48rem`.
 - A leading `icon` helps recognition when most items have one; give every item in a set one, or none.
 - The bar leaves the page usable behind an open menu, as a native menu bar does; a press elsewhere closes it and keeps the
   focus that press gave.
-- A bar wider than its container scrolls sideways, with a fade at each end that has more behind it, and keeps the focused
-  trigger in view. Prefer fewer, shorter menus to a bar that scrolls.
-- A bar wider than its container scrolls by default. With `overflow="menu"` the menus and actions that do not fit move into a "More" menu (each menu as a submenu); size its container with the layout (a bar that sizes its own container has no room to measure against); the menus and actions can sit inside a component of your own. A menu that moves into "More" is drawn again there, so a checkbox or radio item that must keep its state holds it in your own state (`checked`, `value`), not its own (`defaultChecked`); a trigger or action with keyboard focus is held in the bar until focus leaves it. A trigger with keyboard focus is held in place until focus leaves it.
+- A bar wider than its container scrolls sideways by default, with a fade at each end that has more behind it, and keeps the focused trigger in view; prefer fewer, shorter menus to a bar that scrolls. With `overflow="menu"` the menus and actions that do not fit move into a "More" menu (each menu as a submenu); size its container with the layout (a bar that sizes its own container has no room to measure against); the menus and actions can sit inside a component of your own. An item in "More" keeps its name, disabled reason, trailing content and handlers (an `asChild` link is the item itself). A menu that moves into "More" is drawn again there, so a checkbox or radio item that must keep its state holds it in your own state (`checked`, `value`), not its own (`defaultChecked`); a trigger or action with keyboard focus is held in the bar until focus leaves it. A trigger with keyboard focus is held in place until focus leaves it.
 - `sticky` keeps the bar at the top of the page, or of `scrollContainerRef`, with `stickyOffset` clear of a header that is also sticky.
 - `tone` colours the triggers' hover and open fills and, on an `outlined` or `filled` bar, its border and fill, all from subtle tokens (the trigger label is `text.primary` in both tones): `brand` (the default) suits an application's own chrome, `neutral` a bar that should sit back. It does not change the menus the bar opens, which keep `Menu`'s look.
 - `size` sets the trigger height and the row size of its menus; give a `Menubar.Content` its own `size` only to differ.

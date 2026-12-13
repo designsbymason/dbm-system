@@ -188,6 +188,14 @@
   display: inline-flex;
 }
 
+/* A menu in "More" that has trailing content: at the end of its row, as an item's is. */
+.movedRow {
+  align-items: center;
+  display: flex;
+  gap: var(--dbm-space-2);
+  justify-content: space-between;
+}
+
 .trigger:hover:not(:disabled):not([data-state="open"]):not(:focus-visible) {
   background-color: var(--menubar-hover);
 }

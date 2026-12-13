@@ -59,7 +59,7 @@ A full pass of `06` §9 found nine things, all fixed:
 ## Not verified
 - A real touch device, VoiceOver and a screen reader's announcement of the bar and its menus, Safari and Firefox (`focus({ focusVisible: false })` falls back to a ringed focus where unsupported), and Windows high contrast on a real machine (forced colours was emulated).
 - Purple dark and Emerald light by a look (covered by the contrast measurements and the tokens).
-- Known gaps, named and not built: an overflow menu for triggers that do not fit, and a sheet presentation for touch.
+- Known gap, named and not built: a sheet presentation for touch. (The overflow menu was built the same day, under "Nine additions".)
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`, else left to right, as before; the prop and its own value are unchanged. The `dir` JSDoc, the Controls description and the Docs text say so. A unit test next to the existing right-to-left one wraps the same fixture in a provider. Finalized status is unchanged: nothing changes without a provider, and the existing right-to-left tests and checks were re-run.
@@ -70,3 +70,15 @@ At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own
 
 ## An `asChild` action takes the bar's look (2026-12-12)
 At explicit direction, from the accessibility audit ([ADR-0266](../adr/0266-an-aschild-menubar-action-takes-the-bars-look-over-leaving-the-element-unstyled.md)): supersedes the 2026-11-15 note that left it unchanged. Also fixed: the disabled reason of an `asChild` trigger or action is now drawn.
+
+## Review after the accessibility fixes, 2026-12-13 (defect fixes; stays Finalized)
+
+Seven defects, all fixed at direction:
+- **`overflow="menu"` faded the first trigger:** the hidden place marker was the bar's first child, so `useScrollEdges` read overflow at the start. The markers are left out of what it reads.
+- **"More" rebuilt items from a few registered fields,** so a link action was a link inside an item (Enter did not follow it), and `onClick`, `aria-label`, disabled reasons and trailing content were lost; a wrapped trigger made an unnamed submenu. Each trigger, panel and action now reports its own props (a hidden menu's parts stay mounted and draw nothing), and "More" draws from them with the shared `Item`.
+- **A disabled trigger with no reason could be opened** by the controller or a hotkey.
+- **"More" went while in use** as the bar grew, dropping focus or leaving `value` as its internal name. It stays while open and hands focus to the first item that comes back.
+- **No re-fit** when an item's content or the `surface` changed; the bar and its items are observed.
+- **An `asChild` trigger dropped `icon` and `trailing`.**
+
+Re-verified: accessibility, responsiveness and function (167 unit and 62 browser tests; the new ones fail on the old code). Not re-checked: a screen reader, Safari, Firefox, touch.

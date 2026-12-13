@@ -962,3 +962,95 @@ export const RealPointerInsideAPopover: Story = {
     ).toBeInTheDocument();
   },
 };
+
+export const OverflowDoesNotFadeAtTheStart: Story = {
+  name: "overflow='menu' fades no end of a bar that is not scrolled, and re-fits when a trigger grows",
+  render: function Render() {
+    const [count, setCount] = useState("1");
+    return (
+      <Page>
+        <Button onClick={() => setCount("128 unread messages")}>
+          More mail
+        </Button>
+        <div data-room="" style={{ inlineSize: 260 }}>
+          <Menubar aria-label="Application menu" overflow="menu">
+            <Menubar.Menu value="inbox">
+              <Menubar.Trigger trailing={count}>Inbox</Menubar.Trigger>
+              <Menubar.Content>
+                <Menubar.Item>Refresh</Menubar.Item>
+              </Menubar.Content>
+            </Menubar.Menu>
+            <Menubar.Action>Edit</Menubar.Action>
+            <Menubar.Action>View</Menubar.Action>
+          </Menubar>
+        </div>
+      </Page>
+    );
+  },
+  play: async () => {
+    const bar = body.getByRole("menubar");
+    await nextFrame();
+    await expect(
+      within(bar).queryByRole("menuitem", { name: "More" }),
+    ).toBeNull();
+    await expect(bar).not.toHaveAttribute("data-overflow-start");
+    await userEvent.click(body.getByRole("button", { name: "More mail" }));
+    await waitFor(() =>
+      expect(
+        within(bar).getByRole("menuitem", { name: "More" }),
+      ).toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth),
+    );
+    await expect(bar).not.toHaveAttribute("data-overflow-start");
+    await expect(getComputedStyle(bar).maskImage).toBe("none");
+  },
+};
+
+export const ALinkInMoreIsFollowed: Story = {
+  name: "A link action moved into More is the item itself, drawn as one, and Enter follows it",
+  render: function Render() {
+    const [followed, setFollowed] = useState(0);
+    return (
+      <Page>
+        <div data-room="" style={{ inlineSize: 100 }}>
+          <Menubar aria-label="Application menu" overflow="menu">
+            <Menubar.Action>File</Menubar.Action>
+            <Menubar.Action asChild>
+              {/* a real navigation would take the test page with it */}
+              <a
+                href="#help"
+                onClick={(event) => {
+                  event.preventDefault();
+                  setFollowed((count) => count + 1);
+                }}
+              >
+                Help
+              </a>
+            </Menubar.Action>
+          </Menubar>
+        </div>
+        <p data-testid="followed">{followed}</p>
+      </Page>
+    );
+  },
+  play: async () => {
+    const bar = body.getByRole("menubar");
+    await waitFor(() =>
+      expect(
+        within(bar).getByRole("menuitem", { name: "More" }),
+      ).toBeInTheDocument(),
+    );
+    await realClick(within(bar).getByRole("menuitem", { name: "More" }));
+    const panel = await openMenu();
+    const link = within(panel).getByRole("menuitem", { name: "Help" });
+    await expect(link.tagName).toBe("A");
+    await expect(getComputedStyle(link).textDecorationLine).toBe("none");
+    link.focus();
+    await realKey("Enter", "Enter", 13);
+    await waitFor(() =>
+      expect(body.getByTestId("followed")).toHaveTextContent("1"),
+    );
+  },
+};
