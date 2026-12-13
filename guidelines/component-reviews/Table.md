@@ -523,3 +523,13 @@ At explicit direction, from the accessibility audit ([ADR-0267](../adr/0267-a-hi
 
 ## Focus under a pinned header (2026-12-13, at explicit direction; stays Finalized)
 Found in the DataTable review: a browser leaves a partly visible control where it is, so Shift+Tab could leave one fully hidden under a `stickyHeader` (WCAG 2.4.11). `Table` now scrolls a keyboard-focused control out from under the header, with a real-browser check in `Table.checks.stories.tsx`. Pinned columns are not yet checked for the same thing.
+
+## Accessibility batch review (2026-12-13), seven findings fixed at explicit direction (stays Finalized)
+
+- Pinned columns that would take more than 60% of the scroll area are let go (WCAG 1.4.10), measured in `usePinOffsets`.
+- `useRevealFocus` scrolls a keyboard-focused control clear of pinned columns as well as the pinned header, and leaves the scroll frame alone when it is the thing focused.
+- A solid (`tone`) header and caption re-point the link and focus colours to their own text colour; they were 1.0:1 to 1.6:1.
+- `stickyHeader` pins the `<thead>` as one block; pinned cell by cell, a second header row covered the first.
+- Added: a Selected rows story and Docs section, `Table.docs.test.ts` for the token table, and a real-browser check for the above. The `loadingLabel` comment and Docs no longer say the text is announced.
+
+Not tried: a screen reader, a real phone, Safari, Firefox.

@@ -1,6 +1,7 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import type { CSSProperties, Ref } from "react";
+import { useState, type CSSProperties, type Ref } from "react";
+import { Checkbox } from "../../atoms/Checkbox";
 import { Badge } from "../../atoms/Badge";
 import type { BadgeTone } from "../../atoms/Badge";
 import { Heading } from "../../atoms/Heading";
@@ -125,6 +126,20 @@ const DemoTable = ({
         </Table.Footer>
       )}
     </Table>
+  );
+};
+
+const team = ["Ada Lovelace", "Grace Hopper", "Alan Turing"];
+
+const SelectableRow = ({ name, defaultSelected }: { name: string; defaultSelected: boolean }) => {
+  const [selected, setSelected] = useState(defaultSelected);
+  return (
+    <Table.Row selected={selected}>
+      <Table.Cell>
+        <Checkbox aria-label={`Select ${name}`} checked={selected} onCheckedChange={(next) => setSelected(next === true)} />
+      </Table.Cell>
+      <Table.Cell>{name}</Table.Cell>
+    </Table.Row>
   );
 };
 
@@ -363,6 +378,29 @@ export const StripedAndHoverable: Story = {
   render: () => (
     <div style={demoContainerStyle}>
       <DemoTable striped hoverable />
+    </div>
+  ),
+};
+
+export const SelectedRows: Story = {
+  name: "Selected rows",
+  argTypes: noControls,
+  parameters: { docs: { source: { code: tableSnippets.selectedRows } } },
+  render: () => (
+    <div style={demoContainerStyle}>
+      <Table aria-label="Team">
+        <Table.Header>
+          <Table.Row>
+            <Table.HeaderCell>Select</Table.HeaderCell>
+            <Table.HeaderCell>Name</Table.HeaderCell>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {team.map((name) => (
+            <SelectableRow key={name} name={name} defaultSelected={name === team[1]} />
+          ))}
+        </Table.Body>
+      </Table>
     </div>
   ),
 };

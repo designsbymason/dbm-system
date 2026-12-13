@@ -258,6 +258,13 @@
   position: static;
 }
 
+/* Pinned columns too wide for the space are let go (`usePinOffsets`), so what is between them can be scrolled into view. The
+   position stays `relative`, for what a cell places inside itself. */
+[data-pins-released][data-pins-released] > tr > :nth-child(n) {
+  inset-inline: auto;
+  position: relative;
+}
+
 /* A header that is pinned and sticky puts its pinned cells above the rest, as the corner cell of one pinned column is. */
 :is(
     .headerSticky[data-pin-start="2"] > tr > :nth-child(-n + 2),
@@ -279,19 +286,26 @@
   border-inline-start-color: var(--tone-solid);
 }
 
-/* `stickyHeader` — pinned on the header cells themselves (not the `<thead>`),
-   which is the placement browsers support consistently. Resolves against
-   `.container`'s own scroll, so it only bites once `maxHeight` gives the
-   container a height to scroll within. This is the one place the header gets
-   a background: a pinned header must be opaque, or the rows scrolling
-   beneath it would show straight through the header text. */
-.headerSticky > tr > .headerCell {
-  background-color: var(--dbm-bg-surface);
+/* `stickyHeader` — the `<thead>` is pinned as one block, so a header of several rows keeps them one under another (cells pinned
+   one by one all stop at the same top edge and cover each other). Resolves against `.container`'s own scroll, so it only bites
+   once `maxHeight` gives the container a height to scroll within. */
+.headerSticky {
   inset-block-start: 0;
   position: sticky;
-  /* One above the pinned first column's cells, so a column scrolled vertically
-     underneath the header never paints over it. */
+  /* One above the pinned first column's cells, so a column scrolled vertically underneath the header never paints over it. */
   z-index: calc(var(--dbm-z-index-sticky) + 1);
+}
+
+/* This is the one place the header gets a background: a pinned header must be opaque, or the rows scrolling beneath it would
+   show straight through the header text. */
+.headerSticky > tr > .headerCell {
+  background-color: var(--dbm-bg-surface);
+  z-index: calc(var(--dbm-z-index-sticky) + 1);
+}
+
+/* A cell stays a positioned box, as a pinned one is, for what it places inside itself. No specificity, so pinning wins. */
+:where(.headerSticky > tr > .headerCell) {
+  position: relative;
 }
 
 /* The corner — the first header cell when both the header and the first column
@@ -382,6 +396,15 @@ tr.rowSelected {
 tr.rowSelected:nth-child(n) {
   --row-tint: var(--dbm-bg-brand-subtle-hover);
   background-color: var(--row-tint);
+}
+
+/* A link or a focus ring in a solid header or caption takes the fill's own text colour: the page's link and focus colours are
+   all but invisible on it (WCAG 1.4.3, 1.4.11). Text set in other colours is left as it is, since a control with a light fill
+   of its own reads it. */
+.headerTinted,
+.captionTinted {
+  --dbm-text-link: var(--tone-on-solid);
+  --dbm-border-focus: var(--tone-on-solid);
 }
 
 /* Tone definitions — each non-neutral tone only *defines* its four colours as

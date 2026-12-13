@@ -1,5 +1,5 @@
 import { cx, mergeRefs } from "@dbm-system/utils";
-import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef, type FocusEvent } from "react";
+import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef } from "react";
 import { Skeleton } from "../../atoms/Skeleton";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import styles from "./Table.module.css";
@@ -19,6 +19,7 @@ import type {
 } from "./Table.types";
 import { useColumnCount } from "./useColumnCount";
 import { pinCount, usePinOffsets } from "./usePinOffsets";
+import { useRevealFocus } from "./useRevealFocus";
 import { useScrollableRegion } from "./useScrollableRegion";
 
 interface TableContextValue {
@@ -32,6 +33,8 @@ interface TableContextValue {
   /** How many columns are pinned at the end edge (0 for none). */
   stickyLastColumn: number;
   columnCount: number;
+  /** Whether the pinned columns are let go, being too wide for the space. */
+  pinsReleased: boolean;
   captionId: string | undefined;
 }
 
@@ -48,11 +51,9 @@ const TableContext = createContext<TableContextValue>({
   stickyFirstColumn: 0,
   stickyLastColumn: 0,
   columnCount: 1,
+  pinsReleased: false,
   captionId: undefined,
 });
-
-// Room for a focus ring drawn outside the control.
-const FOCUS_RING_ROOM_PX = 4;
 
 const sizeClass: Record<TableSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -169,7 +170,8 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>((tableProps, ref) => 
   const columnCount = useColumnCount(tableRef);
   const stickyFirstColumn = pinCount(stickyFirstColumnProp);
   const stickyLastColumn = pinCount(stickyLastColumnProp);
-  const pinStyle = usePinOffsets(tableRef, stickyFirstColumn, stickyLastColumn);
+  const { style: pinStyle, released: pinsReleased } = usePinOffsets(tableRef, stickyFirstColumn, stickyLastColumn);
+  const revealFocus = useRevealFocus(tableRef, stickyHeader, stickyFirstColumn, stickyLastColumn);
   const generatedCaptionId = useId();
 
   // A dev-mode misuse warning, run as an effect rather than read-and-set from a
@@ -193,6 +195,7 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>((tableProps, ref) => 
       stickyFirstColumn,
       stickyLastColumn,
       columnCount,
+      pinsReleased,
       captionId: generatedCaptionId,
     }),
     [
@@ -204,6 +207,7 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>((tableProps, ref) => 
       stickyFirstColumn,
       stickyLastColumn,
       columnCount,
+      pinsReleased,
       generatedCaptionId,
     ],
   );
@@ -222,25 +226,10 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>((tableProps, ref) => 
         : undefined;
   const regionProps = scrollable ? { tabIndex: 0, ...(regionName ? { role: "region", ...regionName } : {}) } : {};
 
-  // A browser leaves a focused control where it is while any of the scroll area still shows it, and a pinned header covers the top
-  // of that area (WCAG 2.4.11). The browser scrolls after the focus event, so this looks once it has.
-  const revealUnderHeader = (event: FocusEvent<HTMLDivElement>) => {
-    const frame = event.currentTarget;
-    const target: Element = event.target;
-    requestAnimationFrame(() => {
-      const head = tableRef.current?.tHead;
-      const cell = head?.rows[head.rows.length - 1]?.cells[0];
-      // The frame itself takes focus to be scrolled from the keyboard, and is not under its own header.
-      if (!cell || target === frame || head.contains(target) || !frame.contains(target) || !target.matches(":focus-visible")) return;
-      const covered = cell.getBoundingClientRect().bottom + FOCUS_RING_ROOM_PX - target.getBoundingClientRect().top;
-      if (covered > FOCUS_RING_ROOM_PX) frame.scrollTop -= covered;
-    });
-  };
-
   return (
     <div
       {...regionProps}
-      onFocus={stickyHeader ? revealUnderHeader : undefined}
+      onFocus={revealFocus}
       ref={mergeRefs(containerRef, containerRefProp)}
       className={cx(
         styles.container,
@@ -271,7 +260,7 @@ TableRoot.displayName = "Table";
 
 /** The header group (`<thead>`) — holds the `Table.Row`(s) of column-label `Table.HeaderCell`s. Pinned in place while the body scrolls when the table's `stickyHeader` is set. */
 const TableHeader = forwardRef<HTMLTableSectionElement, TableHeaderProps>(({ className, ...props }, ref) => {
-  const { tone, stickyHeader, stickyFirstColumn, stickyLastColumn } = useContext(TableContext);
+  const { tone, stickyHeader, stickyFirstColumn, stickyLastColumn, pinsReleased } = useContext(TableContext);
   const pin = pinProps(stickyFirstColumn, stickyLastColumn);
   return (
     <thead
@@ -287,6 +276,7 @@ const TableHeader = forwardRef<HTMLTableSectionElement, TableHeaderProps>(({ cla
       )}
       data-pin-start={pin["data-pin-start"]}
       data-pin-end={pin["data-pin-end"]}
+      data-pins-released={pinsReleased ? "" : undefined}
     />
   );
 });
@@ -313,7 +303,7 @@ const SkeletonRows = ({ rows, label }: { rows: number; label: string }) => {
 /** The body group (`<tbody>`) — holds the table's data `Table.Row`s. Rows stripe/highlight per the table's `striped`/`hoverable`. Shows skeleton rows in place of its children while `loading`. */
 const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
   ({ loading = false, loadingRows = 3, loadingLabel = "Loading", className, children, ...props }, ref) => {
-    const { tone, striped, hoverable, stickyFirstColumn, stickyLastColumn } = useContext(TableContext);
+    const { tone, striped, hoverable, stickyFirstColumn, stickyLastColumn, pinsReleased } = useContext(TableContext);
     const isTinted = tone !== "neutral";
     const pin = pinProps(stickyFirstColumn, stickyLastColumn);
     return (
@@ -332,6 +322,7 @@ const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
         )}
         data-pin-start={pin["data-pin-start"]}
         data-pin-end={pin["data-pin-end"]}
+        data-pins-released={pinsReleased ? "" : undefined}
       >
         {loading ? <SkeletonRows rows={loadingRows} label={loadingLabel} /> : children}
       </tbody>
@@ -342,7 +333,7 @@ TableBody.displayName = "Table.Body";
 
 /** The footer group (`<tfoot>`) — holds summary/totals `Table.Row`s, set apart from the body rows. */
 const TableFooter = forwardRef<HTMLTableSectionElement, TableFooterProps>(({ className, ...props }, ref) => {
-  const { stickyFirstColumn, stickyLastColumn } = useContext(TableContext);
+  const { stickyFirstColumn, stickyLastColumn, pinsReleased } = useContext(TableContext);
   const pin = pinProps(stickyFirstColumn, stickyLastColumn);
   return (
     <tfoot
@@ -351,6 +342,7 @@ const TableFooter = forwardRef<HTMLTableSectionElement, TableFooterProps>(({ cla
       className={cx(styles.footer, pin.className, className)}
       data-pin-start={pin["data-pin-start"]}
       data-pin-end={pin["data-pin-end"]}
+      data-pins-released={pinsReleased ? "" : undefined}
     />
   );
 });

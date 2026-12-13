@@ -500,12 +500,17 @@ export const SortArrowsKeepTheirContrast: Story = {
   },
 };
 
-const wideColumns = employeeColumns.map((column) => ({ ...column, minWidth: "9rem" }));
+// The columns that scroll are wide, so the table overflows a space the pinned ones take under 60% of: past that the table lets
+// them go. With a true `stickyLastColumn` and row actions, the last data column is pinned too.
+const wideColumns = employeeColumns.map((column, index) => ({
+  ...column,
+  minWidth: index < 2 || index === employeeColumns.length - 1 ? "9rem" : "18rem",
+}));
 
 export const SeveralPinnedColumnsStayPut: Story = {
   name: "Several pinned columns sit against each other and stay put while the table scrolls sideways, in both directions",
   render: () => (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1rem", maxWidth: "36rem" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "1rem", width: "60rem" }}>
       <DataTable<Employee>
         aria-label="Pinned left to right"
         columns={wideColumns}

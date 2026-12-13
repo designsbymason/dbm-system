@@ -211,9 +211,9 @@ export interface TableBodyProps extends Omit<ComponentPropsWithoutRef<"tbody">, 
    */
   loadingRows?: number;
   /**
-   * The text announced to screen readers while `loading` — rendered visually
-   * hidden inside the first skeleton cell. Pass a translated string for a
-   * non-English interface.
+   * What a screen reader reads in the first skeleton cell while `loading` —
+   * visually hidden, and not announced on its own. Pass a translated string for
+   * a non-English interface.
    * @default 'Loading'
    */
   loadingLabel?: string;

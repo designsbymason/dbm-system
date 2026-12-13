@@ -146,3 +146,63 @@ export const FocusIsNeverUnderThePinnedHeader: Story = {
     await expect(frame.scrollTop).toBe(before);
   },
 };
+
+export const PinnedColumnsNeverHideFocusOrContent: Story = {
+  name: "Focus comes out from behind a pinned column, and columns too wide to pin are let go",
+  render: () => (
+    <div style={{ width: "30rem" }} data-testid="box">
+      <Table stickyFirstColumn stickyLastColumn stickyHeader maxHeight="16rem" tone="brand" aria-label="Pinned and wide">
+        <Table.Header>
+          <Table.Row>
+            <Table.HeaderCell colSpan={6}>Group</Table.HeaderCell>
+          </Table.Row>
+          <Table.Row>
+            {[0, 1, 2, 3, 4, 5].map((column) => (
+              <Table.HeaderCell key={column} style={{ minWidth: "7rem" }}>
+                <Link href="#column">Column {column}</Link>
+              </Table.HeaderCell>
+            ))}
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            {[0, 1, 2, 3, 4, 5].map((column) => (
+              <Table.Cell key={column}>
+                <button type="button">Button {column}</button>
+              </Table.Cell>
+            ))}
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table");
+    const frame = table.parentElement!;
+    const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    // The two header rows stay one under the other when pinned.
+    const [group, names] = Array.from(table.querySelectorAll("thead tr"), (row) => row.firstElementChild!);
+    await expect(names!.getBoundingClientRect().top).toBeGreaterThanOrEqual(group!.getBoundingClientRect().bottom - 1);
+
+    // A link in the solid header takes the header's text colour.
+    const link = canvas.getByRole("link", { name: "Column 0" });
+    await expect(getComputedStyle(link).color).toBe(getComputedStyle(link.closest("th")!).color);
+
+    frame.scrollLeft = frame.scrollWidth;
+    await frames();
+    const button = canvas.getByRole("button", { name: "Button 2" });
+    button.focus({ focusVisible: true } as FocusOptions);
+    const pinned = canvas.getByRole("button", { name: "Button 0" }).closest("td")!;
+    await waitFor(() =>
+      expect(button.getBoundingClientRect().left).toBeGreaterThanOrEqual(pinned.getBoundingClientRect().right),
+    );
+
+    // Too narrow for both pinned columns: they scroll with the rest.
+    canvas.getByTestId("box").style.width = "15rem";
+    await waitFor(() => expect(table.querySelector("tbody")!).toHaveAttribute("data-pins-released"));
+    frame.scrollLeft = frame.scrollWidth;
+    await waitFor(() => expect(pinned.getBoundingClientRect().right).toBeLessThan(frame.getBoundingClientRect().left));
+  },
+};

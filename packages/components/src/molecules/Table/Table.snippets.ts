@@ -115,6 +115,31 @@ ${invoiceTable({ attributes: 'tone="brand"', caption: "Recent invoices", footer:
   tones: `{/* tone: "neutral" (default) | "brand" | "info" | "success" | "warning" | "danger" */}
 ${invoiceTable({ attributes: 'tone="success" striped hoverable', footer: false })}`,
 
+  selectedRows: `{/* selected draws the row as chosen; the checkbox carries the state for a screen reader. */}
+{/* const [chosen, setChosen] = useState<string[]>(["Grace Hopper"]); */}
+<Table aria-label="Team">
+  <Table.Header>
+    <Table.Row>
+      <Table.HeaderCell>Select</Table.HeaderCell>
+      <Table.HeaderCell>Name</Table.HeaderCell>
+    </Table.Row>
+  </Table.Header>
+  <Table.Body>
+    {team.map((name) => (
+      <Table.Row key={name} selected={chosen.includes(name)}>
+        <Table.Cell>
+          <Checkbox
+            aria-label={\`Select \${name}\`}
+            checked={chosen.includes(name)}
+            onCheckedChange={(next) => setChosen(next === true ? [...chosen, name] : chosen.filter((other) => other !== name))}
+          />
+        </Table.Cell>
+        <Table.Cell>{name}</Table.Cell>
+      </Table.Row>
+    ))}
+  </Table.Body>
+</Table>`,
+
   stickyHeader: `{/* stickyHeader pins the header row while the body scrolls, and needs maxHeight —
     the table scrolls inside that height. */}
 ${invoiceTable({ attributes: 'stickyHeader maxHeight="18rem" striped' })}`,

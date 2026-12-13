@@ -189,13 +189,21 @@ from the table's first row.
 A number pins that many columns, up to four: `stickyFirstColumn={2}` keeps an ID and a name in view together. Each pinned column
 sits against the one before it, and their widths are measured from the header row and measured again when a column is resized, so
 one that grows pushes the next along. Only the last pinned column draws the divider. Keep cells that span columns out of the pinned
-columns: a spanning cell isn't pinned and moves the cells after it out of their columns.
+columns: a spanning cell isn't pinned and moves the cells after it out of their columns. Where the pinned columns would take
+more than 60% of the width, they are let go until there is room.
 
 <Canvas of={TableStories.StickySeveralColumns} />
 
 ### Sticky header and first column together
 
 <Canvas of={TableStories.StickyHeaderAndColumn} />
+
+### Selected rows
+
+`selected` draws a row as chosen. It is only the look: whatever chooses the row, such as a checkbox in it, must carry the
+state for a screen reader.
+
+<Canvas of={TableStories.SelectedRows} />
 
 ### Ghost variant (borderless, for embedding in a Card)
 
@@ -302,8 +310,11 @@ inside it.
 - Each sub-part renders the native table element, so screen readers announce it as a table with its row and column
   structure, and read each cell together with its header. `Table.HeaderCell` defaults to `scope="col"`; set
   `scope="row"` for a row header.
-- With `stickyHeader`, a control focused from the keyboard is scrolled out from under the pinned header, so focus is never
-  hidden behind it (WCAG 2.4.11).
+- A control focused from the keyboard is scrolled out from under a pinned header or pinned column, so focus is never
+  hidden behind one (WCAG 2.4.11).
+- While pinned columns would take more than 60% of the table's width, as on a phone, they scroll with the rest, so the
+  columns between them can still be read (WCAG 1.4.10).
+- In a coloured header or caption, links and focus rings take the header's text colour.
 - A `Table.Caption` names the table automatically. Without one, provide `aria-label` or `aria-labelledby`.
 - A scrollable area has to be reachable from the keyboard (WCAG 2.1.1). While the table is wider than its space, its
   scroll frame becomes focusable — `Tab` onto it, then use the arrow keys to scroll — and is announced as a region
@@ -451,12 +462,18 @@ inside it.
 <TokenRow token="radius.md" usage="the bordered variant's outer corners" />
 <TokenRow token="radius.sm" usage="scroll frame focus-visible outline radius, per the standardized focus-ring convention" />
 <TokenRow token="font-family.primary" usage="table typography" />
-<TokenRow token="font-size.xs–font-size.lg" usage="cell text size across the five size steps" />
-<TokenRow token="font-size.sm" usage="caption text size" />
+<TokenRow token="font-size.xs" usage="cell text size at size xs" />
+<TokenRow token="font-size.base" usage="cell text size at size md" />
+<TokenRow token="font-size.md" usage="cell text size at size lg" />
+<TokenRow token="font-size.lg" usage="cell text size at size xl" />
+<TokenRow token="font-size.sm" usage="caption text size, and cell text size at size sm" />
 <TokenRow token="font-weight.semibold" usage="header cell and footer text weight" />
-<TokenRow token="space.1" usage="scroll frame focus-visible outline offset" />
-<TokenRow token="space.1–space.6" usage="cell padding across the five size steps" />
-<TokenRow token="space.3–space.4" usage="caption padding" />
+<TokenRow token="space.1" usage="scroll frame focus-visible outline offset, and cell padding at size xs" />
+<TokenRow token="space.2" usage="cell padding across the five size steps" />
+<TokenRow token="space.5" usage="cell padding across the five size steps" />
+<TokenRow token="space.6" usage="cell padding across the five size steps" />
+<TokenRow token="space.3" usage="caption padding, and cell padding across the size steps" />
+<TokenRow token="space.4" usage="caption padding, and cell padding across the size steps" />
 <TokenRow token="space.8" usage="empty-state message cell's vertical padding" />
 <TokenRow token="z-index.sticky" usage="sticky layering: a pinned first or last column sits at this level, the pinned header one above it, and a corner cell (header and column both pinned) one above that" />
 <TokenRow token="motion.duration.fast" usage="hovered row and pinned-cell background transition" />
