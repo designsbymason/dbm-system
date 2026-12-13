@@ -288,4 +288,9 @@
     color: GrayText;
     opacity: 1;
   }
+
+  /* A transparent side is painted here, which would close the ring and hide its turning. */
+  .spinner {
+    border-top-color: ButtonFace;
+  }
 }

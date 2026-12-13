@@ -68,3 +68,7 @@ At explicit direction, eight findings. Each new test and browser check failed on
 6. **Docs.** The claim that `aria-busy` is announced was removed; token rows are one per token and held to the stylesheet by `Button.docs.test.ts`; `disabled` shows its default.
 7. **Interaction stories were in the sidebar,** and no real key was pressed. Hidden and renamed; `Enter`, `Space`, loading focus and implicit form submission are now checked with real keys.
 8. **Loading grew the button** ("Save" 75px to 103px). The spinner now takes an icon's place, or sits over the label; a `loadingText` button reserves the wider of its labels at rest (the maintainer's choice over reserving room for a spinner on every button that can load). Consequence: such a button is wider at rest than before.
+
+## Spinner in forced colours, 2026-12-13 (defect fix; stays Finalized)
+
+At explicit direction, with `IconButton`'s review: the ring's transparent side was painted in forced colours, so the spinner looked still. It takes the button's face colour there.

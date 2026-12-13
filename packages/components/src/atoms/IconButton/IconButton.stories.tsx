@@ -157,7 +157,7 @@ const meta: Meta<typeof IconButton> = {
     "aria-labelledby": {
       control: false,
       description:
-        "Points to the id of an existing, already-visible element to use as the accessible name instead of aria-label.",
+        "Points to the id of an existing, already-visible element to use as the accessible name. It wins over aria-label, which the type still requires.",
     },
     // `control: false` — values that only mean something wired up in real
     // consuming code, not in an isolated Storybook canvas. Matches every

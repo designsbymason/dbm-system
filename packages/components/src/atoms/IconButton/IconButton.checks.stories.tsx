@@ -1,5 +1,6 @@
 import { HeartIcon, TrashIcon } from "@dbm-system/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Fragment } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { IconButton } from "./IconButton";
@@ -216,5 +217,90 @@ export const FocusRingCoversTheWholeBox: Story = {
     expect(px(style.outlineWidth)).toBeGreaterThanOrEqual(2);
     // the outline is on the button, whose box contains the caption
     expect(button.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(captionOf(button).getBoundingClientRect().bottom - 0.5);
+  },
+};
+
+export const LoadingKeepsTheSizeAndTheSpinnerFillsTheIconsBox: Story = {
+  name: "A loading button keeps the size it had, captioned or not, and its spinner takes the icon's box — layout test",
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-4)", justifyItems: "start", background: "var(--dbm-bg-surface)" }}>
+      {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
+        <div key={size} style={{ display: "flex", gap: "var(--dbm-space-4)", alignItems: "start" }}>
+          {[false, true].map((isLoading) => (
+            <Fragment key={String(isLoading)}>
+              <IconButton icon={HeartIcon} aria-label="Favorite" size={size} isLoading={isLoading} />
+              <IconButton icon={HeartIcon} aria-label="Favorite" label="Favorite" size={size} isLoading={isLoading} />
+            </Fragment>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const row of canvasElement.firstElementChild!.children) {
+      const [plain, captioned, plainLoading, captionedLoading] = [...row.querySelectorAll<HTMLElement>("button")] as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+      for (const [rest, loading] of [[plain, plainLoading], [captioned, captionedLoading]] as const) {
+        expect(loading.offsetWidth).toBe(rest.offsetWidth);
+        expect(loading.offsetHeight).toBe(rest.offsetHeight);
+        const icon = rest.querySelector("svg")!.getBoundingClientRect();
+        const spinner = loading.firstElementChild as HTMLElement;
+        expect(Math.abs(spinner.offsetWidth - icon.width)).toBeLessThan(1);
+        expect(Math.abs(spinner.offsetHeight - icon.height)).toBeLessThan(1);
+      }
+    }
+  },
+};
+
+export const ForcedColours: Story = {
+  name: "In forced colours every button has an outline, a pressed toggle a thicker one, and the spinner a gap — forced colours test",
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-4)" }}>
+      {(["primary", "secondary", "tertiary", "ghost", "destructive"] as const).map((variant) => (
+        <IconButton key={variant} icon={TrashIcon} variant={variant} aria-label={variant} />
+      ))}
+      <IconButton icon={HeartIcon} aria-label="Pressed" variant="ghost" defaultPressed />
+      <IconButton icon={HeartIcon} aria-label="Unavailable" label="Unavailable" disabled />
+      <IconButton icon={HeartIcon} aria-label="Waiting" isLoading />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+    try {
+      await waitFor(() => expect(window.matchMedia("(forced-colors: active)").matches).toBe(true));
+      await settle();
+      for (const button of canvas.getAllByRole("button")) {
+        expect(getComputedStyle(button).borderTopStyle).toBe("solid");
+        expect(px(getComputedStyle(button).borderTopWidth)).toBeGreaterThanOrEqual(1);
+        expect(button.offsetHeight).toBeGreaterThanOrEqual(canvas.getByRole("button", { name: "primary" }).offsetHeight);
+      }
+      expect(px(getComputedStyle(canvas.getByRole("button", { name: "Pressed" })).borderTopWidth)).toBe(2);
+      const unavailable = canvas.getByRole("button", { name: "Unavailable" });
+      expect(getComputedStyle(unavailable).opacity).toBe("1");
+      expect(getComputedStyle(captionOf(unavailable)).color).toBe(getComputedStyle(unavailable).color);
+      expect(getComputedStyle(unavailable).color).not.toBe(getComputedStyle(canvas.getByRole("button", { name: "primary" })).color);
+      const spinner = getComputedStyle(canvas.getByRole("button", { name: "Waiting" }).firstElementChild!);
+      expect(spinner.borderTopColor).not.toBe(spinner.borderRightColor);
+    } finally {
+      await send("Emulation.setEmulatedMedia", { features: [] });
+    }
+  },
+};
+
+export const CaptionStaysInsideACrowdedRow: Story = {
+  name: "A captioned button in a row too narrow for it keeps its caption's width — layout test",
+  render: () => (
+    <div style={{ display: "flex", inlineSize: "6rem", background: "var(--dbm-bg-surface)" }}>
+      <IconButton icon={HeartIcon} aria-label="Unavailable" label="Unavailable" />
+      <IconButton icon={HeartIcon} aria-label="Favorite" label="Favorite" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const button of canvasElement.querySelectorAll<HTMLElement>("button")) {
+      const box = button.getBoundingClientRect();
+      const caption = captionOf(button).getBoundingClientRect();
+      expect(caption.left).toBeGreaterThanOrEqual(box.left);
+      expect(caption.right).toBeLessThanOrEqual(box.right);
+    }
   },
 };

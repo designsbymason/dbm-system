@@ -165,7 +165,7 @@ convenience for sighted users, never the only name — and nothing opens on a di
 <div className="dbm-do-dont-grid">
 <Callout tone="success" title="Do">
 
-- Always pass `aria-label` (or `aria-labelledby`) — it's required by the type, and `IconButton`
+- Always pass `aria-label`: the type requires it. `aria-labelledby` wins over it when both are set. `IconButton`
   also warns once in development if neither resolves to a value, as a runtime safety net for a
   consumer that bypasses the type (an untyped call site, or an agent-generated one).
 - Use `pressed`/`defaultPressed` + `onPressedChange` for a genuine toggle affordance (favorite,
@@ -304,6 +304,10 @@ convenience for sighted users, never the only name — and nothing opens on a di
 <TokenRow token="icon.brand" usage="`secondary`/`tertiary`/`ghost` variants' rest-state icon; also `primary` variant's pressed-state icon" />
 <TokenRow token="icon.danger" usage="`destructive` variant's pressed-state icon" />
 <TokenRow token="icon-button.size.xs–icon-button.size.xl" usage="per-size box height/width (component-layer token) — matched to Button's own real rendered height at the equivalent size" />
+<TokenRow token="space.1 / space.2 / space.3" usage="the caption's padding by size, and `space.1` for the gap between icon and caption and the focus ring's offset" />
+<TokenRow token="font-family.primary" usage="the caption's font" />
+<TokenRow token="line-height.tight" usage="the caption's line height" />
+<TokenRow token="icon.size.xs–icon.size.xl" usage="the loading spinner's size, the same as the icon's at each step" />
 <TokenRow token="radius.md" usage="default corner radius" />
 <TokenRow token="radius.sm" usage="focus-visible outline corner radius (overrides radius.md while focused)" />
 <TokenRow token="radius.full" usage="`rounded` variant's corner radius and its own focus-ring radius; also the loading spinner's shape" />
@@ -345,7 +349,7 @@ convenience for sighted users, never the only name — and nothing opens on a di
 <RelatedCard
   name="Icon"
   description="The underlying icon primitive this component wraps and centers in an interactive box"
-  href="/?path=/story/atoms-media-icon--default"
+  href="/?path=/docs/atoms-media-icon--docs"
 >
   <Icon icon={HeartIcon} tone="brand" />
 </RelatedCard>

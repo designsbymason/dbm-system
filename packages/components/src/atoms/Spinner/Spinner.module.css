@@ -7,6 +7,13 @@
   flex-shrink: 0;
 }
 
+/* A transparent side is painted in forced colours, which would close the ring and hide its turning. */
+@media (forced-colors: active) {
+  .root {
+    border-top-color: Canvas;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

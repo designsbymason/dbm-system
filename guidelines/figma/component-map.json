@@ -1775,7 +1775,7 @@
         "pressed and pressed-hover are values of state, not a property of their own; pressed together with focus, disabled or loading is not drawn",
         "the box is a frame with a minimum width and height bound to the icon-button size variables, hugging its content, so showLabel grows it under the icon as the code does",
         "the icon is the placeholder Icon (Plus) in the variant's icon tone, swapped in place for the code's required icon prop; it is the fill weight when pressed",
-        "loading draws the Spinner set (size sm, 80% opacity) where the code draws its own ring, the same shape and size",
+        "loading draws the Spinner set (size sm, md or lg to match the button, 80% opacity) where the code draws its own ring, the same shape and size",
         "the focus variants drop the box's corner radius to sm (full when rounded) and draw the ring 6 px outside at radius lg, as the code does",
         "hideLabelBelow is not modelled: showLabel stands for the label shown at a wide enough viewport",
         "hover on disabled or loading, and a labelled pressed destructive toggle under the pointer, are not drawn"

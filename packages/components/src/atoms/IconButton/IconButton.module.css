@@ -2,9 +2,13 @@
   align-items: center;
   border: none;
   border-radius: var(--dbm-radius-md);
+  /* A slotted link would otherwise add a border to its size, and underline its caption. */
+  box-sizing: border-box;
   cursor: pointer;
   display: inline-flex;
   justify-content: center;
+  padding: 0;
+  text-decoration: none;
   transition:
     background-color var(--dbm-motion-duration-fast)
       var(--dbm-motion-easing-standard),
@@ -77,6 +81,7 @@
 
 .sizeXs {
   --icon-button-box: var(--dbm-icon-button-size-xs);
+  --icon-button-icon-size: var(--dbm-icon-size-xs);
   --icon-button-label-font: var(--dbm-font-size-xs);
   --icon-button-label-padding-block: var(--dbm-space-1);
   --icon-button-label-padding-inline: var(--dbm-space-1);
@@ -88,6 +93,7 @@
 
 .sizeSm {
   --icon-button-box: var(--dbm-icon-button-size-sm);
+  --icon-button-icon-size: var(--dbm-icon-size-sm);
   --icon-button-label-font: var(--dbm-font-size-xs);
   --icon-button-label-padding-block: var(--dbm-space-1);
   --icon-button-label-padding-inline: var(--dbm-space-2);
@@ -99,6 +105,7 @@
 
 .sizeMd {
   --icon-button-box: var(--dbm-icon-button-size-md);
+  --icon-button-icon-size: var(--dbm-icon-size-md);
   --icon-button-label-font: var(--dbm-font-size-xs);
   --icon-button-label-padding-block: var(--dbm-space-2);
   --icon-button-label-padding-inline: var(--dbm-space-2);
@@ -110,6 +117,7 @@
 
 .sizeLg {
   --icon-button-box: var(--dbm-icon-button-size-lg);
+  --icon-button-icon-size: var(--dbm-icon-size-lg);
   --icon-button-label-font: var(--dbm-font-size-sm);
   --icon-button-label-padding-block: var(--dbm-space-2);
   --icon-button-label-padding-inline: var(--dbm-space-3);
@@ -121,6 +129,7 @@
 
 .sizeXl {
   --icon-button-box: var(--dbm-icon-button-size-xl);
+  --icon-button-icon-size: var(--dbm-icon-size-xl);
   --icon-button-label-font: var(--dbm-font-size-sm);
   --icon-button-label-padding-block: var(--dbm-space-2);
   --icon-button-label-padding-inline: var(--dbm-space-3);
@@ -331,6 +340,11 @@
   font-weight: var(--dbm-font-weight-bold);
 }
 
+/* A crowded row may not squeeze it to the square's `min-width`, which would leave the caption spilling over the edge. */
+.hasLabel {
+  flex-shrink: 0;
+}
+
 .hasLabel.labelAlways {
   flex-direction: column;
   gap: var(--dbm-space-1);
@@ -496,9 +510,11 @@
   border: var(--dbm-border-width-2) solid currentColor;
   border-radius: var(--dbm-radius-full);
   border-top-color: transparent;
-  height: 1em;
+  /* The icon's own box, so a captioned button keeps its size while loading. */
+  box-sizing: border-box;
+  height: var(--icon-button-icon-size);
   opacity: var(--dbm-opacity-80);
-  width: 1em;
+  width: var(--icon-button-icon-size);
 }
 
 @keyframes spin {
@@ -510,5 +526,33 @@
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation-duration: calc(var(--dbm-motion-duration-slower) * 4);
+  }
+}
+
+/* Forced colours drop the fills, which are all that outline four of the variants, and paint a transparent side of the
+   spinner's ring. A pressed toggle gets a thicker outline in the highlight colour, since its fill is gone too. */
+@media (forced-colors: active) {
+  .root {
+    border: var(--dbm-border-width-1) solid ButtonText;
+  }
+
+  .root.pressed {
+    border: var(--dbm-border-width-2) solid Highlight;
+  }
+
+  .root:disabled,
+  .root.disabled {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .root:disabled .label,
+  .root.disabled .label {
+    color: GrayText;
+  }
+
+  .spinner {
+    border-top-color: ButtonFace;
   }
 }

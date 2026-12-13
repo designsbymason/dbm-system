@@ -78,3 +78,7 @@ At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own
 ## Loading keeps keyboard focus, 2026-12-13 (behaviour change; stays Finalized)
 
 At explicit direction, with `Button`'s review ([ADR-0271](../adr/0271-a-loading-button-and-iconbutton-are-aria-disabled-and-ignore-presses-over-being-natively-disabled.md)): a loading `IconButton` is `aria-disabled`, not natively disabled, ignores presses (a toggle's included) and doesn't open a link on middle click. Its `tooltip` now opens while loading, saying the `loadingLabel`. The forced-colours outline `Button` gained was not added here and `IconButton` has not been reviewed for it.
+
+## Review fixes, 2026-12-13 (defect fixes; stays Finalized)
+
+At explicit direction. The loading spinner is the icon's size (it was 13px at every step, and changed a captioned button's height); forced colours gets an outline, a thicker highlight one when pressed, grey when disabled and a gap in the spinner's ring; `padding`, `text-decoration` and `box-sizing` are reset (a slotted link underlined its caption); the `aria-labelledby` comment no longer says to use it instead of the required `aria-label`; `IconButton.docs.test.ts` holds the token table to the stylesheet. Two new real-browser checks, seen to fail first. A captioned button no longer shrinks in a crowded flex row (`flex-shrink: 0`), so its caption stays inside; a third check, seen to fail first.

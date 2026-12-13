@@ -155,10 +155,9 @@ export interface IconButtonProps extends Omit<
   "aria-label": string;
   /**
    * Points to the `id` of an existing, already-visible element to use as
-   * the accessible name instead — e.g. a heading the button sits next to
-   * whose text already says what the button does. Use instead of
-   * `aria-label` when that visible element's text is the better accessible
-   * name; use `aria-label` when no such element exists.
+   * the accessible name — e.g. a heading the button sits next to whose text
+   * already says what the button does. It wins over `aria-label`, which the
+   * type still requires.
    */
   "aria-labelledby"?: string;
   /**

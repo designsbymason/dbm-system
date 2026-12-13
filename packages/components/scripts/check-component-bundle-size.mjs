@@ -143,6 +143,9 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // starts loading) add 0.32KB of JS and 0.19KB of CSS to every bundle that draws it. Raised: Toolbar 13.5KB to 14KB of JS (13.79KB measured)
 // and 5.1KB to 5.3KB of CSS (5.19KB), TableToolbar 25.5KB to 26KB (25.64KB), DataTable 42.5KB to 43KB (42.54KB), PageShell 12KB to 12.25KB
 // (12.00KB, a few bytes over), and DateRangePicker's CSS 5KB to 5.2KB (5.03KB).
+//   IconButton (2026-12-13, at the user's direction): its review fixes (the spinner at the icon's size, outlines and states in
+//   forced colours, a reset box) add CSS to every bundle that draws it: DataTable 15.03KB against 15KB, raised to 15.2KB, and EditorTabs
+//   5.05KB against the 5KB default, raised to 5.1KB.
 const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 43, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22, Sidebar: 23, TimeRangePicker: 12, Toolbar: 14, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
@@ -176,7 +179,7 @@ const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12,
 // against 12KB, so its budget is 13KB.
 // `Button`'s stylesheet grew a little when `secondary` took the same height as the other variants (2026-11-22): each size's block padding is
 // the token minus the border `secondary` adds. `Toolbar` bundles it and went to 5.01KB against its 5KB, so its budget is 5.1KB.
-const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15, TableToolbar: 11.5, Navbar: 11, PageShell: 7, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.3, DateRangePicker: 5.2 };
+const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.2, EditorTabs: 5.1, TableToolbar: 11.5, Navbar: 11, PageShell: 7, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.3, DateRangePicker: 5.2 };
 
 // Words only an opt-in extra's code contains, and the component whose bundle must not contain them: `CodeBlock`
 // ships Python, Go and Java as separate exports an app registers (ADR-0027). If a change makes the component

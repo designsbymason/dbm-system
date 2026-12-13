@@ -25,3 +25,7 @@ Same review as the molecules' (standard: `07-storybook-and-documentation-standar
 ## Post-Finalization addition (2026-10-04) — the `highlight` tones
 
 `Spinner` takes `Icon`'s tone type, so adding `highlight` and `on-highlight` to it ([ADR-0042](../adr/0042-yellow-is-an-anchored-scale-with-its-own-light-end-chroma-and-the-highlight-semantic-family.md)) made `Spinner`'s own tone map incomplete: found by `tsc` (the type-checked `Record<IconTone, …>`), not by any test, which is why the fix is recorded here and not only in `Icon.md`. Purely additive, so `Spinner` stays Finalized: the two entries in its tone map, their two CSS classes (`icon.highlight`, `icon.on-highlight`), the Design tokens table, and a unit test for each tone. Like its other status tones they are not offered in the Playground's tone select.
+
+## Forced colours, 2026-12-13 (defect fix; stays Finalized)
+
+At explicit direction: the ring's transparent side was painted, so the spinner looked still. It takes `Canvas` there.

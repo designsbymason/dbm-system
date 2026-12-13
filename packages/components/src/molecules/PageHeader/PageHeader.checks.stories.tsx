@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { Button } from "../../atoms/Button";
+import { Text } from "../../atoms/Text";
 import { PageHeader } from "./PageHeader";
 
 // Hidden real-browser checks (guidelines/adr/0013): what jsdom can't do — where the text and the actions sit, when they wrap, a long title, right to left
@@ -78,6 +79,46 @@ export const ALongTitleStaysInTheBox: Story = {
     const box = canvas.getByTestId("box");
     await expect(root.getBoundingClientRect().width).toBeLessThanOrEqual(box.getBoundingClientRect().width + 1);
     await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
+  },
+};
+
+export const ALongWordInTheFactsStaysInTheBox: Story = {
+  name: "A description or a fact that cannot break does not widen the header — layout test",
+  render: () => (
+    <Box width="20rem">
+      <PageHeader data-testid="header">
+        <PageHeader.Title>Release</PageHeader.Title>
+        <PageHeader.Description>{"9f8a7b6c5d4e3f2a1b0c".repeat(4)}</PageHeader.Description>
+        <PageHeader.Meta>
+          <Text size="sm">{"9f8a7b6c5d4e3f2a1b0c".repeat(4)}</Text>
+        </PageHeader.Meta>
+      </PageHeader>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = within(canvasElement).getByTestId("header");
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
+  },
+};
+
+export const ManyActionsWrap: Story = {
+  name: "Actions that do not fit in one row wrap onto the next — layout test",
+  render: () => (
+    <Box width="20rem">
+      <PageHeader data-testid="header">
+        <PageHeader.Title>Projects</PageHeader.Title>
+        <PageHeader.Actions data-testid="actions">
+          <Button variant="secondary">Export as spreadsheet</Button>
+          <Button variant="secondary">Invite people</Button>
+          <Button>New project</Button>
+        </PageHeader.Actions>
+      </PageHeader>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const { root, actions } = parts(canvasElement);
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
+    await expect(new Set([...actions.children].map((child) => (child as HTMLElement).offsetTop)).size).toBeGreaterThan(1);
   },
 };
 

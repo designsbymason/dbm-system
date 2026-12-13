@@ -31,6 +31,8 @@
    narrower than twice `space.32`. */
 .text {
   display: grid;
+  /* Not `auto`: that track grows to the longest word of a child that breaks words only when it must (`Heading`, `Text`). */
+  grid-template-columns: minmax(0, 1fr);
   flex: 1 1 calc(var(--dbm-space-32) * 2);
   gap: var(--page-header-text-gap);
   min-inline-size: 0;
@@ -52,9 +54,16 @@
   gap: var(--dbm-space-2) var(--dbm-space-4);
 }
 
+/* A fact holding a word that cannot break shrinks to the row and breaks, instead of keeping the word's width. */
+.meta > * {
+  min-inline-size: 0;
+}
+
+/* Beside the text at the width of its content; on a line of its own it may shrink to that line, so its buttons wrap. */
 .actions {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   flex-wrap: wrap;
   gap: var(--dbm-space-2);
 }
