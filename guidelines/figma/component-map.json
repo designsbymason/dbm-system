@@ -12858,7 +12858,8 @@
           "maps": "Menu.Item.description",
           "also": [
             "Menu.CheckboxItem.description",
-            "Menu.RadioItem.description"
+            "Menu.RadioItem.description",
+            "Menu.SubTrigger.description"
           ]
         },
         "Item: shortcut": {
@@ -12904,7 +12905,8 @@
           "also": [
             "Menu.Item.trailing",
             "Menu.CheckboxItem.trailing",
-            "Menu.RadioItem.trailing"
+            "Menu.RadioItem.trailing",
+            "Menu.SubTrigger.trailing"
           ],
           "note": "content before the shortcut (Menu.Item's trailing prop): a Badge by default and as the preferred value"
         },
@@ -12995,6 +12997,8 @@
         "Menu.RadioItem.onSelectError",
         "Menu.RadioItem.style",
         "Menu.RadioItem.textValue",
+        "Menu.SubTrigger.aria-describedby",
+        "Menu.SubTrigger.disabledReason",
         "Menu.SubTrigger.className",
         "Menu.SubTrigger.data-testid",
         "Menu.SubTrigger.id",

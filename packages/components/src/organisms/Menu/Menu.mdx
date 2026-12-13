@@ -119,7 +119,17 @@ export const labelPropOrder = ["children", ...sharedTail];
 export const groupPropOrder = ["children", "aria-label", "aria-labelledby", ...sharedTail];
 export const separatorPropOrder = sharedTail;
 export const subPropOrder = ["children", "open", "onOpenChange"];
-export const subTriggerPropOrder = ["children", "icon", "disabled", "textValue", ...sharedTail];
+export const subTriggerPropOrder = [
+  "children",
+  "icon",
+  "description",
+  "trailing",
+  "disabled",
+  "disabledReason",
+  "textValue",
+  "aria-describedby",
+  ...sharedTail,
+];
 export const subContentPropOrder = [
   "children",
   "size",
@@ -392,7 +402,8 @@ The submenu's panel. Also accepts any other native `<div>` attribute beyond what
 - A leading `icon` helps recognition when most items have one; give every item in a set one, or none.
 - For a link, pass `asChild` and put the anchor (or your router's `Link`) inside, so it navigates as a
   real link and is announced as one in the menu. Its `icon`, `shortcut`, `description` and `trailing`
-  content are drawn inside the link, around its own text.
+  content are drawn inside the link, around its own text. A router link that navigates by itself closes the menu
+  like any other; pass `closeOnSelect={false}` to keep it open.
 - Open a menu from `Menu.Trigger asChild` over a `Button` or an `IconButton`: the built-in fallback has
   no chrome of its own.
 - `align="end"` suits a trigger at the end of a row or a toolbar, so the panel doesn't run off the page.
@@ -417,7 +428,9 @@ The submenu's panel. Also accepts any other native `<div>` attribute beyond what
 - A `description` is announced as the item's description, not as part of its name. A `disabledReason`
   keeps the item focusable and `aria-disabled`, shows the reason in a tooltip and announces it as the
   description. An item with a pending action is `aria-busy` and `aria-disabled`, and ignores presses until it
-  settles.
+  settles. A disabled or pending link item is not followed.
+- A `Menu.SubTrigger` takes a `description` and a `disabledReason` the same way; with a reason it stays focusable
+  and its submenu doesn't open.
 - A `Menu.Label` inside a `Menu.Group` or `Menu.RadioGroup` names that group through
   `aria-labelledby`, wired automatically; an explicit `aria-label` or `aria-labelledby` on the group
   replaces it.

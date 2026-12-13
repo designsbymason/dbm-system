@@ -74,6 +74,8 @@ export interface MenuSubContextValue {
   close: () => void;
   /** The submenu's trigger, which a sheet's submenu finds the menu it covers from, and gives focus back to. */
   triggerRef: MutableRefObject<HTMLElement | null>;
+  /** Told by a trigger that is disabled with a reason: it stays focusable for Radix, so the submenu refuses to open. */
+  setBlocked: (blocked: boolean) => void;
 }
 
 export const MenuSubContext = createContext<MenuSubContextValue | null>(null);
@@ -93,6 +95,12 @@ export const MenuGroupContext = createContext<MenuGroupContextValue | null>(null
 
 /** The chosen value of the nearest `Menu.RadioGroup`, so an item can state its own `aria-checked`. */
 export const MenuRadioValueContext = createContext<string | undefined>(undefined);
+
+/**
+ * Set by a radio item as it is chosen, when it can't be (disabled with a reason, or busy): Radix hands the value to the
+ * group whether or not the select was prevented, so the group has to be told to ignore that one.
+ */
+export const MenuRadioIgnoreContext = createContext<MutableRefObject<boolean>>({ current: false });
 
 /**
  * A value that is either the caller's (controlled) or the component's own (uncontrolled), reporting every change.

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CopyIcon } from "@dbm-system/icons";
 import { axe } from "jest-axe";
@@ -1420,4 +1420,234 @@ describe("shortcut hints written with mod", () => {
     vi.unstubAllGlobals();
   });
 });
+});
+
+describe("what an item that can't be chosen must not do", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  // the reason's tooltip measures itself
+  const stubResizeObserver = () =>
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+
+  it("leaves the radio group's value alone", async () => {
+    stubResizeObserver();
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Menu defaultOpen>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content>
+          <Menu.RadioGroup defaultValue="a" onValueChange={onValueChange}>
+            <Menu.RadioItem value="a">Alpha</Menu.RadioItem>
+            <Menu.RadioItem value="b" disabled disabledReason="No">
+              Beta
+            </Menu.RadioItem>
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu>,
+    );
+    await user.click(screen.getByRole("menuitemradio", { name: "Beta" }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("menuitemradio", { name: "Alpha" })).toBeChecked();
+  });
+
+  it.each([
+    ["without a reason", undefined],
+    ["with a reason", "No"],
+  ])("cancels a press on a disabled link %s before the link reads it", (_name, reason) => {
+    stubResizeObserver();
+    const prevented = vi.fn();
+    render(
+      <Menu defaultOpen>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item asChild disabled disabledReason={reason}>
+            <a href="/gone" onClick={(event) => prevented(event.defaultPrevented)}>
+              Gone
+            </a>
+          </Menu.Item>
+        </Menu.Content>
+      </Menu>,
+    );
+    const link = screen.getByRole("menuitem", { name: /Gone/ });
+    expect(fireEvent.click(link)).toBe(false);
+    expect(prevented).toHaveBeenCalledWith(true);
+    // a middle press opens a tab, so it is cancelled too
+    expect(fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }))).toBe(false);
+  });
+
+  it("names the panel and a submenu's from aria-label", async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu defaultOpen>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content aria-label="Row actions">
+          <Menu.Sub>
+            <Menu.SubTrigger>Share</Menu.SubTrigger>
+            <Menu.SubContent aria-label="Ways to share">
+              <Menu.Item>Email</Menu.Item>
+            </Menu.SubContent>
+          </Menu.Sub>
+        </Menu.Content>
+      </Menu>,
+    );
+    expect(screen.getByRole("menu", { name: "Row actions" })).toBeInTheDocument();
+    screen.getByRole("menuitem", { name: "Share" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(await screen.findByRole("menu", { name: "Ways to share" })).toBeInTheDocument();
+  });
+});
+
+describe("a submenu trigger's second line, trailing content and reason", () => {
+  const tree = (props: Partial<React.ComponentProps<typeof Menu.SubTrigger>>) => (
+    <Menu defaultOpen>
+      <Menu.Trigger>Actions</Menu.Trigger>
+      <Menu.Content>
+        <Menu.Sub>
+          <Menu.SubTrigger {...props}>Sort by</Menu.SubTrigger>
+          <Menu.SubContent>
+            <Menu.Item>Date</Menu.Item>
+          </Menu.SubContent>
+        </Menu.Sub>
+      </Menu.Content>
+    </Menu>
+  );
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("draws the line as a description and the trailing content", () => {
+    render(tree({ description: "For this list", trailing: "Name" }));
+    const trigger = screen.getByRole("menuitem", { name: /Sort by/ });
+    expect(trigger).toHaveAccessibleDescription("For this list");
+    expect(trigger).toHaveTextContent("Name");
+  });
+
+  it("stays focusable with a reason and does not open", async () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const user = userEvent.setup();
+    render(tree({ disabled: true, disabledReason: "Nothing to sort" }));
+    const trigger = screen.getByRole("menuitem", { name: "Sort by" });
+    expect(trigger).toHaveAttribute("aria-disabled", "true");
+    expect(trigger).toHaveAccessibleDescription("Nothing to sort");
+    expect(trigger).toHaveAttribute("data-disabled");
+    trigger.focus();
+    for (const key of ["{ArrowRight}", "{Enter}", " "]) await user.keyboard(key);
+    await user.click(trigger);
+    expect(screen.queryByRole("menuitem", { name: "Date" })).toBeNull();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("a link item that routes by itself", () => {
+  // What a router's `Link` does on a plain click.
+  const route = (event: React.MouseEvent) => event.preventDefault();
+
+  async function choose(item: React.ReactNode) {
+    const user = userEvent.setup();
+    render(
+      <Menu>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content>{item}</Menu.Content>
+      </Menu>,
+    );
+    await user.click(screen.getByRole("button", { name: "Actions" }));
+    const link = screen.getByRole("menuitem", { name: "Settings" });
+    await user.click(link);
+  }
+
+  it("closes the menu and runs onSelect", async () => {
+    const onSelect = vi.fn();
+    await choose(
+      <Menu.Item asChild onSelect={onSelect}>
+        <a href="/settings" onClick={route}>
+          Settings
+        </a>
+      </Menu.Item>,
+    );
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
+
+  it("hands onSelect the link as the event's target", async () => {
+    let target: EventTarget | null = null;
+    await choose(
+      <Menu.Item
+        asChild
+        onSelect={(event) => {
+          target = event.currentTarget;
+        }}
+      >
+        <a href="/settings" onClick={route}>
+          Settings
+        </a>
+      </Menu.Item>,
+    );
+    expect(target).toBeInstanceOf(HTMLAnchorElement);
+  });
+
+  it("stays open with closeOnSelect off", async () => {
+    await choose(
+      <Menu.Item asChild closeOnSelect={false}>
+        <a href="/settings" onClick={route}>
+          Settings
+        </a>
+      </Menu.Item>,
+    );
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  it("stays open when the item's own onClick prevents the default", async () => {
+    const onSelect = vi.fn();
+    await choose(
+      <Menu.Item asChild onClick={route} onSelect={onSelect}>
+        <a href="#settings">Settings</a>
+      </Menu.Item>,
+    );
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  it("does not choose an item that is unavailable", async () => {
+    const onSelect = vi.fn();
+    // the reason's tooltip measures itself
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    await choose(
+      <Menu.Item
+        asChild
+        disabled
+        disabledReason="Sign in first"
+        onSelect={onSelect}
+      >
+        <a href="/settings" onClick={route}>
+          Settings
+        </a>
+      </Menu.Item>,
+    );
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
 });

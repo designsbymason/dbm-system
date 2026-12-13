@@ -296,7 +296,8 @@ export interface MenuItemProps extends MenuItemBaseProps {
    * Renders as the single child element (through Radix `Slot`), which receives the item's role, keyboard handling
    * and styles: how a link or a router `Link` becomes a menu item. The child's own content is the label, and the
    * item's `icon`, `shortcut`, `description`, `trailing` content and `disabledReason` are drawn inside the child,
-   * around it. An item with none of them uses the child's content as it is.
+   * around it. An item with none of them uses the child's content as it is. A link that routes by itself, preventing
+   * the click's default, still counts as chosen; `closeOnSelect={false}` keeps the menu open.
    * @default false
    */
   asChild?: boolean;
@@ -410,11 +411,26 @@ export interface MenuSubTriggerProps extends Omit<ComponentPropsWithoutRef<"div"
   children?: ReactNode;
   /** A leading icon, as a component reference. Decorative. */
   icon?: PhosphorIcon;
+  /** A second line under the label, in quiet text. It describes the item rather than becoming part of its name. */
+  description?: ReactNode;
+  /** Content at the item's end, before the caret: the current choice, a count, a `Badge`. */
+  trailing?: ReactNode;
   /**
-   * A disabled submenu trigger is dimmed, skipped by the arrow keys and can't be opened.
+   * A disabled submenu trigger is dimmed and can't be opened. Without a `disabledReason` it is also skipped by the
+   * arrow keys and typeahead.
    * @default false
    */
   disabled?: boolean;
+  /**
+   * Why the trigger is `disabled`, shown in a tooltip and announced as its description. Only with `disabled`. It
+   * keeps the trigger focusable (and `aria-disabled`); the submenu still doesn't open.
+   */
+  disabledReason?: ReactNode;
+  /**
+   * The id(s) of elements that describe the item, in addition to its `description` and `disabledReason`, which are
+   * added to it.
+   */
+  "aria-describedby"?: string;
   /** The text typeahead matches, when it isn't the item's own text. */
   textValue?: string;
   /** Standard DOM id. */

@@ -165,11 +165,6 @@ const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
 );
 MenuTrigger.displayName = "Menu.Trigger";
 
-/**
- * What scrolls inside the panel, with a fade at each end that has more behind it. The panel keeps its border, surface and
- * rounded corners still while the items move; the fades say there is more (and which way), where a scrollbar that only
- * shows on scrolling does not. Rendered inside the panel, so it mounts and unmounts with it.
- */
 /** The gap in pixels between a menu's trigger and its panel along `side`, when `sideOffset` is not given. Shared with `Sidebar`, whose rail menus measure from the rail's edge. */
 export const MENU_SIDE_OFFSET = 4;
 
@@ -230,6 +225,8 @@ const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(
           collisionPadding={collisionPadding}
           className={cx(styles.content, sheet && styles.sheet, sizeClass[size], className)}
           {...props}
+          // Radix names the panel after its trigger, which would outrank an `aria-label` given here.
+          {...(props["aria-label"] && !props["aria-labelledby"] && { "aria-labelledby": undefined })}
           data-presentation={sheet ? "sheet" : undefined}
           // Which kind of input was used last is recorded on the panel (`data-input`, read by the stylesheet to hold
           // the focus ring back while it is `"pointer"`) and on the root (read as the panel closes, below). Radix

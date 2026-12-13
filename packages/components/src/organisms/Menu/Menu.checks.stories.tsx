@@ -965,6 +965,69 @@ export const ADisabledReasonIsShownOnHoverAndFocus: Story = {
   },
 };
 
+const chosen: string[] = [];
+
+export const AnUnavailableItemDoesNothing: Story = {
+  name: "A real press on a disabled link, radio item or submenu trigger does nothing",
+  render: () => (
+    <Page>
+      <Menu defaultOpen modal={false}>
+        <Menu.Trigger asChild>
+          <Button variant="secondary">Actions</Button>
+        </Menu.Trigger>
+        <Menu.Content>
+          <Menu.RadioGroup defaultValue="a" onValueChange={(value) => chosen.push(value)}>
+            <Menu.RadioItem value="a">Alpha</Menu.RadioItem>
+            <Menu.RadioItem value="b" disabled disabledReason="Not yet">
+              Beta
+            </Menu.RadioItem>
+          </Menu.RadioGroup>
+          <Menu.Item asChild disabled>
+            <a href="#gone">Gone</a>
+          </Menu.Item>
+          <Menu.Sub>
+            <Menu.SubTrigger disabled disabledReason="Nothing to share">
+              Share
+            </Menu.SubTrigger>
+            <Menu.SubContent>
+              <Menu.Item>Email</Menu.Item>
+            </Menu.SubContent>
+          </Menu.Sub>
+        </Menu.Content>
+      </Menu>
+    </Page>
+  ),
+  play: async () => {
+    chosen.length = 0;
+    const menu = await openMenu();
+    // Heard on the window, after React: whether the browser would have followed. Cancelled so the test page stays put.
+    const followed: boolean[] = [];
+    const watch = (event: Event) => {
+      if (!(event.target as Element).closest("a")) return;
+      followed.push(!event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener("click", watch);
+    await realClick(within(menu).getByRole("menuitem", { name: "Gone" }));
+    await waitFor(() => expect(followed).toEqual([false]));
+    window.removeEventListener("click", watch);
+
+    const beta = within(menu).getByRole("menuitemradio", { name: "Beta" });
+    await realClick(beta);
+    await nextFrame();
+    await expect(chosen).toEqual([]);
+    await expect(beta).toHaveAttribute("aria-checked", "false");
+
+    const share = within(menu).getByRole("menuitem", { name: "Share" });
+    await realClick(share);
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    // longer than the delay a resting pointer opens a submenu after
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await expect(body.queryByRole("menuitem", { name: "Email" })).toBeNull();
+    await expect(share).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
 const sheetTree = (presentation: "sheet" | { base: "sheet"; md: "menu" } = "sheet") => (
   <Page>
     <Menu presentation={presentation}>

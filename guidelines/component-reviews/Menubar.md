@@ -82,3 +82,7 @@ Seven defects, all fixed at direction:
 - **An `asChild` trigger dropped `icon` and `trailing`.**
 
 Re-verified: accessibility, responsiveness and function (167 unit and 62 browser tests; the new ones fail on the old code). Not re-checked: a screen reader, Safari, Firefox, touch.
+
+## `aria-label` on `Menubar.Content` (2026-12-13, defect fix; stays Finalized)
+
+Found in `Menu`'s review and fixed at direction: Radix's `aria-labelledby` outranked a label given to the panel, which stayed named after its trigger. It is now dropped when an `aria-label` is given.

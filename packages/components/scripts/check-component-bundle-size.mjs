@@ -71,6 +71,9 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 //   Toolbar (2026-10-12): `overflow="menu"` draws the items that don't fit as a `Menu` (the panel, the item kinds, the
 //   scroll fades, and the tooltip and spinner an item can carry), 5.7KB before it and 11.12KB with it. A molecule
 //   holding an organism is the cost of the feature (ADR-0068), paid by every bar whether or not it uses the mode.
+//   Toolbar, TableToolbar and EditorTabs (2026-12-13, at the user's direction): all three hold the shared menu parts, which
+//   gained a submenu trigger's second line, trailing content and reason, and the guards on an item that can't be chosen
+//   (13.31KB, 25.20KB and 16.04KB measured). Raised to 13.5KB, 25.5KB and 16.5KB.
 //   ColorPicker (2026-10-31): a field, a trigger-less Popover layer, the hand-rolled color maths (parsing and four formats), the saturation and
 //   brightness area, two Radix sliders, the swatches and eyedropper: 8.96KB. The opt-in format switch draws with `ToggleGroup`, which the bundle then
 //   holds: 10.08KB against the default 10KB. The CSS color names (a 148-entry table), the channel number fields (`Input`), the swatch tooltips
@@ -126,7 +129,7 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // defaults of 10KB and 5KB, budgeted at 25KB and 11.5KB. `DataTable` draws the bar, so it holds it too: 38.31KB and 14.16KB against 32KB and 10KB, budgeted
 // at 40KB and 15KB.
 // DataTable (2026-12-12): the accessibility fixes, among them resizing a column by tapping (ADR-0264), take its JS to 40.49KB, so the budget is 41KB.
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 25, AppShell: 29, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 41, DatePicker: 18, DateRangePicker: 22, PageShell: 12, EditorTabs: 16, FileUpload: 14, ImageViewer: 13, Menubar: 12, MultiSelect: 18, Navbar: 22, Sidebar: 23, TimeRangePicker: 12, Toolbar: 13, TableOfContents: 17, Tour: 16 };
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 25.5, AppShell: 29, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 41, DatePicker: 18, DateRangePicker: 22, PageShell: 12, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13, Menubar: 12, MultiSelect: 18, Navbar: 22, Sidebar: 23, TimeRangePicker: 12, Toolbar: 13.5, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,

@@ -102,7 +102,17 @@ export const labelPropOrder = ["children", ...sharedTail];
 export const groupPropOrder = ["children", "aria-label", "aria-labelledby", ...sharedTail];
 export const separatorPropOrder = sharedTail;
 export const subPropOrder = ["children", "open", "onOpenChange"];
-export const subTriggerPropOrder = ["children", "icon", "disabled", "textValue", ...sharedTail];
+export const subTriggerPropOrder = [
+  "children",
+  "icon",
+  "description",
+  "trailing",
+  "disabled",
+  "disabledReason",
+  "textValue",
+  "aria-describedby",
+  ...sharedTail,
+];
 export const subContentPropOrder = [
   "children",
   "size",

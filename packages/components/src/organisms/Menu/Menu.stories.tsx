@@ -245,6 +245,15 @@ export const Submenu: Story = {
     <MenuStage args={args} label="File">
       <Menu.Item>Rename</Menu.Item>
       <Menu.Sub>
+        <Menu.SubTrigger trailing="Name">Sort by</Menu.SubTrigger>
+        <Menu.SubContent>
+          <Menu.RadioGroup defaultValue="name" aria-label="Sort by">
+            <Menu.RadioItem value="name">Name</Menu.RadioItem>
+            <Menu.RadioItem value="size">Size</Menu.RadioItem>
+          </Menu.RadioGroup>
+        </Menu.SubContent>
+      </Menu.Sub>
+      <Menu.Sub>
         <Menu.SubTrigger>Share</Menu.SubTrigger>
         <Menu.SubContent>
           <Menu.Item>Copy link</Menu.Item>

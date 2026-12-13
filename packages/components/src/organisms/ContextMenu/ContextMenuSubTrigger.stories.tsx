@@ -27,14 +27,31 @@ const meta: Meta<typeof ContextMenu.SubTrigger> = {
       control: false,
       description: "A leading icon, as a component reference (icon={CopyIcon}), drawn in icon.* colours. Decorative: the label carries the meaning.",
     },
+    description: {
+      control: "text",
+      description: "A second line under the label. It describes the item rather than becoming part of its name.",
+    },
+    trailing: {
+      control: "text",
+      description: "Content at the item's end, before the caret: the current choice, a count, a Badge.",
+    },
     disabled: {
       control: "boolean",
-      description: "A disabled submenu trigger is dimmed, skipped by the arrow keys and can't be opened.",
+      description:
+        "A disabled submenu trigger is dimmed and can't be opened. Without a disabledReason it is also skipped by the arrow keys.",
       table: { defaultValue: { summary: "false" } },
+    },
+    disabledReason: {
+      control: "text",
+      description: "Why the trigger is disabled, in a tooltip and as its description. Only with disabled.",
     },
     textValue: {
       control: "text",
       description: "The text typeahead matches, when it isn't the item's own text.",
+    },
+    "aria-describedby": {
+      control: false,
+      description: "The id(s) of elements that describe the item, in addition to its description and disabledReason.",
     },
     id: {
       control: "text",

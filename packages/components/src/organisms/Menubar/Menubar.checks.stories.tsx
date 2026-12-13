@@ -1052,5 +1052,7 @@ export const ALinkInMoreIsFollowed: Story = {
     await waitFor(() =>
       expect(body.getByTestId("followed")).toHaveTextContent("1"),
     );
+    // the link prevents the default, as a router's does, and the menu still closes
+    await waitFor(() => expect(body.queryByRole("menu")).toBeNull());
   },
 };

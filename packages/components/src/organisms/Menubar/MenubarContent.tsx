@@ -108,6 +108,8 @@ export const MenubarContent = forwardRef<HTMLDivElement, MenubarContentProps>(
           collisionPadding={collisionPadding}
           className={cx(menuStyles.content, menuSizeClass[size], className)}
           {...props}
+          // Radix names the panel after its trigger, which would outrank an `aria-label` given here.
+          {...(props["aria-label"] && !props["aria-labelledby"] && { "aria-labelledby": undefined })}
           // The last input is recorded on the panel (`data-input`, read by Menu's stylesheet to hold the focus ring
           // back while it is `"pointer"`) and on the menu (read as the panel closes, below).
           onPointerMove={(event) => {

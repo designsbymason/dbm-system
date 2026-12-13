@@ -83,3 +83,22 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 ## Item pieces drawn inside an `asChild` item, 2026-11-15 (additive; stays Finalized)
 
 At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own-icons-spinner-and-caption-inside-the-slotted-element-with-radix-slottable-over-dropping-them-or-asking-the-consumer-to-put-them-in-the-child.md), adopted here): with `asChild`, a `Menu.Item`'s `icon`, `shortcut`, `description`, `trailing` content and the pending spinner are drawn inside the slotted element, around its own content, in the same item body a plain item draws (shared with `ContextMenu` and `Menubar` in `internal/menu/menuParts.tsx`). An item with none of those pieces uses the element's content as it is, so an element drawn in full (a `Navbar.Link` or `Sidebar.Item` in a group's menu, a router link) keeps its own layout. A `disabledReason` is now announced from inside the element too, so the warning that it wasn't, and the warning that the pieces have no effect, are removed. The link-items story and snippet pass an icon and a shortcut; three unit tests replace the two that asserted the warnings.
+
+## A router link left the menu open (2026-12-13, defect fix; stays Finalized)
+
+Found in `Menubar`'s review and fixed at direction. A router's `Link` prevents the click's default, and Radix then skips selecting the item, so the menu stayed open over the new page. The shared `Item` now treats a click that the link itself prevented as chosen: an `asChild` anchor with an `href`, not disabled. An item's own `onClick` that prevents the default still keeps the menu open, as do `closeOnSelect={false}` and `preventDefault` in `onSelect`. Also `ContextMenu` and `Menubar`, which draw the same part. Four unit tests and a real-browser check in `Menubar.checks.stories.tsx`.
+
+## Review and fixes (2026-12-13, at direction; stays Finalized)
+
+A §9 pass; all findings approved and fixed.
+
+- **A disabled link item was still followed** (with or without a reason). The press is now cancelled in the capture phase, so a router's handler sees it prevented; a middle press too.
+- **A radio item disabled with a reason changed the value:** Radix hands the value to the group even when the select is prevented. The item now tells its group to ignore that choice.
+- **`aria-label` on `Menu.Content` and `SubContent` was outranked** by Radix's `aria-labelledby`, which is now dropped when a label is given.
+- **The routed link's `onSelect` event had no target** (from the fix above this section); it is now sent from the link.
+- A stale doc comment moved to `MenuViewport`.
+- **Added:** `description`, `trailing` and `disabledReason` on `SubTrigger`. Radix would open a focusable trigger, so `Menu.Sub` refuses the open while its trigger has a reason.
+
+Not verified: a screen reader, Safari, Firefox, touch.
+
+Figma (same day, approved): `Menu.SubTrigger` took `description`, `showDescription`, `showTrailing` and a `trailing` slot, as `Menu.Item` has; the spec frame's "not modelled" line says 73 of 107. Not published.

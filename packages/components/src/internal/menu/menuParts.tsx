@@ -2,12 +2,14 @@ import { CaretLeftIcon, CaretRightIcon, CheckIcon, CircleIcon, MinusIcon } from 
 import { cx, mergeRefs, useScrollEdges } from "@dbm-system/utils";
 import {
   forwardRef,
+  useCallback,
   useContext,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
+  type MouseEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -37,6 +39,7 @@ import type {
 import {
   MenuGroupContext,
   MenuPrimitiveContext,
+  MenuRadioIgnoreContext,
   MenuRadioValueContext,
   MenuRootContext,
   MenuSizeContext,
@@ -58,6 +61,11 @@ export const iconSizeFor: Record<MenuSize, IconSize> = { xs: "xs", sm: "xs", md:
 // The radio's dot is the filled circle glyph, which fills most of its box, so it takes a step less.
 const dotSizeFor: Record<MenuSize, IconSize> = { xs: "xs", sm: "xs", md: "xs", lg: "sm", xl: "sm" };
 
+/**
+ * What scrolls inside the panel, with a fade at each end that has more behind it. The panel keeps its border, surface and
+ * rounded corners still while the items move; the fades say there is more (and which way), where a scrollbar that only
+ * shows on scrolling does not. Rendered inside the panel, so it mounts and unmounts with it.
+ */
 export function MenuViewport({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const { overflowStart, overflowEnd } = useScrollEdges(ref, "vertical");
@@ -291,12 +299,16 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
       className,
       children,
       "aria-describedby": ariaDescribedBy,
+      onClick,
+      onClickCapture,
+      onAuxClickCapture,
       ...props
     },
     ref,
   ) => {
     const Primitive = useContext(MenuPrimitiveContext);
     const size = useContext(MenuSizeContext);
+    const { close } = useContext(MenuRootContext);
     // With `asChild` the item's own pieces are drawn inside the slotted element, around its own content, which stays the label
     // (ADR-0218). An item with none of them uses the element's content as it is, so an element drawn in full (a `Navbar.Link` in a
     // group's menu, a router link of your own) keeps its own layout.
@@ -311,6 +323,11 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
       onSelectError,
     });
     const iconTone: IconTone = disabled ? "disabled" : tone === "danger" ? "danger" : "default";
+    // A link that can't be chosen must not be followed either. Cancelled as the press goes down to it, so a router's own
+    // handler on the link sees a press that is already prevented. A middle press opens a tab, so it is cancelled too.
+    const holdLink = (event: MouseEvent) => {
+      if (asChild && (disabled || chrome.busy)) event.preventDefault();
+    };
     const body = (label: ReactNode) => (
       <>
         <ItemBody
@@ -337,6 +354,29 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
         onSelect={chrome.handleSelect}
         className={cx(styles.item, tone === "danger" && styles.danger, className)}
         {...props}
+        onClickCapture={(event) => {
+          holdLink(event);
+          onClickCapture?.(event);
+        }}
+        onAuxClickCapture={(event) => {
+          holdLink(event);
+          onAuxClickCapture?.(event);
+        }}
+        onClick={(event) => {
+          // A router's link prevents the click's default to navigate by itself, and Radix then takes the item as not
+          // chosen and leaves the menu open. The link's own handler has run by now and the item's has not, so this tells
+          // the two apart: an item's `onClick` that prevents the default still keeps the menu open.
+          const link = event.currentTarget;
+          // Only a link that can be chosen: the item's element says `aria-disabled` while it is disabled or busy.
+          const routed = asChild && event.defaultPrevented && link.hasAttribute("href") && !link.ariaDisabled;
+          onClick?.(event);
+          if (!routed) return;
+          // Sent from the link, so `onSelect` reads a `target` and a `currentTarget` as it does from Radix's own.
+          const select = new Event("menu.itemSelect", { cancelable: true });
+          link.addEventListener(select.type, chrome.handleSelect, { once: true });
+          link.dispatchEvent(select);
+          if (!select.defaultPrevented) close();
+        }}
         data-disabled={disabled ? "" : undefined}
         role="menuitem"
         aria-disabled={disabled || chrome.busy || undefined}
@@ -480,18 +520,23 @@ export const MenuRadioGroup = forwardRef<HTMLDivElement, MenuRadioGroupProps>(
     const Primitive = useContext(MenuPrimitiveContext);
     const { context, labelledBy } = useGroupLabelling(ariaLabelledBy);
     const [current, setCurrent] = useControllableState<string>(value, defaultValue, onValueChange);
+    const ignoreRef = useRef(false);
     return (
       <MenuGroupContext.Provider value={context}>
         <MenuRadioValueContext.Provider value={current}>
+        <MenuRadioIgnoreContext.Provider value={ignoreRef}>
           <Primitive.RadioGroup
             ref={ref}
             value={current}
-            onValueChange={setCurrent}
+            onValueChange={(next) => {
+              if (!ignoreRef.current) setCurrent(next);
+            }}
             className={className}
             {...props}
             role="group"
             aria-labelledby={labelledBy}
           />
+        </MenuRadioIgnoreContext.Provider>
         </MenuRadioValueContext.Provider>
       </MenuGroupContext.Provider>
     );
@@ -526,6 +571,7 @@ export const MenuRadioItem = forwardRef<HTMLDivElement, MenuRadioItemProps>(
     const Primitive = useContext(MenuPrimitiveContext);
     const size = useContext(MenuSizeContext);
     const chosen = useContext(MenuRadioValueContext);
+    const ignoreRef = useContext(MenuRadioIgnoreContext);
     const chrome = useItemChrome({
       disabled,
       disabledReason,
@@ -541,7 +587,10 @@ export const MenuRadioItem = forwardRef<HTMLDivElement, MenuRadioItemProps>(
         value={value}
         disabled={disabled && !chrome.hasReason}
         textValue={textValue ?? (typeof children === "string" ? children : undefined)}
-        onSelect={chrome.handleSelect}
+        onSelect={(event) => {
+          ignoreRef.current = disabled || chrome.busy;
+          chrome.handleSelect(event);
+        }}
         className={cx(styles.item, styles.indicated, className)}
         {...props}
         data-disabled={disabled ? "" : undefined}
@@ -615,10 +664,22 @@ export function MenuSub({ children, open, onOpenChange }: MenuSubProps) {
   const Primitive = useContext(MenuPrimitiveContext);
   const [isOpen, setOpen] = useControllableState(open, false, onOpenChange);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const value = useMemo(() => ({ open: isOpen, close: () => setOpen(false), triggerRef }), [isOpen, setOpen]);
+  const blockedRef = useRef(false);
+  const setBlocked = useCallback((blocked: boolean) => {
+    blockedRef.current = blocked;
+  }, []);
+  const value = useMemo(
+    () => ({ open: isOpen, close: () => setOpen(false), triggerRef, setBlocked }),
+    [isOpen, setOpen, setBlocked],
+  );
   return (
     <MenuSubContext.Provider value={value}>
-      <Primitive.Sub open={isOpen} onOpenChange={setOpen}>
+      <Primitive.Sub
+        open={isOpen}
+        onOpenChange={(next) => {
+          if (!next || !blockedRef.current) setOpen(next);
+        }}
+      >
         {children}
       </Primitive.Sub>
     </MenuSubContext.Provider>
@@ -630,24 +691,60 @@ export function MenuSub({ children, open, onOpenChange }: MenuSubProps) {
  * ArrowRight (ArrowLeft in right-to-left text) opens it; the opposite key closes it again.
  */
 export const MenuSubTrigger = forwardRef<HTMLDivElement, MenuSubTriggerProps>(
-  ({ icon, disabled = false, className, children, ...props }, ref) => {
+  (
+    {
+      icon,
+      description,
+      trailing,
+      disabled = false,
+      disabledReason,
+      className,
+      children,
+      textValue,
+      "aria-describedby": ariaDescribedBy,
+      ...props
+    },
+    ref,
+  ) => {
     const Primitive = useContext(MenuPrimitiveContext);
     const size = useContext(MenuSizeContext);
     const { dir } = useContext(MenuRootContext);
     const sub = useContext(MenuSubContext);
     const mergedRef = useMemo(() => mergeRefs(ref, sub?.triggerRef), [ref, sub?.triggerRef]);
-    return (
+    const chrome = useItemChrome({
+      disabled,
+      disabledReason,
+      description,
+      ariaDescribedBy,
+      onSelect: undefined,
+      closeOnSelect: false,
+      onSelectError: undefined,
+    });
+    const setBlocked = sub?.setBlocked;
+    useEffect(() => setBlocked?.(chrome.hasReason), [setBlocked, chrome.hasReason]);
+    return chrome.withReason(
       <Primitive.SubTrigger
         ref={mergedRef}
-        disabled={disabled}
+        disabled={disabled && !chrome.hasReason}
+        textValue={textValue ?? (typeof children === "string" ? children : undefined)}
         className={cx(styles.item, className)}
         {...props}
+        data-disabled={disabled ? "" : undefined}
         role="menuitem"
         aria-haspopup="menu"
         aria-expanded={sub?.open ?? false}
         aria-disabled={disabled || undefined}
+        aria-describedby={chrome.describedBy}
       >
-        <ItemBody icon={icon} shortcut={undefined} size={size} iconTone={disabled ? "disabled" : "default"}>
+        <ItemBody
+          icon={icon}
+          shortcut={undefined}
+          description={description}
+          descriptionId={chrome.descriptionId}
+          trailing={trailing}
+          size={size}
+          iconTone={disabled ? "disabled" : "default"}
+        >
           {children}
         </ItemBody>
         <Icon
@@ -657,7 +754,8 @@ export const MenuSubTrigger = forwardRef<HTMLDivElement, MenuSubTriggerProps>(
           mirrored={dir === "rtl"}
           className={styles.caret}
         />
-      </Primitive.SubTrigger>
+        {chrome.reason}
+      </Primitive.SubTrigger>,
     );
   },
 );
@@ -715,6 +813,8 @@ export const MenuSubContent = forwardRef<HTMLDivElement, MenuSubContentProps>(
           collisionPadding={collisionPadding}
           className={cx(styles.content, sheet && styles.sheet, sizeClass[resolved], className)}
           {...props}
+          // Radix names the panel after its trigger, which would outrank an `aria-label` given here.
+          {...(props["aria-label"] && { "aria-labelledby": undefined })}
           data-presentation={sheet ? "sheet" : undefined}
           // Which kind of input was used last is recorded on the panel (`data-input`, read by the stylesheet to hold
           // the focus ring back while it is `"pointer"`) and on the root (read as the panel closes, below). Radix

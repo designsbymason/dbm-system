@@ -479,3 +479,19 @@ describe("Menubar", () => {
     });
   });
 });
+
+describe("a Content with an aria-label of its own", () => {
+  it("is named by it, not after its trigger", () => {
+    render(
+      <Menubar defaultValue="file" aria-label="Application menu">
+        <Menubar.Menu value="file">
+          <Menubar.Trigger>File</Menubar.Trigger>
+          <Menubar.Content aria-label="File actions">
+            <Menubar.Item>New</Menubar.Item>
+          </Menubar.Content>
+        </Menubar.Menu>
+      </Menubar>,
+    );
+    expect(screen.getByRole("menu", { name: "File actions" })).toBeInTheDocument();
+  });
+});
