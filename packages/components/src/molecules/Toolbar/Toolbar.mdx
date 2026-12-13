@@ -218,17 +218,19 @@ scrolls it too. A bar that fits looks and behaves exactly as it would without an
 ### Wrapping onto more lines
 
 `overflow="wrap"` wraps a horizontal bar's items onto more lines instead; the arrow keys still follow the order the items are
-written in. `overflow="visible"` lets them spill past the container, with nothing to catch them.
+written in. A `Toolbar.Group` wraps its own items too; a fused row (an attached group or a toggle group) stays in one
+piece, so keep it short or make it `attached={false}`. `overflow="visible"` lets the items spill past the container, with
+nothing to catch them.
 
 <Canvas of={ToolbarStories.Wrapping} />
 
 ### Overflowing into a menu
 
 `overflow="menu"` keeps the bar on one line and moves the items that don't fit, from the end, into a "more" menu at its
-end. A `Toolbar.Button` or `Toolbar.IconButton` becomes a menu item (a pressed icon button a checkbox item), a
+end. A `Toolbar.Button` or `Toolbar.IconButton` becomes a menu item (a toggle a checkbox item, a link its text), a
 `Toolbar.Group` a labelled group, a single `Toolbar.ToggleGroup` a radio group and a multiple one checkbox items;
 choosing one presses the real item, so its own handler runs. `pinned` keeps an item on the bar, and a `Toolbar.Item`
-always stays. The bar is as wide as its items up to its container (`fullWidth` fills it), and relays itself as the container is resized (drag the corner of the one
+always stays. A group moves as one, so a group holding a pinned item, a `Toolbar.Item` or a plain element stays whole. The bar is as wide as its items up to its container (`fullWidth` fills it), and relays itself as the container is resized (drag the corner of the one
 below). It is for a horizontal bar: a vertical one scrolls instead.
 
 <Canvas of={ToolbarStories.OverflowMenu} />
@@ -343,7 +345,8 @@ forwards in the page does so in the toolbar too.
 - A `tooltip` on an icon button opens on hover and keyboard focus and closes with `Escape`; the button is named by its `aria-label`, so the tooltip is never the only name. The bar's tooltips share one provider, so moving from one icon to the next opens the next at once; an app's own `TooltipProvider` is used instead when there is one.
 - With `overflow="menu"`, the "more" button is a `Toolbar.Item` in the arrow-key order, named "More actions" (`labels.overflow`)
   and hidden (not removed) while everything fits. The menu is a `Menu`: `Escape` closes it and focus returns to the button.
-  A control that has keyboard focus is never taken from the person: it stays on the bar until focus moves on.
+  A control that has keyboard focus is never taken from the person: it stays on the bar until focus moves on. If there is
+  room for everything again while the "more" button has focus, focus moves to the last item.
 - In Windows high contrast (forced colours) the separator is drawn in the system text colour, a filled bar and a stuck sticky bar get a one-pixel outline in place of their fill and shadow, and the edge fades are dropped (the scroll buttons remain).
 - A disabled item is not focusable, so the arrow keys skip it; the toolbar's `disabled` disables every item natively.
 - A toggle (`pressed`) is announced with `aria-pressed`; its pressed look is a filled icon as well as a colour, so the state

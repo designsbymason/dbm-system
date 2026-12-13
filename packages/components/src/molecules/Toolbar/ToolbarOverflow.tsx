@@ -16,6 +16,7 @@ import { IconButton } from "../../atoms/IconButton";
 import type { IconButtonProps } from "../../atoms/IconButton";
 import { Menu } from "../../organisms/Menu";
 import type { ToolbarDirection } from "./Toolbar.types";
+import { focusableSelector } from "./focusableSelector";
 
 /** `useLayoutEffect` where there is a DOM to lay out, so a server render doesn't warn. */
 export const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -26,7 +27,7 @@ export const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayo
  */
 export type OverflowEntry =
   | { kind: "button"; label: ReactNode; icon?: PhosphorIcon; disabled: boolean; danger: boolean }
-  | { kind: "icon-button"; label: string; icon: PhosphorIcon; disabled: boolean; danger: boolean; pressed?: boolean }
+  | { kind: "icon-button"; label: string; icon: PhosphorIcon; disabled: boolean; danger: boolean }
   | { kind: "group"; label?: string }
   | { kind: "toggle-group"; label?: string; multiple: boolean; disabled: boolean }
   | { kind: "toggle-item"; value: string; label: ReactNode; icon?: PhosphorIcon; disabled: boolean };
@@ -66,13 +67,27 @@ export function useOverflowEntry(nodeRef: RefObject<HTMLElement | null>, entry: 
 
 const COLLAPSIBLE = new Set(["button", "icon-button", "group", "toggle-group"]);
 
+const partOf = (node: Element) => node.getAttribute("data-toolbar-part");
+
+/**
+ * Whether a node can be taken off the bar and offered in the menu. A group goes as one, so it can only go if everything
+ * in it can: one holding a pinned item, a `Toolbar.Item` or an element that is no toolbar part at all (none of which the
+ * menu could show) stays.
+ */
+function canMove(node: Element): boolean {
+  const part = partOf(node);
+  if (!part || !COLLAPSIBLE.has(part) || node.hasAttribute("data-pinned")) return false;
+  if (part !== "group") return true;
+  return Array.from(node.children).every((child) => partOf(child) === "separator" || partOf(child) === "spacer" || canMove(child));
+}
+
 /**
  * Lays the bar out for the room it has: shows every item when they fit, and otherwise hides items from the end, one at a
  * time, until the rest and the "more" button fit. A hidden item stays in the page (`display: none`, by
  * `data-overflowed`), which is what lets the menu press it for real and read its state.
  *
  * Never hidden: an item the author pinned, an item that is not a button, a group or a toggle group (a `Toolbar.Item` can't
- * be shown as a menu item), a spacer, and whatever holds keyboard focus (a control the person is on isn't taken from them;
+ * be shown as a menu item), a group holding either of those, a spacer, and whatever holds keyboard focus (a control the person is on isn't taken from them;
  * it is hidden on a later pass, once focus has moved on). A separator is hidden when it would be left at an edge or next
  * to another one.
  *
@@ -82,36 +97,42 @@ export function applyOverflow(bar: HTMLElement): boolean {
   const nodes = Array.from(bar.children) as HTMLElement[];
   const trigger = nodes.find((node) => node.hasAttribute("data-toolbar-overflow"));
   const items = nodes.filter((node) => node !== trigger);
+  const focused = document.activeElement;
   for (const node of nodes) node.removeAttribute("data-overflowed");
+
+  // Everything fits, or nothing can move: there is no menu, so the "more" button goes. Focus on it moves to the last
+  // item (they are all on the bar now) rather than being dropped on the page.
+  const withoutMenu = () => {
+    trigger?.setAttribute("data-overflowed", "");
+    if (trigger && trigger === focused) {
+      const reachable = items.flatMap((node) => [
+        ...(node.matches(focusableSelector) ? [node] : []),
+        ...Array.from(node.querySelectorAll<HTMLElement>(focusableSelector)),
+      ]);
+      reachable[reachable.length - 1]?.focus();
+    }
+    return false;
+  };
 
   const style = getComputedStyle(bar);
   const gap = Number.parseFloat(style.columnGap) || 0;
   const available =
     bar.clientWidth - (Number.parseFloat(style.paddingInlineStart) || 0) - (Number.parseFloat(style.paddingInlineEnd) || 0);
-  const partOf = (node: HTMLElement) => node.getAttribute("data-toolbar-part");
   const widthOf = (node: HTMLElement) => (partOf(node) === "spacer" ? 0 : node.getBoundingClientRect().width);
 
   const natural = items.reduce((sum, node) => sum + widthOf(node), 0) + gap * Math.max(0, items.length - 1);
-  if (natural <= available + 0.5) {
-    trigger?.setAttribute("data-overflowed", "");
-    return false;
-  }
+  if (natural <= available + 0.5) return withoutMenu();
 
   const triggerWidth = trigger ? trigger.getBoundingClientRect().width : 0;
   let used = natural + (trigger ? gap + triggerWidth : 0);
-  const focused = document.activeElement;
   const hidden = new Set<HTMLElement>();
   for (let index = items.length - 1; index >= 0 && used > available + 0.5; index -= 1) {
     const node = items[index] as HTMLElement;
-    const part = partOf(node);
-    if (!part || !COLLAPSIBLE.has(part) || node.hasAttribute("data-pinned") || node.contains(focused)) continue;
+    if (!canMove(node) || node.contains(focused)) continue;
     hidden.add(node);
     used -= widthOf(node) + gap;
   }
-  if (hidden.size === 0) {
-    trigger?.setAttribute("data-overflowed", "");
-    return false;
-  }
+  if (hidden.size === 0) return withoutMenu();
 
   // A separator survives only after something that is still shown and before something that is (the "more" button
   // counts), and never straight after another separator once the hidden items between them are out of the way.
@@ -161,28 +182,24 @@ function buildItems(bar: HTMLElement, registry: OverflowRegistry): ReactNode[] {
   };
 
   const single = (node: HTMLElement, entry: OverflowEntry, key: string): ReactNode => {
-    if (entry.kind === "button") {
+    if (entry.kind !== "button" && entry.kind !== "icon-button") return null;
+    // With `asChild` the label is the link itself, which can't go inside a menu item: its text does, and choosing the
+    // item presses the real link.
+    const label = entry.kind === "button" && node.tagName === "A" ? node.textContent : entry.label;
+    // A toggle says so on the element, whether its state is controlled or its own.
+    const pressed = node.getAttribute("aria-pressed");
+    if (pressed !== null) {
       return (
-        <Menu.Item key={key} icon={entry.icon} tone={entry.danger ? "danger" : "neutral"} disabled={entry.disabled} onSelect={press(node)}>
-          {entry.label}
-        </Menu.Item>
+        <Menu.CheckboxItem key={key} icon={entry.icon} checked={pressed === "true"} disabled={entry.disabled} onSelect={press(node)}>
+          {label}
+        </Menu.CheckboxItem>
       );
     }
-    if (entry.kind === "icon-button") {
-      if (entry.pressed !== undefined) {
-        return (
-          <Menu.CheckboxItem key={key} icon={entry.icon} checked={entry.pressed} disabled={entry.disabled} onSelect={press(node)}>
-            {entry.label}
-          </Menu.CheckboxItem>
-        );
-      }
-      return (
-        <Menu.Item key={key} icon={entry.icon} tone={entry.danger ? "danger" : "neutral"} disabled={entry.disabled} onSelect={press(node)}>
-          {entry.label}
-        </Menu.Item>
-      );
-    }
-    return null;
+    return (
+      <Menu.Item key={key} icon={entry.icon} tone={entry.danger ? "danger" : "neutral"} disabled={entry.disabled} onSelect={press(node)}>
+        {label}
+      </Menu.Item>
+    );
   };
 
   const render = (node: HTMLElement, key: string): ReactNode => {

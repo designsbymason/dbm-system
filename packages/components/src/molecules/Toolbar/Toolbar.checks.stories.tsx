@@ -91,3 +91,47 @@ export const DisabledScrollingBarTakesFocus: Story = {
     expect(bar("Fits").scrollWidth).toBeLessThanOrEqual(bar("Fits").clientWidth);
   },
 };
+
+export const AlignedScrollingBarReachesEveryItem: Story = {
+  name: "An aligned bar that scrolls can still be scrolled to its first item",
+  render: () => (
+    <div style={{ inlineSize: 200 }}>
+      {(["center", "end"] as const).map((align) => (
+        <Toolbar key={align} aria-label={align} align={align} fullWidth>
+          {actions.map((action) => (
+            <Toolbar.Button key={action}>{action}</Toolbar.Button>
+          ))}
+        </Toolbar>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const align of ["center", "end"]) {
+      const bar = within(canvasElement).getByRole("toolbar", { name: align });
+      bar.scrollLeft = 0;
+      const first = within(bar).getByRole("button", { name: "Action 1" });
+      await expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(bar.getBoundingClientRect().left - 0.5);
+    }
+  },
+};
+
+export const WrappingGroupStaysInside: Story = {
+  name: "A group in a wrapping bar wraps its own items",
+  render: () => (
+    <div data-testid="box" style={{ inlineSize: 200 }}>
+      <Toolbar aria-label="Actions" overflow="wrap">
+        <Toolbar.Group aria-label="Group">
+          {actions.map((action) => (
+            <Toolbar.Button key={action}>{action}</Toolbar.Button>
+          ))}
+        </Toolbar.Group>
+      </Toolbar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const right = within(canvasElement).getByTestId("box").getBoundingClientRect().right;
+    for (const button of within(canvasElement).getAllByRole("button")) {
+      await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(right + 0.5);
+    }
+  },
+};

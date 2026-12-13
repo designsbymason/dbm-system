@@ -288,3 +288,19 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 ## Accessibility audit follow-up, 2026-12-12
 
 A scrolling bar with every item disabled could not be scrolled by keyboard (WCAG 2.1.1); it is now a tab stop in that case only. Checked in Chromium; not with a screen reader.
+
+## Second review (2026-12-13), fixes at explicit direction
+
+The accessibility audit's batch 2. All probed in Chromium first; eight findings, all fixed, each behaviour with a test that failed before it.
+
+- **`align="center"`/`"end"` on a scrolling bar** pushed the first items past the start edge, where no scroll reaches (256px at `end` in a 200px box). Now `safe center` / `safe flex-end`, after the plain value for a browser without `safe`.
+- **`overflow="menu"`, what a group holds.** A group moves as one, so it now stays on the bar when it holds anything the menu could not show (a `Toolbar.Item`, a plain element, which both vanished) or a `pinned` item (which moved anyway). No partial collapse of a group.
+- **`overflow="menu"`, toggles** are read from `aria-pressed` on the element, as the comment already claimed, so an uncontrolled one is a checkbox item.
+- **`overflow="menu"`, an `asChild` link** is listed by its text (it was an `<a>` inside a menu item); choosing it presses the real link. A modified click on the menu item does not open a new tab.
+- **`overflow="menu"`, the "more" button losing focus** to the page when room returned: focus moves to the last item, also when it comes back from the menu closing.
+- **`overflow="wrap"`**: a plain `Toolbar.Group` wraps its own items. An attached group and a toggle group stay one piece, as `ButtonGroup` has it; documented instead.
+- Two stale JSDoc comments (`overflow="menu"`, `Toolbar.ToggleGroup`).
+
+Figma: no drift, no change needed. Not checked: screen reader, Safari, Firefox, real touch, right-to-left in menu mode.
+
+Bundle: Toolbar 13.31KB → 13.48KB of JS (budget 13.5KB). `DataTable`, which holds it, went 40.96KB → 41.16KB; its budget was raised from 41KB to 41.5KB at the user's direction.

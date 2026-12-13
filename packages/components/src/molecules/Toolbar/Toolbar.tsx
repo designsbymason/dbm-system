@@ -28,6 +28,7 @@ import {
   type OverflowEntry,
   type OverflowRegistry,
 } from "./ToolbarOverflow";
+import { focusableSelector } from "./focusableSelector";
 import type {
   ToolbarAlign,
   ToolbarDirection,
@@ -66,9 +67,6 @@ const ToggleGroupDisabledContext = createContext(false);
 const alignValues: ToolbarAlign[] = ["start", "center", "end"];
 
 const defaultLabels: ToolbarLabels = { overflow: "More actions" };
-
-/** Anything in the bar the keyboard can reach: an item outside the roving order still has `tabindex="-1"`, hence the elements by name. */
-const focusableSelector = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Scrolls a scrolling bar just far enough to show an item in full, clear of the edge fades. A browser scrolls a focused
@@ -114,8 +112,8 @@ function prefersReducedMotion(): boolean {
  * on an icon button (`pressed`) makes it a toggle, and `tooltip` on one shows its name on hover and focus. Don't put a text
  * field in a toolbar: it needs the arrow keys itself.
  *
- * When there are more items than fit, the bar scrolls (`overflow`, the default; `wrap` wraps them, `visible` lets them spill);
- * `sticky` keeps it at the top of the page.
+ * When there are more items than fit, the bar scrolls (`overflow`, the default; `wrap` wraps them, `menu` moves those that
+ * don't fit into a "more" menu, `visible` lets them spill); `sticky` keeps it at the top of the page.
  *
  * @example
  * ```tsx
@@ -201,9 +199,15 @@ const ToolbarRoot = forwardRef<HTMLDivElement, ToolbarProps>(
       observer?.observe(bar);
       if (bar.parentElement) observer?.observe(bar.parentElement);
       bar.addEventListener("focusout", relayout);
+      // Focus coming back to the "more" button (its menu closed) after the room returned: lay out again, which moves it on.
+      const onFocusIn = (event: FocusEvent) => {
+        if ((event.target as HTMLElement).hasAttribute("data-toolbar-overflow")) relayout();
+      };
+      bar.addEventListener("focusin", onFocusIn);
       return () => {
         observer?.disconnect();
         bar.removeEventListener("focusout", relayout);
+        bar.removeEventListener("focusin", onFocusIn);
       };
     }, [isMenu]);
 
@@ -455,7 +459,6 @@ const ToolbarIconButton = forwardRef<HTMLButtonElement, IconButtonProps & Toolba
     icon: props.icon,
     disabled,
     danger: props.variant === "destructive",
-    pressed: props.pressed,
   }));
   return (
     <ToolbarPrimitive.Button asChild disabled={disabled}>

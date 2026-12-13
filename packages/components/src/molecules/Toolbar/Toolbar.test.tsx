@@ -1121,6 +1121,75 @@ describe("Toolbar overflow menu", () => {
     expect(hidden("Two")).toBe(true);
   });
 
+  it.each([
+    ["a Toolbar.Item", <Toolbar.Item key="x"><button type="button">Plain</button></Toolbar.Item>],
+    ["a plain element", <button key="x" type="button">Plain</button>],
+    ["a pinned button", <Toolbar.Button key="x" pinned>Plain</Toolbar.Button>],
+  ])("keeps a group holding %s on the bar", (_, held) => {
+    barWidth = 50;
+    render(
+      <MenuBar>
+        <Toolbar.Group aria-label="Style" data-testid="group">
+          <Toolbar.Button>Bold</Toolbar.Button>
+          {held}
+        </Toolbar.Group>
+      </MenuBar>,
+    );
+    expect(screen.getByTestId("group")).not.toHaveAttribute("data-overflowed");
+  });
+
+  it("draws an uncontrolled toggle as a checkbox item with its current state", async () => {
+    barWidth = 120;
+    const user = userEvent.setup();
+    render(
+      <MenuBar>
+        <Toolbar.Button pinned>Keep</Toolbar.Button>
+        <Toolbar.IconButton icon={TextBIcon} aria-label="Bold" defaultPressed />
+      </MenuBar>,
+    );
+    await user.click(more());
+    const bold = within(await screen.findByRole("menu")).getByRole("menuitemcheckbox", { name: "Bold" });
+    expect(bold).toHaveAttribute("aria-checked", "true");
+    await user.click(bold);
+    await waitFor(() => expect(screen.getByLabelText("Bold", { selector: "button" })).toHaveAttribute("aria-pressed", "false"));
+  });
+
+  it("lists a link drawn with asChild by its text, with no link inside the menu item", async () => {
+    barWidth = 120;
+    const user = userEvent.setup();
+    const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    render(
+      <MenuBar>
+        <Toolbar.Button pinned>Keep</Toolbar.Button>
+        <Toolbar.Button asChild onClick={onClick}>
+          <a href="/docs">Docs</a>
+        </Toolbar.Button>
+      </MenuBar>,
+    );
+    await user.click(more());
+    const link = within(await screen.findByRole("menu")).getByRole("menuitem", { name: "Docs" });
+    expect(link.querySelector("a")).toBeNull();
+    await user.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves focus to the last item when everything fits again under the focused more button", () => {
+    barWidth = 120;
+    const bar = () => (
+      <MenuBar>
+        <Toolbar.Button>One</Toolbar.Button>
+        <Toolbar.Button>Two</Toolbar.Button>
+        <Toolbar.Button>Three</Toolbar.Button>
+      </MenuBar>
+    );
+    const { rerender } = render(bar());
+    more().focus();
+    barWidth = 2000;
+    rerender(bar());
+    expect(more()).toHaveAttribute("data-overflowed");
+    expect(item("Three")).toHaveFocus();
+  });
+
   it("takes the more button's name from labels", () => {
     render(
       <MenuBar labels={{ overflow: "Weitere Aktionen" }}>

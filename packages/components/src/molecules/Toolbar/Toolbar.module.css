@@ -33,12 +33,16 @@
 
 /* `align`: where the items sit when the bar has room to spare. `start` and `end` are logical, so a right-to-left
    page mirrors them; a `Toolbar.Spacer` takes the free space first, so it leaves nothing to align. */
+/* `safe`: in a bar too short for its items (one that scrolls) they line up from the start instead, since items pushed
+   past the start edge can't be scrolled to. The first declaration is for a browser without `safe`. */
 .root[data-align="center"] {
   justify-content: center;
+  justify-content: safe center;
 }
 
 .root[data-align="end"] {
   justify-content: flex-end;
+  justify-content: safe flex-end;
 }
 
 /* `fullWidth`: the bar (or, scrolling, its frame) fills its container, which also gives a `Toolbar.Spacer` room to take up. */
@@ -91,7 +95,8 @@
 }
 
 /* Items wrap onto more lines when they don't fit, rather than overflowing; a column has no width to run out of. */
-.wrap[data-orientation="horizontal"] {
+.wrap[data-orientation="horizontal"],
+.wrap[data-orientation="horizontal"] .group {
   flex-wrap: wrap;
 }
 

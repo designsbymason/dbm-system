@@ -22,9 +22,9 @@ export interface ToolbarLabels {
 
 export interface ToolbarProps extends Omit<ComponentPropsWithoutRef<"div">, "role" | "dir"> {
   /**
-   * The toolbar's contents: `Toolbar.Button`, `Toolbar.IconButton`, `Toolbar.Item`, `Toolbar.Group`,
-   * `Toolbar.Separator` and `Toolbar.Spacer`. Only `Toolbar.Button`, `Toolbar.IconButton` and `Toolbar.Item` take
-   * part in arrow-key movement; a plain `Button` inside a toolbar is just another tab stop.
+   * The toolbar's contents: `Toolbar.Button`, `Toolbar.IconButton`, `Toolbar.ToggleGroup` (with `Toolbar.ToggleItem`),
+   * `Toolbar.Item`, `Toolbar.Group`, `Toolbar.Separator` and `Toolbar.Spacer`. Only `Toolbar.Button`, `Toolbar.IconButton`,
+   * `Toolbar.ToggleItem` and `Toolbar.Item` take part in arrow-key movement; a plain `Button` inside a toolbar is just another tab stop.
    */
   children?: ReactNode;
   /**
@@ -92,10 +92,12 @@ export interface ToolbarProps extends Omit<ComponentPropsWithoutRef<"div">, "rol
    * What a bar does when its items are more than fit. `scroll` (the default) keeps one line (or one column) and scrolls it
    * along its own axis: an edge fade and a button show at whichever end has more, and the item that takes focus is scrolled
    * fully into view. `wrap` wraps a horizontal bar's items onto more lines (arrow keys still follow the order they are
-   * written in). `visible` lets them overflow the container. `menu` keeps the bar on one line and moves the items that
+   * written in; a `Toolbar.Group` wraps its own items too, while a fused row, an attached group or a toggle group, stays in
+   * one piece). `visible` lets them overflow the container. `menu` keeps the bar on one line and moves the items that
    * don't fit, from the end, into a "more" menu at its end: `Toolbar.Button`, `Toolbar.IconButton`, `Toolbar.Group` and
-   * `Toolbar.ToggleGroup` become menu items (a pressed icon button a checkbox item, a single toggle group a radio group, a
-   * multiple one checkbox items); `Toolbar.Item`, whatever it holds, and anything marked `pinned` always stay on the bar.
+   * `Toolbar.ToggleGroup` become menu items (a toggle button a checkbox item, a single toggle group a radio group, a
+   * multiple one checkbox items); `Toolbar.Item`, whatever it holds, anything marked `pinned`, and a `Toolbar.Group` holding
+   * either (or a plain element) always stay on the bar.
    * The bar is as wide as its items, up to its container (`fullWidth` fills it), and this mode is for a horizontal bar (a vertical one scrolls). A scrolling column needs a height of its own to respond to (a
    * bar in a box with a fixed or maximum height). While it scrolls, the bar sits in a frame that carries its surface, and
    * the focus ring is drawn inside each item, since a scrolling box would cut off one drawn outside it.
