@@ -108,9 +108,8 @@ import { Switch } from "@dbm-system/components";
   always defers to the controlled value, which freezes the switch's own click handling.
 - Don't expect changing `defaultChecked` after mount to update an already-rendered switch — it only
   sets the value at mount time, exactly like a real `<input defaultChecked>`.
-- Don't set both `disabled` and `loading` expecting different behavior — `loading` already disables
-  the switch on its own (via the same native `disabled` attribute), so the two compose rather than
-  conflict.
+- Don't set `disabled` alongside `loading` for a request the person just started — `loading` already
+  blocks presses, and `disabled` would take keyboard focus away.
 
 </Callout>
 </div>
@@ -129,21 +128,22 @@ import { Switch } from "@dbm-system/components";
 <Callout tone="info" title="Keyboard and ARIA state come from Radix's own switch primitive">
 
 - Renders a `<button role="switch">` (not a native checkbox input) — `Tab` focuses it, and `Space`
-  toggles it, per the WAI-ARIA switch pattern. Unlike `Button`, `Enter` isn't part of that pattern's
-  keyboard contract.
+  toggles it, per the WAI-ARIA switch pattern. `Enter` toggles it too, since it is a button.
 - `aria-checked` reflects the real state directly as `"true"`/`"false"`, kept in sync with the
   visible thumb position automatically.
 - `aria-invalid="true"` is set automatically while `hasError`, in addition to the visual danger
   ring — the two can't drift out of sync.
-- `aria-busy="true"` is set automatically while `loading`, alongside the native `disabled`
-  attribute that actually blocks interaction — a loading switch is genuinely unreachable by `Tab`,
-  not just visually dimmed while remaining focusable.
+- While `loading`, `aria-busy="true"` and `aria-disabled="true"` are set and presses are ignored.
+  The switch is not natively disabled, so one that starts loading when you press it keeps keyboard
+  focus and stays in the `Tab` order.
 - A dev-mode console warning fires once if a `Switch` has no `children`, `aria-label`, or
   `aria-labelledby` — a switch with no accessible name is invisible to screen reader users.
 - The inline `children` label is a real `<label>` associated via `htmlFor`/`id`, so clicking the
   label text toggles the switch too, not just the track itself.
-- A `disabled` (or `loading`) switch uses the native `disabled` attribute, so it's skipped by `Tab`
-  entirely — not just visually dimmed while remaining reachable.
+- A `disabled` switch uses the native `disabled` attribute, so it's skipped by `Tab` entirely.
+- The `xs` switch is drawn 20px tall but takes a press across 24px.
+- In Windows high-contrast (forced colours) mode an off switch is an outline with a solid thumb, an
+  on switch a solid highlight track, an unavailable one grey, and an error adds a second ring.
 - `required` sets `aria-required` and marks the switch required for real HTML5 form validation —
   inside a `<form>`, Radix automatically renders a hidden native `<input type="checkbox">` that
   actually participates in submission (including an uncontrolled form with no JS handler), using
@@ -180,11 +180,14 @@ import { Switch } from "@dbm-system/components";
 <TokenRow token="icon.brand" usage="checked thumb icon color" />
 <TokenRow token="text.primary" usage="label text color" />
 <TokenRow token="text.disabled" usage="disabled/loading label text color" />
-<TokenRow token="border-width.2" usage="focus-visible outline width; hasError ring width" />
+<TokenRow token="border-width.2" usage="focus-visible outline width; hasError ring width; the outline in forced colours" />
 <TokenRow token="radius.full" usage="track and thumb corner radius (fully round)" />
-<TokenRow token="icon-size.xs–icon-size.xl" usage="per-size track/thumb dimensions" />
-<TokenRow token="space.1" usage="thumb inset within the track" />
+<TokenRow token="space.1" usage="thumb inset within the track; the focus outline offset; part of the md track height" />
 <TokenRow token="space.2" usage="gap between the track and its inline label" />
+<TokenRow token="space.5" usage="xs track height" />
+<TokenRow token="space.6" usage="sm track height; part of the md track height; the xs press area" />
+<TokenRow token="space.8" usage="lg track height" />
+<TokenRow token="space.10" usage="xl track height" />
 <TokenRow token="font-family.primary" usage="label text" />
 <TokenRow token="font-size.base" usage="label text" />
 <TokenRow token="line-height.normal" usage="label text" />

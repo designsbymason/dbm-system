@@ -36,9 +36,9 @@ export interface SwitchProps
   uncheckedIcon?: PhosphorIcon;
   /**
    * Shows a loading indicator in place of the thumb icon and blocks
-   * interaction while `true` — implemented via the same native `disabled`
-   * attribute `disabled` uses, so a loading switch can't be toggled by
-   * mouse or keyboard.
+   * interaction while `true`. The switch is marked `aria-disabled`, not
+   * natively disabled, so it keeps keyboard focus while it loads; presses do
+   * nothing and `onClick` is not called.
    * @default false
    */
   loading?: boolean;

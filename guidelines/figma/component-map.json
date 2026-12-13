@@ -1496,7 +1496,7 @@
               "props": {
                 "loading": true
               },
-              "note": "also disables the switch and marks it busy; the thumb holds a Spinner"
+              "note": "also marks the switch busy and aria-disabled; the thumb holds a Spinner"
             }
           }
         },

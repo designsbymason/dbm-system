@@ -75,14 +75,16 @@ const meta: Meta<typeof Switch> = {
       description:
         "Shows a loading indicator in place of the thumb icon and blocks interaction while true.",
     },
-    disabled: { description: "Disables the switch natively." },
+    disabled: { description: "Disables the switch natively.", table: { defaultValue: { summary: "false" } } },
     required: {
+      table: { defaultValue: { summary: "false" } },
       description:
         "Marks the switch as required for HTML5 form validation, and sets aria-required.",
     },
     // `control: false` — autoFocus only takes effect on mount, so toggling
     // it live in the Controls panel has no visible feedback to demo.
     autoFocus: {
+      table: { defaultValue: { summary: "false" } },
       control: false,
       description: "Focuses the switch automatically on mount. Use sparingly.",
     },
@@ -256,7 +258,8 @@ export const IconOnly: Story = {
 };
 
 export const ToggleInteraction: Story = {
-  name: "Interaction: toggles on click",
+  name: "Click toggles — interaction test",
+  tags: ["!dev"],
   args: { children: "Email notifications" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -269,7 +272,8 @@ export const ToggleInteraction: Story = {
 };
 
 export const DisabledInteraction: Story = {
-  name: "Interaction: disabled blocks click",
+  name: "Disabled ignores a click — interaction test",
+  tags: ["!dev"],
   args: { children: "Email notifications", disabled: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -285,7 +289,8 @@ export const DisabledInteraction: Story = {
 };
 
 export const SpaceKeyInteraction: Story = {
-  name: "Interaction: focusable and toggles via Space",
+  name: "Tab reaches it and Space toggles — keyboard test",
+  tags: ["!dev"],
   args: { children: "Email notifications" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -301,12 +306,13 @@ export const SpaceKeyInteraction: Story = {
 };
 
 export const LoadingInteraction: Story = {
-  name: "Interaction: loading blocks click",
+  name: "Loading ignores a click — interaction test",
+  tags: ["!dev"],
   args: { children: "Saving…", loading: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const toggle = canvas.getByRole("switch", { name: "Saving…" });
-    await expect(toggle).toBeDisabled();
+    await expect(toggle).toHaveAttribute("aria-disabled", "true");
     await expect(toggle).toHaveAttribute("aria-busy", "true");
     await userEvent.click(toggle);
     await expect(args.onCheckedChange).not.toHaveBeenCalled();

@@ -98,3 +98,9 @@ accessibility/contrast)."
 ## Post-Finalization follow-up (2026-09-19, at explicit direction) — copy-pasteable "Show code"
 
 Same review as the molecules' and the first seven atoms' (standard: `07-storybook-and-documentation-standards.md` §4.2). Findings: all five generated snippets spelled out defaults (`hasError={false}`, `loading={false}`, `required={false}`, `name=""`, `value=""`), empty placeholders and a no-op `onCheckedChange`, and "With thumb icons" printed both icons as `$$typeof` garbage. Every story now sets `parameters.docs.source.code` to a hand-written snippet from the new `Switch.snippets.ts`, and the Playground builds its snippet from the live controls, including the thumb-icon controls. The snippets and Playground combinations were typechecked against the real types. **Finalized status unchanged** — story-file and docs-only, no component code, props, or tokens touched.
+
+## Accessibility review fixes (2026-12-13, at explicit direction)
+
+A §9 pass after the contrast fix (ADR-0263), all six findings approved and fixed: (1) forced colours dropped the track, thumb, state and error ring; the stylesheet now draws them in system colours. (2) `loading` took keyboard focus to the page; it is `aria-disabled` now ([ADR-0270](../adr/0270-a-loading-switch-is-aria-disabled-and-ignores-presses-over-being-natively-disabled.md)), and the ring is not faded. (3) `xs` was a 36x20 target; it takes presses across 24px. (4) A long unbroken label widened the page; it wraps. (5) Four interaction stories showed in the sidebar; hidden and renamed. (6) Added a token-table test and real-browser checks (keys, loading focus, forced colours, target, reflow). The Docs page no longer says `Enter` does nothing, its token table lists the size steps, and `disabled`, `required` and `autoFocus` show their default. Stays Finalized.
+
+Not checked: a screen reader, Safari, Firefox, a touch screen. `Button`'s `isLoading` has the same focus loss (`open-items.md`).

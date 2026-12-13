@@ -53,6 +53,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
       uncheckedIcon,
       loading = false,
       id,
+      onClickCapture,
       ...props
     },
     ref,
@@ -60,9 +61,9 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
     const generatedId = useId();
     const switchId = id ?? generatedId;
     const iconSize = iconSizeForSwitchSize[size];
-    // `||`, not `??` — `loading` must disable the switch even when a
-    // consumer explicitly passes `disabled={false}`; `??` would let that
-    // explicit `false` win and leave a "loading" switch fully toggleable.
+    // Unavailable either way, but only `disabled` is the native attribute: a
+    // switch that turns `loading` under the keyboard has to keep focus, so it
+    // says `aria-disabled` and ignores presses instead.
     const isDisabled = disabled || loading;
 
     const hasWarnedNoAccessibleNameRef = useRef(false);
@@ -99,7 +100,15 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
         checked={checked}
         defaultChecked={defaultChecked}
         onCheckedChange={onCheckedChange}
-        disabled={isDisabled}
+        disabled={disabled}
+        aria-disabled={loading || undefined}
+        onClickCapture={(event) => {
+          if (!loading) return onClickCapture?.(event);
+          // Radix leaves the state alone once the click is prevented, and a
+          // natively disabled button would not have told anything above it.
+          event.preventDefault();
+          event.stopPropagation();
+        }}
         aria-invalid={hasError || undefined}
         aria-busy={loading || undefined}
         className={cx(

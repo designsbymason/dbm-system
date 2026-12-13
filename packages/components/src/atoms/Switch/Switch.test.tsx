@@ -179,7 +179,9 @@ describe("Switch", () => {
       <Switch loading onCheckedChange={onCheckedChange} aria-label="Airplane mode" />,
     );
     const toggle = screen.getByRole("switch");
-    expect(toggle).toBeDisabled();
+    // Not natively disabled: that would drop keyboard focus to the page.
+    expect(toggle).toBeEnabled();
+    expect(toggle).toHaveAttribute("aria-disabled", "true");
     expect(toggle).toHaveAttribute("aria-busy", "true");
     expect(container.querySelector("svg")).not.toBeInTheDocument();
     await user.click(toggle);
@@ -199,6 +201,37 @@ describe("Switch", () => {
     );
     await user.click(screen.getByRole("switch"));
     expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+
+  it("ignores the keyboard, the label and the caller's handlers while loading", async () => {
+    const user = userEvent.setup();
+    const handlers = { onCheckedChange: vi.fn(), onClick: vi.fn(), onClickCapture: vi.fn(), parent: vi.fn() };
+    const { parent, ...switchHandlers } = handlers;
+    render(
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+      <div onClick={parent}>
+        <Switch loading {...switchHandlers}>
+          Sync
+        </Switch>
+      </div>,
+    );
+    const toggle = screen.getByRole("switch");
+    await user.tab();
+    expect(toggle).toHaveFocus();
+    await user.keyboard(" {Enter}");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    for (const handler of [handlers.onCheckedChange, handlers.onClick, handlers.onClickCapture, parent]) {
+      expect(handler).not.toHaveBeenCalled();
+    }
+    // A click on the label text reaches the label's ancestors, but never changes the switch.
+    await user.click(screen.getByText("Sync"));
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("is natively disabled when disabled and loading are both set", () => {
+    render(<Switch disabled loading aria-label="Airplane mode" />);
+    expect(screen.getByRole("switch")).toBeDisabled();
   });
 
   it("has no accessibility violations, off, on, or with a label", async () => {
