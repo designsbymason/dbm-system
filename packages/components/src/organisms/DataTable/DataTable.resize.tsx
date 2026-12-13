@@ -80,7 +80,10 @@ export function ColumnResizeHandle({ label, name, valueText, hintId, minimum, ma
     stop.current?.();
     setDragging(true);
     stop.current = startSeparatorDrag(event, {
-      onMove: (next) => onResize(clamp(startWidth + (rtl ? startX - next.clientX : next.clientX - startX))),
+      onMove: (next, scrolled) => {
+        const distance = next.clientX - scrolled.x - startX;
+        onResize(clamp(startWidth + (rtl ? -distance : distance)));
+      },
       onEnd: () => {
         stop.current = undefined;
         setDragging(false);

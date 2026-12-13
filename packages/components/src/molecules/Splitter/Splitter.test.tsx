@@ -1360,6 +1360,7 @@ describe("Splitter", () => {
       expect(screen.getByTestId("a")).toHaveClass("mine");
       expect(screen.getByTestId("a")).toHaveAttribute("aria-label", "Sidebar");
       expect(screen.getByTestId("a").style.color).toBe("red");
+      expect(sizeOf("a")).toBe(40);
     });
 
     it("keeps its computed direction and orientation against a same-named prop", () => {
@@ -1441,6 +1442,39 @@ describe("Splitter", () => {
       expect(await axe(container)).toHaveNoViolations();
       rerender(two({ variant: "grip", disabled: true, orientation: "vertical" }));
       expect(await axe(container)).toHaveNoViolations();
+    });
+  });
+
+  describe("finishing a gesture that changed nothing", () => {
+    it("does not report a commit for a key at a limit, or for a handle picked up and put back", async () => {
+      const onLayoutCommit = vi.fn();
+      const user = userEvent.setup();
+      render(two({ defaultLayout: [10, 90], onLayoutCommit }));
+      first().focus();
+      await user.keyboard("{Home}");
+      fireEvent.pointerDown(first(), { button: 0, pointerType: "mouse", clientX: 100 });
+      fireEvent.pointerUp(window, { clientX: 100 });
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(onLayoutCommit).not.toHaveBeenCalled();
+      await user.keyboard("{ArrowRight}");
+      expect(onLayoutCommit).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("input it can't use", () => {
+    it("warns about a defaultLayout of the wrong length", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(two({ defaultLayout: [100] }));
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]?.[0]).toMatch(/`defaultLayout` has 1 sizes for 2 panes/);
+    });
+
+    it("ignores a limit in a unit it doesn't know, and says so", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(two({ defaultLayout: [40, 60] }, { minSize: "12em" as `${number}px` }));
+      expect(first()).toHaveAttribute("aria-valuemin", "10");
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]?.[0]).toMatch(/"12em" is not a size/);
     });
   });
 

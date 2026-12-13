@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CaretLeftIcon, CaretRightIcon } from "@dbm-system/icons";
 import { Button } from "../../atoms/Button";
 import { IconButton } from "../../atoms/IconButton";
+import { send } from "../CodeBlock/browserProtocol";
 import { Splitter } from "./Splitter";
 import { splitterPlaygroundSnippet, splitterSnippets } from "./Splitter.snippets";
 
@@ -48,7 +49,7 @@ const meta: Meta<typeof Splitter> = {
       description: "The starting sizes when the splitter holds its own layout. Left out, each pane takes its own defaultSize and the panes without one share the rest.",
     },
     onLayoutChange: { description: "Called with the new layout (percentages, summing to 100) on every change, including each step of a drag." },
-    onLayoutCommit: { description: "Called with the layout once a drag or a key press has finished — the moment to save it." },
+    onLayoutCommit: { description: "Called with the layout once a drag or a key press that changed it has finished — the moment to save it." },
     variant: {
       control: "select",
       options: ["line", "grip"],
@@ -398,7 +399,7 @@ export const Nested: Story = {
           <Demo label="Sidebar" tint />
         </Splitter.Pane>
         <Splitter.Pane>
-          <Splitter orientation="vertical" defaultLayout={[65, 35]}>
+          <Splitter {...args} orientation="vertical" defaultLayout={[65, 35]}>
             <Splitter.Pane>
               <Demo label="Editor" />
             </Splitter.Pane>
@@ -749,7 +750,6 @@ export const FocusAndForcedColoursInteraction: Story = {
     await waitFor(() => expect(parseFloat(line().width)).toBeGreaterThan(restWidth));
     await expect(line().backgroundColor).not.toBe(restColour);
 
-    const { send } = await import("../CodeBlock/browserProtocol");
     const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
@@ -1153,5 +1153,145 @@ export const RailToggleInteraction: Story = {
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(widthOf(canvas.getByTestId("a"))).toBeCloseTo(open, 0));
     await expect(canvas.getByRole("button", { name: "Collapse sidebar" })).toHaveFocus();
+  },
+};
+
+/** A real mouse click at a point of the story's own page. */
+async function realClickAt(x: number, y: number) {
+  const frame = window.frameElement?.getBoundingClientRect();
+  const scale = frame ? frame.width / window.innerWidth : 1;
+  const at = { x: (frame?.left ?? 0) + x * scale, y: (frame?.top ?? 0) + y * scale };
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at, button: "left", clickCount: 1 });
+}
+
+const keyCodes = { Escape: 27, PageUp: 33, PageDown: 34, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 } as const;
+
+async function realKey(key: keyof typeof keyCodes) {
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode: keyCodes[key] });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: keyCodes[key] });
+}
+
+export const PickAndPlaceInteraction: Story = {
+  name: "A clicked handle is placed by the next click, also after a scroll, and Escape puts it back — interaction test",
+  tags: ["!dev"],
+  argTypes: hiddenArgTypes,
+  render: () => (
+    <div data-testid="scroller" style={{ height: "16rem", width: "30rem", overflow: "auto" }}>
+      <div style={{ height: "6rem" }} />
+      <MeasuredFrame width="100%" height="12rem">
+        <Splitter orientation="vertical" defaultLayout={[50, 50]}>
+          {pane("a", "A")}
+          {pane("b", "B")}
+        </Splitter>
+      </MeasuredFrame>
+      <div style={{ height: "20rem" }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole("separator");
+    const height = () => heightOf(canvas.getByTestId("a"));
+    const centre = () => {
+      const box = handle.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    };
+    const before = height();
+    await realClickAt(centre().x, centre().y);
+    await expect(handle).toHaveAttribute("data-state", "dragging");
+    canvas.getByTestId("scroller").scrollTop = 60;
+    await realClickAt(centre().x, centre().y + 30);
+    await waitFor(() => expect(height()).toBeCloseTo(before + 30, 0));
+    // Picked up again, Escape leaves it where it is.
+    await waitFor(() => expect(centre().y - canvas.getByTestId("a").getBoundingClientRect().bottom).toBeLessThan(1));
+    await realClickAt(centre().x, centre().y);
+    await expect(handle).toHaveAttribute("data-state", "dragging");
+    await realKey("Escape");
+    await expect(handle).toHaveAttribute("data-state", "idle");
+    await expect(height()).toBeCloseTo(before + 30, 0);
+  },
+};
+
+export const EveryKeyInteraction: Story = {
+  name: "Left, Right, Up, Down, Page Up and Page Down each move their own handle — interaction test",
+  tags: ["!dev"],
+  argTypes: hiddenArgTypes,
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-6)" }}>
+      <MeasuredFrame testId="row">
+        <Splitter defaultLayout={[50, 50]}>
+          {pane("row-a", "A")}
+          {pane("row-b", "B")}
+        </Splitter>
+      </MeasuredFrame>
+      <MeasuredFrame testId="column" width="20rem">
+        <Splitter orientation="vertical" defaultLayout={[50, 50]}>
+          {pane("column-a", "A")}
+          {pane("column-b", "B")}
+        </Splitter>
+      </MeasuredFrame>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [frameId, back, forward] of [["row", "ArrowLeft", "ArrowRight"], ["column", "ArrowUp", "ArrowDown"]] as const) {
+      const handle = within(canvas.getByTestId(frameId)).getByRole("separator");
+      handle.focus();
+      for (const [key, value] of [[back, 45], [forward, 50], ["PageDown", 60], ["PageUp", 50]] as const) {
+        await realKey(key);
+        await waitFor(() => expect(handle).toHaveAttribute("aria-valuenow", String(value)));
+      }
+    }
+  },
+};
+
+export const TargetSideInteraction: Story = {
+  name: "The handle's target stays off a scrollbar and inside the splitter — interaction test",
+  tags: ["!dev"],
+  argTypes: hiddenArgTypes,
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-6)" }}>
+      <MeasuredFrame testId="scrolls">
+        <Splitter defaultLayout={[50, 50]}>
+          <Splitter.Pane>
+            <div style={{ height: "40rem" }}>Long</div>
+          </Splitter.Pane>
+          {pane("b", "B")}
+        </Splitter>
+      </MeasuredFrame>
+      {[0, 1].map((shut) => (
+        <MeasuredFrame key={shut} testId={`shut-${shut}`}>
+          <Splitter>
+            <Splitter.Pane collapsible defaultCollapsed={shut === 0}>
+              <Demo label="A" />
+            </Splitter.Pane>
+            <Splitter.Pane collapsible defaultCollapsed={shut === 1}>
+              <Demo label="B" />
+            </Splitter.Pane>
+          </Splitter>
+        </MeasuredFrame>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // Which of the two sides of the line, this far out, belongs to the handle.
+    const reaches = (frameId: string) => {
+      const handle = within(canvas.getByTestId(frameId)).getByRole("separator");
+      const box = handle.getBoundingClientRect();
+      const middle = box.top + box.height / 2;
+      return { before: document.elementFromPoint(box.left - 6, middle) === handle, after: document.elementFromPoint(box.right + 20, middle) === handle };
+    };
+    canvas.getByTestId("scrolls").scrollIntoView();
+    await waitFor(() => expect(reaches("scrolls")).toEqual({ before: false, after: true }));
+    canvas.getByTestId("shut-0").scrollIntoView();
+    await waitFor(() => expect(reaches("shut-0")).toEqual({ before: false, after: true }));
+    canvas.getByTestId("shut-1").scrollIntoView();
+    const end = within(canvas.getByTestId("shut-1")).getByRole("separator");
+    await waitFor(() => {
+      const box = end.getBoundingClientRect();
+      expect(document.elementFromPoint(box.left - 20, box.top + box.height / 2)).toBe(end);
+    });
   },
 };

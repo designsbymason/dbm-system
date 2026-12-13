@@ -28,9 +28,19 @@ const TAP_SLOP = 4;
 const CLICK_WAIT_MS = 400;
 const MODIFIER_KEYS = ["Shift", "Control", "Alt", "Meta"];
 
+/** Where a separator was told to go, in viewport pixels. */
+interface SeparatorPoint {
+  clientX: number;
+  clientY: number;
+}
+
 interface SeparatorDragOptions {
-  /** Called with each event that says where the separator should go: a drag's moves, or the tap that places it. */
-  onMove: (event: PointerEvent) => void;
+  /**
+   * Called each time the separator is told where to go: a drag's moves, or the tap that places it. `scrolled` is how far the handle itself has
+   * moved on screen since it was picked up (the page or a box was scrolled): take it off a distance measured from the first press. A consumer
+   * that measures from the live position of something that scrolls with the handle ignores it.
+   */
+  onMove: (point: SeparatorPoint, scrolled: { x: number; y: number }) => void;
   /** Called once when the drag, or the pick-up, is over. */
   onEnd: () => void;
   /** Turns on picking up: a press released without moving leaves the separator in hand, and this is called. */
@@ -79,8 +89,10 @@ export function startSeparatorDrag(event: ReactPointerEvent<HTMLElement>, { onMo
   const move = (next: PointerEvent) => {
     if (!moved && travelled(origin, next) <= TAP_SLOP) return;
     moved = true;
-    onMove(next);
+    onMove(next, { x: 0, y: 0 });
   };
+  // Where the handle was when it was picked up.
+  let picked = { left: 0, top: 0 };
   const up = () => {
     if (moved || !onPick) {
       finish();
@@ -88,6 +100,7 @@ export function startSeparatorDrag(event: ReactPointerEvent<HTMLElement>, { onMo
     }
     removeDragListeners();
     release();
+    picked = handle.getBoundingClientRect();
     window.addEventListener("pointerdown", pickedDown, true);
     window.addEventListener("pointerup", pickedUp, true);
     window.addEventListener("pointercancel", pickedAbort, true);
@@ -103,14 +116,15 @@ export function startSeparatorDrag(event: ReactPointerEvent<HTMLElement>, { onMo
   const pickedUp = (next: PointerEvent) => {
     if (!press || next.pointerId !== press.id) return;
     // A press that travelled was a scroll or a drag of something else, not a choice of place.
-    const scrolled = travelled(press, next) > TAP_SLOP;
+    const travelledOn = travelled(press, next) > TAP_SLOP;
     press = null;
-    if (scrolled) return;
+    if (travelledOn) return;
     if (next.target instanceof Node && handle.contains(next.target)) {
       onCancel?.();
     } else {
       swallowNextClick();
-      onMove(next);
+      const now = handle.getBoundingClientRect();
+      onMove(next, handle.isConnected ? { x: now.left - picked.left, y: now.top - picked.top } : { x: 0, y: 0 });
       onPlace?.();
     }
     finish();

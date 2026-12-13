@@ -82,3 +82,17 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 
 ## Shared separator (2026-11-08, behaviour-preserving, [ADR-0193](../adr/0193-appshell-and-splitter-share-one-separator-the-two-shells-share-one-aside-toggle-and-appshells-remembered-layout-uses-the-shared-storage-helpers-over-each-keeping-its-own-copy.md))
 The handle's element (a focusable `role="separator"` with its orientation) and the pointer drag's lifecycle (capture, the window's moves, end and cancel, and the stop) moved to `src/internal/separator.tsx`, which `AppShell.Sidebar`'s resize handle uses too. Nothing `Splitter` draws or does changed: its 79 unit tests and 37 real-browser checks pass unchanged, and breaking the shared drag listener fails its drag, right-to-left and double-press checks.
+
+## Click-to-place (2026-12-12, [ADR-0264](../adr/0264-a-resize-handle-is-picked-up-and-placed-by-taps-over-adding-step-buttons.md))
+A click or tap on a handle picks it up and the next one places it, so dragging is not the only way (WCAG 2.5.7). Built in the shared separator.
+
+## Accessibility review (2026-12-13)
+A full review after the change above; eight findings, all fixed with the maintainer's go-ahead:
+1. A picked-up handle was placed wrong after a scroll. The shared separator now reports how far the handle moved, which `Splitter` and `DataTable` take off (`AppShell`'s sidebar measures from its live position and needs nothing).
+2. The handle's target covered the scrollbar of the pane before it.
+3. Beside a pane collapsed to nothing, a clipping parent left about half the target.
+4. A pane's `style` could replace its computed size; the test now asserts the size.
+5. `onLayoutCommit` fired when nothing had changed.
+6. No real-browser check pressed Left, Up, Page Up, Page Down or Escape, or clicked to place.
+7. The Nested story's inner splitter ignored the Controls.
+8. A limit in another unit (`em`) was read as pixels, and a `defaultLayout` of the wrong length was ignored, both silently.

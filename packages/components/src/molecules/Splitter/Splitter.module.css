@@ -134,6 +134,33 @@
   margin-block-start: calc(-0.5 * var(--dbm-space-6));
 }
 
+/* The target lies wholly on one side of the line: after it when the pane before has a scrollbar there (so the
+   scrollbar stays usable) or is collapsed to nothing at an edge, before it when the pane after is. The second
+   rule wins: a target outside the splitter is worse than one over a scrollbar. */
+.horizontal > .pane[data-scroll-y] + .handle::after,
+.horizontal > .handle.targetAfter::after {
+  inset-inline-start: 0;
+  margin-inline-start: 0;
+}
+
+.vertical > .pane[data-scroll-x] + .handle::after,
+.vertical > .handle.targetAfter::after {
+  inset-block-start: 0;
+  margin-block-start: 0;
+}
+
+.horizontal > .pane + .handle.targetBefore::after {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  margin-inline-start: 0;
+}
+
+.vertical > .pane + .handle.targetBefore::after {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  margin-block-start: 0;
+}
+
 /* Hover and drag thicken the line and colour it; the keyboard focus draws a thicker, focus-coloured one. */
 .handle:hover,
 .handle[data-state="dragging"] {

@@ -53,6 +53,9 @@ const PaneContext = createContext<PaneContextValue | null>(null);
 
 const noop = () => {};
 
+/** Whether a limit written as text is one `SplitterSize` allows. */
+const isSize = (size: string) => /^\s*(\d+|\d*\.\d+)(px|rem|%)\s*$/.test(size);
+
 /**
  * A pane size limit as a percentage. A length (`px`, or `rem` against the root font size) can't be turned into
  * one until the container has been measured, so until then it is `unmeasured`.
@@ -67,7 +70,7 @@ function resolveSize(
   if (size === undefined) return fallback;
   if (typeof size === "number") return size;
   const value = Number.parseFloat(size);
-  if (!Number.isFinite(value)) return fallback;
+  if (!Number.isFinite(value) || !isSize(size)) return fallback;
   if (size.endsWith("%")) return value;
   const pixels = size.endsWith("rem") ? value * rootFontSize : value;
   return available > 0 ? (pixels / available) * 100 : unmeasured;
@@ -145,8 +148,10 @@ const SplitterPane = forwardRef<HTMLDivElement, SplitterPaneProps>(
     // actually scrolls, to let a keyboard reach the rest — and a named region when it has a `label`. A pane
     // collapsed to a strip clips its content and doesn't scroll.
     const paneRef = useRef<HTMLDivElement>(null);
-    const overflowing = useIsScrollable(paneRef, "both");
-    const scrollable = overflowing && !context?.collapsed;
+    // Read per axis too: a handle keeps its target off the scrollbar of the pane before it (see the stylesheet).
+    const overflowingX = useIsScrollable(paneRef, "x");
+    const overflowingY = useIsScrollable(paneRef, "y");
+    const scrollable = (overflowingX || overflowingY) && !context?.collapsed;
 
     const hasWarnedRef = useRef(false);
     if (process.env.NODE_ENV !== "production") {
@@ -168,7 +173,9 @@ const SplitterPane = forwardRef<HTMLDivElement, SplitterPaneProps>(
         id={context?.id ?? id}
         className={cx(styles.pane, context?.collapsed && styles.collapsed, context?.hidden && styles.hidden, className)}
         data-collapsed={context?.collapsed ? "" : undefined}
-        style={{ ["--splitter-pane-size" as string]: context?.size ?? 1, ...style } as CSSProperties}
+        data-scroll-x={scrollable && overflowingX ? "" : undefined}
+        data-scroll-y={scrollable && overflowingY ? "" : undefined}
+        style={{ ...style, ["--splitter-pane-size" as string]: context?.size ?? 1 } as CSSProperties}
       >
         {typeof children === "function"
           ? children({ collapsed: context?.collapsed ?? false, size: context?.size ?? 100, toggle: context?.toggle ?? noop })
@@ -293,6 +300,27 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
     }
     const held = layoutProp ?? ownLayout.layout;
     const layout = held.length === panes.length ? held : startingLayout(panes, constraints);
+
+    // Bad input that would otherwise be ignored without a word.
+    const mountedDefaultRef = useRef({ given: isControlled ? undefined : defaultLayout?.length, panes: panes.length });
+    const hasWarnedInputRef = useRef(false);
+    useEffect(() => {
+      if (process.env.NODE_ENV === "production" || hasWarnedInputRef.current) return;
+      const { given, panes: count } = mountedDefaultRef.current;
+      if (given !== undefined && given !== count) {
+        hasWarnedInputRef.current = true;
+        console.warn(
+          `Splitter: \`defaultLayout\` has ${given} sizes for ${count} panes, so it is ignored and the panes' own default sizes are used. Pass one percentage per pane.`,
+        );
+      }
+      const bad = panes
+        .flatMap(({ props: paneProps }) => [paneProps.minSize, paneProps.maxSize, paneProps.collapsedSize])
+        .find((size) => typeof size === "string" && !isSize(size));
+      if (bad !== undefined) {
+        hasWarnedInputRef.current = true;
+        console.warn(`Splitter.Pane: "${bad}" is not a size, so it is ignored. Use a number (a percentage), or text ending in "%", "px" or "rem".`);
+      }
+    });
 
     const hasWarnedLengthRef = useRef(false);
     if (process.env.NODE_ENV !== "production") {
@@ -496,6 +524,11 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
 
     useEffect(() => () => dragCleanupRef.current?.(), []);
 
+    // A finished gesture is reported only if it left the layout different from how it found it.
+    const commitFrom = (before: number[]) => {
+      if (!sameLayout(before, latest.current.layout)) latest.current.onLayoutCommit?.(latest.current.layout);
+    };
+
     const startDrag = (event: ReactPointerEvent<HTMLDivElement>, index: number) => {
       const current = latest.current;
       if (current.disabled || (event.pointerType === "mouse" && event.button !== 0)) return;
@@ -507,8 +540,8 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
       const direction = current.horizontal && current.dir === "rtl" ? -1 : 1;
       const base = current.layout;
       setDragging(index);
-      const move = (moveEvent: PointerEvent) => {
-        const distance = ((current.horizontal ? moveEvent.clientX : moveEvent.clientY) - start) * direction;
+      const move = (point: { clientX: number; clientY: number }, scrolled: { x: number; y: number }) => {
+        const distance = ((current.horizontal ? point.clientX - scrolled.x : point.clientY - scrolled.y) - start) * direction;
         const percent = share > 0 ? (distance / share) * 100 : 0;
         request(resizePair(base, index, (base[index] ?? 0) + percent, latest.current.constraints));
       };
@@ -520,7 +553,7 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
         onCancel: () => say("resizeCancelled"),
         onEnd: () => {
           dragCleanupRef.current?.();
-          latest.current.onLayoutCommit?.(latest.current.layout);
+          commitFrom(base);
         },
       });
       dragCleanupRef.current = () => {
@@ -548,7 +581,7 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
             );
       if (!next) return false;
       if (!request(next)) return true;
-      current.onLayoutCommit?.(latest.current.layout);
+      commitFrom(current.layout);
       return true;
     };
 
@@ -560,7 +593,7 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
       askedRef.current = {};
       const next = togglePane(current.layout, index, current.constraints, restoreRef.current[current.keys[index] ?? String(index)]);
       if (!next || !request(next)) return;
-      current.onLayoutCommit?.(latest.current.layout);
+      commitFrom(current.layout);
     };
 
     const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>, index: number) => {
@@ -587,7 +620,7 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
       const desired = desiredByKey[event.key];
       if (desired === undefined) return;
       event.preventDefault();
-      if (request(resizePair(current.layout, index, desired, current.constraints))) current.onLayoutCommit?.(latest.current.layout);
+      if (request(resizePair(current.layout, index, desired, current.constraints))) commitFrom(current.layout);
     };
 
     const text: SplitterLabels = mergeDefined(defaultLabels(formatNumber), labels);
@@ -644,7 +677,14 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
           aria-label={text.handle(resizablePosition, resizableCount, pane.props.label)}
           aria-disabled={disabled || undefined}
           data-state={dragging === index ? "dragging" : "idle"}
-          className={cx(styles.handle, variant === "grip" && styles.grip, disabled && styles.handleDisabled)}
+          className={cx(
+            styles.handle,
+            variant === "grip" && styles.grip,
+            disabled && styles.handleDisabled,
+            // Beside a pane collapsed to nothing the handle sits at an edge: its target stays on the other side, inside the splitter.
+            collapsedFlags[index] && (limits?.collapsed ?? 0) <= 0 && styles.targetAfter,
+            collapsedFlags[index + 1] && (constraints[index + 1]?.collapsed ?? 0) <= 0 && styles.targetBefore,
+          )}
           onPointerDown={(event) => startDrag(event, index)}
           onKeyDown={(event) => onKeyDown(event, index)}
           onDoubleClick={() => {

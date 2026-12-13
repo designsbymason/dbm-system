@@ -58,7 +58,7 @@ export interface SplitterProps extends Omit<ComponentPropsWithoutRef<"div">, "ch
   defaultLayout?: number[];
   /** Called with the new layout (percentages, summing to 100) on every change, including each step of a drag. */
   onLayoutChange?: (layout: number[]) => void;
-  /** Called with the layout once a drag or a key press has finished — the moment to save it. */
+  /** Called with the layout once a drag or a key press that changed it has finished — the moment to save it. */
   onLayoutCommit?: (layout: number[]) => void;
   /**
    * How the handles look.

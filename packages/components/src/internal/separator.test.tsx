@@ -26,7 +26,7 @@ describe("SeparatorHandle", () => {
 });
 
 describe("startSeparatorDrag", () => {
-  function Handle({ onMove, onEnd, onStop }: { onMove: (event: PointerEvent) => void; onEnd: () => void; onStop?: (stop: () => void) => void }) {
+  function Handle({ onMove, onEnd, onStop }: { onMove: Parameters<typeof startSeparatorDrag>[1]["onMove"]; onEnd: () => void; onStop?: (stop: () => void) => void }) {
     return (
       <SeparatorHandle
         orientation="vertical"
@@ -77,7 +77,7 @@ describe("startSeparatorDrag", () => {
 });
 
 describe("startSeparatorDrag picked up by a click or tap", () => {
-  function Picker(handlers: { onMove: (event: PointerEvent) => void; onEnd: () => void; onPick: () => void; onPlace: () => void; onCancel: () => void; onElsewhere: () => void }) {
+  function Picker(handlers: { onMove: Parameters<typeof startSeparatorDrag>[1]["onMove"]; onEnd: () => void; onPick: () => void; onPlace: () => void; onCancel: () => void; onElsewhere: () => void }) {
     return (
       <>
         <SeparatorHandle orientation="vertical" aria-label="h" onPointerDown={(event) => void startSeparatorDrag(event, handlers)} />
@@ -115,6 +115,21 @@ describe("startSeparatorDrag picked up by a click or tap", () => {
     // The next press is an ordinary one again.
     fireEvent.click(elsewhere);
     expect(onElsewhere).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells a placing press how far the handle has scrolled since it was picked up", () => {
+    const onMove = vi.fn();
+    render(<SeparatorHandle orientation="horizontal" onPointerDown={(event) => startSeparatorDrag(event, { onMove, onEnd: vi.fn(), onPick: vi.fn() })} />);
+    const handle = screen.getByRole("separator");
+    let top = 300;
+    vi.spyOn(handle, "getBoundingClientRect").mockImplementation(() => ({ left: 0, top }) as DOMRect);
+    fireEvent.pointerDown(handle, { button: 0, clientY: 300 });
+    fireEvent.pointerUp(window, { clientY: 300 });
+    top = 200;
+    fireEvent.pointerDown(document.body, { button: 0, clientY: 230 });
+    fireEvent.pointerUp(document.body, { clientY: 230 });
+    expect(onMove).toHaveBeenCalledTimes(1);
+    expect(onMove.mock.calls[0]?.[1]).toEqual({ x: 0, y: -100 });
   });
 
   it("stays in hand through a press that travels, a scroll for one", () => {

@@ -268,7 +268,9 @@ own and narrow the window to watch the panes stack.
   opens it again.
 - A pane collapsed to nothing is `visibility: hidden`, so its content leaves the tab order and the
   accessibility tree; a strip stays reachable.
-- The handle's target is 24px across (WCAG 2.5.8) whatever the line's thickness. Keyboard focus draws a thicker
+- The handle's target is 24px across (WCAG 2.5.8) whatever the line's thickness. It is centred on the line, and lies
+  wholly to one side beside a pane that scrolls (to leave its scrollbar free) or one collapsed to nothing (to stay
+  inside the splitter). Keyboard focus draws a thicker
   line in the focus colour; forced-colours mode draws it in system colours.
 - At rest the `line` variant is a divider as `Divider` is, not a control drawn to a 3:1 contrast; the `grip`
   variant's mark is (4.7:1 light, 8.2:1 dark).
