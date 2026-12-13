@@ -123,8 +123,9 @@ Each brand/mode combination is its own standalone story:
 
 - **Renders no semantic role or accessible name.** `ThemeProvider` only ever changes *which colors*
   `--dbm-*` tokens resolve to — it has no effect on the accessibility tree.
-- **Every semantic color pairing this system ships already clears WCAG AA contrast** in all four
-  brand/mode combinations — switching theme never trades away contrast, in either direction.
+- **The semantic color pairings are designed to meet WCAG 2.2 AA contrast** in all four brand/mode
+  combinations, so switching theme does not trade away contrast. The exceptions are listed in the
+  Accessibility guide.
 - **The brief post-change color transition respects `prefers-reduced-motion: reduce`** — skipped
   entirely for a user with that preference set, matching how every other motion in this system
   behaves.
