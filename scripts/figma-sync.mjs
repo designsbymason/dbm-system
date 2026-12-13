@@ -208,6 +208,9 @@ function sortKey(collection, name) {
     const [token, step] = parts;
     return [group, token, rankIn(SIZE_STEPS, step ?? "")];
   }
+  // The stronger text steps for highlighted rows and cards (ADR-0267) were added after the collection was drawn, so they sit at its end:
+  // the link's first, then each tone's. Moving them in Figma would mean recreating bound variables.
+  if (group === "text" && rest.endsWith("-strong")) return [4, ["link", ...TONES].indexOf(rest.slice(0, -"-strong".length))];
   // Semantic: a few general tokens first, then each tone with its variants, then the specialised ones.
   const spec = SEMANTIC[group];
   const g = ["bg", "text", "border", "icon"].indexOf(group);
