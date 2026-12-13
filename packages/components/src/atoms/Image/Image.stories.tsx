@@ -358,7 +358,7 @@ export const BrokenDefaultFallback: Story = {
   parameters: { docs: { source: { code: imageSnippets.brokenDefaultFallback } } },
   argTypes: disableAllAxes,
   render: () => (
-    <div style={{ width: "12rem" }}>
+    <div style={{ width: "12rem", maxWidth: "100%" }}>
       <Image
         src="https://broken.invalid/not-found.jpg"
         alt="Placeholder image"
@@ -374,7 +374,7 @@ export const BrokenCustomFallback: Story = {
   parameters: { docs: { source: { code: imageSnippets.brokenCustomFallback } } },
   argTypes: disableAllAxes,
   render: () => (
-    <div style={{ width: "12rem" }}>
+    <div style={{ width: "12rem", maxWidth: "100%" }}>
       <Image
         src="https://broken.invalid/not-found.jpg"
         alt="Placeholder image"

@@ -1,5 +1,7 @@
 .root {
   display: inline-block;
+  /* A `width` wider than the container gives way to it, so a picture never pushes a narrow page sideways. */
+  max-inline-size: 100%;
   overflow: hidden;
   position: relative;
 }
