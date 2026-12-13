@@ -96,3 +96,7 @@ A full review after the change above; eight findings, all fixed with the maintai
 6. No real-browser check pressed Left, Up, Page Up, Page Down or Escape, or clicked to place.
 7. The Nested story's inner splitter ignored the Controls.
 8. A limit in another unit (`em`) was read as pixels, and a `defaultLayout` of the wrong length was ignored, both silently.
+
+## Double-press announcement (2026-12-13)
+
+- **Fixed:** a double press on a resize handle announced "Resize cancelled" (its second press puts the picked-up handle back), though the pane collapsed, opened or reset. It now announces what happened.

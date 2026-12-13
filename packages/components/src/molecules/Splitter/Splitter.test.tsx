@@ -1489,4 +1489,35 @@ describe("Splitter", () => {
     expect(await screen.findByText("Resize handle placed")).toBeInTheDocument();
     expect(first()).toHaveAttribute("data-state", "idle");
   });
+
+  // What a real double click does: two presses on the handle (pick up, put back), then the double click itself.
+  const doubleClick = () => {
+    for (let press = 0; press < 2; press += 1) {
+      fireEvent.pointerDown(first(), { pointerId: 1, button: 0, clientX: 10 });
+      fireEvent.pointerUp(window, { pointerId: 1, button: 0, clientX: 10 });
+    }
+    fireEvent.doubleClick(first());
+  };
+
+  it("announces what a double click did, over the put-back of its second press", async () => {
+    render(two({ defaultLayout: [40, 60] }, { collapsible: true }));
+    doubleClick();
+    expect(await screen.findByText("Panel collapsed")).toHaveAttribute("role", "status");
+    expect(screen.queryByText("Resize cancelled")).not.toBeInTheDocument();
+    doubleClick();
+    expect(await screen.findByText("Panel expanded")).toBeInTheDocument();
+  });
+
+  it("announces a double click that resets the panes", async () => {
+    render(two());
+    doubleClick();
+    expect(await screen.findByText("Panel sizes reset")).toBeInTheDocument();
+  });
+
+  it("announces nothing when a controlled pane refuses the double click", async () => {
+    render(two({ defaultLayout: [40, 60] }, { collapsible: true, collapsed: false, onCollapsedChange: () => {} }));
+    doubleClick();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
 });

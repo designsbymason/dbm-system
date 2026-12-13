@@ -31,8 +31,8 @@ export interface ColumnResizeHandleProps {
   onResize: (width: number) => void;
   /** Called to put the column back to the width it began with. */
   onReset: () => void;
-  /** Called as a click or tap picks the handle up, places it or puts it back, so the table can announce it. */
-  onPickUp: (step: "picked" | "placed" | "cancelled") => void;
+  /** Called as a click or tap picks the handle up, places it or puts it back, and as a double click resets it, so the table can announce it. */
+  onPickUp: (step: "picked" | "placed" | "cancelled" | "reset") => void;
 }
 
 /**
@@ -135,7 +135,11 @@ export function ColumnResizeHandle({ label, name, valueText, hintId, minimum, ma
         className={cx(styles.resizeHandle, tinted && styles.resizeHandleTinted)}
         onPointerDown={press}
         onKeyDown={key}
-        onDoubleClick={onReset}
+        onDoubleClick={() => {
+          onReset();
+          // Said over the "cancelled" that the double click's second press announced.
+          onPickUp("reset");
+        }}
       />
     </>
   );

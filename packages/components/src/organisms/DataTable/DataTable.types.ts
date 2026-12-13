@@ -134,6 +134,8 @@ export interface DataTableLabels {
   resizePlaced: string;
   /** Announced when a picked-up handle is put back. @default 'Resize cancelled' */
   resizeCancelled: string;
+  /** Announced when a double click on a handle puts a column back to its own width. @default 'Column width reset' */
+  resizeReset: string;
   /** What an empty table says when there is no `emptyState`. */
   empty: string;
   /** What a screen reader hears while rows are loading. */

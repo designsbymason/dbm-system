@@ -201,6 +201,9 @@ const defaultLabels = (formatNumber: (value: number) => string): SplitterLabels 
   resizePicked: "Resize handle picked up. Click or tap where it should go, or press Escape to cancel.",
   resizePlaced: "Resize handle placed",
   resizeCancelled: "Resize cancelled",
+  paneCollapsed: "Panel collapsed",
+  paneExpanded: "Panel expanded",
+  sizesReset: "Panel sizes reset",
 });
 
 /**
@@ -524,6 +527,22 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
 
     useEffect(() => () => dragCleanupRef.current?.(), []);
 
+    // A double click's two presses pick the handle up and put it back, so what it did is said here, over that
+    // "cancelled". After the render, so a controlled pane has had its answer.
+    const [doubleClicked, setDoubleClicked] = useState<{ index: number; before: number[] } | null>(null);
+    useEffect(() => {
+      if (!doubleClicked) return;
+      const { index, before } = doubleClicked;
+      const { layout: now, constraints: limits } = latest.current;
+      const text = mergeDefined(defaultLabels(formatNumber), labels);
+      const beside = [index, index + 1];
+      const toggled = beside.find((pane) => isCollapsed(before[pane] ?? 0, limits[pane]) !== isCollapsed(now[pane] ?? 0, limits[pane]));
+      if (toggled !== undefined) announce(isCollapsed(now[toggled] ?? 0, limits[toggled]) ? text.paneCollapsed : text.paneExpanded);
+      // With nothing to collapse it was a reset. A refused controlled pane leaves nothing to say.
+      else announce(beside.some((pane) => limits[pane]?.collapsible) ? "" : text.sizesReset);
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- says it once, for that double click
+    }, [doubleClicked]);
+
     // A finished gesture is reported only if it left the layout different from how it found it.
     const commitFrom = (before: number[]) => {
       if (!sameLayout(before, latest.current.layout)) latest.current.onLayoutCommit?.(latest.current.layout);
@@ -688,7 +707,10 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
           onPointerDown={(event) => startDrag(event, index)}
           onKeyDown={(event) => onKeyDown(event, index)}
           onDoubleClick={() => {
-            if (!latest.current.disabled) toggleAt(index);
+            if (latest.current.disabled) return;
+            const before = latest.current.layout;
+            toggleAt(index);
+            setDoubleClicked({ index, before });
           }}
         >
           {variant === "grip" && <span className={styles.gripMark} aria-hidden="true" />}

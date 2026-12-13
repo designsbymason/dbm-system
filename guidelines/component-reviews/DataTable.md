@@ -202,3 +202,7 @@ Found by the maintainer on a phone: the footer (the range, the page size select,
 - Missing `data` or `columns` draws as empty with a development warning.
 - The resize handle has a maximum and says its width in pixels (`labels.resizeValue`). Not tried with a screen reader.
 - Stories: dead controls removed, pinned column count is a number control, Right to left is in Persian; out-of-date JSDoc corrected.
+
+## Double-press announcement (2026-12-13)
+
+- **Fixed:** a double press on a resize handle announced "Resize cancelled" (its second press puts the picked-up handle back), though the column width was reset. It now announces what happened.

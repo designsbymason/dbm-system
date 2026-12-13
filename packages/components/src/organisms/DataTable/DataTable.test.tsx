@@ -1063,6 +1063,19 @@ describe("DataTable", () => {
       expect(onColumnWidthsChange).toHaveBeenLastCalledWith({});
     });
 
+    it("announces a double click's reset, over the put-back of its second press", async () => {
+      widthOfCells(200);
+      render(<DataTable<Person> columns={sized} data={people} aria-label="People" resizable />);
+      const handle = screen.getByRole("separator", { name: "Resize Name column" });
+      for (let press = 0; press < 2; press += 1) {
+        fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: 10 });
+        fireEvent.pointerUp(window, { pointerId: 1, button: 0, clientX: 10 });
+      }
+      fireEvent.doubleClick(handle);
+      expect(await screen.findByText("Column width reset")).toBeInTheDocument();
+      expect(screen.queryByText("Resize cancelled")).not.toBeInTheDocument();
+    });
+
     it("applies the widths it is given as fixed sizes, and cuts the cells", () => {
       render(<DataTable<Person> columns={sized} data={people} aria-label="People" columnWidths={{ age: 150 }} />);
       const cell = screen.getByRole("columnheader", { name: "Age" });

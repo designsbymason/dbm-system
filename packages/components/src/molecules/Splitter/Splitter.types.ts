@@ -33,6 +33,12 @@ export interface SplitterLabels {
   resizePlaced: string;
   /** Announced when a picked-up handle is put back. @default 'Resize cancelled' */
   resizeCancelled: string;
+  /** Announced when a double click on a handle collapses a pane beside it. @default 'Panel collapsed' */
+  paneCollapsed: string;
+  /** Announced when a double click on a handle opens a collapsed pane. @default 'Panel expanded' */
+  paneExpanded: string;
+  /** Announced when a double click on a handle puts the panes back as they started. @default 'Panel sizes reset' */
+  sizesReset: string;
 }
 
 export interface SplitterProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "dir"> {

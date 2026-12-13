@@ -381,6 +381,7 @@ export function PersianDemo({ data: _data, columns: _columns, "aria-label": _lab
           resizePicked: "دستگیره برداشته شد. روی مقصد کلیک کنید یا Escape را بزنید.",
           resizePlaced: "دستگیره گذاشته شد",
           resizeCancelled: "تغییر عرض لغو شد",
+          resizeReset: "عرض ستون بازنشانی شد",
           empty: "نتیجه‌ای نیست",
           loading: "در حال بارگیری",
           rowsShown: (count, total) => `نمایش ${persianNumber(count)} از ${persianNumber(total)} ردیف`,
