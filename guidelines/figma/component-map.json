@@ -6237,6 +6237,7 @@
         "form",
         "id",
         "inputMode",
+        "labels",
         "name",
         "onChange",
         "onValueChange",

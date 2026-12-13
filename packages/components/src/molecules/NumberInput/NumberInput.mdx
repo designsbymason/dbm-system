@@ -21,6 +21,7 @@ export const propOrder = [
   "max",
   "step",
   "onClear",
+  "labels",
   "disabled",
   "required",
   "readOnly",
@@ -76,6 +77,7 @@ import { NumberInput } from "@dbm-system/components";
     "inputMode",
     "form",
     "onClear",
+    "labels",
     "aria-labelledby",
     "aria-describedby",
     "id",
@@ -166,6 +168,11 @@ import { NumberInput } from "@dbm-system/components";
 - The stepper buttons are real, independently-focusable `<button aria-label="Increase value">` /
   `<button aria-label="Decrease value">` elements, each disabled natively (not just visually) once
   the value reaches `max`/`min` — a screen reader announces them as unavailable, not just dimmed.
+- Name the buttons in the page's own language with `labels`. With several number fields on a page, a name such as
+  "Increase quantity" tells them apart.
+- From an empty field, the first press on increase lands on `min` and on decrease lands on `max`. Without that bound
+  the button steps from zero.
+- A form reset puts an uncontrolled field back to its `defaultValue`.
 - Clicking a stepper button returns focus to the input immediately afterward, so keyboard users can
   keep editing without an extra `Tab` back — same pattern as `Input`'s own clear button and
   `PasswordInput`'s own toggle.
@@ -178,15 +185,15 @@ import { NumberInput } from "@dbm-system/components";
 ## Code examples
 
 ```tsx
-<NumberInput defaultValue={1} min={0} max={10} />
-<NumberInput value={quantity} onValueChange={setQuantity} step={0.5} />
-<NumberInput hasError min={0} />
-<NumberInput disabled defaultValue={5} />
+<NumberInput aria-label="Quantity" defaultValue={1} min={0} max={10} />
+<NumberInput aria-label="Quantity" value={quantity} onValueChange={setQuantity} step={0.5} />
+<NumberInput aria-label="Quantity" hasError min={0} />
+<NumberInput aria-label="Quantity" disabled defaultValue={5} />
 {/* onClear shows the clear button; the value itself already resets via
     onValueChange (the same path typing and the stepper both use), so
     onClear itself is only needed for side effects beyond value-tracking
     (e.g. analytics). */}
-<NumberInput value={quantity} onValueChange={setQuantity} onClear={() => {}} />
+<NumberInput aria-label="Quantity" value={quantity} onValueChange={setQuantity} onClear={() => {}} />
 
 {/* Composed inside a FormField for the label/helper-text wiring — see that
     component's own Docs page for the full pattern. */}
@@ -199,12 +206,19 @@ import { NumberInput } from "@dbm-system/components";
 
 <TokenRow token="bg.neutral-subtle" usage="stepper button hover background" />
 <TokenRow token="border.focus" usage="stepper button focus-visible outline" />
-<TokenRow token="border-width.1, border-width.2" usage="stepper button focus-visible outline and its offset" />
+<TokenRow token="border-width.2" usage="stepper button focus-visible outline" />
+<TokenRow token="border-width.1" usage="stepper button focus-visible outline offset" />
+<TokenRow token="radius.sm" usage="stepper button focus ring corners" />
 <TokenRow token="icon.default" usage="stepper button icon color" />
 <TokenRow token="icon.disabled" usage="stepper button icon color once disabled" />
-<TokenRow token="icon-size.xs, icon-size.sm" usage="stepper button icon size per NumberInput size step" />
 <TokenRow token="space.1" usage="stepper button horizontal padding" />
-<TokenRow token="font-size.xs–font-size.lg, line-height.tight" usage="stepper container height per size step, computed to match Input's own content-row height exactly" />
+<TokenRow token="space.6" usage="stepper button width and height (24px)" />
+<TokenRow token="font-size.xs" usage="stepper container height at size xs" />
+<TokenRow token="font-size.sm" usage="stepper container height at size sm" />
+<TokenRow token="font-size.base" usage="stepper container height at size md" />
+<TokenRow token="font-size.md" usage="stepper container height at size lg" />
+<TokenRow token="font-size.lg" usage="stepper container height at size xl" />
+<TokenRow token="line-height.tight" usage="stepper container height, matching Input's content row" />
 <TokenRow token="motion.duration.fast" usage="stepper button hover background transition" />
 <TokenRow token="motion.easing.standard" usage="stepper button hover background transition" />
 
@@ -224,7 +238,7 @@ the underlying `Input` this component wraps — see that component's own Docs pa
 <RelatedCard
   name="FieldLabel"
   description="The label atom for this input — sized to match its size scale"
-  href="/?path=/story/atoms-inputs-fieldlabel--playground"
+  href="/?path=/docs/atoms-inputs-fieldlabel--docs"
 >
   <FieldLabel htmlFor="example">Quantity</FieldLabel>
 </RelatedCard>

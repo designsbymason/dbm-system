@@ -58,6 +58,7 @@
 }
 
 .stepperButton:focus-visible {
+  border-radius: var(--dbm-radius-sm);
   outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
   outline-offset: calc(-1 * var(--dbm-border-width-1));
 }

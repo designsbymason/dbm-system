@@ -1,12 +1,12 @@
 import { CaretDownIcon, CaretUpIcon } from "@dbm-system/icons";
-import { cx, mergeRefs } from "@dbm-system/utils";
-import { forwardRef, useRef, useState } from "react";
+import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { Icon } from "../../atoms/Icon";
 import { Input } from "../../atoms/Input";
 import type { InputSize } from "../../atoms/Input";
 import styles from "./NumberInput.module.css";
-import type { NumberInputProps } from "./NumberInput.types";
+import type { NumberInputLabels, NumberInputProps } from "./NumberInput.types";
 
 const stepperIconSizeForInputSize: Record<InputSize, "xs" | "sm"> = {
   xs: "xs",
@@ -24,14 +24,24 @@ const stepperSizeClass: Record<InputSize, string | undefined> = {
   xl: styles.stepperXl,
 };
 
-// The number of decimal places `step` implies (e.g. `0.1` → 1, `0.25` → 2,
-// `1` → 0) — used to round stepped values back to a clean number, since
-// repeated floating-point addition/subtraction (`0.1 + 0.2`) drifts to
-// values like `0.30000000000000004` otherwise.
-function decimalPlacesOf(step: number): number {
-  const str = String(step);
-  const dot = str.indexOf(".");
-  return dot === -1 ? 0 : str.length - dot - 1;
+const defaultLabels: NumberInputLabels = {
+  increase: "Increase value",
+  decrease: "Decrease value",
+};
+
+// The decimal places of a number, exponent notation included (`0.25` → 2, `1e-7` → 7, `3` → 0).
+function decimalPlacesOf(value: number): number {
+  const [, fraction = "", exponent = "0"] = /^-?\d+(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(value)) ?? [];
+  return Math.min(100, Math.max(0, fraction.length - Number(exponent)));
+}
+
+function parse(raw: string): number | undefined {
+  const parsed = raw === "" ? undefined : Number(raw);
+  return Number.isNaN(parsed) ? undefined : parsed;
+}
+
+function format(value: number | undefined): string {
+  return value === undefined ? "" : String(value);
 }
 
 /**
@@ -65,6 +75,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       max,
       step = 1,
       onClear,
+      labels: labelOverrides,
       disabled,
       readOnly,
       className,
@@ -76,32 +87,71 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
     const effectiveValue = isControlled ? value : uncontrolledValue;
+    const labels = mergeDefined(defaultLabels, labelOverrides);
+
+    // The text as typed. It is what the field shows for as long as it means the current value, so "1.0", "-0", "007"
+    // and "1e3" are not rewritten to "1", "0", "7" and "1000" under the person's fingers.
+    const [draft, setDraft] = useState<string | null>(null);
+    const text = draft !== null && parse(draft) === effectiveValue ? draft : format(effectiveValue);
 
     const commit = (next: number | undefined) => {
       if (!isControlled) setUncontrolledValue(next);
       onValueChange?.(next);
     };
 
-    const clamp = (next: number) => {
-      let result = next;
+    // Rounds away floating-point drift (`0.1 + 0.2`) to the finer of the value's and the step's own precision, so
+    // 1.25 + 0.5 stays 1.75, then keeps the result inside the bounds.
+    const stepFrom = (base: number, direction: 1 | -1) => {
+      const decimals = Math.max(decimalPlacesOf(base), decimalPlacesOf(step));
+      let result = Number((base + direction * step).toFixed(decimals));
       if (min !== undefined) result = Math.max(min, result);
       if (max !== undefined) result = Math.min(max, result);
-      const decimals = decimalPlacesOf(step);
-      return decimals === 0 ? result : Number(result.toFixed(decimals));
+      return result;
     };
 
     const handleStep = (direction: 1 | -1) => {
-      const base = effectiveValue ?? (direction === 1 ? (min ?? 0) : (max ?? 0));
-      commit(clamp(base + direction * step));
+      // The first press on an empty field lands on the bound it steps away from (+ on `min`, − on `max`); without
+      // that bound it steps from zero.
+      const bound = direction === 1 ? min : max;
+      setDraft(null);
+      commit(effectiveValue === undefined ? (bound ?? stepFrom(0, direction)) : stepFrom(effectiveValue, direction));
       inputRef.current?.focus();
     };
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-      const raw = event.target.value;
-      const parsed = raw === "" ? undefined : Number(raw);
-      commit(parsed === undefined || Number.isNaN(parsed) ? undefined : parsed);
+      setDraft(event.target.value);
+      commit(parse(event.target.value));
       onChange?.(event);
     };
+
+    // A form's reset puts an uncontrolled field back to its `defaultValue`; a controlled one keeps showing `value`.
+    // Read through a ref so the listener is added once and sees the latest render.
+    const initialValue = useRef(defaultValue);
+    const handleReset = useRef<() => void>(() => {});
+    handleReset.current = () => {
+      const next = isControlled ? value : initialValue.current;
+      setDraft(null);
+      if (inputRef.current) inputRef.current.value = format(next);
+      if (!isControlled && next !== uncontrolledValue) commit(next);
+    };
+
+    useEffect(() => {
+      const root = inputRef.current?.getRootNode();
+      if (!root) return;
+      let timer: number | undefined;
+      // Waits a task, so a handler that cancels the reset has had its say.
+      const onReset = (event: Event) => {
+        if (event.target !== inputRef.current?.form) return;
+        timer = window.setTimeout(() => {
+          if (!event.defaultPrevented) handleReset.current();
+        });
+      };
+      root.addEventListener("reset", onReset);
+      return () => {
+        root.removeEventListener("reset", onReset);
+        window.clearTimeout(timer);
+      };
+    }, []);
 
     // Unlike `Input`'s own `onClear` — a bare notification with no value of
     // its own to clear — `NumberInput` tracks its own value (controlled or
@@ -115,6 +165,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     // nor the interaction story for this button asserted the value
     // actually changed, only that the callback fired.
     const handleClear = () => {
+      setDraft(null);
       commit(undefined);
       onClear?.();
     };
@@ -135,7 +186,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         size={size}
         disabled={disabled}
         readOnly={readOnly}
-        value={effectiveValue === undefined ? "" : String(effectiveValue)}
+        value={text}
         onChange={handleChange}
         onClear={onClear ? handleClear : undefined}
         min={min}
@@ -146,7 +197,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           <div className={cx(styles.stepper, stepperSizeClass[size])}>
             <button
               type="button"
-              aria-label="Increase value"
+              aria-label={labels.increase}
               disabled={incrementDisabled}
               className={styles.stepperButton}
               onClick={() => handleStep(1)}
@@ -155,7 +206,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             </button>
             <button
               type="button"
-              aria-label="Decrease value"
+              aria-label={labels.decrease}
               disabled={decrementDisabled}
               className={styles.stepperButton}
               onClick={() => handleStep(-1)}

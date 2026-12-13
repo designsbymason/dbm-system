@@ -1,5 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { NumberInput } from "./NumberInput";
 import { numberInputPlaygroundSnippet, numberInputSnippets } from "./NumberInput.snippets";
@@ -9,6 +9,14 @@ const meta: Meta<typeof NumberInput> = {
   id: "molecules-inputs-numberinput",
   component: NumberInput,
   parameters: { layout: "padded" },
+  // An uncontrolled field keeps the `defaultValue` it mounted with, so it is remounted when the control changes.
+  decorators: [
+    (Story, context) => (
+      <Fragment key={String(context.args.defaultValue)}>
+        <Story />
+      </Fragment>
+    ),
+  ],
   // Ordered content-ish prop first (placeholder), then the slot prop, then
   // core visual/behavioral props, then advanced/escape-hatch props last —
   // same sequencing principle as Input's/PasswordInput's own stories file
@@ -69,6 +77,10 @@ const meta: Meta<typeof NumberInput> = {
       control: false,
       description:
         "Shows a clear (×) button after the stepper whenever the input has a value, calling this when it's clicked. The value itself already resets via onValueChange — this is a supplementary notification, not required for the clear to work. See the \"With a clear button\" story for a live demo.",
+    },
+    labels: {
+      control: false,
+      description: "The accessible names of the stepper buttons, for translation.",
     },
     disabled: {
       control: "boolean",
@@ -164,7 +176,7 @@ const meta: Meta<typeof NumberInput> = {
     required: false,
     readOnly: false,
     name: "",
-    "aria-label": "",
+    "aria-label": "Quantity",
     onValueChange: fn(),
   },
   render: (args) => (
@@ -196,7 +208,7 @@ export const AllSizes: Story = {
   // `size` is the whole point of this grid — each instance intentionally
   // varies it, so no single control value could represent them.
   // `hasError`/`disabled` still stay live and shared via `{...args}`.
-  argTypes: { size: { control: false } },
+  argTypes: { size: { control: false }, "aria-label": { control: false } },
   render: (args) => (
     <div
       style={{
@@ -300,7 +312,8 @@ export const Disabled: Story = {
 };
 
 export const StepperInteraction: Story = {
-  name: "Interaction: stepper increments, decrements, and clamps at the bounds",
+  name: "Stepper increments, decrements and stops at the bounds — interaction test",
+  tags: ["!dev"],
   args: { defaultValue: 9, min: 0, max: 10 },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -308,61 +321,46 @@ export const StepperInteraction: Story = {
     const increment = canvas.getByRole("button", { name: "Increase value" });
     const decrement = canvas.getByRole("button", { name: "Decrease value" });
 
-    // Purely for human legibility when watching this replay in the
-    // Interactions panel — the assertions themselves need none of these
-    // pauses (same pattern as Radio's/RadioGroup's/PasswordInput's own
-    // interaction stories).
-    const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
     await expect(input).toHaveValue(9);
-    await pause(500);
 
     await userEvent.click(increment);
     await expect(input).toHaveValue(10);
     await expect(args.onValueChange).toHaveBeenCalledWith(10);
-    await pause(500);
 
     // Already at max — clicking again clamps, doesn't overshoot to 11.
     await expect(increment).toBeDisabled();
-    await pause(500);
 
     await userEvent.click(decrement);
     await userEvent.click(decrement);
     await expect(input).toHaveValue(8);
-    await pause(500);
   },
 };
 
 export const ClearButtonInteraction: Story = {
-  name: "Interaction: clear button calls onClear and refocuses the input",
+  name: "Clear calls onClear and refocuses the input — interaction test",
+  tags: ["!dev"],
   args: { defaultValue: 5, onClear: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole("spinbutton");
     const clearButton = canvas.getByRole("button", { name: "Clear" });
 
-    const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-    await pause(500);
-
     await userEvent.click(clearButton);
     await expect(args.onClear).toHaveBeenCalledTimes(1);
     await expect(input).toHaveFocus();
     await expect(input).toHaveValue(null);
-    await pause(600);
   },
 };
 
 export const DisabledInteraction: Story = {
-  name: "Interaction: disabled blocks the input and both stepper buttons",
+  name: "Disabled blocks the input and both buttons — interaction test",
+  tags: ["!dev"],
   args: { disabled: true, defaultValue: 5 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
     await expect(canvas.getByRole("spinbutton")).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Increase value" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Decrease value" })).toBeDisabled();
-    await pause(800);
   },
 };

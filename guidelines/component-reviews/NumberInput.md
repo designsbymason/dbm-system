@@ -235,3 +235,19 @@ Same review as `Card`'s and `Table`'s (standard: `07-storybook-and-documentation
 ## Icons at the input's own step, 2026-10-19 (clear icon only; stays Finalized)
 
 At explicit direction, following `Input`'s own change (see [Input](Input.md)): the clear icon follows `Input` and is now the same step as the field's `size`. The stepper's two carets are deliberately **not** moved: they are stacked in a box one line of text tall, so each button is 7 to 14 pixels high, and a caret at the input's step (up to 32px) could not fit. They stay at `xs` (`sm` at `lg` and `xl`).
+
+## Review after the accessibility fixes, 2026-12-13 (stays Finalized)
+
+A full §9 pass, all findings fixed at the maintainer's direction:
+
+1. The field wrote the parsed number back on every key, so "1.0" then "5" gave 15, "007" gave 7 and "1e3" gave 1000. It now keeps the typed text while that text means the current value. Held by a real-browser check.
+2. Stepping rounded to the step's decimals only (1.25 + 0.5 gave 1.8). It rounds to the finer of the two, before clamping.
+3. A form reset left an uncontrolled field's value. It returns to `defaultValue`; a cancelled reset changes nothing.
+4. The first press on an empty field went one step past the bound. It lands on `min` (increase) or `max` (decrease).
+5. `labels` added for the stepper buttons. The clear button's name is `Input`'s own and is not one of them.
+6. The stepper's focus ring takes `radius.sm` (`05` §6).
+7. The token table has one token per row and a test (`NumberInput.docs.test.ts`).
+8. The interaction stories are hidden tests, the Playground remounts for `defaultValue` and has a real `aria-label`.
+
+The browser's own wheel stepping over a focused number field is left as it is.
+

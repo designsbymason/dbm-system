@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, useState } from "react";
@@ -84,20 +84,6 @@ describe("NumberInput", () => {
     await user.click(decrement);
     expect(screen.getByRole("spinbutton")).toHaveValue(0);
     expect(decrement).toBeDisabled();
-  });
-
-  it("increments from min (not 0) when the field starts empty and min is set", async () => {
-    const user = userEvent.setup();
-    render(<NumberInput aria-label="Quantity" min={5} max={20} />);
-    await user.click(screen.getByRole("button", { name: "Increase value" }));
-    expect(screen.getByRole("spinbutton")).toHaveValue(6);
-  });
-
-  it("decrements from max (not 0) when the field starts empty and max is set", async () => {
-    const user = userEvent.setup();
-    render(<NumberInput aria-label="Quantity" min={0} max={20} />);
-    await user.click(screen.getByRole("button", { name: "Decrease value" }));
-    expect(screen.getByRole("spinbutton")).toHaveValue(19);
   });
 
   it("refocuses the input after a stepper click", async () => {
@@ -242,5 +228,79 @@ describe("NumberInput", () => {
       <NumberInput aria-label="Quantity" disabled />,
     );
     expect((await axe(disabledContainer)).violations).toHaveLength(0);
+  });
+
+  it.each([
+    [1.25, 0.5, "1.75"],
+    [0.2, 0.1, "0.3"],
+    [1.5, 1, "2.5"],
+    [0, 1e-7, "1e-7"],
+  ])("steps from %s by %s without losing decimals", async (start, step, expected) => {
+    const onValueChange = vi.fn();
+    render(<NumberInput aria-label="Quantity" defaultValue={start} step={step} onValueChange={onValueChange} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Increase value" }));
+    expect(onValueChange).toHaveBeenCalledWith(Number(expected));
+  });
+
+  it.each([
+    [{ min: 0, max: 10 }, "Increase value", 0],
+    [{ min: 0, max: 10 }, "Decrease value", 10],
+    [{ min: 5 }, "Decrease value", 5],
+    [{ max: 10 }, "Increase value", 1],
+    [{}, "Decrease value", -1],
+  ])("starts an empty field with %o at the right place (%s)", async (bounds, name, expected) => {
+    render(<NumberInput aria-label="Quantity" {...bounds} />);
+    await userEvent.setup().click(screen.getByRole("button", { name }));
+    expect(screen.getByRole("spinbutton")).toHaveValue(expected);
+  });
+
+  const reset = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it("goes back to defaultValue on a form reset, and says so", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <form>
+        <NumberInput aria-label="Quantity" defaultValue={5} onValueChange={onValueChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await user.click(screen.getByRole("button", { name: "Increase value" }));
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    await act(reset);
+    expect(screen.getByRole("spinbutton")).toHaveValue(5);
+    expect(onValueChange).toHaveBeenLastCalledWith(5);
+    await user.click(screen.getByRole("button", { name: "Increase value" }));
+    expect(screen.getByRole("spinbutton")).toHaveValue(6);
+  });
+
+  it("keeps a controlled value, and a cancelled reset's value", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <>
+        <form>
+          <NumberInput aria-label="Controlled" value={8} onValueChange={onValueChange} />
+          <button type="reset">Reset</button>
+        </form>
+        <form onReset={(event) => event.preventDefault()}>
+          <NumberInput aria-label="Cancelled" defaultValue={5} />
+          <button type="reset">Cancelled reset</button>
+        </form>
+      </>,
+    );
+    await user.click(screen.getAllByRole("button", { name: "Increase value" })[1]!);
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    await user.click(screen.getByRole("button", { name: "Cancelled reset" }));
+    await act(reset);
+    expect(screen.getByRole("spinbutton", { name: "Controlled" })).toHaveValue(8);
+    expect(screen.getByRole("spinbutton", { name: "Cancelled" })).toHaveValue(6);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("takes translated button names, keeping the default for an undefined one", () => {
+    render(<NumberInput aria-label="Quantity" labels={{ increase: "بیشتر", decrease: undefined }} />);
+    expect(screen.getByRole("button", { name: "بیشتر" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Decrease value" })).toBeInTheDocument();
   });
 });

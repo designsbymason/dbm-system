@@ -6,6 +6,14 @@ import type {
 } from "react";
 import type { InputSize } from "../../atoms/Input";
 
+/** The text NumberInput writes itself. */
+export interface NumberInputLabels {
+  /** The accessible name of the increment button. @default "Increase value" */
+  increase: string;
+  /** The accessible name of the decrement button. @default "Decrease value" */
+  decrease: string;
+}
+
 export interface NumberInputProps
   extends Omit<
     ComponentPropsWithoutRef<"input">,
@@ -49,7 +57,8 @@ export interface NumberInputProps
   /**
    * Called with the new value — as a real number, or `undefined` if the
    * field is now empty — whenever it changes, whether that's from typing,
-   * clicking the increment/decrement stepper, or the clear button. This is
+   * clicking the increment/decrement stepper, the clear button, or a form
+   * reset putting an uncontrolled field back to its `defaultValue`. This is
    * the one callback that covers every way the value can change; prefer it
    * over `onChange` unless you specifically need the raw native event.
    */
@@ -92,6 +101,11 @@ export interface NumberInputProps
    * hook for making the clear actually work.
    */
   onClear?: () => void;
+  /**
+   * The accessible names of the stepper buttons, for translation, or to name the field they belong to when a page has
+   * several. Missing keys keep their English defaults. The clear button's name comes from `Input` and is not one of them.
+   */
+  labels?: Partial<NumberInputLabels>;
   /**
    * Disables the input and its stepper buttons natively. Redeclared
    * explicitly (native `<input>` already has this) so it's positioned
