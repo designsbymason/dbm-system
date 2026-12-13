@@ -18021,7 +18021,7 @@
         "spec": "Spec: NavigationMenu",
         "page": "Navigation"
       },
-      "variants": 20,
+      "variants": 21,
       "status": {
         "state": "approved",
         "reviewed": "2026-12-08",
@@ -18274,7 +18274,7 @@
               "NavigationMenu.Group.href": "<provided>"
             }
           },
-          "note": "an xs ArrowRight after the heading: the heading is a link"
+          "note": "an xs ArrowRight after the heading: the heading is a link; its current look (bg/brand-subtle with text/brand, when its href is the currentPath) is not drawn"
         },
         "Group: links": {
           "kind": "slot",
@@ -18298,6 +18298,10 @@
             "focus": {
               "props": {},
               "note": "a 2 px border/focus ring inside the block, radius/sm; applies when the block has an href"
+            },
+            "current": {
+              "props": {},
+              "note": "bg/brand-subtle-hover with the title in text/brand: the block whose href is the menu's currentPath, so there is no prop of its own to set"
             }
           }
         },
