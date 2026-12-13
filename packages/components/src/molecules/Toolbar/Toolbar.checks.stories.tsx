@@ -60,3 +60,34 @@ export const ScrollButtonStaysUnderAStickyBar: Story = {
     await expect(bar.contains(hit)).toBe(true);
   },
 };
+
+export const DisabledScrollingBarTakesFocus: Story = {
+  name: "A scrolling bar with every item disabled is focusable; one with an item to focus, or that fits, is not",
+  render: () => (
+    <div style={{ inlineSize: 240 }}>
+      <Toolbar aria-label="All disabled" disabled>
+        {actions.map((action) => (
+          <Toolbar.Button key={action}>{action}</Toolbar.Button>
+        ))}
+      </Toolbar>
+      <Toolbar aria-label="Usable">
+        {actions.map((action) => (
+          <Toolbar.Button key={action}>{action}</Toolbar.Button>
+        ))}
+      </Toolbar>
+      <Toolbar aria-label="Fits" disabled>
+        <Toolbar.Button>One</Toolbar.Button>
+      </Toolbar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const bar = (name: string) => within(canvasElement).getByRole("toolbar", { name });
+    await waitFor(() => expect(bar("All disabled")).toHaveAttribute("tabindex", "0"));
+    bar("All disabled").focus();
+    expect(bar("All disabled")).toHaveFocus();
+    // The primitive's own tab stop stands on a bar with items, and a bar that fits has none.
+    expect(bar("Fits").getAttribute("tabindex")).toBe("-1");
+    expect(bar("Usable").scrollWidth).toBeGreaterThan(bar("Usable").clientWidth);
+    expect(bar("Fits").scrollWidth).toBeLessThanOrEqual(bar("Fits").clientWidth);
+  },
+};

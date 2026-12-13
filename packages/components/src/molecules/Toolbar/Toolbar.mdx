@@ -249,7 +249,7 @@ page (here, the framed box), and `stickyOffset` leaves room for a header that is
 
 ### Disabled
 
-A disabled item can't be focused, so the arrow keys skip it. `disabled` on the toolbar disables every item.
+A disabled item can't be focused, so the arrow keys skip it. `disabled` on the toolbar disables every item. A scrolling bar with nothing left to focus is focusable itself, so the arrow keys can still scroll it.
 
 <Canvas of={ToolbarStories.Disabled} />
 
@@ -408,6 +408,7 @@ A toolbar draws only its own bar and separator; every item is a `Button` or `Ico
 <TokenRow token="bg.surface" usage="the outlined bar's fill" />
 <TokenRow token="bg.neutral-subtle" usage="the filled bar's fill, the edge fade on it, and a scroll button's hover fill" />
 <TokenRow token="border.default" usage="the outlined bar's border" />
+<TokenRow token="border.focus" usage="the ring of a scrolling bar that has nothing inside it to focus" />
 <TokenRow token="border.neutral" usage="the separator between items — a step stronger than the bar's border, so it stays visible in dark mode" />
 <TokenRow token="border-width.1" usage="the outlined bar's border width, and the separator's thickness" />
 <TokenRow token="radius.lg" usage="the corners of an outlined or filled bar" />

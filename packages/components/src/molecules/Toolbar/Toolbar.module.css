@@ -223,6 +223,12 @@
   outline-offset: calc(-1 * var(--dbm-border-width-2));
 }
 
+/* Focused only when it has nothing focusable inside (see `Toolbar.tsx`); drawn inward, as the frame clips. */
+.frame .scroller:focus-visible {
+  outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
+  outline-offset: calc(-1 * var(--dbm-border-width-2));
+}
+
 /* A gradient from the surface fading to transparent over whichever end has more, shown only while there is more that
    way. Pseudo-elements, since there is nothing interactive or readable in them. The gradient's direction is physical,
    so the right-to-left flip is below; position is logical and mirrors on its own. */

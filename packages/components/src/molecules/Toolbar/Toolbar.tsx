@@ -1,7 +1,7 @@
 import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon } from "@dbm-system/icons";
 import { cx, mergeDefined, mergeRefs, useResolvedResponsiveValue, useScrollEdges } from "@dbm-system/utils";
 import * as ToolbarPrimitive from "@radix-ui/react-toolbar";
-import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Ref } from "react";
 import { Affix } from "../../atoms/Affix";
 import { Button } from "../../atoms/Button";
@@ -66,6 +66,9 @@ const ToggleGroupDisabledContext = createContext(false);
 const alignValues: ToolbarAlign[] = ["start", "center", "end"];
 
 const defaultLabels: ToolbarLabels = { overflow: "More actions" };
+
+/** Anything in the bar the keyboard can reach: an item outside the roving order still has `tabindex="-1"`, hence the elements by name. */
+const focusableSelector = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Scrolls a scrolling bar just far enough to show an item in full, clear of the edge fades. A browser scrolls a focused
@@ -245,6 +248,14 @@ const ToolbarRoot = forwardRef<HTMLDivElement, ToolbarProps>(
       [buttonSettings.disabled, buttonSettings.rounded, size, resolvedOrientation, dir],
     );
 
+    // A scrolling bar with nothing to focus (every item disabled) is focusable itself, so the arrow keys can still scroll
+    // it. With an item, focus moving along the items does that.
+    const [needsFocus, setNeedsFocus] = useState(false);
+    const overflowing = overflowStart || overflowEnd;
+    useEffect(() => {
+      setNeedsFocus(overflowing && barRef.current !== null && barRef.current.querySelector(focusableSelector) === null);
+    }, [overflowing, children, buttonSettings.disabled]);
+
     // Scrolling a bar by a button moves it most of its own length, the way a person pages a strip.
     const scrollBar = useCallback(
       (direction: 1 | -1) => {
@@ -274,6 +285,8 @@ const ToolbarRoot = forwardRef<HTMLDivElement, ToolbarProps>(
         orientation={resolvedOrientation}
         dir={dir}
         loop={loop}
+        // Spread only when set: the primitive's own `tabIndex` must otherwise stand.
+        {...(needsFocus && { tabIndex: 0 })}
         // Applied after `{...props}` so a same-named consumer prop can never replace them
         // (05-component-api-conventions.md §3).
         onFocus={(event) => {
