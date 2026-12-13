@@ -119,6 +119,8 @@
 
 .toned > .header {
   background-color: var(--tone-subtle);
+  /* The plain link colour is just under 4.5:1 on some tints (WCAG 1.4.3). */
+  --dbm-text-link: var(--dbm-text-link-strong);
 }
 
 /* --- Size: the section padding (and so the card's overall density). --- */
@@ -158,25 +160,46 @@
   inline-size: 100%;
 }
 
+/* The card clips its media, so a ring drawn outside a link or control that fills it is lost (WCAG 2.4.7): draw it inside. */
+.card > .media > a {
+  display: block;
+}
+
+.card > .media > :focus-visible {
+  border-radius: var(--dbm-radius-lg);
+  outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
+  outline-offset: calc(-1 * var(--dbm-border-width-2));
+}
+
 .header {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--dbm-space-3);
   justify-content: space-between;
   padding: var(--card-pad);
 }
 
-/* In a narrow card the title gives way (it wraps) rather than the action beside
-   it: a trailing badge or button keeps its size instead of shrinking below its
-   own label. A word too long for what's left breaks as a last resort, rather than
-   running under the action. */
+/* In a narrow card the title gives way (it wraps) rather than the action beside it, and an action that no longer fits next
+   to the title's longest word moves under it (WCAG 1.4.10): a trailing badge or button keeps its size instead of shrinking
+   below its own label. A word too long for a whole row breaks as a last resort. */
 .header > :first-child {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 
+/* A title (with or without a description) takes the room that is left, and counts as only its longest word when deciding
+   whether the action still fits beside it. Not for other first children: an avatar or an icon would stretch. */
+.header > :is(div, h1, h2, h3, h4, h5, h6, p):first-child {
+  flex: 1 1 0%;
+  max-inline-size: 100%;
+  min-inline-size: auto;
+  overflow-wrap: break-word;
+}
+
 .header > :not(:first-child) {
   flex-shrink: 0;
+  max-inline-size: 100%;
 }
 
 .body {

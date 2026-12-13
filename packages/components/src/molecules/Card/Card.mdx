@@ -102,7 +102,7 @@ native `<div>` attribute beyond what's listed here (e.g. `onClick`, `title`) —
 ### Card.Header properties
 
 The card's header — a row for a title (and description) with an optional action on the end. Tinted when the card
-has a non-neutral `tone`. Also accepts any other native `<div>` attribute beyond what's listed here (e.g.
+has a non-neutral `tone`. In a narrow card the title wraps, and an action that no longer fits beside it moves underneath. Make a group of several actions wrap its own buttons. Also accepts any other native `<div>` attribute beyond what's listed here (e.g.
 `onClick`, `title`) — passed straight through.
 
 <PropertiesTable of={CardHeaderStories} order={sectionPropOrder} />
@@ -255,6 +255,9 @@ what's listed here (e.g. `onClick`, `title`) — passed straight through.
   behaviour (`Enter` on a link, `Enter`/`Space` on a button), and accessible name — which is the card's content
   read as one string, so keep it concise.
 - The interactive focus ring is an outline on the card itself, following the card's rounded corners.
+- The card clips its media, so a link or control placed directly in `Card.Media` draws its focus ring inside it.
+- On a narrow screen the header's action moves under the title instead of squeezing it or being cut off.
+- Links in a tinted header take the stronger link colour, to stay at 4.5:1 or better.
 - A `disabled` card is `aria-disabled="true"` — announced as dimmed/unavailable — with the click blocked, rather
   than a native `disabled` attribute (an `<a>` has none). The slotted link keeps its `href` and stays focusable,
   so a keyboard user can still reach it and hear why it's unavailable; put that reason in the card's content.
@@ -369,11 +372,24 @@ what's listed here (e.g. `onClick`, `title`) — passed straight through.
 <TokenRow token="bg.surface" usage="the card's surface (outlined and elevated variants)" />
 <TokenRow token="bg.neutral-subtle" usage="the filled variant's fill, and the hovered outlined and ghost cards' background" />
 <TokenRow token="bg.neutral-subtle-hover" usage="the filled variant's hovered background, and any pressed card's background" />
-<TokenRow token="text.link-strong" usage="in a hovered or pressed interactive card, link text takes this step, and brand, info, success, warning and danger text their own -strong token; tertiary text takes text.secondary" />
+<TokenRow token="text.link" usage="re-pointed to text.link-strong in a hovered or pressed interactive card" />
+<TokenRow token="text.link-strong" usage="the colour of link text in a tinted header, and in a hovered or pressed interactive card" />
+<TokenRow token="text.brand" usage="re-pointed to text.brand-strong in a hovered or pressed interactive card" />
+<TokenRow token="text.brand-strong" usage="in a hovered or pressed interactive card, the colour of brand text" />
+<TokenRow token="text.info" usage="re-pointed to text.info-strong in a hovered or pressed interactive card" />
+<TokenRow token="text.info-strong" usage="in a hovered or pressed interactive card, the colour of info text" />
+<TokenRow token="text.success" usage="re-pointed to text.success-strong in a hovered or pressed interactive card" />
+<TokenRow token="text.success-strong" usage="in a hovered or pressed interactive card, the colour of success text" />
+<TokenRow token="text.warning" usage="re-pointed to text.warning-strong in a hovered or pressed interactive card" />
+<TokenRow token="text.warning-strong" usage="in a hovered or pressed interactive card, the colour of warning text" />
+<TokenRow token="text.danger" usage="re-pointed to text.danger-strong in a hovered or pressed interactive card" />
+<TokenRow token="text.danger-strong" usage="in a hovered or pressed interactive card, the colour of danger text" />
+<TokenRow token="text.tertiary" usage="re-pointed to text.secondary in a hovered or pressed interactive card" />
+<TokenRow token="text.secondary" usage="in a hovered or pressed interactive card, the colour of tertiary text" />
 <TokenRow token="text.primary" usage="text color" />
 <TokenRow token="border.default" usage="the outlined variant's border (and the elevated variant's hairline in dark mode), and the hairline between sections when divided" />
 <TokenRow token="border.neutral" usage="the hovered outlined card's border" />
-<TokenRow token="border.focus" usage="an interactive card's focus-visible outline color" />
+<TokenRow token="border.focus" usage="the focus-visible outline color of an interactive card, and of a link or control in Card.Media" />
 <TokenRow token="border.brand" usage="tone=brand: the card's border" />
 <TokenRow token="bg.brand-subtle" usage="tone=brand: the tint behind the header" />
 <TokenRow token="border.info" usage="tone=info: the card's border" />
@@ -386,13 +402,20 @@ what's listed here (e.g. `onClick`, `title`) — passed straight through.
 <TokenRow token="bg.danger-subtle" usage="tone=danger: the tint behind the header" />
 <TokenRow token="border-width.1" usage="the card's border width, and the divider's" />
 <TokenRow token="opacity.40" usage="a disabled interactive card's dimmed opacity" />
-<TokenRow token="border-width.2" usage="an interactive card's focus-visible outline width" />
+<TokenRow token="border-width.2" usage="the focus-visible outline width" />
 <TokenRow token="radius.lg" usage="the card's corners (and the clip for edge-to-edge media)" />
-<TokenRow token="shadow.light.xs–shadow.light.md" usage="the elevated variant's shadow in light mode: resting, hovered, pressed" />
-<TokenRow token="shadow.dark.xs–shadow.dark.md" usage="the elevated variant's shadow in dark mode: resting, hovered, pressed" />
+<TokenRow token="shadow.light.xs" usage="the elevated variant's pressed shadow in light mode" />
+<TokenRow token="shadow.light.sm" usage="the elevated variant's resting shadow in light mode" />
+<TokenRow token="shadow.light.md" usage="the elevated variant's hovered shadow in light mode" />
+<TokenRow token="shadow.dark.xs" usage="the elevated variant's pressed shadow in dark mode" />
+<TokenRow token="shadow.dark.sm" usage="the elevated variant's resting shadow in dark mode" />
+<TokenRow token="shadow.dark.md" usage="the elevated variant's hovered shadow in dark mode" />
 <TokenRow token="font-family.primary" usage="card typography" />
-<TokenRow token="space.3–space.10" usage="section padding across the five size steps" />
-<TokenRow token="space.3" usage="the gap inside a header and a footer" />
+<TokenRow token="space.4" usage="section padding at size sm" />
+<TokenRow token="space.6" usage="section padding at size md (the default)" />
+<TokenRow token="space.8" usage="section padding at size lg" />
+<TokenRow token="space.10" usage="section padding at size xl" />
+<TokenRow token="space.3" usage="section padding at size xs, and the gap inside a header and a footer" />
 <TokenRow token="space.1" usage="an interactive card's focus-visible outline offset" />
 <TokenRow token="motion.duration.fast" usage="interactive hover and pressed transitions" />
 <TokenRow token="motion.easing.standard" usage="interactive hover and pressed transitions" />

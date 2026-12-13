@@ -171,7 +171,8 @@ export interface CardHeaderProps
    * The header's content — typically a title (and perhaps a description) on the
    * start side, and an action such as a `Badge` or `IconButton` on the end.
    * Laid out as a row with the space between, so a lone title just starts at
-   * the start edge.
+   * the start edge. In a narrow card the title wraps, and an action that no
+   * longer fits beside it moves underneath.
    */
   children: ReactNode;
   /** Additional CSS classes for customization. */

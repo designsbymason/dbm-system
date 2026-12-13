@@ -279,3 +279,12 @@ after the user asked for it — the first of the three-question test (`06-engine
 
 ## Text contrast on the highlight fill (2026-12-12)
 At explicit direction, from the accessibility audit ([ADR-0267](../adr/0267-a-highlighted-row-or-card-gives-its-text-a-stronger-step-over-changing-the-resting-text-colours-or-the-hover-fills.md)): a hovered or pressed interactive card now gives link, coloured and tertiary text a stronger step. Measured in a real browser in all four themes: 5.03:1 or more.
+
+## Accessibility batch review (2026-12-13), four findings fixed at explicit direction (stays Finalized)
+
+- A link or control placed directly in `Card.Media` draws its focus ring inside itself; the card's clip hid three sides of it (WCAG 2.4.7). The ring's contrast against a photo depends on the photo.
+- `Card.Header` wraps: an action that no longer fits beside the title's longest word moves under it (WCAG 1.4.10). A title that is a `div`, `p` or heading gets this; other first children (an avatar, an icon) keep their size.
+- A tinted header re-points `text.link` to `text.link-strong`: the plain link colour was 4.496:1 on the light brand and danger tints.
+- The token table lists one token per row, held by `Card.docs.test.ts`; `Card.checks.stories.tsx` checks the three fixes in a real browser.
+
+Not tried: a screen reader, a real phone, Safari, Firefox.
