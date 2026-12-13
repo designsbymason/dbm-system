@@ -47,7 +47,7 @@ export const navigationMenuSnippets = {
 ${menu()}`,
 
   ownPanels: `{/* viewport={false}: each panel hangs from its own item instead of sharing one area that resizes between them.
-    panelAlign: "start" (default) | "center" */}
+    panelAlign: "start" (default) | "center" | "end" | "auto" */}
 ${menu('viewport={false} panelAlign="center"')}`,
 
   stacked: `{/* presentation="stacked": a vertical list of disclosure buttons, for a phone or a side panel.

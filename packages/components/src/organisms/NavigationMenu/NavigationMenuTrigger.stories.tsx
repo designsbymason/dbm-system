@@ -16,8 +16,7 @@ const meta: Meta<typeof NavigationMenu.Trigger> = {
     delayDuration: { control: "number", description: "How long, in milliseconds, the pointer rests on this trigger before its panel opens, in place of the menu's delayDuration. A panel already open elsewhere is still replaced at once." },
     current: {
       control: "boolean",
-      description: "Marks the item whose panel holds the current page, in the menu's currentVariant. It sets no aria-current, since a button is not a page.",
-      table: { defaultValue: { summary: "false" } },
+      description: "Marks the item whose panel holds the current page, in the menu's currentVariant. It sets no aria-current, since a button is not a page. Left out, it follows the item's panel.",
     },
     disabled: {
       control: "boolean",
@@ -36,7 +35,7 @@ const meta: Meta<typeof NavigationMenu.Trigger> = {
         "Test identifier for automated testing (e.g. Testing Library's getByTestId, Playwright/Cypress selectors). Rendered as the DOM data-testid attribute; has no visual or behavioral effect.",
     },
   },
-  args: { children: "Products", current: false, disabled: false },
+  args: { children: "Products", disabled: false },
 };
 
 export default meta;

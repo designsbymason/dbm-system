@@ -330,7 +330,8 @@ suits a side navigation on a wide screen; the stacked form is for a phone.
 
 Give the menu the page's `currentPath` and the link with that `href` is the current page, and so is the trigger of the panel that holds
 it, with no `current` to write. A link's own `current` (either value) wins, and `currentMatch="prefix"` also matches everything under a
-link's path. Only same-site paths are compared; a hash, a query and a trailing slash are ignored.
+link's path. A group's heading link and a linked `NavigationMenu.Feature` are matched too. With `asChild` the child's own `href` is
+matched; for a router's link that takes its address as another prop (`to`), pass `href` to `NavigationMenu.Link` as well. Only same-site paths are compared; a hash, a query and a trailing slash are ignored.
 
 A current link says `aria-current="page"`. When the links lead to places in one page rather than to pages (an outline of its sections, as the row of `TableOfContents` is), set `currentType="location"` so a screen reader says so.
 
@@ -387,7 +388,7 @@ it is the stacked list, and choosing a link closes the menu.
 - Don't use it for a short dropdown of links: that is `Navbar.Group`. Don't use it for actions (Edit, Delete): that is a `Menu`.
 - Don't put a form, a dialog trigger or anything that is not navigation in a panel.
 - Don't nest a menu in a panel, or open a panel from anything but its trigger.
-- Don't make a trigger that is also a link: a trigger opens a panel; give the destination its own link inside it.
+- Don't give a trigger an `href` unless the section has a page of its own: otherwise the whole trigger opens the panel.
 - Don't rely on hover alone: a phone has none, and a trigger opens on a press too.
 
 </Callout>

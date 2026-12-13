@@ -6,7 +6,7 @@ import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Badge } from "../../atoms/Badge";
 import { NavigationMenu } from "./NavigationMenu";
-import type { NavigationMenuController, NavigationMenuProps } from "./NavigationMenu.types";
+import type { NavigationMenuController, NavigationMenuProps, NavigationMenuTriggerProps } from "./NavigationMenu.types";
 
 function Menu(props: Omit<NavigationMenuProps, "children"> & { onIntent?: () => void; linkIntent?: () => void; triggerHref?: string }) {
   const { onIntent, linkIntent, triggerHref, ...rest } = props;
@@ -547,5 +547,124 @@ describe("development warnings", () => {
     });
     expect(messages.filter((message) => message.includes("NavigationMenu.Link: a link with no text"))).toHaveLength(1);
     expect(messages.filter((message) => message.includes("NavigationMenu.Trigger: a trigger with no text"))).toHaveLength(1);
+  });
+});
+
+describe("every trigger form passes the caller's handlers on", () => {
+  const forms = [
+    ["mega", false],
+    ["mega", true],
+    ["stacked", false],
+    ["stacked", true],
+  ] as const;
+
+  function One({ presentation, split, ...trigger }: { presentation: "mega" | "stacked"; split: boolean } & Partial<NavigationMenuTriggerProps>) {
+    return (
+      <NavigationMenu aria-label="Primary" presentation={presentation} delayDuration={60000}>
+        <NavigationMenu.List>
+          <NavigationMenu.Item>
+            <NavigationMenu.Trigger {...trigger} href={split ? "/products" : undefined}>
+              Products
+            </NavigationMenu.Trigger>
+            <NavigationMenu.Content>
+              <NavigationMenu.Link href="/analytics">Analytics</NavigationMenu.Link>
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu>
+    );
+  }
+
+  it.each(forms)("%s, split %s: focus, the pointer and intent reach the button", async (presentation, split) => {
+    const user = userEvent.setup();
+    const handlers = { onFocus: vi.fn(), onPointerEnter: vi.fn(), onPointerMove: vi.fn(), onPointerLeave: vi.fn(), onIntent: vi.fn() };
+    render(<One presentation={presentation} split={split} {...handlers} />);
+    const button = screen.getByRole("button");
+    act(() => button.focus());
+    expect(handlers.onFocus).toHaveBeenCalled();
+    expect(handlers.onIntent).toHaveBeenCalled();
+    await user.hover(button);
+    await user.unhover(button);
+    expect(handlers.onPointerEnter).toHaveBeenCalled();
+    expect(handlers.onPointerMove).toHaveBeenCalled();
+    expect(handlers.onPointerLeave).toHaveBeenCalled();
+  });
+
+  it("opens a split trigger's panel after its own delay when the pointer rests on the caret", async () => {
+    const user = userEvent.setup();
+    render(<One presentation="mega" split delayDuration={10} />);
+    const caret = screen.getByRole("button", { name: "Products menu" });
+    await user.hover(caret);
+    await waitFor(() => expect(caret).toHaveAttribute("aria-expanded", "true"));
+  });
+
+  it("does not open a stacked trigger on hover, whatever its delay", async () => {
+    const user = userEvent.setup();
+    render(<One presentation="stacked" split={false} delayDuration={0} />);
+    const button = screen.getByRole("button", { name: "Products" });
+    await user.hover(button);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("links the path did not reach", () => {
+  it("matches an asChild link by its child's own href, and marks its section", () => {
+    render(
+      <NavigationMenu aria-label="Primary" currentPath="/analytics">
+        <NavigationMenu.List>
+          <NavigationMenu.Item>
+            <NavigationMenu.Trigger>Products</NavigationMenu.Trigger>
+            <NavigationMenu.Content forceMount>
+              <NavigationMenu.Link asChild>
+                <a href="/analytics">Analytics</a>
+              </NavigationMenu.Link>
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu>,
+    );
+    expect(screen.getByRole("link", { name: "Analytics" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Products" }).className).toMatch(/currentUnderline/);
+  });
+
+  it.each([
+    ["a group's heading", "/platform", "Platform"],
+    ["a featured block", "/launch", "Launch week"],
+  ])("marks %s and its section", (_what, path, name) => {
+    render(
+      <NavigationMenu aria-label="Primary" currentPath={path} presentation="stacked">
+        <NavigationMenu.List>
+          <NavigationMenu.Item>
+            <NavigationMenu.Trigger>Products</NavigationMenu.Trigger>
+            <NavigationMenu.Content>
+              <NavigationMenu.Group label="Platform" href="/platform">
+                <NavigationMenu.Link href="/analytics">Analytics</NavigationMenu.Link>
+              </NavigationMenu.Group>
+              <NavigationMenu.Feature title="Launch week" href="/launch" />
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu>,
+    );
+    expect(screen.getByRole("link", { name: new RegExp(name) })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Products" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("names a split trigger's caret from the text inside its children", () => {
+    render(
+      <NavigationMenu aria-label="Primary">
+        <NavigationMenu.List>
+          <NavigationMenu.Item>
+            <NavigationMenu.Trigger href="/products">
+              <span>
+                Our <em>products</em>
+              </span>
+            </NavigationMenu.Trigger>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu>,
+    );
+    expect(screen.getByRole("button", { name: "Our products menu" })).toBeInTheDocument();
   });
 });

@@ -84,3 +84,15 @@ At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own
 ## `presentation="auto"`, 2026-12-12 (accessibility audit, additive; [ADR-0268](../adr/0268-navigationmenu-measures-its-own-room-with-presentation-auto-over-wrapping-the-row-or-switching-by-screen-width-alone.md))
 
 A horizontal menu could push a narrow page sideways. `auto` stacks it when the row does not fit. Checked in Chromium (both ways, a wrapper in a flex header, items changing, right-to-left, focus) and server rendering; not checked: Safari, Firefox, a real phone, a screen reader.
+
+## Review after the accessibility fixes, 2026-12-13 (at explicit direction; defects, stays Finalized)
+
+Seven defects, all fixed. Each has a unit test or a real-browser check that failed against the old code.
+- A current link in a panel was only drawn for `aria-current="page"`, so `currentType="location"` (and `TableOfContents`' row) showed nothing. The styles match any `aria-current`.
+- Split and stacked triggers dropped `onFocus` and the pointer handlers, a stacked trigger never called `onIntent`, and a split caret ignored `delayDuration`. Every form takes the same handlers; a stacked trigger still does not open on hover.
+- `viewport={false}` with `panelSize="full"` ran off the screen: the item is no longer the panel's containing block, so it spans the positioned box as the shared panel does. A vertical menu keeps it on the item.
+- A vertical menu with `viewport={false}` kept a centred or end panel's alignment and drew it over the triggers.
+- `currentPath` did not see an `asChild` link's own `href`, or a group's heading link and a linked featured block. The last two gain a current look.
+- A split caret whose label was not a string was named "Menu menu". It reads the text in its children; a component that renders its own text still needs `aria-label`.
+
+**Group heading in capitals, 2026-12-13** (at explicit direction, a look change): as `Menu`'s heading; the text is unchanged. Re-verified design quality (light and dark), responsiveness and function.

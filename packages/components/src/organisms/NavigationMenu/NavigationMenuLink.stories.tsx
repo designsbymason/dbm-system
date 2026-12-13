@@ -9,7 +9,7 @@ const meta: Meta<typeof NavigationMenu.Link> = {
   tags: ["!dev"],
   argTypes: {
     children: { control: "text", description: "The link's text, or (with asChild) the element that is the link." },
-    href: { control: "text", description: "Where the link goes." },
+    href: { control: "text", description: "Where the link goes. With asChild the child has its own; pass this only to match currentPath when the child takes its address as another prop." },
     icon: { control: false, description: "An icon (a component reference) drawn before the text." },
     description: { control: "text", description: "A second line under the text, in a panel: what the link leads to. It is part of the link's name." },
     descriptionLines: { control: "select", options: [undefined, 1, 2, 3, 4], description: "The most lines the description takes before it is cut with an ellipsis. Left out, it wraps in full." },

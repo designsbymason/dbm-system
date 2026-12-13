@@ -103,14 +103,32 @@ function matchesCurrent(currentPath: string | undefined, href: string | undefine
   return here === target;
 }
 
+/** The address of an `asChild` link: the slotted element's own `href`, when it has one. */
+function slottedHrefOf(children: ReactNode): string | undefined {
+  return isValidElement<{ href?: unknown }>(children) && typeof children.props.href === "string" ? children.props.href : undefined;
+}
+
+/** The text inside these children, as the page would read it, for a name built from a label that is not a plain string. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  return isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : "";
+}
+
 /** Whether a link somewhere in these children is the current page. Links wrapped in a component of your own are not seen. */
 function holdsCurrent(node: ReactNode, currentPath: string | undefined, mode: NavigationMenuCurrentMatch): boolean {
   let found = false;
   Children.forEach(node, (child) => {
     if (found || !isValidElement(child)) return;
-    const props = child.props as { current?: boolean; href?: string; children?: ReactNode };
+    const props = child.props as { asChild?: boolean; current?: boolean; href?: string; children?: ReactNode };
     if (child.type === NavigationMenuLink || child.type === NavigationMenuTrigger) {
-      found = props.current ?? matchesCurrent(currentPath, props.href, mode);
+      const href = props.asChild ? (slottedHrefOf(props.children) ?? props.href) : props.href;
+      found = props.current ?? matchesCurrent(currentPath, href, mode);
+      return;
+    }
+    // A group's heading and a featured block are links too, and hold other links besides.
+    if ((child.type === NavigationMenuGroup || child.type === NavigationMenuFeature) && matchesCurrent(currentPath, props.href, mode)) {
+      found = true;
       return;
     }
     if (props.children !== undefined) found = holdsCurrent(props.children, currentPath, mode);
@@ -766,7 +784,7 @@ const NavigationMenuItem = forwardRef<HTMLLIElement, NavigationMenuItemProps>(
     // An item that holds the current page starts expanded in the stacked form, unless it was told not to.
     const holds = holdsCurrent(children, currentPath, currentMatch);
     const [local, setLocal] = useState(defaultOpen ?? holds);
-    const own = useRoom(itemRef, !stacked && !viewport, ownAlign ?? menu.panelAlignChoice, openValue === value, menu.orientation === "vertical", false);
+    const own = useRoom(itemRef, !stacked && !viewport, ownAlign ?? menu.panelAlignChoice, openValue === value, menu.orientation === "vertical", menu.panelSize === "full");
 
     const isValue = openValue === value;
     // In the stacked form an item is open when the menu says so, or (uncontrolled) when it was opened or started open and not since closed.
@@ -788,7 +806,9 @@ const NavigationMenuItem = forwardRef<HTMLLIElement, NavigationMenuItemProps>(
       [value, contentId, open, toggle, holds, own],
     );
     // Without a shared panel area each panel hangs from its own item, which is then what the panel is positioned against.
-    const itemClass = cx(styles.item, !stacked && !viewport && styles.itemAnchor, className);
+    // A `full` panel under a bar spans the box the menu is in, so its item does not hold it.
+    const spans = menu.panelSize === "full" && menu.orientation !== "vertical";
+    const itemClass = cx(styles.item, !stacked && !viewport && !spans && styles.itemAnchor, className);
     return (
       <NavigationMenuItemContext.Provider value={item}>
         {stacked ? (
@@ -877,7 +897,7 @@ const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMenuTrigge
     );
     const caret = <Icon icon={CaretDownIcon} size="xs" className={styles.caret} />;
     // A split trigger's caret is named by the menu's own label, unless the trigger is given a name, which then names the caret.
-    const toggleName = ariaLabel ?? labels.togglePanel(typeof children === "string" ? children : "Menu");
+    const toggleName = ariaLabel ?? labels.togglePanel(textOf(children).trim() || "Menu");
 
     // The pointer handlers the trigger adds to the primitive's own: the intent callback, and (with its own `delayDuration`) the opening.
     const handlers = {
@@ -889,7 +909,8 @@ const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMenuTrigge
         onPointerMove?.(event);
         // The primitive opens a panel after the menu's delay; a trigger with its own takes the opening over, and says so by preventing
         // the default so the primitive's handler stands down. A panel already open elsewhere is still replaced at once, by the primitive.
-        if (ownDelay === undefined || event.pointerType !== "mouse" || disabled || openValue !== "") return;
+        // A stacked trigger never opens on hover.
+        if (stacked || ownDelay === undefined || event.pointerType !== "mouse" || disabled || openValue !== "") return;
         event.preventDefault();
         if (hoverTimer.current === undefined) {
           hoverTimer.current = setTimeout(() => {
@@ -944,6 +965,7 @@ const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMenuTrigge
       const caretButton = stacked ? (
         <button
           {...props}
+          {...handlers}
           ref={caretMergedRef}
           type="button"
           disabled={disabled}
@@ -962,6 +984,7 @@ const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMenuTrigge
       ) : (
         <Primitive.Trigger
           {...props}
+          {...handlers}
           ref={caretMergedRef}
           disabled={disabled}
           aria-expanded={open}
@@ -988,6 +1011,7 @@ const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMenuTrigge
       return (
         <button
           {...props}
+          {...handlers}
           ref={ref}
           type="button"
           disabled={disabled}
@@ -1084,9 +1108,9 @@ const NavigationMenuLink = forwardRef<HTMLAnchorElement, NavigationMenuLinkProps
     const { currentVariant, rounded, labels, currentPath, currentMatch } = useNavigationMenuContext("NavigationMenu.Link");
     const inPanel = useContext(NavigationMenuContentContext);
     // With `asChild` the address is the slotted element's own, so an external one is worked out from that.
-    const slottedHref = asChild && isValidElement<{ href?: unknown }>(children) && typeof children.props.href === "string" ? children.props.href : undefined;
+    const slottedHref = asChild ? slottedHrefOf(children) : undefined;
     const isExternal = external ?? EXTERNAL_HREF_PATTERN.test((asChild ? slottedHref : href) ?? "");
-    const current = ownCurrent ?? matchesCurrent(currentPath, href, currentMatch);
+    const current = ownCurrent ?? matchesCurrent(currentPath, slottedHref ?? href, currentMatch);
     const onBrandFill = !inPanel && current && currentVariant === "solid";
 
     if (process.env.NODE_ENV !== "production" && !asChild && !hasName(children, props["aria-label"], props["aria-labelledby"], badge, description)) {
@@ -1158,6 +1182,7 @@ NavigationMenuLink.displayName = "NavigationMenu.Link";
 /** A labelled run of links inside a panel, in one to three columns. The label names the list of links beneath it. */
 const NavigationMenuGroup = forwardRef<HTMLDivElement, NavigationMenuGroupProps>(({ label, href, columns = 1, className, children, ...props }, ref) => {
   const labelId = useId();
+  const { currentPath, currentMatch } = useNavigationMenuContext("NavigationMenu.Group");
   const hasLabel = label !== undefined && label !== null && label !== false;
   return (
     <div {...props} ref={ref} className={cx(styles.group, className)}>
@@ -1166,7 +1191,7 @@ const NavigationMenuGroup = forwardRef<HTMLDivElement, NavigationMenuGroupProps>
           {href === undefined ? (
             label
           ) : (
-            <SelectableAnchor href={href} className={styles.groupLabelLink}>
+            <SelectableAnchor href={href} current={matchesCurrent(currentPath, href, currentMatch)} className={styles.groupLabelLink}>
               {label}
               <Icon icon={ArrowRightIcon} size="xs" className={styles.groupLabelArrow} />
             </SelectableAnchor>
@@ -1190,6 +1215,7 @@ NavigationMenuGroup.displayName = "NavigationMenu.Group";
 /** A featured block in a panel: media, a heading and text, optionally one link as a whole. */
 const NavigationMenuFeature = forwardRef<HTMLDivElement, NavigationMenuFeatureProps>(
   ({ media, title, children, href, onSelect, className, ...props }, ref) => {
+    const { currentPath, currentMatch } = useNavigationMenuContext("NavigationMenu.Feature");
     const inner = (
       <>
         {media !== undefined && media !== null && <span className={styles.featureMedia}>{media}</span>}
@@ -1202,7 +1228,12 @@ const NavigationMenuFeature = forwardRef<HTMLDivElement, NavigationMenuFeaturePr
         {href === undefined ? (
           <div className={styles.featureBody}>{inner}</div>
         ) : (
-          <SelectableAnchor href={href} onSelect={onSelect} className={cx(styles.featureBody, styles.featureLink)}>
+          <SelectableAnchor
+            href={href}
+            onSelect={onSelect}
+            current={matchesCurrent(currentPath, href, currentMatch)}
+            className={cx(styles.featureBody, styles.featureLink)}
+          >
             {inner}
           </SelectableAnchor>
         )}

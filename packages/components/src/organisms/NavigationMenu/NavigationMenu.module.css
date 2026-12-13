@@ -359,6 +359,13 @@
   inset-inline-end: 0;
 }
 
+/* A `full` panel under its own item spans the positioned box the menu is in, whatever its alignment. */
+.contentOwn.panelFull[data-align] {
+  inset-inline: 0;
+  inline-size: auto;
+  translate: none;
+}
+
 /* Moving from one panel to another slides the old out and the new in from the side the trigger is on; the first panel just fades.
    The primitive names the side physically (`start` is the left, in both directions, as `translate` has no logical form), so
    nothing here mirrors for right-to-left text. */
@@ -415,12 +422,12 @@
   border-radius: var(--dbm-radius-sm);
 }
 
-.panelLink[aria-current="page"] {
+.panelLink[aria-current] {
   background-color: var(--dbm-bg-brand-subtle);
   color: var(--dbm-text-brand);
 }
 
-.panelLink[aria-current="page"]:hover {
+.panelLink[aria-current]:hover {
   background-color: var(--dbm-bg-brand-subtle-hover);
 }
 
@@ -456,7 +463,7 @@
   line-height: var(--dbm-line-height-snug);
 }
 
-.panelLink[aria-current="page"] .description {
+.panelLink[aria-current] .description {
   color: var(--dbm-text-secondary);
 }
 
@@ -474,6 +481,8 @@
   color: var(--dbm-text-secondary);
   font-size: var(--dbm-font-size-xs);
   font-weight: var(--dbm-font-weight-semibold);
+  /* Drawn in capitals, as a `Menu` heading is: the text a screen reader gets is as written. */
+  text-transform: uppercase;
 }
 
 .groupList {
@@ -531,6 +540,14 @@
 }
 
 .groupLabelLink:hover {
+  color: var(--dbm-text-brand);
+}
+
+.groupLabelLink[aria-current] {
+  /* Room for the tint, without moving the heading's text. */
+  margin-inline: calc(-1 * var(--dbm-space-2));
+  padding-inline: var(--dbm-space-2);
+  background-color: var(--dbm-bg-brand-subtle);
   color: var(--dbm-text-brand);
 }
 
@@ -675,6 +692,14 @@
   background-color: var(--dbm-bg-brand-subtle-hover);
 }
 
+.featureLink[aria-current] {
+  background-color: var(--dbm-bg-brand-subtle-hover);
+}
+
+.featureLink[aria-current] .featureTitle {
+  color: var(--dbm-text-brand);
+}
+
 .featureLink:focus-visible {
   outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
   outline-offset: calc(-1 * var(--dbm-border-width-2));
@@ -774,6 +799,12 @@
 .vertical .contentOwn {
   inset-block-start: 0;
   inset-inline-start: calc(100% + var(--dbm-space-2));
+}
+
+/* Beside its trigger, a panel's alignment along the row no longer applies. */
+.vertical .contentOwn[data-align] {
+  inset-inline: calc(100% + var(--dbm-space-2)) auto;
+  translate: none;
 }
 
 .vertical .content {
@@ -1028,13 +1059,17 @@
     outline-offset: calc(-1 * var(--dbm-border-width-2));
   }
 
-  .panelLink[aria-current="page"] {
+  .panelLink[aria-current] {
     outline: var(--dbm-border-width-1) solid Highlight;
     outline-offset: calc(-1 * var(--dbm-border-width-1));
   }
 
-  .panelLink[aria-current="page"]:focus-visible {
+  .panelLink[aria-current]:focus-visible {
     outline-width: var(--dbm-border-width-2);
+  }
+
+  .groupLabelLink[aria-current] {
+    outline: var(--dbm-border-width-1) solid Highlight;
   }
 
   .arrow {
@@ -1045,6 +1080,11 @@
   .featureBody {
     outline: var(--dbm-border-width-1) solid CanvasText;
     outline-offset: calc(-1 * var(--dbm-border-width-1));
+  }
+
+  .featureLink[aria-current] {
+    outline-color: Highlight;
+    outline-width: var(--dbm-border-width-2);
   }
 
   .footer {

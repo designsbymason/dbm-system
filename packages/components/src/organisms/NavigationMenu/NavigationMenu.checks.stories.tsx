@@ -1130,3 +1130,87 @@ export const AutoMeasuresAgainWhenItemsChange: Story = {
     await waitFor(() => expect(formOf(canvasElement, "box")).toBe("mega"));
   },
 };
+
+export const ACurrentPlaceInAPanelIsMarked: Story = {
+  name: "With currentType=location the current link in a panel, a group heading and a featured block are all drawn as current",
+  render: () => (
+    <MenuStage height="30rem">
+      {["/analytics", "/platform", "/launch"].map((path, index) => (
+        <NavigationMenu key={path} aria-label={`Sections ${index}`} currentPath={path} currentType="location">
+          <RichItems />
+        </NavigationMenu>
+      ))}
+    </MenuStage>
+  ),
+  play: async ({ canvasElement }) => {
+    await parkPointer();
+    const canvas = within(canvasElement);
+    const expected = [/Analytics/, /^Platform/, /Launch week/];
+    for (const [index, name] of expected.entries()) {
+      const menu = within(canvas.getByRole("navigation", { name: `Sections ${index}` }));
+      await press(menu.getByRole("button", { name: /^Products/ }));
+      const link = await menu.findByRole("link", { name });
+      await settled(link.closest("[data-state]")!);
+      expect(link).toHaveAttribute("aria-current", "location");
+      const drawn = getComputedStyle(link);
+      const other = getComputedStyle(menu.getByRole("link", { name: /Automation/ }));
+      if (index === 2) expect(getComputedStyle(within(link).getByText("Launch week")).color).not.toBe(other.color);
+      else expect(drawn.backgroundColor).not.toBe(other.backgroundColor);
+      await closeAndWait(canvasElement);
+    }
+    await parkPointer();
+  },
+};
+
+export const AFullPanelUnderItsItemStaysInTheBox: Story = {
+  name: "viewport=false with panelSize=full spans the positioned box, not past it",
+  render: () => (
+    <MenuStage>
+      <div data-testid="box" style={{ position: "relative" }}>
+        <DemoMenu viewport={false} panelSize="full" panelAlign="center" />
+      </div>
+    </MenuStage>
+  ),
+  play: async ({ canvasElement }) => {
+    await parkPointer();
+    const canvas = within(canvasElement);
+    const box = canvas.getByTestId("box").getBoundingClientRect();
+    await press(canvas.getByRole("button", { name: "Solutions" }));
+    const link = await canvas.findByRole("link", { name: /Engineering/ });
+    const panel = link.closest<HTMLElement>('[class*="_contentOwn_"]')!;
+    await settled(panel);
+    const rect = panel.getBoundingClientRect();
+    expect(rect.left).toBeCloseTo(box.left, 0);
+    expect(rect.right).toBeCloseTo(box.right, 0);
+    expect(rect.top).toBeGreaterThanOrEqual(box.bottom);
+    await closeAndWait(canvasElement);
+    await parkPointer();
+  },
+};
+
+export const AVerticalOwnPanelSitsBesideItsTrigger: Story = {
+  name: "Vertical with viewport=false, a centred or end panel stays beside the triggers and not over them",
+  render: () => (
+    <MenuStage height="30rem">
+      {(["center", "end"] as const).map((align) => (
+        <div key={align} style={{ inlineSize: "14rem" }}>
+          <DemoMenu aria-label={align} orientation="vertical" viewport={false} panelAlign={align} />
+        </div>
+      ))}
+    </MenuStage>
+  ),
+  play: async ({ canvasElement }) => {
+    await parkPointer();
+    const canvas = within(canvasElement);
+    for (const align of ["center", "end"]) {
+      const trigger = within(canvas.getByRole("navigation", { name: align })).getByRole("button", { name: "Solutions" });
+      await press(trigger);
+      const link = await within(canvas.getByRole("navigation", { name: align })).findByRole("link", { name: /Engineering/ });
+      const panel = link.closest<HTMLElement>('[class*="_contentOwn_"]')!;
+      await settled(panel);
+      expect(panel.getBoundingClientRect().left).toBeGreaterThanOrEqual(trigger.getBoundingClientRect().right);
+      await closeAndWait(canvasElement);
+    }
+    await parkPointer();
+  },
+};

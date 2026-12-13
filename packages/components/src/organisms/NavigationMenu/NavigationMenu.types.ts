@@ -67,7 +67,7 @@ export interface NavigationMenuLabels {
   navigation: string;
   /** Read out after an external link's text, in place of a visible cue. @default '(opens in a new tab)' */
   externalLink: string;
-  /** The name of a split trigger's caret button, given the trigger's text (or "Menu" when it is not plain text). @default (name) => `${name} menu` */
+  /** The name of a split trigger's caret button, given the trigger's text (or "Menu" when there is none to read in its children). @default (name) => `${name} menu` */
   togglePanel: (name: string) => string;
 }
 
@@ -137,7 +137,8 @@ export interface NavigationMenuProps extends Omit<ComponentPropsWithoutRef<"nav"
    */
   indicator?: boolean;
   /**
-   * The path of the current page. A link whose `href` is this path is the current page without its own `current`, and the trigger of
+   * The path of the current page. A link whose `href` is this path (with `asChild`, the child's `href`), a group's heading link and a
+   * featured block included, is the current page without its own `current`, and the trigger of
    * an item whose panel holds it is marked too. A link's own `current` (either value) wins. Only same-site paths are compared; a
    * hash, a query and a trailing slash are ignored.
    */
@@ -326,11 +327,14 @@ export interface NavigationMenuContentProps extends Omit<ComponentPropsWithoutRe
 export interface NavigationMenuLinkProps extends Omit<ComponentPropsWithoutRef<"a">, "children" | "onSelect"> {
   /** The link's text, or (with `asChild`) the element that is the link. */
   children?: ReactNode;
-  /** Where the link goes. Not used with `asChild`, where the child element has its own (and an external one is worked out from that). */
+  /**
+   * Where the link goes. With `asChild` the child element has its own, which is what `currentPath` is matched against and an external
+   * address is worked out from; pass `href` here only to match a child that takes its address as another prop (a router's `to`).
+   */
   href?: string;
   /**
    * Marks the page the reader is on (`aria-current`: `"page"`, or the menu's `currentType`), drawn in the menu's `currentVariant` when the link is a top-level item.
-   * @default false
+   * Left out, the menu's `currentPath` decides.
    */
   current?: boolean;
   /**
