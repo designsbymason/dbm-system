@@ -59,3 +59,6 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 ## Item pieces drawn inside an `asChild` item, 2026-11-15 (additive; stays Finalized)
 
 At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own-icons-spinner-and-caption-inside-the-slotted-element-with-radix-slottable-over-dropping-them-or-asking-the-consumer-to-put-them-in-the-child.md), adopted here): `ContextMenu.Item` shares `Menu.Item`'s part, so with `asChild` its `icon`, `shortcut`, `description` and `trailing` content are drawn inside the slotted element, around its own content, and a `disabledReason` is announced from inside it; an item with none of them uses the element as it is. See [Menu](Menu.md) for the change and its tests. Only the `asChild` Controls description changed here.
+
+## Presses in a portaled child (2026-12-13, at explicit direction; stays Finalized)
+Found in the DataTable review: a right-click in a menu portaled from inside `ContextMenu.Trigger` opened the context menu on top of it, because a portal's events bubble to the React parent. The trigger now ignores a right-click, long press or `openOnKeys` key whose target is outside its own element, and leaves the browser's menu uncancelled there.

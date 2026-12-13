@@ -981,3 +981,27 @@ describe("shortcut hints written with mod", () => {
   });
 });
 });
+
+describe("ContextMenu.Trigger and portaled children", () => {
+  it("leaves a right-click or an open key in a panel portaled from inside the area alone", () => {
+    render(
+      <ContextMenu>
+        <ContextMenu.Trigger data-testid="area" openOnKeys={["Alt+ArrowDown"]}>
+          <Dialog defaultOpen>
+            <Dialog.Content aria-label="Inner" aria-describedby={undefined}>
+              <button type="button">Inside</button>
+            </Dialog.Content>
+          </Dialog>
+        </ContextMenu.Trigger>
+        <ContextMenu.Content>
+          <ContextMenu.Item>Rename</ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu>,
+    );
+    const inside = screen.getByRole("button", { name: "Inside" });
+    // `true`: the event is not cancelled, so the browser's own menu still opens there.
+    expect(fireEvent.contextMenu(inside)).toBe(true);
+    fireEvent.keyDown(inside, { key: "ArrowDown", altKey: true });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+});

@@ -406,6 +406,8 @@ Each demo has an area to press in. A story's menu is closed until you open it.
 - A right-click, a long press of 700 milliseconds with a finger, and the context-menu key or Shift+F10 on a
   focused area open the menu. An area that can't take focus can't be opened from the keyboard. macOS has no
   context-menu key, so `openOnKeys` names the keys an app wants there; the menu then opens under the focused element.
+- A right-click, long press or `openOnKeys` key in a panel portaled from inside the area (a row's own menu, a dialog) is
+  not the area's: no menu opens there.
 - `ArrowDown` and `ArrowUp` move between items, skipping disabled ones; `Home` and `End` jump to the first and
   last; typing letters moves to the item that starts with them. Arrow keys stop at the ends unless `loop` is set.
 - `ArrowRight` opens a submenu and `ArrowLeft` closes it, swapped in right-to-left text (`dir="rtl"`).

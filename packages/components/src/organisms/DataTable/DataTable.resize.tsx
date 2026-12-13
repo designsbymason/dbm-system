@@ -8,6 +8,8 @@ import { readLengthToken } from "./DataTable.length";
 const FALLBACK_STEP_PX = 16;
 const FALLBACK_MINIMUM_PX = 64;
 const LARGE_STEP = 4;
+// A separator's maximum is 100 when none is given, which a width in pixels passes; a column with no `maxWidth` has no real one.
+const NO_MAXIMUM_PX = 10_000;
 
 const noSubscription = () => () => undefined;
 
@@ -16,6 +18,8 @@ export interface ColumnResizeHandleProps {
   label: string;
   /** What the handle's name says when it is read: "Resize Name column". */
   name: string;
+  /** Says the width in words, for a screen reader. */
+  valueText: (width: number) => string;
   /** The id of the element that says what the keys are, which the table draws once. */
   hintId: string;
   /** The narrowest and widest the column may be, in pixels (`Infinity` for no widest). */
@@ -36,7 +40,7 @@ export interface ColumnResizeHandleProps {
  * pointer, or moved with the arrow keys (Shift for larger steps, Home for the narrowest, End for the widest, Enter to reset). The
  * keys follow the page's direction, since "right" means wider in a left-to-right page and narrower in a right-to-left one.
  */
-export function ColumnResizeHandle({ label, name, hintId, minimum, maximum, tinted, onResize, onReset, onPickUp }: ColumnResizeHandleProps) {
+export function ColumnResizeHandle({ label, name, valueText, hintId, minimum, maximum, tinted, onResize, onReset, onPickUp }: ColumnResizeHandleProps) {
   const handle = useRef<HTMLSpanElement>(null);
   const stop = useRef<(() => void) | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
@@ -118,8 +122,9 @@ export function ColumnResizeHandle({ label, name, hintId, minimum, maximum, tint
         aria-label={name}
         aria-describedby={hintId}
         aria-valuemin={Math.round(floor)}
-        aria-valuemax={ceiling === undefined ? undefined : Math.round(ceiling)}
+        aria-valuemax={Math.round(ceiling ?? Math.max(NO_MAXIMUM_PX, width))}
         aria-valuenow={width}
+        aria-valuetext={width > 0 ? valueText(width) : undefined}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         data-column={label}

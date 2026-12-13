@@ -320,3 +320,85 @@ export function SavedViewsDemo({ data: _data, columns: _columns, ...props }: Par
     </div>
   );
 }
+
+const persianNumber = new Intl.NumberFormat("fa-IR").format;
+const persianDate = new Intl.DateTimeFormat("fa-IR", { timeZone: "UTC" });
+const persianOrder = new Intl.Collator("fa");
+
+const persianDepartments: Record<Employee["department"], string> = { Design: "طراحی", Engineering: "مهندسی", Sales: "فروش", Support: "پشتیبانی" };
+const persianNames = ["آرش", "بهار", "کیان", "دریا", "الهه", "فرهاد", "گلناز", "هستی"];
+const persianFamilies = ["احمدی", "کریمی", "رضایی", "محمدی", "حسینی", "مرادی"];
+const persianName = (row: Employee) => {
+  const index = Number(row.id.slice(1)) - 1;
+  return `${persianNames[index % persianNames.length]} ${persianFamilies[(index * 5) % persianFamilies.length]}`;
+};
+
+const persianColumns: DataTableColumn<Employee>[] = [
+  { id: "name", header: "نام", accessor: persianName, compare: (a, b) => persianOrder.compare(persianName(a), persianName(b)), sortable: true, rowHeader: true, width: "14rem" },
+  { id: "department", header: "بخش", accessor: (row) => persianDepartments[row.department], sortable: true },
+  { id: "salary", header: "حقوق", accessor: (row) => row.salary, cell: (row) => persianNumber(row.salary), sortable: true, numeric: true },
+  { id: "started", header: "تاریخ شروع", accessor: (row) => row.started, cell: (row) => persianDate.format(new Date(row.started)), sortable: true },
+  {
+    id: "status",
+    header: "وضعیت",
+    accessor: (row) => row.status,
+    cell: (row) => <Badge tone={row.status === "Active" ? "success" : "warning"}>{row.status === "Active" ? "فعال" : "در مرخصی"}</Badge>,
+  },
+];
+
+const persianDirection = { ascending: "صعودی", descending: "نزولی" } as const;
+
+/** The table as a right-to-left app writes it: Persian text and digits, and the table's own words through `labels`. */
+export function PersianDemo({ data: _data, columns: _columns, "aria-label": _label, ...props }: Partial<DataTableProps<Employee>>) {
+  return (
+    <div dir="rtl" lang="fa">
+      <DataTable<Employee>
+        {...props}
+        aria-label="کارکنان"
+        columns={persianColumns}
+        data={employees}
+        getRowLabel={persianName}
+        defaultPageSize={5}
+        pageSizeOptions={[5, 10, 25]}
+        formatNumber={persianNumber}
+        labels={{
+          sorted: (column, direction) => `مرتب‌سازی بر اساس ${column}، ${persianDirection[direction]}`,
+          sortedMultiple: (items) => `مرتب‌سازی بر اساس ${items.map((item) => `${item.column}، ${persianDirection[item.direction]}`).join("، سپس ")}`,
+          sortOrder: (position) => `ترتیب ${persianNumber(position)}`,
+          sortCleared: "مرتب‌سازی برداشته شد",
+          selectAll: "انتخاب همهٔ ردیف‌ها",
+          selectRow: (row) => `انتخاب ${row}`,
+          row: (position) => `ردیف ${persianNumber(position)}`,
+          selectColumn: "انتخاب",
+          actionsColumn: "عملیات",
+          rowMenu: (row) => `عملیات ${row}`,
+          expandRow: (row) => `باز کردن ${row}`,
+          collapseRow: (row) => `بستن ${row}`,
+          expandColumn: "جزئیات",
+          resizeColumn: (column) => `تغییر عرض ستون ${column}`,
+          resizeValue: (width) => `${persianNumber(width)} پیکسل`,
+          resizeHint: "کلیدهای جهت‌دار عرض را تغییر می‌دهند، Shift گام بزرگ‌تر، Home و End کمترین و بیشترین، Enter بازنشانی",
+          resizePicked: "دستگیره برداشته شد. روی مقصد کلیک کنید یا Escape را بزنید.",
+          resizePlaced: "دستگیره گذاشته شد",
+          resizeCancelled: "تغییر عرض لغو شد",
+          empty: "نتیجه‌ای نیست",
+          loading: "در حال بارگیری",
+          rowsShown: (count, total) => `نمایش ${persianNumber(count)} از ${persianNumber(total)} ردیف`,
+        }}
+      >
+        <DataTable.Pagination
+          dir="rtl"
+          formatNumber={persianNumber}
+          labels={{ pageSize: "ردیف در هر صفحه", summary: (first, last, total) => `${persianNumber(first)} تا ${persianNumber(last)} از ${persianNumber(total)}` }}
+          paginationLabels={{
+            navigation: "صفحه‌بندی",
+            previous: "صفحهٔ قبل",
+            next: "صفحهٔ بعد",
+            page: (page) => `صفحهٔ ${persianNumber(page)}`,
+            summary: (page, count) => `صفحهٔ ${persianNumber(page)} از ${persianNumber(count)}`,
+          }}
+        />
+      </DataTable>
+    </div>
+  );
+}

@@ -102,3 +102,47 @@ export const ChosenRowKeepsTextContrast: Story = {
     });
   },
 };
+
+export const FocusIsNeverUnderThePinnedHeader: Story = {
+  name: "A control focused under a pinned header is scrolled out from under it",
+  render: () => (
+    <div style={{ padding: "var(--dbm-space-4)" }}>
+      <Table stickyHeader maxHeight="16rem" aria-label="Focus under the header">
+        <Table.Header>
+          <Table.Row>
+            <Table.HeaderCell>Name</Table.HeaderCell>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {rows.map((row) => (
+            <Table.Row key={row}>
+              <Table.Cell>
+                <button type="button">Person {row}</button>
+              </Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table");
+    const frame = table.parentElement!;
+    const header = table.querySelector("th")!;
+    const button = canvas.getByRole("button", { name: "Person 10" });
+    // Put the button halfway under the header, where a browser counts it as in view and does not scroll.
+    frame.scrollTop += button.getBoundingClientRect().top - header.getBoundingClientRect().top;
+    button.focus({ focusVisible: true } as FocusOptions);
+    await waitFor(() =>
+      expect(button.getBoundingClientRect().top).toBeGreaterThanOrEqual(header.getBoundingClientRect().bottom),
+    );
+
+    // Focusing the scroll area itself leaves it where it was.
+    frame.scrollTop = 120;
+    const before = frame.scrollTop;
+    frame.focus({ focusVisible: true } as FocusOptions);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await expect(frame.scrollTop).toBe(before);
+  },
+};

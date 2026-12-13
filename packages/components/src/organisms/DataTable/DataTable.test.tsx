@@ -9,6 +9,8 @@ import { useDataTable } from "./DataTable.context";
 import type { DataTableColumn, DataTableProps, DataTableSort } from "./DataTable.types";
 import { TableToolbar } from "../../molecules/TableToolbar";
 import { DirectionProvider } from "../../atoms/DirectionProvider";
+import { Menu } from "../Menu";
+import { ContextMenu } from "../ContextMenu";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -1446,5 +1448,55 @@ describe("DataTable", () => {
       const { container } = footer();
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("DataTable accessibility and missing data", () => {
+  it("names a heading that isn't text from headerLabel, sortable or not", () => {
+    renderTable({
+      columns: [
+        { id: "name", header: <svg />, headerLabel: "Name", accessor: (row) => row.name, sortable: true },
+        { id: "age", header: <svg />, headerLabel: "Age", accessor: (row) => row.age },
+      ],
+    });
+    expect(screen.getByRole("button", { name: "Name" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Age" })).toBeInTheDocument();
+  });
+
+  it("draws missing data or columns as empty and says so once", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    renderTable({ data: undefined as unknown as Person[] });
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("`data` is not an array"));
+    renderTable({ columns: undefined as unknown as DataTableColumn<Person>[] });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("`columns` is not an array"));
+  });
+
+  it("does not take a press in the row's menu, portaled from the row, as a press on the row", async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    const onDelete = vi.fn();
+    renderTable({
+      onRowClick,
+      rowContextMenu: () => <ContextMenu.Item>Open</ContextMenu.Item>,
+      rowActions: (row) => (
+        <Menu>
+          <Menu.Trigger asChild>
+            <button type="button">Actions for {row.name}</button>
+          </Menu.Trigger>
+          <Menu.Content>
+            <Menu.Label>Actions</Menu.Label>
+            <Menu.Item onSelect={onDelete}>Delete</Menu.Item>
+          </Menu.Content>
+        </Menu>
+      ),
+    });
+    await user.click(screen.getByRole("button", { name: "Actions for Cy" }));
+    await user.click(within(screen.getByRole("menu")).getByText("Actions"));
+    fireEvent.contextMenu(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(screen.getAllByRole("menu")).toHaveLength(1);
+    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onRowClick).not.toHaveBeenCalled();
   });
 });

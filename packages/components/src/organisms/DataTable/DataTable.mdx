@@ -244,7 +244,7 @@ A column is an object, not a component, so its fields have a table of their own,
 ### DataTable.Toolbar properties
 
 A `TableToolbar` drawn above the table; it takes its parts (`TableToolbar.Row`, `.Search`, `.Filter`, `.ActiveFilters`,
-`.Summary`) and `DataTable.Selection`.
+`.Summary`, `.Filters`) and `DataTable.Selection`.
 
 <PropertiesTable of={ToolbarStories} order={toolbarPropOrder} />
 
@@ -418,7 +418,7 @@ look.
 ### Column sizes and resizing
 
 `resizable` puts a handle at the end of every heading. Drag it, or focus it and use the arrow keys (Shift for larger steps, Home and
-End for the limits, Enter to reset); a double press resets it too. A column begins at its `width` (or what its content asks for)
+End for the narrowest and widest (End needs a `maxWidth`), Enter to reset); a double press resets it too. A column begins at its `width` (or what its content asks for)
 and stops at its `minWidth` and `maxWidth`; a resized column is a fixed width and a long cell is cut with an ellipsis.
 `columnWidths` and `onColumnWidthsChange` keep the widths wherever you want them. `selectionColumnWidth` and `actionsColumnWidth`
 size the two columns the table adds. Each handle is a tab stop, so turn resizing on where it is wanted.
@@ -443,7 +443,7 @@ colours.
 
 ### Right to left
 
-Alignment and pinning are logical, so a page with `dir="rtl"` mirrors the table. The page size select opens a Radix list that
+Alignment and pinning are logical, so a page with `dir="rtl"` mirrors the table; its words come through `labels` and its digits through `formatNumber`. The page size select opens a Radix list that
 doesn't read the page's direction, so wrap the app in a `DirectionProvider` (or give `DataTable.Pagination` `dir="rtl"`); the range's numbers are isolated, so
 "1–10 of 47" reads in order.
 
@@ -498,7 +498,7 @@ doesn't read the page's direction, so wrap the app in a `DirectionProvider` (or 
 
 - It is a `<table>` with `scope="col"` headers and, for a `rowHeader` column, `scope="row"` headers. It is not a `grid`: there is
   no cell-by-cell arrow-key model to learn, and every control in it is an ordinary tab stop in reading order.
-- A sortable heading is a `<button>` whose name is the heading's own text. The sorted column carries `aria-sort`; the other
+- A sortable heading is a `<button>` whose name is the heading's own text, or `headerLabel` for a heading that isn't text. The sorted column carries `aria-sort`; the other
   columns carry none. Sorting is announced ("Sorted by Name, ascending") in a live region that is in the page before it speaks.
 - Row checkboxes are named for the row ("Select Ada Lovelace"), and the header checkbox is "Select all rows" and exposes the mixed
   state. A chosen row sets `data-selected` and no `aria-selected`, which a plain table row doesn't support.

@@ -294,11 +294,25 @@ export const dataTableSnippets = {
 <DataTable aria-label="Team" columns={columns} data={rows} tone="success" striped selectionMode="multiple" defaultSelection={["e2"]} />`,
 
   rightToLeft: `${columnsNote}
-{/* Alignment and pinning are logical, so a page with dir="rtl" mirrors the table. The page size select opens a Radix list that
-    doesn't read the page's direction: give the pagination dir="rtl" too. */}
-<div dir="rtl">
-  <DataTable aria-label="Team" columns={columns} data={rows} selectionMode="multiple" defaultPageSize={5}>
-    <DataTable.Pagination dir="rtl" />
+{/* Right to left is dir="rtl" with lang="fa": alignment and pinning are logical, so the table mirrors. The words are yours, through
+    labels, and the digits through formatNumber, on the table and on its pagination. The page size select doesn't read the page's direction: give the pagination dir="rtl". */}
+{/* const persianNumber = new Intl.NumberFormat("fa-IR").format; */}
+<div dir="rtl" lang="fa">
+  <DataTable
+    aria-label="کارکنان"
+    columns={columns}
+    data={rows}
+    selectionMode="multiple"
+    defaultPageSize={5}
+    formatNumber={persianNumber}
+    labels={{ selectAll: "انتخاب همهٔ ردیف‌ها", selectRow: (row) => \`انتخاب \${row}\`, empty: "نتیجه‌ای نیست" }}
+  >
+    <DataTable.Pagination
+      dir="rtl"
+      formatNumber={persianNumber}
+      labels={{ pageSize: "ردیف در هر صفحه", summary: (first, last, total) => \`\${persianNumber(first)} تا \${persianNumber(last)} از \${persianNumber(total)}\` }}
+      paginationLabels={{ navigation: "صفحه‌بندی", previous: "صفحهٔ قبل", next: "صفحهٔ بعد" }}
+    />
   </DataTable>
 </div>`,
 };

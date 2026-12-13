@@ -520,3 +520,6 @@ context of its own") and not here.
 
 ## Text contrast on the highlight fill (2026-12-12)
 At explicit direction, from the accessibility audit ([ADR-0267](../adr/0267-a-highlighted-row-or-card-gives-its-text-a-stronger-step-over-changing-the-resting-text-colours-or-the-hover-fills.md)): hovered and chosen rows now give link, coloured and tertiary text a stronger step. Measured in a real browser in all four themes: 5.03:1 or more.
+
+## Focus under a pinned header (2026-12-13, at explicit direction; stays Finalized)
+Found in the DataTable review: a browser leaves a partly visible control where it is, so Shift+Tab could leave one fully hidden under a `stickyHeader` (WCAG 2.4.11). `Table` now scrolls a keyboard-focused control out from under the header, with a real-browser check in `Table.checks.stories.tsx`. Pinned columns are not yet checked for the same thing.

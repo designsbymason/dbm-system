@@ -84,7 +84,7 @@ const makePaginationLabels = (formatNumber: (value: number) => string): DataTabl
 
 /**
  * The bar above a `DataTable`: a `TableToolbar`, so it takes the same parts (`TableToolbar.Search`, `.Filter`,
- * `.ActiveFilters`, `.Summary`) and `DataTable.Selection`. Place it as a direct child of the `DataTable`; it is drawn
+ * `.ActiveFilters`, `.Summary`, `.Filters`) and `DataTable.Selection`. Place it as a direct child of the `DataTable`; it is drawn
  * above the table.
  *
  * @example

@@ -302,12 +302,15 @@ inside it.
 - Each sub-part renders the native table element, so screen readers announce it as a table with its row and column
   structure, and read each cell together with its header. `Table.HeaderCell` defaults to `scope="col"`; set
   `scope="row"` for a row header.
+- With `stickyHeader`, a control focused from the keyboard is scrolled out from under the pinned header, so focus is never
+  hidden behind it (WCAG 2.4.11).
 - A `Table.Caption` names the table automatically. Without one, provide `aria-label` or `aria-labelledby`.
 - A scrollable area has to be reachable from the keyboard (WCAG 2.1.1). While the table is wider than its space, its
   scroll frame becomes focusable — `Tab` onto it, then use the arrow keys to scroll — and is announced as a region
   named after the table. When the table fits, the frame is not focusable at all, so it adds no extra tab stop.
 - While `loading`, the body is marked busy (`aria-busy`) and a visually hidden "Loading" message (set your own with
-  `loadingLabel`) is announced; the skeleton shapes themselves are hidden from assistive technology. `Table.Empty`
+  `loadingLabel`) is in the first cell for a screen reader to read, though it isn't announced on its own; the skeleton
+  shapes themselves are hidden from assistive technology. `Table.Empty`
   is an ordinary cell spanning the table, read like any other content.
 - `stickyFirstColumn` and `stickyLastColumn` change only how the table looks while scrolling — the DOM order, header associations, and
   keyboard behaviour are unchanged.
@@ -408,6 +411,18 @@ inside it.
 <TokenRow token="bg.neutral-subtle" usage="striped row background" />
 <TokenRow token="bg.neutral-subtle-hover" usage="hovered row background" />
 <TokenRow token="text.link-strong" usage="in a hovered or chosen row, link text takes this step, and brand, info, success, warning and danger text their own -strong token; tertiary text takes text.secondary" />
+<TokenRow token="text.link" usage="in a hovered or chosen row, the colour that is replaced by its stronger step" />
+<TokenRow token="text.brand" usage="in a hovered or chosen row, the colour that is replaced by its stronger step" />
+<TokenRow token="text.brand-strong" usage="in a hovered or chosen row, the stronger step" />
+<TokenRow token="text.danger" usage="in a hovered or chosen row, the colour that is replaced by its stronger step" />
+<TokenRow token="text.danger-strong" usage="in a hovered or chosen row, the stronger step" />
+<TokenRow token="text.warning" usage="in a hovered or chosen row, the colour that is replaced by its stronger step" />
+<TokenRow token="text.warning-strong" usage="in a hovered or chosen row, the stronger step" />
+<TokenRow token="text.success" usage="in a hovered or chosen row, the colour that is replaced by its stronger step" />
+<TokenRow token="text.success-strong" usage="in a hovered or chosen row, the stronger step" />
+<TokenRow token="text.info" usage="in a hovered or chosen row, the colour that is replaced by its stronger step" />
+<TokenRow token="text.info-strong" usage="in a hovered or chosen row, the stronger step" />
+<TokenRow token="text.tertiary" usage="in a hovered or chosen row, the colour that is replaced by its stronger step" />
 <TokenRow token="bg.brand" usage="tone=brand: header cell and caption background, and the header's divider" />
 <TokenRow token="text.on-brand" usage="tone=brand: header cell and caption text" />
 <TokenRow token="bg.brand-subtle" usage="tone=brand: striped row background" />

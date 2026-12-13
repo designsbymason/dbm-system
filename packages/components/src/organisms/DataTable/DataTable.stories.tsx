@@ -7,7 +7,7 @@ import { TableToolbar } from "../../molecules/TableToolbar";
 import { DataTable } from "./DataTable";
 import { dataTablePlaygroundSnippet, dataTableSnippets } from "./DataTable.snippets";
 import type { DataTableProps } from "./DataTable.types";
-import { EmployeeDetail, employeeColumns, employees, makeEmployees, DensityDemo, RowMenu, SavedViewsDemo, ServerDemo, TeamDemo, type Employee } from "./DataTableStoryKit";
+import { EmployeeDetail, employeeColumns, employees, makeEmployees, DensityDemo, PersianDemo, RowMenu, SavedViewsDemo, ServerDemo, TeamDemo, type Employee } from "./DataTableStoryKit";
 
 type Args = DataTableProps<Employee>;
 
@@ -282,7 +282,6 @@ export const RowContextMenu: Story = {
         {...args}
         maxHeight={maxHeight || undefined}
         data={employees.slice(0, 6)}
-        aria-label="Team"
         rowContextMenuKeys={["Alt+ArrowDown"]}
         rowContextMenu={({ row, rows, count }) => (
           <>
@@ -302,9 +301,9 @@ export const RowContextMenu: Story = {
 export const LongTable: Story = {
   name: "A long table, drawn a window at a time",
   parameters: { docs: { source: { code: dataTableSnippets.longTable } } },
-  args: { stickyHeader: true, maxHeight: "24rem", striped: true },
+  args: { stickyHeader: true, maxHeight: "24rem", striped: true, "aria-label": "Five thousand employees" },
   render: ({ maxHeight, ...args }) => (
-    <DataTable<Employee> {...args} maxHeight={maxHeight || undefined} data={makeEmployees(5000)} aria-label="Five thousand employees" />
+    <DataTable<Employee> {...args} maxHeight={maxHeight || undefined} data={makeEmployees(5000)} />
   ),
 };
 
@@ -338,7 +337,7 @@ export const ColumnVisibility: Story = {
 export const LoadingAndEmpty: Story = {
   name: "Loading and empty",
   parameters: { docs: { source: { code: dataTableSnippets.loadingAndEmpty } } },
-  argTypes: { loading: noControls, data: noControls, emptyState: noControls },
+  argTypes: { loading: noControls, data: noControls, emptyState: noControls, "aria-label": noControls },
   render: ({ maxHeight, ...args }) => (
     <div style={column}>
       <DataTable<Employee> {...args} maxHeight={maxHeight || undefined} data={[]} loading loadingRows={4} aria-label="Loading team" />
@@ -363,7 +362,7 @@ export const AllSizes: Story = {
   name: "All sizes",
   parameters: { docs: { source: { code: dataTableSnippets.sizes } } },
   args: { selectionMode: "multiple" },
-  argTypes: { size: noControls },
+  argTypes: { size: noControls, "aria-label": noControls },
   render: ({ maxHeight, ...args }) => (
     <div style={column}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
@@ -377,7 +376,7 @@ export const ExpandableRows: Story = {
   name: "Expandable rows",
   parameters: { docs: { source: { code: dataTableSnippets.expandableRows } } },
   argTypes: { expandMode: { control: "radio" } },
-  args: { selectionMode: "multiple", defaultExpanded: ["e2"] },
+  args: { selectionMode: "multiple", defaultExpanded: ["e2"], striped: true },
   render: ({ maxHeight, selectionColumnWidth, actionsColumnWidth, ...args }) => (
     <DataTable<Employee>
       {...args}
@@ -388,7 +387,6 @@ export const ExpandableRows: Story = {
       getRowLabel={(row) => row.name}
       renderExpandedRow={(row) => <EmployeeDetail row={row} />}
       isRowExpandable={(row) => row.status === "Active"}
-      striped
     />
   ),
 };
@@ -413,7 +411,7 @@ export const ResizableColumns: Story = {
 export const PinnedColumns: Story = {
   name: "Pinned first and last columns",
   parameters: { docs: { source: { code: dataTableSnippets.pinnedColumns } } },
-  argTypes: { actionsColumnWidth: { control: "text" } },
+  argTypes: { actionsColumnWidth: { control: "text" }, stickyFirstColumn: { control: { type: "number", min: 0, max: 4 } } },
   args: { selectionMode: "multiple", stickyFirstColumn: 2, stickyLastColumn: true },
   render: ({ maxHeight, ...args }) => (
     <div style={{ maxWidth: "32rem" }}>
@@ -452,7 +450,7 @@ export const Tones: Story = {
   name: "Tones",
   parameters: { docs: { source: { code: dataTableSnippets.tones } } },
   args: { striped: true, selectionMode: "multiple", defaultSelection: ["e2"] },
-  argTypes: { tone: noControls },
+  argTypes: { tone: noControls, "aria-label": noControls },
   render: ({ maxHeight, ...args }) => (
     <div style={column}>
       {(["brand", "neutral", "info", "success", "warning", "danger"] as const).map((tone) => (
@@ -473,11 +471,7 @@ export const RightToLeft: Story = {
   name: "Right to left",
   parameters: { docs: { source: { code: dataTableSnippets.rightToLeft } } },
   args: { selectionMode: "multiple" },
-  render: ({ maxHeight, ...args }) => (
-    <div dir="rtl">
-      <DataTable<Employee> {...args} maxHeight={maxHeight || undefined} data={employees} defaultPageSize={5}>
-        <DataTable.Pagination dir="rtl" />
-      </DataTable>
-    </div>
-  ),
+  // The demo writes its own name and words, in Persian.
+  argTypes: { "aria-label": noControls },
+  render: ({ maxHeight, ...args }) => <PersianDemo {...args} maxHeight={maxHeight || undefined} />,
 };

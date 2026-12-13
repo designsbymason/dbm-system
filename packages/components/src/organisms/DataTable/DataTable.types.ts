@@ -18,7 +18,7 @@ export interface DataTableSortItem {
 
 /**
  * The ordering, as a list of columns in order of weight. Pressing a header makes a list of one (or empty, to remove the
- * sort); a list of several, which only your own code can make, orders by each in turn.
+ * sort), and a press with Shift held adds to the list (`multiSort`); a list of several orders by each in turn.
  */
 export type DataTableSort = DataTableSortItem[];
 
@@ -35,8 +35,8 @@ export interface DataTableColumn<TRow> {
   /** The column's heading: text, or anything that names it. A heading that isn't text needs a `headerLabel`. */
   header: ReactNode;
   /**
-   * The words that name the column in announcements and a screen reader's list of columns, when `header` isn't
-   * text (an icon).
+   * The words that name the column in announcements, a screen reader's list of columns and the heading itself, when
+   * `header` isn't text (an icon).
    */
   headerLabel?: string;
   /**
@@ -124,6 +124,8 @@ export interface DataTableLabels {
   expandColumn: string;
   /** The name of a column's resize handle, a separator: "Resize Name column". */
   resizeColumn: (column: string) => string;
+  /** The width of a column, said by its resize handle. @default '224 pixels' */
+  resizeValue: (width: number) => string;
   /** What is said after the handle's name, about its keys. */
   resizeHint: string;
   /** Announced when a click or tap picks a resize handle up. @default 'Resize handle picked up. Click or tap where it should go, or press Escape to cancel.' */
@@ -136,7 +138,7 @@ export interface DataTableLabels {
   empty: string;
   /** What a screen reader hears while rows are loading. */
   loading: string;
-  /** What is announced when the table's rows change because a page, a sort or a page size did: the number now shown. */
+  /** What is announced when the page size changes: the number of rows now shown, and the total. */
   rowsShown: (count: number, total: number) => string;
 }
 

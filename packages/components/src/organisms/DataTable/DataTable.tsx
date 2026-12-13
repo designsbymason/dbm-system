@@ -31,6 +31,7 @@ import styles from "./DataTable.module.css";
 import { clampPage, pageCountOf } from "./DataTable.page";
 import { DataTableColumnMenu, DataTablePagination, DataTableSelection, DataTableToolbar } from "./DataTable.parts";
 import { DataTableRowMenu } from "./DataTable.rowMenu";
+import { warnOnce } from "../../internal/warnOnce";
 import { headerState, idsBetween, setChosen } from "./DataTable.selection";
 import { directionOf, nextDirection, sortRows } from "./DataTable.sort";
 import type { DataTableColumn, DataTableLabels, DataTableProps, DataTableRowMenuContext, DataTableSort } from "./DataTable.types";
@@ -44,6 +45,7 @@ const FALLBACK_ROW_PX = 40;
 const DEFAULT_PAGE_SIZE = 10;
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 const NO_IDS: string[] = [];
+const NO_ITEMS: never[] = [];
 const NO_SORT: DataTableSort = [];
 const NO_WIDTHS: Record<string, number> = {};
 // Elements that answer a press themselves, which a row's own click must not also act on.
@@ -73,6 +75,7 @@ const makeLabels = (formatNumber: (value: number) => string): DataTableLabels =>
   collapseRow: (rowLabel) => `Collapse ${rowLabel}`,
   expandColumn: "Details",
   resizeColumn: (column) => `Resize ${column} column`,
+  resizeValue: (width) => `${formatNumber(width)} pixels`,
   resizeHint: "Arrow keys resize, Shift for larger steps, Home and End for the limits, Enter resets",
   resizePicked: "Resize handle picked up. Click or tap where it should go, or press Escape to cancel.",
   resizePlaced: "Resize handle placed",
@@ -134,8 +137,8 @@ function Spacer({ rows, columns }: { rows: number; columns: number }) {
 
 function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTMLTableElement>) {
   const {
-    columns,
-    data,
+    columns: columnsProp,
+    data: dataProp,
     children,
     getRowId = defaultRowId,
     getRowLabel,
@@ -202,6 +205,13 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
     ...tableProps
   } = props;
 
+  // Data is often on its way, so a list that isn't there yet is drawn as empty (and said once, in development).
+  const data = Array.isArray(dataProp) ? dataProp : (NO_ITEMS as TRow[]);
+  const columns = Array.isArray(columnsProp) ? columnsProp : (NO_ITEMS as DataTableColumn<TRow>[]);
+  const missing = data !== dataProp ? "data" : columns !== columnsProp ? "columns" : undefined;
+  useEffect(() => {
+    if (missing) warnOnce(`DataTable: \`${missing}\` is not an array, so it is drawn as empty.`);
+  }, [missing]);
   const labels = mergeDefined(makeLabels(formatNumber), labelOverrides);
   const manual = sortMode === "manual";
 
@@ -443,7 +453,8 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
   };
 
   const rowPress = (row: TRow, event: MouseEvent<HTMLTableRowElement>) => {
-    if (!onRowClick) return;
+    // A press in a panel portaled from the row (its actions menu, a dialog) bubbles here through React and is not the row's.
+    if (!onRowClick || !event.currentTarget.contains(event.target as Node)) return;
     const interactive = (event.target as Element).closest(INTERACTIVE);
     if (interactive && event.currentTarget.contains(interactive)) return;
     onRowClick(row, event);
@@ -498,6 +509,8 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
     const stored = columnWidths[column.id];
     const canResize = column.resizable ?? resizable;
     const label = columnLabel(column);
+    // A heading that isn't text (an icon) has no words of its own, so `headerLabel` is its name.
+    const named = column.headerLabel !== undefined && typeof column.header !== "string" && typeof column.header !== "number";
     return (
       <Table.HeaderCell
         key={column.id}
@@ -507,7 +520,7 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
         className={cx((column.width !== undefined || column.maxWidth !== undefined || stored !== undefined) && styles.truncate, canResize && styles.resizableCell)}
         {...(column.sortable && direction ? { "aria-sort": direction } : {})}
         // The handle inside is named too, and would otherwise be read as part of the heading's own name.
-        {...(canResize ? { "aria-label": label } : {})}
+        {...(canResize || (named && !column.sortable) ? { "aria-label": label } : {})}
       >
         {column.sortable ? (
           <button
@@ -515,7 +528,10 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
             className={cx(styles.sortButton, tone !== "neutral" && styles.sortButtonTinted)}
             onClick={(event) => pressHeader(column, event)}
           >
-            <span className={styles.sortLabel}>{column.header}</span>
+            <span className={styles.sortLabel} aria-hidden={named || undefined}>
+              {column.header}
+            </span>
+            {named && <VisuallyHidden>{label}</VisuallyHidden>}
             {position > 0 && (
               <>
                 <span aria-hidden="true" className={styles.sortOrder}>
@@ -537,6 +553,7 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
           <ColumnResizeHandle
             label={label}
             name={labels.resizeColumn(label)}
+            valueText={labels.resizeValue}
             hintId={resizeHintId}
             onPickUp={(step) => announce(step === "picked" ? labels.resizePicked : step === "placed" ? labels.resizePlaced : labels.resizeCancelled)}
             minimum={lengthToPx(column.minWidth)}

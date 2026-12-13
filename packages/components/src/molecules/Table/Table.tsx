@@ -1,5 +1,5 @@
 import { cx, mergeRefs } from "@dbm-system/utils";
-import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef } from "react";
+import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef, type FocusEvent } from "react";
 import { Skeleton } from "../../atoms/Skeleton";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import styles from "./Table.module.css";
@@ -50,6 +50,9 @@ const TableContext = createContext<TableContextValue>({
   columnCount: 1,
   captionId: undefined,
 });
+
+// Room for a focus ring drawn outside the control.
+const FOCUS_RING_ROOM_PX = 4;
 
 const sizeClass: Record<TableSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -219,9 +222,25 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>((tableProps, ref) => 
         : undefined;
   const regionProps = scrollable ? { tabIndex: 0, ...(regionName ? { role: "region", ...regionName } : {}) } : {};
 
+  // A browser leaves a focused control where it is while any of the scroll area still shows it, and a pinned header covers the top
+  // of that area (WCAG 2.4.11). The browser scrolls after the focus event, so this looks once it has.
+  const revealUnderHeader = (event: FocusEvent<HTMLDivElement>) => {
+    const frame = event.currentTarget;
+    const target: Element = event.target;
+    requestAnimationFrame(() => {
+      const head = tableRef.current?.tHead;
+      const cell = head?.rows[head.rows.length - 1]?.cells[0];
+      // The frame itself takes focus to be scrolled from the keyboard, and is not under its own header.
+      if (!cell || target === frame || head.contains(target) || !frame.contains(target) || !target.matches(":focus-visible")) return;
+      const covered = cell.getBoundingClientRect().bottom + FOCUS_RING_ROOM_PX - target.getBoundingClientRect().top;
+      if (covered > FOCUS_RING_ROOM_PX) frame.scrollTop -= covered;
+    });
+  };
+
   return (
     <div
       {...regionProps}
+      onFocus={stickyHeader ? revealUnderHeader : undefined}
       ref={mergeRefs(containerRef, containerRefProp)}
       className={cx(
         styles.container,

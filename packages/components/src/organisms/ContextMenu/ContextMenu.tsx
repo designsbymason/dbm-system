@@ -1,6 +1,6 @@
 import { cx, mergeDefined, mergeRefs, useResolvedResponsiveValue } from "@dbm-system/utils";
 import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
-import { forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import { forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, type SyntheticEvent } from "react";
 import { Backdrop } from "../../atoms/Backdrop";
 import { ButtonGroupReset } from "../../atoms/Button/buttonGroupContext";
 import { registerMenuInvoker } from "../../internal/overlay/menuInvokers";
@@ -29,6 +29,17 @@ import type {
   ContextMenuTriggerProps,
 } from "./ContextMenu.types";
 import { useDirection } from "../../atoms/DirectionProvider";
+
+/**
+ * A portal's events bubble to its React parent, so the trigger also hears a right-click, a press or a key in a panel portaled
+ * from inside it (a row's own menu, a dialog). Those are not presses on the area. Marking the React event handled keeps Radix
+ * from opening this menu, and leaves the browser's own menu alone, which `preventDefault()` would not.
+ */
+const fromPortal = (event: SyntheticEvent<Element>): boolean => {
+  if (event.currentTarget.contains(event.target as Node)) return false;
+  (event as { defaultPrevented: boolean }).defaultPrevented = true;
+  return true;
+};
 
 // Radix ContextMenu's item, group and submenu parts, which the shared parts draw with inside a `ContextMenu`'s panel.
 const primitiveKit: MenuPrimitiveKit = ContextMenuPrimitive;
@@ -167,10 +178,13 @@ const ContextMenuTrigger = forwardRef<HTMLSpanElement, ContextMenuTriggerProps>(
         {...props}
         onPointerDown={(event) => {
           onPointerDown?.(event);
+          // Only a touch or a pen starts a long press.
+          if (event.pointerType !== "mouse" && fromPortal(event)) return;
           inputRef.current = "pointer";
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
+          if (!event.currentTarget.contains(event.target as Node)) return;
           inputRef.current = "keyboard";
           if (event.defaultPrevented || !openOnKeys?.some((combo) => matchesKeyCombo(event.nativeEvent, combo))) return;
           // Under the element that has focus, which may be a cell or a button inside the area.
@@ -179,6 +193,7 @@ const ContextMenuTrigger = forwardRef<HTMLSpanElement, ContextMenuTriggerProps>(
         }}
         onContextMenu={(event) => {
           onContextMenu?.(event);
+          if (fromPortal(event)) return;
           // Where focus is as the menu opens is where it goes back to: Radix returns it only to a trigger it can focus.
           const active = document.activeElement;
           triggerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
