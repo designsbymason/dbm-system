@@ -21,7 +21,7 @@ From the repo root, in this order (each stops the run on a failure you can't exp
 10. `pnpm --filter @dbm-system/components check-guidelines` (report the warning count)
 11. `pnpm --filter @dbm-system/components build-storybook`, then `pnpm --filter @dbm-system/components check-storybook-bundle-size` (report the size against its budget)
 12. `pnpm test` (unit)
-13. `pnpm --filter @dbm-system/components test:storybook` (real browser: stories, `play` functions, axe)
+13. `pnpm --filter @dbm-system/components test:storybook` (real browser: stories, `play` functions, axe), then `pnpm --filter @dbm-system/components check-story-accessibility` (axe on the built Storybook from step 11, all four themes with `target-size`; several minutes) and the same with `--reflow` (no story scrolls sideways at 320px)
 14. `pnpm --filter @dbm-system/components test:visual` (run it from `packages/components`, as CI does; the root has no such script; the Playwright visual-regression suite; it needs the Storybook dev server, so start it with `preview_start` if it is not running, and report a snapshot difference with the story it is on, never update snapshots)
 15. `pnpm check-fresh-app` (packs the four public libraries and the MCP server, installs them into an empty app with pnpm, bundles a `Button` with the stylesheet and a bundled theme with esbuild and with webpack, builds a Next.js App Router app (Turbopack and webpack) whose server page imports the package and hydrates it, and checks the pages in Chromium; needs the network and Playwright's Chromium, as `browser-tests` has)
 

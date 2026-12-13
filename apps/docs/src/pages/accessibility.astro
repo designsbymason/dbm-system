@@ -52,11 +52,14 @@ import { accessibility } from "../data/site";
   <ul>
     <li>
       Every page of this website is scanned with an automated accessibility tool (axe) on each change, in light and dark mode,
-      with and without reduced motion. A violation of WCAG 2.2 level A or AA stops the change from being published.
+      with and without reduced motion. A violation of WCAG 2.2 level A or AA stops the change from being published. So does a
+      page that scrolls sideways at 320 pixels wide, or motion that starts by itself and keeps going past 5 seconds (other
+      than the opening animation with its "Skip animation" button).
     </li>
     <li>
-      Every example in the documentation is run through the same tool in a real browser, in the light theme only, and each
-      interactive component is tested for its keyboard and focus behaviour.
+      Every example in the documentation is run through the same tool in a real browser, in all four colour themes, and
+      checked for fitting a screen 320 pixels wide. Each interactive component is tested for its keyboard and focus
+      behaviour.
     </li>
     <li>
       Each component is also reviewed against a written checklist before it is called finished, and pages are checked by

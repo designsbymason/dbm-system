@@ -89,15 +89,18 @@ Form fields and toggle groups draw their edge in `border.neutral-strong`, which 
   columns={["Check", "What it catches"]}
   rows={[
     ["`jest-axe` in each component's unit tests", "Missing names, bad ARIA, invalid structure"],
-    ["Storybook's Accessibility panel, run as a test (`a11y.test: \"error\"`)", "The same rules against every rendered story, in the purple light theme only and without the target-size rule. A violation fails the build, except in a few examples that only report it"],
+    ["Storybook's Accessibility panel, run as a test (`a11y.test: \"error\"`)", "The same rules against every rendered story, in the purple light theme and without the target-size rule, after its interactions have run. A violation fails the build, except in a few examples that only report it"],
+    ["A scan of the built Storybook (axe, WCAG 2.2 A and AA)", "Every story in all four themes, with the target-size rule. A violation fails the build unless it is one of a few listed exceptions (disabled text, and a hidden focus helper in one navigation example). Hover and focus colours are not covered"],
+    ["A 320px check", "No story, Docs page or website page scrolls sideways at 320 pixels wide"],
     ["Real-browser checks (Chromium)", "What a simulated DOM cannot judge: `:focus-visible`, layout and measurement, `:dir(rtl)`, computed colours, forced colours"],
     ["A contrast check per new colour pairing", "The ratios documented per token in the token spec"],
     ["A review pass before a component is Finalized", "Everything above, plus keyboard walk-throughs with real key presses"],
   ]}
 />
 
-The website's pages are scanned too, in light and dark, with and without reduced motion, on every change. The
-Docs pages in Storybook are checked only for whether they render, not scanned for accessibility.
+The website's pages are scanned too, in light and dark, with and without reduced motion, on every change, and
+checked for motion that keeps going past 5 seconds. The Docs pages in Storybook are checked for whether they
+render and fit 320 pixels, but not scanned with axe.
 
 Each Finalized component's review lists what was checked and, under "Not verified", what was not.
 Typical gaps are a real screen reader, Safari and Firefox, a real phone, and Windows high contrast on a

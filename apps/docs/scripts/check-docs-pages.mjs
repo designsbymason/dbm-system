@@ -7,7 +7,8 @@
  * - a page that never draws its content, or that draws Storybook's error or "no preview" screen;
  * - a page with no heading (`h1`);
  * - an uncaught error or a `console.error` while it loads;
- * - a request to the Storybook's own origin that fails (a missing image, script or stylesheet).
+ * - a request to the Storybook's own origin that fails (a missing image, script or stylesheet);
+ * - a page that scrolls sideways at 320px (WCAG 1.4.10): a wide table or preview scrolls in its own box.
  *
  * It also reads the manager's `index.html` as a crawler that runs no script would: a static title (not Storybook's default), a
  * description, and a `<noscript>` block (written by the components package's `generate-seo`).
@@ -81,6 +82,11 @@ async function check(page, entry) {
     if (state.error) found.push("drew Storybook's error screen");
     if (state.empty) found.push("drew Storybook's no-preview screen");
     if (state.headings === 0) found.push("has no heading (h1)");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.waitForTimeout(200);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (over > 1) found.push(`scrolls ${over}px sideways at 320px`);
+    await page.setViewportSize({ width: 1280, height: 900 });
   }
   return [...new Set(found)];
 }
@@ -105,4 +111,4 @@ if (problems.length > 0) {
   console.error(`check-docs-pages: ${problems.length} problem(s) on ${pages.length} page(s)\n${problems.sort().map((line) => `  ${line}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`check-docs-pages: ${pages.length} Docs pages drew with a heading, no errors and no failed requests (${((Date.now() - started) / 1000).toFixed(0)} s)`);
+console.log(`check-docs-pages: ${pages.length} Docs pages drew with a heading, no errors, no failed requests and no sideways scroll at 320px (${((Date.now() - started) / 1000).toFixed(0)} s)`);
