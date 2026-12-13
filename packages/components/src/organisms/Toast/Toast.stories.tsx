@@ -210,7 +210,7 @@ const meta: Meta<PlaygroundArgs> = {
     clearAll: {
       control: "boolean",
       description:
-        "Draws a button that closes every toast, and drops the ones waiting, once more than one is showing. Raise a few to see it.",
+        "Draws a button that closes every toast, and drops the ones waiting, once there is more than one to clear, showing or waiting. Raise a few to see it.",
       table: { defaultValue: { summary: "true" } },
     },
     mergeDuplicates: {

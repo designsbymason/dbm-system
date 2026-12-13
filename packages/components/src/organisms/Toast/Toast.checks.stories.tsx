@@ -586,6 +586,66 @@ export const ClearAllIsInTheKeyboardOrder: Story = {
   },
 };
 
+export const EscapeWithClearAllShowing: Story = {
+  name: "With Clear all showing, Escape closes the newest toast, one a press",
+  render: () => <NumberedApp provider={{ duration: null }} />,
+  play: async ({ canvasElement }) => {
+    const raise = within(canvasElement).getByRole("button", { name: "Raise" });
+    await userEvent.click(raise);
+    await userEvent.click(raise);
+    const clear = await within(document.body).findByRole("button", { name: "Clear all" });
+    await settled(clear.closest("li") as HTMLElement);
+    raise.focus();
+    await pressKey("Escape", "Escape", 27);
+    await waitFor(() => expect(toastItems()).toHaveLength(1));
+    await expect(toastItems()[0]).toHaveTextContent("1");
+    await pressKey("Escape", "Escape", 27);
+    await waitFor(() => expect(toastItems()).toHaveLength(0));
+  },
+};
+
+export const EscapeInADialogWithClearAllShowing: Story = {
+  name: "In a modal dialog with Clear all showing, Escape closes the toasts and then the dialog",
+  render: () => (
+    <Toast.Provider mergeDuplicates={false}>
+      <DialogApp onUndo={() => undefined} />
+    </Toast.Provider>
+  ),
+  play: async () => {
+    const dialog = await within(document.body).findByRole("dialog");
+    const archive = within(dialog).getByRole("button", { name: "Archive" });
+    await userEvent.click(archive);
+    await userEvent.click(archive);
+    await waitFor(() => expect(document.querySelector("[data-clear-all]")).not.toBeNull());
+    for (const left of [1, 0]) {
+      archive.focus();
+      await pressKey("Escape", "Escape", 27);
+      await waitFor(() => expect(toastItems()).toHaveLength(left));
+      await expect(within(document.body).queryByRole("dialog")).toBeInTheDocument();
+    }
+    await pressKey("Escape", "Escape", 27);
+    await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
+  },
+};
+
+export const RegionFocusRing: Story = {
+  name: "The region has the system's focus ring, drawn inside it",
+  render: () => <App options={{ title: "Saved", duration: null }} />,
+  play: async ({ canvasElement }) => {
+    const raise = within(canvasElement).getByRole("button", { name: "Raise" });
+    await userEvent.click(raise);
+    await firstToast();
+    raise.focus();
+    await pressKey("F8", "F8", 119);
+    const list = document.activeElement as HTMLElement;
+    await expect(list.tagName).toBe("OL");
+    await expect(list.matches(":focus-visible")).toBe(true);
+    const style = getComputedStyle(list);
+    await expect(style.outlineStyle).toBe("solid");
+    await expect(parseFloat(style.outlineOffset)).toBeLessThan(0);
+  },
+};
+
 function PromiseActionApp({ outcome }: { outcome: "resolve" | "reject" }) {
   const { toast } = useToast();
   return (

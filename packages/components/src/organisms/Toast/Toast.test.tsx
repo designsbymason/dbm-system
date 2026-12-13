@@ -1241,3 +1241,92 @@ describe("a toast with an action and its time", () => {
     expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
   });
 });
+
+describe("Escape with Clear all showing", () => {
+  const open = () => toasts().filter((item) => item.getAttribute("data-state") === "open" && !item.hasAttribute("data-clear-all"));
+  const names = () => open().map((item) => item.querySelector(`.${styles.title}`)?.textContent);
+
+  it("closes the newest toast, one a press, from outside the toasts", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<Provider />);
+    act(() => {
+      api.toast({ title: "A", duration: null });
+      api.toast({ title: "B", duration: null, onOpenChange });
+    });
+    expect(screen.getByRole("button", { name: "Clear all" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(names()).toEqual(["A"]);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "escape" });
+  });
+
+  it("closes only the toast it is pressed in", async () => {
+    const user = userEvent.setup();
+    render(<Provider />);
+    act(() => {
+      api.toast({ title: "A", duration: null });
+      api.toast({ title: "B", duration: null });
+    });
+    open()[0]?.focus();
+    await user.keyboard("{Escape}");
+    expect(names()).toEqual(["B"]);
+  });
+
+  it("closes one toast for one press with focus on Clear all", async () => {
+    const user = userEvent.setup();
+    render(<Provider />);
+    act(() => {
+      api.toast({ title: "A", duration: null });
+      api.toast({ title: "B", duration: null });
+      api.toast({ title: "C", duration: null });
+    });
+    screen.getByRole("button", { name: "Clear all" }).focus();
+    await user.keyboard("{Escape}");
+    expect(names()).toEqual(["A", "B"]);
+  });
+});
+
+describe("a toast closed before it is on screen", () => {
+  const closed = () => {
+    const onOpenChange = vi.fn();
+    const onOpenChangeComplete = vi.fn();
+    return { onOpenChange, onOpenChangeComplete };
+  };
+
+  it("is told when dismiss() drops it from the queue", () => {
+    const calls = closed();
+    render(<Provider limit={1} />);
+    let id = "";
+    act(() => {
+      api.toast({ title: "A", duration: null });
+      id = api.toast({ title: "B", duration: null, ...calls });
+    });
+    act(() => api.dismiss(id));
+    expect(calls.onOpenChange).toHaveBeenCalledTimes(1);
+    expect(calls.onOpenChange).toHaveBeenCalledWith(false, { reason: "programmatic" });
+    expect(calls.onOpenChangeComplete).toHaveBeenCalledWith(false);
+    expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
+  });
+
+  it("is told when dismissAll() drops it from the queue, once", () => {
+    const calls = closed();
+    render(<Provider limit={1} />);
+    act(() => {
+      api.toast({ title: "A", duration: null });
+      api.toast({ title: "B", duration: null, ...calls });
+    });
+    act(() => api.dismissAll());
+    act(() => api.dismissAll());
+    expect(calls.onOpenChange).toHaveBeenCalledTimes(1);
+    expect(calls.onOpenChangeComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("is told when it is dismissed in the same go as it is raised", () => {
+    const calls = closed();
+    render(<Provider />);
+    act(() => api.dismiss(api.toast({ title: "A", ...calls })));
+    expect(calls.onOpenChange).toHaveBeenCalledTimes(1);
+    expect(toasts()).toHaveLength(0);
+  });
+});

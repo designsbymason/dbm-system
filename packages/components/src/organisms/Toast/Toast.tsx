@@ -164,6 +164,10 @@ interface ToastItemValue {
 }
 const ToastItemContext = createContext<ToastItemValue | null>(null);
 
+// How "Clear all" closes a toast on Escape: each toast's element against the way to close it. Keyed by the element, so
+// nothing is shared between providers.
+const closeByEscape = new WeakMap<Element, () => void>();
+
 // `toast.promise` and friends do nothing outside a provider; `useToast()` warns about it, once for each component that
 // calls it there.
 const noop = () => undefined;
@@ -481,6 +485,12 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
     );
 
     useKeepHeight(panelRef, open);
+    const registerEscape = useCallback(
+      (node: HTMLLIElement | null) => {
+        if (node) closeByEscape.set(node, () => close("escape"));
+      },
+      [close],
+    );
 
     const resolvedRole = role ?? (loading ? "status" : defaultRole[tone]);
     const glyph = icon === false ? undefined : (icon ?? toneIcon[tone]);
@@ -495,7 +505,7 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
     return (
       <ToastPrimitive.Root
         {...props}
-        ref={mergeRefs(ref, panelRef)}
+        ref={mergeRefs(ref, panelRef, registerEscape)}
         type={resolvedRole === "alert" ? "foreground" : "background"}
         duration={duration}
         open={open}
@@ -595,7 +605,9 @@ function ToastEntryView({ entry }: { entry: ToastEntry }) {
       key={entry.revision}
       data-revised={entry.revision > 0 ? "" : undefined}
       ref={(node) => {
-        if (node) shown.current = true;
+        if (!node) return;
+        shown.current = true;
+        store?.markDrawn(id);
       }}
       tone={options.tone}
       variant={options.variant}
@@ -703,14 +715,31 @@ function useFanLayout(list: HTMLOListElement | null, enabled: boolean, atTop: bo
 }
 
 /**
- * The "Clear all" button, drawn once more than one toast is open. It is a toast of its own as far as Radix is concerned
+ * The "Clear all" button, drawn once more than one toast is open, showing or waiting. It is a toast of its own as far as Radix is concerned
  * (so it is in the region's tab order and F8 reaches it, which a plain button among the list's children would not be),
  * kept open by the count and not by a timer, and put last in the stack, at the bottom, by CSS `order`.
+ *
+ * Being a toast, it is also a dismissable layer, and Radix gives Escape to the highest one only, which this is once it
+ * has arrived. It passes the key on: the newest open toast closes, unless the key was pressed inside a toast, which then
+ * closes itself.
  */
 function ToastClearAll({ show }: { show: boolean }) {
   const system = useContext(ToastSystemContext);
   const ref = useRef<HTMLLIElement | null>(null);
   useKeepHeight(ref, show);
+  // Focus on the bar makes Radix call the handler twice for one press (as the layer, then from the element).
+  const handledEscape = useRef<KeyboardEvent | null>(null);
+  const passEscapeOn = (event: KeyboardEvent) => {
+    if (handledEscape.current === event) return;
+    handledEscape.current = event;
+    const list = ref.current?.parentElement;
+    if (!list) return;
+    const toasts = Array.from(list.querySelectorAll<HTMLElement>(":scope > li:not([data-clear-all])"));
+    const target = event.target;
+    if (target instanceof Node && toasts.some((item) => item.contains(target))) return;
+    const newest = toasts.filter((item) => item.getAttribute("data-state") === "open").pop();
+    if (newest) closeByEscape.get(newest)?.();
+  };
   // The bar goes when there are fewer than two toasts. If focus is on it then, it would drop to the top of the page: it
   // moves to the toast that is left, the one right above the bar, and to the list when none is.
   useEffect(() => {
@@ -729,6 +758,7 @@ function ToastClearAll({ show }: { show: boolean }) {
       type="background"
       // Nothing closes it but there being fewer than two toasts: Escape or a swipe on it are ignored.
       onOpenChange={noop}
+      onEscapeKeyDown={passEscapeOn}
       className={styles.clearAll}
       data-clear-all=""
       data-state={show ? "open" : "closed"}
@@ -772,7 +802,7 @@ const ToastProvider = forwardRef<HTMLOListElement, ToastProviderProps>(
       placement = DEFAULT_PLACEMENT,
       stack = "list" as Responsive<ToastStack>,
       limit = DEFAULT_LIMIT,
-      duration = DEFAULT_DURATION,
+      duration: durationProp,
       size = "md",
       variant = "subtle",
       clearAll = true,
@@ -792,6 +822,8 @@ const ToastProvider = forwardRef<HTMLOListElement, ToastProviderProps>(
     ref,
   ) => {
     const dir = useDirection(dirProp);
+    // Not a destructuring default: the manifest would give it to `Toast`'s own `duration`, which has none.
+    const duration = durationProp === undefined ? DEFAULT_DURATION : durationProp;
     const viewportRef = useRef<HTMLOListElement | null>(null);
     const [ownStore] = useState(() => new ToastStore());
     // A toaster made with `createToaster()` brings its own store, and is the api `useToast()` hands out.

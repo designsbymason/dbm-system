@@ -184,6 +184,13 @@
   z-index: var(--dbm-z-index-toast);
 }
 
+/* F8 moves focus to the region itself. Drawn inward, since the region sits against the edges of the screen. */
+.viewport:focus-visible {
+  border-radius: var(--dbm-radius-md);
+  outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
+  outline-offset: calc(var(--dbm-space-1) * -1);
+}
+
 .viewport[data-placement^="top"] {
   --toast-from-y: calc(var(--dbm-space-4) * -1);
 

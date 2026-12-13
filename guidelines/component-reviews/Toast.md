@@ -74,3 +74,13 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 
 ## A toast with an action waits (2026-12-12)
 At explicit direction, from the accessibility audit ([ADR-0265](../adr/0265-a-toast-with-an-action-stays-until-used-or-dismissed-over-a-longer-default-time.md), WCAG 2.2.1): a toast with an action and no `duration` of its own stays until used or dismissed and keeps its dismiss button. Also fixed on the way: `update(id, { duration: null })` on a timed toast did not stop its timer.
+
+## Second review (2026-12-13)
+`/review-component Toast` after the accessibility fixes, all five findings fixed at explicit direction. Each corrects a defect, so Finalized status is unchanged.
+- **Escape did nothing while "Clear all" showed, in a dialog too.** "Clear all" is a toast to Radix, so its layer was the highest and took the key. It now passes it on: the newest open toast closes, and a press inside a toast still closes that one. The Escape checks had only ever raised one toast; two real-browser checks raise two.
+- **A toast closed before it was on screen was dropped silently** (`dismiss()` or `dismissAll()` on a waiting one, or in the same go as it was raised): it now gets `onOpenChange(false, { reason })` and `onOpenChangeComplete(false)`.
+- **"Clear all" counts waiting toasts,** so it shows with one on screen at `limit={1}`. Kept, since it drops the queue too; the wording now says so.
+- **The region had the browser's focus ring** after F8; it has the system's, drawn inward.
+- **The manifest gave `Toast.duration` the provider's default of 5000,** read from the provider's destructuring in the same file. The provider now applies its default in the body.
+
+Also corrected: a Docs example that drew an empty toast (`title` is the native attribute) and a `ToastLabels` comment.

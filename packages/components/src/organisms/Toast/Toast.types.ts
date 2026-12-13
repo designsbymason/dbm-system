@@ -75,7 +75,7 @@ export interface ToastOpenChangeDetails {
 
 /**
  * The text the toast system supplies itself, translatable through the `labels` prop on `Toast.Provider` (`ADR-0021`).
- * Nothing here needs a number, so there is no `formatNumber`.
+ * The one number, the repeat count, is written with the provider's `formatNumber`.
  */
 export interface ToastLabels {
   /** The accessible name of the dismiss button. @default 'Dismiss' */
@@ -92,7 +92,7 @@ export interface ToastLabels {
    */
   notification: string;
   /**
-   * The label of the button that closes every toast, drawn once more than one is showing.
+   * The label of the button that closes every toast, drawn once there is more than one to clear, showing or waiting.
    * @default 'Clear all'
    */
   clearAll: string;
@@ -290,7 +290,7 @@ export interface ToastProviderProps
    */
   variant?: ToastVariant;
   /**
-   * Draws a button that closes every toast (and drops the ones waiting) once more than one is showing.
+   * Draws a button that closes every toast (and drops the ones waiting) once there is more than one to clear, showing or waiting.
    * @default true
    */
   clearAll?: boolean;

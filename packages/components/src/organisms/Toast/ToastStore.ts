@@ -73,6 +73,7 @@ export class ToastStore {
   private reasons = new Map<string, ToastOpenChangeReason>();
   private showing = Number.POSITIVE_INFINITY;
   private merging = true;
+  private drawn = new Set<string>();
 
   /** How many toasts, from the front of the list, are on screen; the rest are waiting. */
   setShowing(count: number) {
@@ -150,10 +151,36 @@ export class ToastStore {
     this.emit(this.entries.map((entry) => (entry.id === id ? { ...entry, options: { ...entry.options, ...options, id } } : entry)));
   }
 
-  /** Marks a toast closed (it stays in the list until `remove`, so its exit can play). Returns whether it changed. */
+  /** Told by the view once a toast is in the page. */
+  markDrawn(id: string) {
+    this.drawn.add(id);
+  }
+
+  private isOnScreen(id: string): boolean {
+    return this.drawn.has(id) && this.entries.findIndex((entry) => entry.id === id) < this.showing;
+  }
+
+  /** A toast closed before it is on screen has no view to report it and no exit to play: it is told here. */
+  private drop(dropped: ToastEntry[], reason: ToastOpenChangeReason) {
+    for (const entry of dropped) {
+      this.drawn.delete(entry.id);
+      entry.options.onOpenChange?.(false, { reason });
+      entry.options.onOpenChangeComplete?.(false);
+    }
+  }
+
+  /**
+   * Marks a toast on screen closed (it stays in the list until `remove`, so its exit can play), and drops one still
+   * waiting. Returns whether it changed.
+   */
   close(id: string, reason: ToastOpenChangeReason): boolean {
     const entry = this.entries.find((item) => item.id === id);
     if (!entry || !entry.open) return false;
+    if (!this.isOnScreen(id)) {
+      this.emit(this.entries.filter((item) => item.id !== id));
+      this.drop([entry], reason);
+      return true;
+    }
     this.reasons.set(id, reason);
     this.emit(this.entries.map((item) => (item.id === id ? { ...item, open: false } : item)));
     return true;
@@ -161,11 +188,19 @@ export class ToastStore {
 
   /** Closes the toasts on screen and drops the ones still waiting. */
   closeAll() {
-    const next = this.entries.slice(0, this.showing).map((entry) => {
-      if (entry.open) this.reasons.set(entry.id, "programmatic");
-      return { ...entry, open: false };
-    });
+    const next: ToastEntry[] = [];
+    const dropped: ToastEntry[] = [];
+    for (const entry of this.entries) {
+      if (this.isOnScreen(entry.id)) {
+        if (entry.open) this.reasons.set(entry.id, "programmatic");
+        next.push({ ...entry, open: false });
+      } else if (entry.open) {
+        dropped.push(entry);
+      }
+    }
+    // The list is changed first, so a callback that raises or dismisses sees it as it now is.
     this.emit(next);
+    this.drop(dropped, "programmatic");
   }
 
   /** The reason a toast was closed for, once, for the `onOpenChange` and completion that follow. */
@@ -179,6 +214,7 @@ export class ToastStore {
   remove(id: string) {
     if (!this.entries.some((entry) => entry.id === id)) return;
     this.reasons.delete(id);
+    this.drawn.delete(id);
     this.emit(this.entries.filter((entry) => entry.id !== id));
   }
 }

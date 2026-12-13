@@ -170,8 +170,8 @@ ${provider('placement={{ base: "bottom", md: "top-end" }}', button("Save", 'toas
 </Toast.Provider>`,
 
   clearAll: `${hook}
-{/* "Clear all" is drawn by default once more than one toast is showing, and closes them all and drops the ones
-    waiting. clearAll={false} turns it off; labels={{ clearAll: "…" }} renames it. */}
+{/* "Clear all" is drawn by default once there is more than one toast to clear, showing or waiting, and closes
+    them all. clearAll={false} turns it off; labels={{ clearAll: "…" }} renames it. */}
 <Toast.Provider limit={2} duration={null}>
   <Button
     onClick={() => {

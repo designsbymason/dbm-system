@@ -57,7 +57,7 @@ const meta: Meta<typeof Toast.Provider> = {
     clearAll: {
       control: "boolean",
       description:
-        "Draws a button that closes every toast, and drops the ones waiting, once more than one is showing. It is in the region's tab order. labels.clearAll renames it.",
+        "Draws a button that closes every toast, and drops the ones waiting, once there is more than one to clear, showing or waiting. It is in the region's tab order. labels.clearAll renames it.",
       table: { defaultValue: { summary: "true" } },
     },
     mergeDuplicates: {

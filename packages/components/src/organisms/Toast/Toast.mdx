@@ -288,7 +288,7 @@ call is a different function and keeps the toasts apart. `mergeDuplicates={false
 
 ### Clear all
 
-Once more than one toast is showing, a "Clear all" button appears at the bottom of the list, drawn as a
+Once there is more than one toast to clear, showing or waiting, a "Clear all" button appears at the bottom of the list, drawn as a
 small ghost button. It closes every toast and drops the ones waiting. It is in the region's tab order like a toast of its own, so F8
 and `Tab` reach it.
 
@@ -470,7 +470,9 @@ toaster.toast({ tone: "danger", title: "Could not reach the server" });
 
 {/* Right to left, and a native attribute passed straight through to the toast */}
 <Toast.Provider dir="rtl" placement="bottom-start" />
-<Toast aria-describedby="what-was-saved" title="Saved" />
+<Toast aria-describedby="what-was-saved">
+  <Toast.Title>Saved</Toast.Title>
+</Toast>
 ```
 
 ## Design tokens used
@@ -493,7 +495,7 @@ tone and variant match.
 <TokenRow token="icon.on-info / icon.on-success / icon.on-warning / icon.on-danger / icon.on-neutral" usage="the icon on the solid variant; the focus ring on it" />
 <TokenRow token="bg.on-info / bg.on-success / bg.on-warning / bg.on-danger / bg.on-neutral" usage="the primary action's fill on a solid toast" />
 <TokenRow token="border.on-info / border.on-success / border.on-warning / border.on-danger / border.on-neutral" usage="the secondary action's outline on a solid toast" />
-<TokenRow token="border.focus" usage="the focus ring on the subtle and outlined variants" />
+<TokenRow token="border.focus" usage="the focus ring on the subtle and outlined variants, on Clear all and on the region" />
 <TokenRow token="font-family.primary" usage="the toasts' typography — set explicitly since the region is drawn in a portal outside this component's own tree" />
 <TokenRow token="font-size.xs / font-size.sm / font-size.base / font-size.md / font-size.lg" usage="the title and message across the five size steps" />
 <TokenRow token="font-weight.semibold" usage="the title" />
