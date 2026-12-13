@@ -64,6 +64,19 @@ The manifest files are inside `@dbm-system/components`; there is no separate pac
 - Text a component writes itself (labels, announcements) is replaceable through a partial `labels` object, and numbers it shows go through `formatNumber` (`Pagination`). English is the default. For right-to-left, pass `dir="rtl"` or wrap the app in `DirectionProvider`, and read it with `useDirection`.
 - Components render on the server and hydrate: none reads `window` or `document` during the first render, and every one is server-rendered and hydrated in the package's tests. Wrap your own browser-only code in `ClientOnly`. In the Next.js App Router the package entry is marked `"use client"`: a server file can import and render a component, and a file that reads a part (`Card.Header`), passes a function as a prop or calls a hook starts with `"use client"` itself.
 
+## Accessibility
+
+The components are built to meet WCAG 2.2 AA: keyboard operation, focus handling and ARIA come with them. Your app still has to:
+
+- Name what has no visible text: `aria-label` on an icon-only control, `alt` on an image. Label fields with `FormField`.
+- Keep headings in order (`<Heading as="h2">`) and set the page's `lang`. Translate built-in text through `labels`.
+- Use semantic tokens in matching pairs. On your own hover or selected fill, give coloured text the stronger step (`--dbm-text-link-strong` and the other `-strong` tokens).
+- Keep the focus outlines.
+- Plan for phones: `NavigationMenu` takes `presentation="auto"`.
+- Test with a keyboard and a screen reader. Automated checks find only part of what can go wrong.
+
+Known exceptions are listed in the [Accessibility guide](https://dbm-system.com/storybook/?path=/docs/guides-accessibility--docs).
+
 ## Tokens, style and theme
 
 Tokens are CSS custom properties that all start with `--dbm-`, in three layers:
