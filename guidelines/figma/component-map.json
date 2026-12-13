@@ -18038,6 +18038,14 @@
         "presentation": {
           "kind": "variant",
           "default": "mega",
+          "undrawn": {
+            "auto": {
+              "props": {
+                "presentation": "auto"
+              },
+              "recipe": "use the mega variant where the triggers fit one row of the frame and the stacked variant where they do not: the code measures and picks between the two"
+            }
+          },
           "values": {
             "mega": {
               "props": {
@@ -18094,6 +18102,14 @@
         "Content: presentation": {
           "kind": "variant",
           "default": "mega",
+          "undrawn": {
+            "auto": {
+              "props": {
+                "presentation": "auto"
+              },
+              "recipe": "use the variant of the form the menu takes (presentation)"
+            }
+          },
           "values": {
             "mega": {
               "props": {

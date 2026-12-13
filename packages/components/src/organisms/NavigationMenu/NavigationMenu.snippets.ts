@@ -51,18 +51,18 @@ ${menu()}`,
 ${menu('viewport={false} panelAlign="center"')}`,
 
   stacked: `{/* presentation="stacked": a vertical list of disclosure buttons, for a phone or a side panel.
-    A width map chooses by screen: presentation={{ base: "stacked", md: "mega" }} */}
+    A width map chooses by screen: presentation={{ base: "stacked", md: "mega" }}; "auto" chooses by whether the row fits. */}
 ${menu('presentation="stacked"')}`,
 
   currentVariants: `{/* currentVariant: "underline" (default) | "subtle" | "solid" — how the current page is marked.
     aria-current is set whichever it is ("page", or "location" with currentType="location"). */}
-${menu('currentVariant="solid"')}`,
+${menu('presentation="auto" currentVariant="solid"')}`,
 
   sizes: `{/* size: "xs" | "sm" | "md" (default) | "lg" | "xl" */}
-${menu('size="lg"')}`,
+${menu('presentation="auto" size="lg"')}`,
 
   rounded: `{/* rounded: every trigger and link is a pill */}
-${menu("rounded")}`,
+${menu('presentation="auto" rounded')}`,
 
   controlled: `{/* const [open, setOpen] = useState("");  open is the open item's value, "" for none */}
 <NavigationMenu aria-label="Primary" value={open} onValueChange={setOpen}>

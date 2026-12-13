@@ -12,6 +12,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -195,6 +196,94 @@ function hasName(children: ReactNode, label: string | undefined, labelledBy: str
   if (label !== undefined && label !== "") return true;
   if (labelledBy !== undefined && labelledBy !== "") return true;
   return [children, ...others].some((part) => part !== undefined && part !== null && part !== false && part !== "");
+}
+
+// --- Fit -------------------------------------------------------------------------------------------------------------------------
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** The menu's list: the first one inside it (the primitive wraps it in a box of its own). */
+const listOf = (root: HTMLElement) => root.querySelector("ul");
+
+/** What the items are, by the text of each one's own trigger or link, so that opening a section of the stacked form changes nothing. */
+const itemsSignature = (list: HTMLElement) => Array.from(list.children, (item) => item.querySelector("[data-nm-stop]")?.textContent ?? "").join("\n");
+
+/**
+ * For `presentation="auto"`: whether the row of items is wider than the menu, so the menu should be stacked. The row is only there
+ * to measure while the menu is drawn as a row, so the width it needed is kept, and the menu goes back once it has that much; a
+ * change of the items or of the size draws the row again to measure it afresh. Measured before paint, so a change of form is not
+ * seen half way. Returns `null` for a row, and for the stacked form the widths of the row's items, for the menu to keep asking its
+ * parent for the room of the row (see `FitSizer`).
+ */
+function useStackedToFit(ref: RefObject<HTMLElement | null>, enabled: boolean, size: string): readonly number[] | null {
+  const [collapsed, setCollapsed] = useState<readonly number[] | null>(null);
+  const needed = useRef(0);
+  const measuredSize = useRef(size);
+  useIsomorphicLayoutEffect(() => {
+    const root = ref.current;
+    if (!enabled || root === null) return;
+    const list = listOf(root);
+    if (list === null) return;
+    if (collapsed && measuredSize.current !== size) {
+      setCollapsed(null);
+      return;
+    }
+    measuredSize.current = size;
+    const check = () => {
+      const style = getComputedStyle(root);
+      const room = root.clientWidth - (Number.parseFloat(style.paddingInlineStart) || 0) - (Number.parseFloat(style.paddingInlineEnd) || 0);
+      // Nothing to measure: hidden, or a document with no layout.
+      if (root.clientWidth === 0) return;
+      if (collapsed) {
+        if (room >= needed.current) setCollapsed(null);
+        return;
+      }
+      const inline = list.style.width;
+      list.style.width = "max-content";
+      needed.current = list.offsetWidth;
+      const widths = Array.from(list.children, (item) => (item as HTMLElement).offsetWidth);
+      list.style.width = inline;
+      // Widths are read in whole pixels, so a row is allowed the one that rounding can add.
+      if (needed.current <= room + 1) return;
+      // What the gaps and the list's own padding add goes to the last item, so that the widths sum to the row.
+      const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
+      const rest = needed.current - widths.reduce((sum, width) => sum + width, 0) - gap * Math.max(0, widths.length - 1);
+      if (widths.length > 0) widths[widths.length - 1]! += rest;
+      setCollapsed(widths);
+    };
+    check();
+    const signature = itemsSignature(list);
+    const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(check);
+    resize?.observe(root);
+    // An item that grows (a font arriving, a badge) changes what the row needs without changing the menu's width.
+    if (!collapsed) for (const item of list.children) resize?.observe(item);
+    const mutations = new MutationObserver(() => {
+      if (itemsSignature(list) === signature) return;
+      if (collapsed) setCollapsed(null);
+      else check();
+    });
+    mutations.observe(list, { childList: true, subtree: true, characterData: true });
+    return () => {
+      resize?.disconnect();
+      mutations.disconnect();
+    };
+  }, [ref, enabled, collapsed, size]);
+  return enabled ? collapsed : null;
+}
+
+/**
+ * Nothing to see: a row of empty boxes as wide as the items of the row, wrapping, inside a stacked `auto` menu. A parent sized to fit
+ * the menu (a plain box in a flex header) would otherwise shrink to the stacked list and never give the row its room back. It asks
+ * for the width of the row where there is room, and no more than its widest item where there is not.
+ */
+function FitSizer({ widths }: { widths: readonly number[] }) {
+  return (
+    <div aria-hidden="true" className={styles.sizer}>
+      {widths.map((width, index) => (
+        <span key={index} style={{ inlineSize: width }} />
+      ))}
+    </div>
+  );
 }
 
 // --- Intent --------------------------------------------------------------------------------------------------------------------
@@ -394,7 +483,6 @@ const NavigationMenuRoot = forwardRef<HTMLElement, NavigationMenuProps>(
     const embed = useNavigationEmbed();
     const embedded = embed !== null;
     const resolvedPresentation = useResolvedResponsiveValue(presentation, "mega");
-    const stacked = (embed?.inPanel ?? false) || resolvedPresentation === "stacked";
     const currentVariant = embed?.currentVariant ?? ownCurrentVariant;
     const rounded = embed?.rounded ?? ownRounded;
     const dir = embed?.dir ?? ownDir;
@@ -405,8 +493,12 @@ const NavigationMenuRoot = forwardRef<HTMLElement, NavigationMenuProps>(
     const [inner, setInner] = useState(defaultValue);
     const [interacted, setInteracted] = useState(false);
     const value = controlled ? valueProp : inner;
-    const vertical = orientation === "vertical" && !stacked;
     const rootRef = useRef<HTMLElement | null>(null);
+    // `auto` is for a row of its own: a column needs no change, and a `Navbar` already folds its links into a menu panel.
+    const auto = resolvedPresentation === "auto" && orientation === "horizontal" && !embedded;
+    const tooNarrow = useStackedToFit(rootRef, auto, size);
+    const stacked = (embed?.inPanel ?? false) || resolvedPresentation === "stacked" || tooNarrow !== null;
+    const vertical = orientation === "vertical" && !stacked;
     const panelAlign = useRoom(rootRef, !stacked && viewport, panelAlignChoice, value !== "", vertical, panelSize === "full");
     const mergedRef = useMemo(() => mergeRefs(ref, rootRef), [ref]);
     const setValue = useCallback(
@@ -507,15 +599,15 @@ const NavigationMenuRoot = forwardRef<HTMLElement, NavigationMenuProps>(
     // Combinations the menu ignores, said once in development.
     useEffect(() => {
       if (process.env.NODE_ENV === "production") return;
-      if (indicator && (stacked || !viewport || vertical)) {
+      if (indicator && ((stacked && !auto) || !viewport || vertical)) {
         warnOnce("NavigationMenu: `indicator` needs the shared panel area (`viewport`) and the horizontal direction, and is not drawn otherwise.");
       }
-      if (exclusive === false && !stacked) warnOnce("NavigationMenu: `exclusive` only applies to the stacked form; the mega form shows one panel at a time.");
+      if (exclusive === false && !stacked && !auto) warnOnce("NavigationMenu: `exclusive` only applies to the stacked form; the mega form shows one panel at a time.");
       if (controlled && defaultValue !== "") warnOnce("NavigationMenu: `defaultValue` is ignored when `value` is controlled.");
       if (panelSize === "full" && !stacked && rootRef.current?.offsetParent === document.body) {
         warnOnce("NavigationMenu: `panelSize=\"full\"` spans the nearest positioned ancestor, and there is none, so it spans the page; give the box to span `position: relative` (a sticky `Navbar` is one).");
       }
-    }, [indicator, stacked, viewport, vertical, exclusive, controlled, defaultValue, panelSize]);
+    }, [auto, indicator, stacked, viewport, vertical, exclusive, controlled, defaultValue, panelSize]);
 
     const context = useMemo<NavigationMenuContextValue>(
       () => ({
@@ -576,6 +668,7 @@ const NavigationMenuRoot = forwardRef<HTMLElement, NavigationMenuProps>(
       (!embedded || stacked) && sizeClass[size],
       embedded && !stacked && styles.embedded,
       stacked && styles.stackedRoot,
+      auto && styles.auto,
       !stacked && vertical && styles.vertical,
       !stacked && panelSize === "full" && styles.rootFull,
       className,
@@ -593,6 +686,7 @@ const NavigationMenuRoot = forwardRef<HTMLElement, NavigationMenuProps>(
             </li>
           ) : (
             <nav {...stackedProps} dir={dir} aria-label={name} aria-labelledby={ariaLabelledBy}>
+              {tooNarrow && <FitSizer widths={tooNarrow} />}
               {children}
             </nav>
           )}

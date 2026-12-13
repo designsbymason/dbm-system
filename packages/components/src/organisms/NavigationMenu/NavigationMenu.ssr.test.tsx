@@ -115,6 +115,13 @@ afterEach(() => {
 });
 
 describe("NavigationMenu on the server", () => {
+  it("renders presentation=auto as the row, with nothing to measure on the server", () => {
+    const markup = onTheServer(() => renderToString(<Tree presentation="auto" />));
+    expect(markup).toBe(onTheServer(() => renderToString(<Tree presentation="auto" />)));
+    expect(markup).toContain("Products");
+    expect(markup).not.toContain("stacked");
+  });
+
   it.each(variants)("renders %s without touching the browser", (_name, props) => {
     const html = onTheServer(() => renderToString(<Tree {...props} />));
     expect(html).toContain("Products");

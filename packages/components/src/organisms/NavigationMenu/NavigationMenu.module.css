@@ -56,6 +56,27 @@
   --nm-pad-inline: var(--dbm-space-4);
 }
 
+/* `presentation="auto"` measures the menu against its row of items, so the menu takes the width it is given and no more. */
+.auto {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* The row is measured before it is seen, so it never shows wrapped in a browser. Allowing it to wrap lets a parent sized to fit the
+   menu shrink, which is how the menu finds that it has no room (and keeps a server's render on the page until it is measured). */
+.auto:not(.stackedRoot) .list {
+  flex-wrap: wrap;
+}
+
+.sizer {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--dbm-space-1);
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .list {
   display: flex;
   align-items: center;

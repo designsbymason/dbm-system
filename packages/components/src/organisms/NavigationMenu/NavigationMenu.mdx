@@ -253,6 +253,14 @@ it, for a phone or a side panel. One item is open at a time. A width map chooses
 
 <Canvas of={NavigationMenuStories.Stacked} />
 
+### Fitting its room
+
+A row with more items than room runs off a narrow screen, so give a horizontal menu a form for phones.
+`presentation="auto"` measures the menu: it draws the row while the items fit and the stacked list when they do not,
+whatever the screen's width. It takes the width its parent gives it, applies to a horizontal menu only, and does
+nothing among a `Navbar`'s links, which fold into the bar's own menu. A server renders the row, so a narrow screen
+changes form once the page is running. In a site's header, prefer `Navbar`, whose menu button takes less height.
+
 ### Marking the current page
 
 `current` on a link, or on the trigger of the item whose panel holds the page, marks it. `aria-current` is set on a link

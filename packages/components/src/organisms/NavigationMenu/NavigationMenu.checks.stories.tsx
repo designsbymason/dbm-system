@@ -1045,3 +1045,88 @@ export const FocusSurvivesASwapOfForms: Story = {
     expect(document.activeElement).toBe(document.body);
   },
 };
+
+/** The list's direction tells the two forms apart: a row is `mega`, a column is `stacked`. */
+const formOf = (canvasElement: HTMLElement, testId: string) =>
+  getComputedStyle(canvasElement.querySelector(`[data-testid="${testId}"] ul`)!).flexDirection === "column" ? "stacked" : "mega";
+const resizeTo = async (canvasElement: HTMLElement, testId: string, width: number) => {
+  canvasElement.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!.style.inlineSize = `${width}px`;
+  // the observer reports after layout
+  await wait(100);
+};
+
+export const AutoFollowsItsRoom: Story = {
+  name: "presentation=auto is a row while the items fit and stacked when they do not, both ways, keeping focus",
+  render: () => (
+    <div data-testid="box" style={{ inlineSize: 900 }}>
+      <DemoMenu presentation="auto" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = () => canvasElement.querySelector("nav")!;
+    expect(formOf(canvasElement, "box")).toBe("mega");
+    canvas.getByRole("button", { name: "Solutions" }).focus();
+    await resizeTo(canvasElement, "box", 240);
+    await waitFor(() => expect(formOf(canvasElement, "box")).toBe("stacked"));
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Solutions" })).toHaveFocus());
+    expect(nav().scrollWidth).toBeLessThanOrEqual(240);
+    // opening a section of the stacked form leaves it stacked
+    await userEvent.click(canvas.getByRole("button", { name: "Products" }));
+    await wait(200);
+    expect(formOf(canvasElement, "box")).toBe("stacked");
+    await userEvent.click(canvas.getByRole("button", { name: "Products" }));
+    await resizeTo(canvasElement, "box", 900);
+    await waitFor(() => expect(formOf(canvasElement, "box")).toBe("mega"));
+  },
+};
+
+export const AutoInAFlexHeader: Story = {
+  name: "presentation=auto takes only its share of a flex row, so a narrow header stacks it and a wide one does not",
+  render: () => (
+    <div data-testid="header" style={{ display: "flex", alignItems: "flex-start", gap: 8, inlineSize: 900 }}>
+      <span>Brand</span>
+      <DemoMenu presentation="auto" />
+      <button type="button">Sign in</button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    expect(formOf(canvasElement, "header")).toBe("mega");
+    await resizeTo(canvasElement, "header", 320);
+    await waitFor(() => expect(formOf(canvasElement, "header")).toBe("stacked"));
+    const header = canvasElement.querySelector<HTMLElement>('[data-testid="header"]')!;
+    expect(header.scrollWidth).toBeLessThanOrEqual(320);
+    await resizeTo(canvasElement, "header", 900);
+    await waitFor(() => expect(formOf(canvasElement, "header")).toBe("mega"));
+  },
+};
+
+function FewerItems() {
+  const [all, setAll] = useState(true);
+  return (
+    <div data-testid="box" style={{ inlineSize: 260 }} dir="rtl">
+      <button type="button" onClick={() => setAll(false)}>
+        Fewer
+      </button>
+      <NavigationMenu aria-label="Primary" presentation="auto" dir="rtl">
+        <NavigationMenu.List>
+          {(all ? ["Overview", "Documentation", "Integrations", "Pricing"] : ["Overview"]).map((label) => (
+            <NavigationMenu.Item key={label}>
+              <NavigationMenu.Link href={`/${label}`}>{label}</NavigationMenu.Link>
+            </NavigationMenu.Item>
+          ))}
+        </NavigationMenu.List>
+      </NavigationMenu>
+    </div>
+  );
+}
+
+export const AutoMeasuresAgainWhenItemsChange: Story = {
+  name: "presentation=auto measures again when the items change, right to left as well",
+  render: () => <FewerItems />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(formOf(canvasElement, "box")).toBe("stacked"));
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Fewer" }));
+    await waitFor(() => expect(formOf(canvasElement, "box")).toBe("mega"));
+  },
+};

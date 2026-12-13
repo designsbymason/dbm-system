@@ -13,10 +13,11 @@ export type NavigationMenuSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type NavigationMenuCurrentVariant = "subtle" | "underline" | "solid";
 
 /**
- * How the menu is drawn: `mega` (a row of triggers whose panels open under them) or `stacked` (a vertical list where each trigger
- * is a disclosure button and its links nest beneath it, for a phone or a side panel).
+ * How the menu is drawn: `mega` (a row of triggers whose panels open under them), `stacked` (a vertical list where each trigger
+ * is a disclosure button and its links nest beneath it, for a phone or a side panel), or `auto` (`mega` while the row fits the
+ * menu's own width, `stacked` when it does not).
  */
-export type NavigationMenuPresentation = "mega" | "stacked";
+export type NavigationMenuPresentation = "mega" | "stacked" | "auto";
 
 /**
  * Where a panel sits under the menu: lined up with its start edge, centred under it, lined up with its end edge, or `auto`, which is
@@ -94,6 +95,10 @@ export interface NavigationMenuProps extends Omit<ComponentPropsWithoutRef<"nav"
   /**
    * How the menu is drawn — see {@link NavigationMenuPresentation}. A width map (`{ base: "stacked", md: "mega" }`) chooses by
    * screen width, resolved in the browser like `Menu`'s `presentation`. Inside a `Navbar`'s menu panel it is always `stacked`.
+   *
+   * `auto` measures instead: the menu takes the width its parent gives it and changes to `stacked` when its items do not fit on
+   * one row, and back when they do. It applies to a horizontal menu; a vertical one, and one among a `Navbar`'s links, stays `mega`.
+   * It is measured in the browser, so a server renders `mega`.
    * @default 'mega'
    */
   presentation?: Responsive<NavigationMenuPresentation>;

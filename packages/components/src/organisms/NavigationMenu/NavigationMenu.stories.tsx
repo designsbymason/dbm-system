@@ -102,9 +102,9 @@ const meta: Meta<PlaygroundArgs> = {
     controllerRef: readOnly("Gives code outside the menu a way to open and close it: open(value) and close(), each saying whether it had anything to do, and the open value."),
     presentation: {
       control: "radio",
-      options: ["mega", "stacked"],
+      options: ["mega", "stacked", "auto"],
       description:
-        "How the menu is drawn: a row of triggers whose panels open under them (mega), or a vertical list of disclosure buttons (stacked), for a phone or a side panel. A width map such as { base: \"stacked\", md: \"mega\" } chooses by screen width.",
+        "How the menu is drawn: a row of triggers whose panels open under them (mega), or a vertical list of disclosure buttons (stacked), for a phone or a side panel; auto is the row while it fits the menu's width and the list when it does not. A width map such as { base: \"stacked\", md: \"mega\" } chooses by screen width.",
       table: { defaultValue: { summary: '"mega"' } },
     },
     exclusive: {
@@ -275,7 +275,7 @@ export const CurrentVariants: Story = {
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-4)" }}>
       {(["underline", "subtle", "solid"] as const).map((variant) => (
-        <DemoMenu key={variant} {...menuArgs(args)} presentation="mega" currentVariant={variant} aria-label={`Primary, ${variant}`} />
+        <DemoMenu key={variant} {...menuArgs(args)} presentation="auto" currentVariant={variant} aria-label={`Primary, ${variant}`} />
       ))}
     </div>
   ),
@@ -287,7 +287,7 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <DemoMenu key={size} {...menuArgs(args)} presentation="mega" size={size} aria-label={`Primary ${size}`} />
+        <DemoMenu key={size} {...menuArgs(args)} presentation="auto" size={size} aria-label={`Primary ${size}`} />
       ))}
     </div>
   ),
@@ -296,7 +296,7 @@ export const Sizes: Story = {
 
 export const Rounded: Story = {
   argTypes: pinned("rounded", "currentVariant", "presentation", ...stackedIgnores),
-  render: (args) => <DemoMenu {...menuArgs(args)} presentation="mega" rounded currentVariant="subtle" />,
+  render: (args) => <DemoMenu {...menuArgs(args)} presentation="auto" rounded currentVariant="subtle" />,
   parameters: { docs: { source: { code: navigationMenuSnippets.rounded } } },
 };
 
