@@ -9,11 +9,9 @@ const meta: Meta<typeof Indicators> = {
   id: "atoms-media-indicators",
   component: Indicators,
   parameters: { layout: "padded" },
-  // Ordered to match IndicatorsProps' own declaration order (count, size,
-  // activeIndex, onIndexChange, getLabel, aria-label, then the shared
-  // escape-hatch props last) — same sequencing principle the future
-  // Properties table will use (07-storybook-and-documentation-standards.md
-  // §4 item 3).
+  // Ordered as the Properties table is: the content prop, the visual props,
+  // the behaviour props, then the escape hatches (07-storybook-and-
+  // documentation-standards.md §4 item 3).
   argTypes: {
     count: {
       control: { type: "number", min: 1 },
@@ -37,6 +35,13 @@ const meta: Meta<typeof Indicators> = {
       description:
         "Visual style. dots (solid fill, the default), outlined (hollow ring when inactive), or bars (same-length segments — active at full thickness, inactive at half).",
     },
+    dir: {
+      control: "select",
+      options: ["ltr", "rtl"],
+      description:
+        "Text direction: rtl runs a horizontal row from the right, with ArrowLeft as the next dot. Left out, it follows the nearest DirectionProvider; the keys do not read the page.",
+      table: { defaultValue: { summary: "ltr" } },
+    },
     // Driving `activeIndex` directly from a Controls-panel field without a
     // real click/keyboard-driven `onIndexChange` wired back into it would
     // freeze the widget — same reasoning as Switch's own `checked` control.
@@ -57,7 +62,10 @@ const meta: Meta<typeof Indicators> = {
     // this codebase).
     getLabel: {
       control: false,
-      description: "Accessible label per dot.",
+      description:
+        "Accessible label per dot. The default is “Go to slide N”, counting from 1.",
+      // A function default would fill one unbreakable cell (07 §4.1).
+      table: { defaultValue: { summary: "" } },
     },
     showLabel: {
       control: "boolean",
@@ -73,6 +81,11 @@ const meta: Meta<typeof Indicators> = {
     "aria-label": {
       control: "text",
       description: "Accessible name for the whole group of dots.",
+    },
+    "aria-labelledby": {
+      control: false,
+      description:
+        "The id of an element that names the group, such as a visible heading. It takes precedence over aria-label.",
     },
     // `control: false` — values that only mean something wired up in real
     // consuming code, not in an isolated Storybook canvas. Matches every
@@ -107,6 +120,7 @@ const meta: Meta<typeof Indicators> = {
     size: "md",
     orientation: "horizontal",
     variant: "dots",
+    dir: "ltr",
     showLabel: false,
     "aria-label": "Slide navigation",
     onIndexChange: fn(),
@@ -292,7 +306,8 @@ export const AllSizes: Story = {
 };
 
 export const KeyboardInteraction: Story = {
-  name: "Interaction: click and arrow-key navigation",
+  name: "Click and arrow keys — interaction test",
+  tags: ["!dev"],
   render: function KeyboardInteractionStory(args) {
     const [index, setIndex] = useState(0);
     return (

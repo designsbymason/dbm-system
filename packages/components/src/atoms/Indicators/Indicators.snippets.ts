@@ -42,13 +42,14 @@ export interface IndicatorsPlaygroundSnippetArgs {
   orientation?: IndicatorsOrientation;
   variant?: IndicatorsVariant;
   showLabel?: boolean;
+  dir?: "ltr" | "rtl";
   "aria-label"?: string;
 }
 
 /**
  * The Playground's snippet, built from its current controls: the three required props
  * (`count`, and `activeIndex` / `onIndexChange` wired to the reader's own state), then only what
- * differs from the defaults (`md`, `horizontal`, `dots`, no label, "Slide navigation"). Also
+ * differs from the defaults (`md`, `horizontal`, `dots`, left to right, no label, "Slide navigation"). Also
  * serves the "Vertical orientation" and "With progress label" stories.
  */
 export function indicatorsPlaygroundSnippet(args: IndicatorsPlaygroundSnippetArgs): string {
@@ -57,6 +58,7 @@ export function indicatorsPlaygroundSnippet(args: IndicatorsPlaygroundSnippetArg
   if (args.orientation && args.orientation !== "horizontal") attributes.push(`orientation="${args.orientation}"`);
   if (args.variant && args.variant !== "dots") attributes.push(`variant="${args.variant}"`);
   if (args.showLabel) attributes.push("showLabel");
+  if (args.dir === "rtl") attributes.push('dir="rtl"');
   if (args["aria-label"] && args["aria-label"] !== "Slide navigation") attributes.push(`aria-label=${quote(args["aria-label"])}`);
   return `${state}\n<Indicators ${attributes.join(" ")} />`;
 }

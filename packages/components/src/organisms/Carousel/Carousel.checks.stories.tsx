@@ -537,3 +537,101 @@ export const SlideFocusRingIsNotClipped: Story = {
     }
   },
 };
+
+export const DotsAreTargetsOnAPhone: Story = {
+  name: "At a phone width the buttons are left out, so every dot has a 24 by 24 pixel target of its own",
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  render: () => <Demo aria-label="Phone" />,
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBeLessThan(640);
+    await expect(within(canvasElement).queryByRole("button", { name: "Next slide" })).toBeNull();
+    const dots = within(canvasElement).getAllByRole("button", { name: /^Go to slide/ });
+    for (const dot of dots) {
+      const rect = box(dot);
+      const [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      for (const [dx, dy] of [[0, -11], [0, 11], [-3, 0], [3, 0]] as const) {
+        await expect(document.elementFromPoint(x + dx, y + dy)).toBe(dot);
+      }
+    }
+    const centres = dots.map((dot) => box(dot).left + box(dot).width / 2);
+    for (let index = 1; index < centres.length; index += 1) await expect(centres[index]! - centres[index - 1]!).toBeGreaterThanOrEqual(24);
+  },
+};
+
+export const TheCopyAtTheSeamCanBePressed: Story = {
+  name: "A looping carousel with two in view: the slide drawn past the end is pressed with a real mouse",
+  render: () => {
+    const Seam = () => {
+      const [pressed, setPressed] = useState("");
+      return (
+        <div>
+          <Carousel aria-label="Seam" loop slidesPerView={2}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Carousel.Slide key={n}>
+                <button type="button" style={{ display: "block", inlineSize: "100%", blockSize: "var(--dbm-space-32)" }} onClick={() => setPressed(String(n))}>
+                  Open {n}
+                </button>
+              </Carousel.Slide>
+            ))}
+          </Carousel>
+          <output data-testid="seam">{pressed}</output>
+        </div>
+      );
+    };
+    return <Seam />;
+  },
+  play: async ({ canvasElement }) => {
+    await parkPointer();
+    const scroller = track(canvasElement);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Previous slide" }));
+    await stopped(scroller);
+    const rect = inner(scroller);
+    const [x, y] = [rect.left + rect.width * 0.75, rect.top + 20];
+    await mouse("mouseMoved", x, y);
+    await mouse("mousePressed", x, y);
+    await mouse("mouseReleased", x, y);
+    await waitFor(() => expect(within(canvasElement).getByTestId("seam")).toHaveTextContent("1"));
+    await parkPointer();
+  },
+};
+
+export const TheWheelStillScrollsThePage: Story = {
+  name: "A vertical wheel over a horizontal carousel scrolls the page",
+  render: () => (
+    <div style={{ minBlockSize: "200vh" }}>
+      <Demo aria-label="Wheel" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rect = box(track(canvasElement));
+    window.scrollTo(0, 0);
+    await send("Input.dispatchMouseEvent", { type: "mouseWheel", ...toPage(rect.left + rect.width / 2, rect.top + rect.height / 2), deltaX: 0, deltaY: 200 });
+    await waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
+    window.scrollTo(0, 0);
+    await parkPointer();
+  },
+};
+
+export const ADragReleasedOutsideDoesNotStick: Story = {
+  name: "A press moved out of the track and released there leaves nothing to drag when the mouse comes back",
+  render: () => (
+    <div style={{ paddingBlockEnd: "var(--dbm-space-32)" }}>
+      <Demo aria-label="Released outside" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await parkPointer();
+    const scroller = track(canvasElement);
+    const rect = inner(scroller);
+    const [x, y] = [rect.left + rect.width * 0.8, rect.top + rect.height / 2];
+    await mouse("mouseMoved", x, y);
+    await mouse("mousePressed", x, y);
+    await mouse("mouseMoved", x, rect.bottom + 80);
+    await mouse("mouseReleased", x, rect.bottom + 80);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...toPage(x, y), button: "none", buttons: 0 });
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...toPage(x - 200, y), button: "none", buttons: 0 });
+    await expect(scroller).not.toHaveAttribute("data-dragging");
+    await expect(scroller.scrollLeft).toBe(0);
+    await parkPointer();
+  },
+};

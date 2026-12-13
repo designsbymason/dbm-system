@@ -119,6 +119,8 @@ ${slides()}
   labels: `<Carousel
   aria-label="Destacados"
   labels={{
+    roleDescription: "carrusel",
+    slideRoleDescription: "diapositiva",
     track: "Diapositivas",
     slide: (n, total) => \`Diapositiva \${n} de \${total}\`,
     previous: "Anterior",
@@ -156,12 +158,14 @@ export interface CarouselPlaygroundSnippetArgs {
   autoPlay?: boolean;
   announce?: boolean;
   dir?: "ltr" | "rtl";
+  defaultValue?: number;
   "aria-label"?: string;
 }
 
 /** The Playground's snippet, built from its live controls. */
 export function carouselPlaygroundSnippet(args: CarouselPlaygroundSnippetArgs): string {
   const attributes: string[] = [];
+  if (args.defaultValue) attributes.push(`defaultValue={${args.defaultValue}}`);
   if (args.slidesPerView && args.slidesPerView !== 1) attributes.push(`slidesPerView={${args.slidesPerView}}`);
   if (args.slidesPerMove === "view") attributes.push('slidesPerMove="view"');
   else if (typeof args.slidesPerMove === "number" && args.slidesPerMove !== 1) attributes.push(`slidesPerMove={${args.slidesPerMove}}`);

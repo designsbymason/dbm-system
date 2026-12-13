@@ -117,7 +117,7 @@ const meta: Meta<PlaygroundArgs> = {
     },
     loop: {
       control: "boolean",
-      description: "Wraps round with no seam: from the last slide the next is the first, and the first's previous is the last. Copies of the slides at each end make it seamless.",
+      description: "Wraps round with no seam: from the last slide the next is the first, and the first's previous is the last. Copies of the slides at each end make it seamless; a copy drawn in the view is used in place of its original.",
       table: { defaultValue: { summary: "false" } },
     },
     align: {
@@ -171,7 +171,7 @@ const meta: Meta<PlaygroundArgs> = {
     },
     peek: {
       control: "boolean",
-      description: "Shows the edge of the slide after the last one in view. Those slides are not pressable until they are in view.",
+      description: "Shows the edge of the slide after the last one in view. That slide is pressable: tabbing into it scrolls it into view.",
       table: { defaultValue: { summary: "false" } },
     },
     size: {
@@ -502,6 +502,8 @@ export const TranslatedText: Story = {
     <Demo
       aria-label="Destacados"
       labels={{
+        roleDescription: "carrusel",
+        slideRoleDescription: "diapositiva",
         track: "Diapositivas",
         slide: (n, total) => `Diapositiva ${n} de ${total}`,
         previous: "Anterior",

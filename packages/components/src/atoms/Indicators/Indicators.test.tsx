@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef } from "react";
+import { DirectionProvider } from "../DirectionProvider";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Indicators } from "./Indicators";
 import styles from "./Indicators.module.css";
@@ -451,6 +452,63 @@ describe("Indicators", () => {
       );
       expect(screen.getByRole("button", { name: "Outside" })).toHaveFocus();
     });
+  });
+
+  describe("right to left and modified keys", () => {
+    const press = async (ui: (onIndexChange: (index: number) => void) => React.ReactElement, keys: string) => {
+      const user = userEvent.setup();
+      const onIndexChange = vi.fn();
+      render(ui(onIndexChange));
+      screen.getByRole("button", { name: "Go to slide 2" }).focus();
+      await user.keyboard(keys);
+      return onIndexChange;
+    };
+
+    it.each(["dir", "provider"])("swaps Left and Right when rtl comes from the %s", async (from) => {
+      const onIndexChange = await press(
+        (change) =>
+          from === "dir" ? (
+            <Indicators count={4} activeIndex={1} onIndexChange={change} dir="rtl" />
+          ) : (
+            <DirectionProvider dir="rtl">
+              <Indicators count={4} activeIndex={1} onIndexChange={change} />
+            </DirectionProvider>
+          ),
+        "{ArrowLeft}{ArrowRight}",
+      );
+      expect(onIndexChange.mock.calls).toEqual([[2], [0]]);
+    });
+
+    it("sets no dir attribute when nothing says so", () => {
+      const { container } = render(<Indicators count={3} activeIndex={0} onIndexChange={() => {}} />);
+      expect(container.querySelector("[dir]")).toBeNull();
+    });
+
+    it("leaves Up and Down alone when vertical and rtl", async () => {
+      const onIndexChange = await press(
+        (change) => <Indicators count={4} activeIndex={1} onIndexChange={change} orientation="vertical" dir="rtl" />,
+        "{ArrowDown}",
+      );
+      expect(onIndexChange).toHaveBeenCalledWith(2);
+    });
+
+    it.each(["Alt", "Control", "Meta"])("leaves keys held with %s to the browser", async (modifier) => {
+      const onIndexChange = await press(
+        (change) => <Indicators count={4} activeIndex={1} onIndexChange={change} />,
+        `{${modifier}>}{ArrowLeft}{ArrowRight}{Home}{End}{/${modifier}}`,
+      );
+      expect(onIndexChange).not.toHaveBeenCalled();
+    });
+  });
+
+  it("is named by aria-labelledby over the default label", () => {
+    render(
+      <>
+        <h2 id="gallery">Gallery</h2>
+        <Indicators count={3} activeIndex={0} onIndexChange={() => {}} aria-labelledby="gallery" />
+      </>,
+    );
+    expect(screen.getByRole("group", { name: "Gallery" })).toBeInTheDocument();
   });
 
   it("uses a default group label of 'Slide navigation'", () => {

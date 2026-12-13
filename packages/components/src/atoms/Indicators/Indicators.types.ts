@@ -5,13 +5,13 @@ export type IndicatorsOrientation = "horizontal" | "vertical";
 export type IndicatorsVariant = "dots" | "outlined" | "bars";
 
 export interface IndicatorsProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "onChange"> {
+  extends Omit<ComponentPropsWithoutRef<"div">, "onChange" | "dir"> {
   /** Total number of slides/steps. */
   count: number;
   /**
    * Dot diameter. The active dot's pill elongates along the layout axis
-   * (see `orientation`) by a fixed 3x multiple of the diameter at every
-   * step, matching the original 8px/24px `md` ratio.
+   * (see `orientation`) to 3x the diameter at every size, 8 to 24 px at `md`.
+   * In `variant="bars"` every step has that length.
    * @default 'md'
    */
   size?: IndicatorsSize;
@@ -34,6 +34,15 @@ export interface IndicatorsProps
    * @default 'dots'
    */
   variant?: IndicatorsVariant;
+  /**
+   * Text direction: `rtl` runs a horizontal row from the right, with
+   * ArrowLeft as the next dot. Left out, it follows the nearest
+   * `DirectionProvider`, else the layout inherits the page's direction and the
+   * keys stay left to right: the keys do not read the page. It is set on the
+   * box around the dots and the label.
+   * @default 'ltr'
+   */
+  dir?: "ltr" | "rtl";
   /** The controlled active index. */
   activeIndex: number;
   /** Called when a dot is activated — by click, or Arrow/Home/End keys. */
@@ -64,6 +73,11 @@ export interface IndicatorsProps
    */
   "aria-label"?: string;
   /**
+   * The id of an element that names the group, such as a visible heading. It
+   * takes precedence over `aria-label`.
+   */
+  "aria-labelledby"?: string;
+  /**
    * Standard DOM id. Rarely needed directly, but required when another
    * element's `aria-labelledby`/`aria-describedby` needs to point at this
    * component, or a test/router needs a stable anchor.
@@ -71,7 +85,9 @@ export interface IndicatorsProps
   id?: string;
   /**
    * Additional CSS classes for customization. Merged with the component's
-   * own internal classes rather than replacing them.
+   * own internal classes rather than replacing them. Like `style` and `ref`,
+   * it goes on the group of dots, not the box that also holds the
+   * `showLabel` text.
    */
   className?: string;
   /**

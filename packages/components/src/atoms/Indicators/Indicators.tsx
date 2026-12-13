@@ -1,6 +1,7 @@
 import { cx, mergeRefs } from "@dbm-system/utils";
 import { forwardRef, useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
+import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import styles from "./Indicators.module.css";
 import type {
   IndicatorsProps,
@@ -33,15 +34,14 @@ const variantClass: Record<IndicatorsVariant, string | undefined> = {
  * Arrow/Home/End keys with a roving tabindex (only the active dot is in
  * tab order), moving focus to the newly active dot only if focus was
  * already inside the group — so an external autoplay/next-button change
- * never steals focus.
+ * never steals focus. Right to left (`dir="rtl"`, or a `DirectionProvider`)
+ * a horizontal row runs from the right and ArrowLeft is the next dot.
  *
- * **Target size (WCAG 2.5.8):** the steps are smaller than 24 by 24 px and,
- * except for `bars` at `sm` and up, closer than 24 px centre to centre, so
- * the criterion is met by an equivalent control: `Carousel` draws previous
- * and next buttons that are at least that size and reach every slide (not
- * with `controls="hidden"` unless you place your own). Used alone, give the
- * same function to a control that is that size (a previous and next
- * button), or use `bars` from `sm` up.
+ * **Target size (WCAG 2.5.8):** every step is a target of at least 24 by
+ * 24 px, at every size and variant: the steps stand that far apart and each
+ * has an unseen box to press. Inside a `Carousel`, while its previous and next
+ * buttons are on screen, the steps stand closer, since those buttons are a
+ * 24 px way to do the same.
  *
  * @example
  * ```tsx
@@ -58,6 +58,7 @@ export const Indicators = forwardRef<HTMLDivElement, IndicatorsProps>(
       size = "md",
       orientation = "horizontal",
       variant = "dots",
+      dir: dirProp,
       activeIndex,
       onIndexChange,
       getLabel = defaultGetLabel,
@@ -71,6 +72,10 @@ export const Indicators = forwardRef<HTMLDivElement, IndicatorsProps>(
   ) => {
     const isVertical = orientation === "vertical";
     const rootRef = useRef<HTMLDivElement>(null);
+    // Left unset when nothing says otherwise, so the page's own direction is inherited for the layout.
+    const provided = useProvidedDirection();
+    const dir = dirProp ?? provided;
+    const isRtl = dir === "rtl";
 
     const hasWarnedOutOfRangeRef = useRef(false);
     const hasWarnedUnusedFormatRef = useRef(false);
@@ -107,9 +112,11 @@ export const Indicators = forwardRef<HTMLDivElement, IndicatorsProps>(
     // `role="group"` container, so each dot's own arrow/Home/End handling
     // is self-contained — still the same roving-tabindex composite-widget
     // pattern, just without a listener sitting on a non-interactive parent.
-    const nextKey = isVertical ? "ArrowDown" : "ArrowRight";
-    const previousKey = isVertical ? "ArrowUp" : "ArrowLeft";
+    const nextKey = isVertical ? "ArrowDown" : isRtl ? "ArrowLeft" : "ArrowRight";
+    const previousKey = isVertical ? "ArrowUp" : isRtl ? "ArrowRight" : "ArrowLeft";
     const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+      // A modified key is the browser's or the app's (Alt+Left is Back), not a move between dots.
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === nextKey) {
         event.preventDefault();
         onIndexChange((activeIndex + 1) % count);
@@ -126,7 +133,7 @@ export const Indicators = forwardRef<HTMLDivElement, IndicatorsProps>(
     };
 
     return (
-      <div className={cx(styles.wrapper, isVertical && styles.vertical)}>
+      <div dir={dir} className={cx(styles.wrapper, isVertical && styles.vertical)}>
         <div
           ref={mergeRefs(ref, rootRef)}
           className={cx(

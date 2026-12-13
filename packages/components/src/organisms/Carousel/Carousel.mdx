@@ -61,8 +61,8 @@ export const togglePropOrder = ["id", "className", "style", "data-testid"];
 
 A carousel shows a few slides at a time from a longer row and lets a person move through the rest: a row of featured stories,
 a set of product cards, a gallery of photos. A compound component: put one `Carousel.Slide` per slide inside `Carousel`, and
-give the whole thing a name with `aria-label`. A person moves it by swiping, by dragging with a mouse, with a mouse wheel or
-trackpad, with the previous and next buttons, with the position indicators, or with the arrow keys on the focused track.
+give the whole thing a name with `aria-label`. A person moves it by swiping, by dragging with a mouse, with a trackpad
+(a plain mouse wheel moves only a vertical one), with the previous and next buttons, with the position indicators, or with the arrow keys on the focused track.
 
 The slides sit in the browser's own scrolling box that snaps to each slide, so touch, momentum and inertia are the
 platform's and nothing has to be learnt. `Carousel` adds what scrolling alone does not give: buttons, indicators, a value to
@@ -112,9 +112,10 @@ return whether there was a place to go. `hold()` holds automatic rotation until 
 the carousel can't see (a player of your own); holds add up, and a `<video>` or `<audio>` playing in a slide holds rotation
 without it. There is no hook for it, since the only parts inside a carousel are its own.
 
-With `loop`, copies of the first and last slides sit at the ends of the track so the wrap has no seam. They are hidden from
-assistive technology and can't be pressed, but an `id` inside a slide is repeated in them, so don't point `aria-labelledby` at
-one. With `align="center"`, `value` is the slide in the middle and any slide can be it. `effect` draws a fade, a shrink or both on the slides as they scroll towards the edges of the view, with the browser's
+With `loop`, copies of the first and last slides sit at the ends of the track so the wrap has no seam. A copy drawn in the view
+(with several in view, or `peek`, at the wrap) is used like any slide, in place of its original; the others are hidden from
+assistive technology. A copy is drawn separately, so what a person types or toggles in one stays in that copy, and an `id`
+inside a slide is repeated in them: keep state in your own data, and don't point `aria-labelledby` at such an `id`. With `align="center"`, `value` is the slide in the middle and any slide can be it. `effect` draws a fade, a shrink or both on the slides as they scroll towards the edges of the view, with the browser's
 scroll-linked animation (left out where a browser has none, and never under reduced motion). `autoHeight` lets a vertical
 carousel take its height from its slides instead of its container: tall enough for `slidesPerView` of them at their own heights,
 the tallest such window, so it never changes as it moves. `edgeResistance` gives a mouse drag past the first or last slide a pull
@@ -155,7 +156,7 @@ The position indicators, one per position. Nothing is drawn with a single positi
 
 #### Carousel.AutoPlayToggle properties
 
-The pause and play button, drawn only while `autoPlay` is on. Its name and icon follow the state. Also accepts any other native `<button>` attribute beyond what's listed here (e.g. `title`, `onFocus`) — passed straight through to the button, except the ones it owns (`onClick`, `type` and the pointer handlers).
+The pause and play button, drawn only while `autoPlay` is on. Its name and icon follow the state. Also accepts any other native `<button>` attribute beyond what's listed here (e.g. `title`, `onFocus`) — passed straight through to the button, except the ones it owns (`onClick`, `disabled`, `type` and the pointer handlers).
 
 <PropertiesTable of={CarouselAutoPlayToggleStories} order={togglePropOrder} />
 
@@ -287,8 +288,11 @@ The carousel is a `role="region"` named by `aria-label` or `aria-labelledby` wit
 named group of slides ("Slides") whose own items are `role="group"` with `aria-roledescription="slide"`, each named by its place
 ("3 of 8"). A slide that is out of view is `inert`, so a link or button in it is neither tabbable nor read out, and a slide
 that holds focus when it leaves the view hands it to the track instead of dropping it to the top of the page. The slide that
-peeks beyond the view is pressable, and when something in it takes focus the carousel brings it fully into view. The copies of
-slides a `loop` carousel keeps at its ends are `aria-hidden` and `inert`.
+peeks beyond the view is pressable, and when something in it takes focus the carousel brings it fully into view. A `loop` carousel
+keeps copies of slides at its ends: one drawn in the view is exposed and usable in place of its original, and the rest are
+`aria-hidden` and `inert`. "carousel" and "slide" are the `labels.roleDescription` and `labels.slideRoleDescription` to
+translate with the rest. Where the buttons are left out (below the `sm` breakpoint by default), the dots stand apart so each
+is a target of at least 24 by 24 px.
 
 When the person changes the slide, a polite live region says "Slide 3 of 8" (or "Slides 3 to 4 of 8" with several in view): only a change,
 never the first render, and never while automatic rotation is running. `announce={false}` turns it off where the page moves
@@ -305,11 +309,11 @@ focus to the other one.
 
 | Key | Behaviour |
 |---|---|
-| `Tab` | Moves through the previous button, the track, the slides' own controls in view, the indicators, the pause button and the next button, in reading order |
+| `Tab` | Moves through the track, the slides' own controls in view, then the previous and next buttons, the indicators and the pause button (with `controls="bar"`: previous, indicators, pause, next) |
 | `→` / `←` on the track | Next and previous position (swapped in `dir="rtl"`) |
 | `↓` / `↑` on the track | Next and previous position in a vertical carousel |
 | `Home` / `End` on the track | The first and last position |
-| `←` `→` on the indicators | Move between the indicators and go to that position |
+| `←` `→` on the indicators (`↑` `↓` when vertical) | Move between the indicators and go to that position |
 | `Enter` / `Space` | Presses the focused button |
 
 A mouse can also drag the slides (`mouseDrag`), and holding the previous or next button keeps stepping (`repeatOnHold`); both are

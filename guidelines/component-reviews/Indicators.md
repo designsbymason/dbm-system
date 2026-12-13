@@ -429,3 +429,16 @@ The accepted exception above is closed: `bg.track-strong` is now 3.25:1 light an
 ## Resolved: the steps are 24px targets (2026-12-12)
 
 Used on its own, or in a `Carousel` with no previous and next buttons, the steps now stand far enough apart for a 24 by 24 box each. Inside a `Carousel` with those buttons they stay close (`data-compact`), under the criterion's equivalent-control exception.
+
+## Post-Finalization review (2026-12-13, at explicit direction) — six findings fixed
+
+All corrections of defects or documentation gaps, so the component stays Finalized. Nothing changes in the usual left-to-right, full-colour look.
+
+- **Forced colours:** filled dots and bars were invisible; the fills are restated in system colours, hover included.
+- **Right to left:** the arrow keys ran against the drawn order. `dir` is now a typed prop (`"ltr" | "rtl"`, else the `DirectionProvider`'s, not read from the page, ADR-0177), set on the outer box; `Carousel.Indicators` passes the carousel's direction and no longer takes `dir`.
+- **Modified keys:** Alt, Control and Command with an arrow, Home or End are left to the browser.
+- **Docs:** a test holds the token table to the stylesheet; the page, the JSDoc and the Related components were brought up to date.
+- **The interaction story** is hidden from the sidebar (`07` §5).
+- **`aria-labelledby`** is redeclared, so the Properties table lists it.
+
+Hidden checks for forced colours and right to left are in `Indicators.checks.stories.tsx`; both fail with their fix removed. A screen reader, Safari and Firefox were not tried.

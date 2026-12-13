@@ -104,15 +104,16 @@ export function useCarouselDrag(trackRef: RefObject<HTMLDivElement | null>, { ax
     const onDragStart = (event: Event) => event.preventDefault();
 
     track.addEventListener("pointerdown", onDown);
-    track.addEventListener("pointermove", onMove);
-    track.addEventListener("pointerup", onUp);
-    track.addEventListener("pointercancel", onUp);
+    // On the window, so a press let go outside the track is forgotten; in the capture phase, so nothing in a slide can stop it.
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", onUp, true);
     track.addEventListener("dragstart", onDragStart);
     return () => {
       track.removeEventListener("pointerdown", onDown);
-      track.removeEventListener("pointermove", onMove);
-      track.removeEventListener("pointerup", onUp);
-      track.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointercancel", onUp, true);
       track.removeEventListener("dragstart", onDragStart);
       delete track.dataset.dragging;
       track.style.removeProperty("--carousel-pull");

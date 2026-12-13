@@ -28,6 +28,9 @@ export const CarouselSlide = forwardRef<HTMLDivElement, CarouselSlideProps>(
     const element = useRef<HTMLDivElement>(null);
     const inView = position?.inView ?? true;
     const clone = position?.clone ?? false;
+    // A copy that is not on screen is only there for the seam.
+    const spare = clone && !inView;
+    const roleDescription = carousel?.labels.slideRoleDescription ?? "slide";
 
     // `inert` is set as a property rather than the JSX attribute: React 18 drops the attribute, and the peer range starts there.
     useEffect(() => {
@@ -45,16 +48,16 @@ export const CarouselSlide = forwardRef<HTMLDivElement, CarouselSlideProps>(
         ref={mergeRefs(ref, element)}
         className={cx(styles.slide, className)}
         {...props}
-        role={clone ? undefined : "group"}
-        aria-roledescription={clone ? undefined : "slide"}
-        aria-label={clone ? undefined : (ariaLabel ?? (carousel && position ? carousel.labels.slide(position.index + 1, position.total) : undefined))}
-        aria-hidden={clone ? true : props["aria-hidden"]}
+        role={spare ? undefined : "group"}
+        aria-roledescription={spare ? undefined : roleDescription}
+        aria-label={spare ? undefined : (ariaLabel ?? (carousel && position ? carousel.labels.slide(position.index + 1, position.total) : undefined))}
+        aria-hidden={spare ? true : props["aria-hidden"]}
         data-carousel-slide=""
         data-carousel-clone={clone ? "" : undefined}
         data-in-view={inView ? "" : undefined}
         onFocus={(event) => {
           onFocus?.(event);
-          if (carousel && position && !position.clone) carousel.reveal(position.index);
+          if (carousel && position) carousel.reveal(position.place);
         }}
       >
         {position && !position.render ? placeholder : children}

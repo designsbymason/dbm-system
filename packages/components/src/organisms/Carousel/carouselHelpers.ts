@@ -122,6 +122,8 @@ export function slidesOutside(index: number, { count, perView, loop, center, val
 }
 
 export const defaultLabelsFor = (formatNumber: (n: number) => string, announcementOverride?: CarouselLabels["announcement"]): CarouselLabels => ({
+  roleDescription: "carousel",
+  slideRoleDescription: "slide",
   track: "Slides",
   slide: (position, total) => `${formatNumber(position)} of ${formatNumber(total)}`,
   announcement:

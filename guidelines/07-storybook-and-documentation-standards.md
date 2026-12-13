@@ -213,7 +213,7 @@ Foundational components first (prove the template before mass-applying it), then
 | GridItem | Atom | Layout | ✅ | ✅ 2026-09-07 | [GridItem.md](component-reviews/GridItem.md) |
 | Icon | Atom | Media | ✅ | ✅ 2026-09-03 | [Icon.md](component-reviews/Icon.md) |
 | Image | Atom | Media | ✅ | ✅ 2026-09-04 | [Image.md](component-reviews/Image.md) |
-| Indicators | Atom | Media | ✅ | ✅ 2026-09-05 (variant `outline` renamed `outlined` 2026-09-21; re-verified: types, stories, Docs, tests) | [Indicators.md](component-reviews/Indicators.md) |
+| Indicators | Atom | Media | ✅ | ✅ 2026-09-05 (variant `outline` renamed `outlined` 2026-09-21; re-verified: types, stories, Docs, tests; defects fixed 2026-12-13) | [Indicators.md](component-reviews/Indicators.md) |
 | BackToTop | Atom | Navigation | ✅ | ✅ 2026-09-05 | [BackToTop.md](component-reviews/BackToTop.md) |
 | Backdrop | Atom | Overlay | ✅ | ✅ 2026-09-05 | [Backdrop.md](component-reviews/Backdrop.md) |
 | Collapse | Atom | Overlay | ✅ | ✅ 2026-09-05 | [Collapse.md](component-reviews/Collapse.md) |
@@ -298,7 +298,7 @@ Foundational components first (prove the template before mass-applying it), then
 | Timeline | Organism | Data Display | ✅ | ✅ 2026-10-28 | [Timeline.md](component-reviews/Timeline.md) |
 | Tree | Organism | Data Display | ✅ | ✅ 2026-10-29 | [Tree.md](component-reviews/Tree.md) |
 | EditorTabs | Organism | Navigation | ✅ | ✅ 2026-10-30 | [EditorTabs.md](component-reviews/EditorTabs.md) |
-| Carousel | Organism | Media | ✅ | ✅ 2026-10-31 | [Carousel.md](component-reviews/Carousel.md) |
+| Carousel | Organism | Media | ✅ | ✅ 2026-10-31 (defects fixed 2026-12-13) | [Carousel.md](component-reviews/Carousel.md) |
 | ImageViewer | Organism | Media | ✅ | ✅ 2026-10-31 | [ImageViewer.md](component-reviews/ImageViewer.md) |
 | ColorPicker | Organism | Inputs & Forms | ✅ | ✅ 2026-10-31 | [ColorPicker.md](component-reviews/ColorPicker.md) |
 | Tour | Organism | Overlay | ✅ | ✅ 2026-11-02 | [Tour.md](component-reviews/Tour.md) |

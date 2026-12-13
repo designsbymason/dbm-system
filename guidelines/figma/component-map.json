@@ -3452,9 +3452,11 @@
       "notModelled": [
         "activeIndex",
         "aria-label",
+        "aria-labelledby",
         "className",
         "count",
         "data-testid",
+        "dir",
         "getLabel",
         "id",
         "onIndexChange",
@@ -17134,7 +17136,7 @@
               "props": {
                 "controls": "auto"
               },
-              "note": "neutral rounded buttons over the slides at the two edges (centred top and bottom when vertical); below 640 px the code hides them"
+              "note": "neutral rounded buttons over the slides at the two edges (centred top and bottom when vertical); below 640 px the code hides them and stands the dots apart"
             },
             "bar": {
               "props": {

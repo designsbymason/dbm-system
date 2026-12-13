@@ -1,7 +1,5 @@
-import { StarIcon } from "@dbm-system/icons";
 import { Canvas, Meta } from "@storybook/addon-docs/blocks";
 import { Callout, ComponentHeader, PlaygroundControls, PropertiesTable, RelatedCard, TokenRow } from "../../../.storybook/blocks";
-import { Icon } from "../Icon";
 import { Image } from "../Image";
 import { VisuallyHidden } from "../VisuallyHidden";
 import { Indicators } from "./Indicators";
@@ -12,12 +10,14 @@ export const propOrder = [
   "size",
   "orientation",
   "variant",
+  "dir",
   "activeIndex",
   "onIndexChange",
   "getLabel",
   "showLabel",
   "formatLabel",
   "aria-label",
+  "aria-labelledby",
   "id",
   "className",
   "style",
@@ -53,7 +53,7 @@ import { Indicators } from "@dbm-system/components";
 
 ## Playground
 
-Drive `count`, `size`, `orientation`, `variant`, `showLabel`, and `aria-label` live. `activeIndex`/
+Drive `count`, `size`, `orientation`, `variant`, `dir`, `showLabel`, and `aria-label` live. `activeIndex`/
 `onIndexChange` are wired through local Storybook-demo state instead of a Controls-panel field —
 click a dot, or focus one and use the arrow/Home/End keys, to actually move the position, the same
 as in a real consuming app.
@@ -65,11 +65,14 @@ as in a real consuming app.
 </div>
 <PlaygroundControls
   of={IndicatorsStories.Playground}
-  exclude={["activeIndex", "onIndexChange", "getLabel", "formatLabel", "id", "className", "style", "data-testid"]}
+  exclude={["activeIndex", "onIndexChange", "getLabel", "formatLabel", "aria-labelledby", "id", "className", "style", "data-testid"]}
   order={propOrder}
 />
 
 ## Properties
+
+`ref`, `className`, `style`, `id` and the other attributes go on the group of dots, not on the box around it that also
+holds the `showLabel` text. `dir` goes on that box, so the label follows it too.
 
 `Indicators` also accepts any other native `<div>` attribute beyond what's listed here (e.g.
 `onFocus`, `title`) — passed straight through to the underlying element.
@@ -158,9 +161,12 @@ as in a real consuming app.
   matching how other orientation-aware composite widgets behave); `Home`/`End` jump to the
   first/last dot regardless of orientation. Only the active dot sits in the page's Tab order — the
   roving-tabindex pattern above — so Tab never has to step through every dot individually.
+  Right to left (`dir="rtl"`, or a `DirectionProvider`), a horizontal row runs from the right and
+  `ArrowLeft` is the next dot; the keys do not read a `dir` set only on the page. A key held with
+  Alt, Control or Command is left to the browser.
   Activating a dot works the same way as clicking it.
 - **No `aria-orientation` attribute** — `role="group"` doesn't support it per the WAI-ARIA
-  specification (confirmed via an automated accessibility-testing violation during development), so
+  specification, so
   orientation is conveyed through the actual arrow-key behavior and visual layout rather than an
   ARIA property. A role that does support it (`toolbar`, `tablist`) wouldn't accurately describe
   what this widget actually is.
@@ -168,12 +174,12 @@ as in a real consuming app.
   group** — an external autoplay or next-button-driven index change never steals focus from
   elsewhere on the page.
 - The optional progress label (`showLabel`) renders as plain, non-`aria-hidden` text next to the
-  group — not marked decorative, matching `ProgressBar`'s own value-label precedent. It's a sibling
+  group — not marked decorative. It's a sibling
   of the group, not a child of it, so it never becomes part of any dot's own accessible name.
 - **Target size (WCAG 2.5.8):** every step is a target of at least 24 by 24 px, at every size and variant: the steps
-  stand that far apart and each has an unseen box to press. Inside a `Carousel` that draws its previous and next
-  buttons the dots stand closer, since those buttons are a 24px way to do the same; with `controls="hidden"` (and no
-  parts of your own) they keep the wider spacing. A long row wraps.
+  stand that far apart and each has an unseen box to press. Inside a `Carousel`, while its previous and next
+  buttons are on screen, the dots stand closer, since those buttons are a 24px way to do the same; where they are not
+  (below the `sm` breakpoint by default, or `controls="hidden"` with no parts of your own) they keep the wider spacing. A long row wraps.
 - **Contrast:** the active dot's fill (`bg.brand`) is 6.08:1 to 8.51:1 against `bg.surface`, and the
   `variant="outlined"` ring (`border.neutral-strong` at rest, `border.strong` on hover) is 4.70:1 to 6.08:1
   or more, across every brand and mode, all above the WCAG 1.4.11 3:1 non-text floor. The inactive dot's fill
@@ -249,12 +255,17 @@ const [index, setIndex] = useState(0);
 <TokenRow token="border.focus" usage="focus-visible ring" />
 <TokenRow token="border-width.2" usage="focus-visible ring width" />
 <TokenRow token="radius.full" usage="dot/pill shape, both states" />
-<TokenRow token="space.2" usage="gap between dots" />
+<TokenRow token="space.2" usage="least gap between steps, and the gap inside a Carousel with previous and next buttons" />
+<TokenRow token="space.6" usage="each step's 24px target: the gap, the group's least cross-axis size and the unseen box" />
 <TokenRow token="space.4" usage="gap between the dots group and the progress label (showLabel)" />
 <TokenRow token="space.1" usage="focus-visible ring's outline-offset" />
 <TokenRow token="motion.duration.fast" usage="fill-color and width transition (hover, active state change)" />
 <TokenRow token="motion.easing.standard" usage="fill-color and width transition (hover, active state change)" />
-<TokenRow token="indicators.size.xs–indicators.size.xl" usage="per-size dot diameter (component-layer token, no home on the primitive space scale) — the active dot's pill width is derived from it via calc(), not a separate token" />
+<TokenRow token="indicators.size.xs" usage="dot diameter at xs; the active step's length is derived from it" />
+<TokenRow token="indicators.size.sm" usage="dot diameter at sm; the active step's length is derived from it" />
+<TokenRow token="indicators.size.md" usage="dot diameter at md; the active step's length is derived from it" />
+<TokenRow token="indicators.size.lg" usage="dot diameter at lg; the active step's length is derived from it" />
+<TokenRow token="indicators.size.xl" usage="dot diameter at xl; the active step's length is derived from it" />
 <TokenRow token="text.primary" usage="progress label text color (showLabel)" />
 <TokenRow token="font-family.primary" usage="progress label text (showLabel)" />
 <TokenRow token="font-size.xs" usage="progress label text (showLabel)" />
@@ -264,11 +275,11 @@ const [index, setIndex] = useState(0);
 
 <div className="dbm-card-grid">
 <RelatedCard
-  name="Icon"
-  description="Another Media-category atom — Indicators has no icon slot of its own, but sits alongside Icon/Image in the same functional category"
-  href="/?path=/docs/atoms-media-icon--docs"
+  name="Carousel"
+  description="A row of slides that draws Indicators as its position marker, with previous and next buttons"
+  href="/?path=/docs/organisms-media-carousel--docs"
 >
-  <Icon icon={StarIcon} tone="brand" />
+  <Indicators count={4} activeIndex={1} onIndexChange={() => {}} />
 </RelatedCard>
 <RelatedCard
   name="Image"

@@ -634,10 +634,11 @@ describe("Carousel — looping with no seam", () => {
 
   it("wraps the view round the end: the first slides are in view beside the last", async () => {
     const user = userEvent.setup();
-    render(<Slides slides={5} slidesPerView={2} loop defaultValue={4} />);
-    expect([1, 2, 3, 4, 5].map((n) => slide(n).inert)).toEqual([false, true, true, true, false]);
+    const { container } = render(<Slides slides={5} slidesPerView={2} loop defaultValue={4} />);
+    const inView = () => [...container.querySelectorAll<HTMLElement>("[data-carousel-slide]")].filter((s) => !s.inert).map((s) => s.textContent);
+    expect(inView()).toEqual(["Slide 5", "Slide 1"]);
     await user.click(next());
-    expect(slide(1).inert).toBe(false);
+    expect(inView()).toEqual(["Slide 1", "Slide 2"]);
   });
 
   it("announces the slides across the seam", () => {
@@ -1156,5 +1157,109 @@ describe("Carousel — accessibility", () => {
   it("has none in the bar form", async () => {
     const { container } = render(<Slides controls="bar" indicators="bars" />);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("Carousel's indicators right to left", () => {
+  it("follow the carousel's own dir, so their arrow keys match what is drawn", () => {
+    const { container } = render(
+      <Carousel aria-label="Featured" dir="rtl">
+        <Carousel.Slide>One</Carousel.Slide>
+        <Carousel.Slide>Two</Carousel.Slide>
+      </Carousel>,
+    );
+    expect(container.querySelector("[data-carousel-indicators] > div")).toHaveAttribute("dir", "rtl");
+  });
+});
+
+describe("Carousel — on-screen copies of a looping carousel", () => {
+  const all = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("[data-carousel-slide]")];
+
+  it("hands the view to the copy that is drawn there, and makes its original inert", () => {
+    const { container } = render(<Slides slides={5} slidesPerView={2} loop defaultValue={4} />);
+    const [shown, original] = [all(container).filter((s) => !s.inert), all(container).filter((s) => s.textContent === "Slide 1")];
+    expect(shown.map((s) => s.textContent)).toEqual(["Slide 5", "Slide 1"]);
+    const copy = shown[1]!;
+    expect(copy).toHaveAttribute("data-carousel-clone");
+    expect(copy).toHaveAttribute("role", "group");
+    expect(copy).toHaveAttribute("aria-label", "1 of 5");
+    expect(copy).not.toHaveAttribute("aria-hidden");
+    expect(original.filter((s) => !s.hasAttribute("data-carousel-clone"))[0]!.inert).toBe(true);
+  });
+
+  it("brings a peeking copy into view round the seam when something in it takes focus", () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <Carousel aria-label="Peek" slidesPerView={2} peek loop defaultValue={3} onValueChange={onValueChange}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Carousel.Slide key={n}>
+            <button type="button">Open {n}</button>
+          </Carousel.Slide>
+        ))}
+      </Carousel>,
+    );
+    const peeking = all(container).filter((s) => !s.inert).at(-1)!;
+    expect(peeking).toHaveAttribute("data-carousel-clone");
+    act(() => peeking.querySelector("button")!.focus());
+    expect(onValueChange).toHaveBeenCalledWith(4);
+  });
+});
+
+describe("Carousel — review fixes", () => {
+  it("keeps the dots close only where its buttons are drawn: from sm up by default", () => {
+    const dots = () => document.querySelector("[data-compact]")?.getAttribute("data-compact");
+    const { rerender } = render(<Slides />);
+    expect(dots()).toBe("wide");
+    rerender(<Slides controls="bar" />);
+    expect(dots()).toBe("");
+  });
+
+  it("translates the role descriptions, and still hands focus on", async () => {
+    const user = userEvent.setup();
+    render(<Slides slides={2} labels={{ roleDescription: "carrusel", slideRoleDescription: "diapositiva" }} />);
+    expect(screen.getByRole("region")).toHaveAttribute("aria-roledescription", "carrusel");
+    expect(slide(1)).toHaveAttribute("aria-roledescription", "diapositiva");
+    await user.click(next());
+    expect(previous()).toHaveFocus();
+  });
+
+  it("puts onPointerEnter and onPointerLeave on the root, around the controls too", async () => {
+    const user = userEvent.setup();
+    const [enter, leave] = [vi.fn(), vi.fn()];
+    render(<Slides onPointerEnter={enter} onPointerLeave={leave} />);
+    await user.hover(currentDot());
+    expect(enter).toHaveBeenCalledTimes(1);
+    expect((enter.mock.calls[0]![0] as { currentTarget: unknown }).currentTarget).toBeDefined();
+    await user.unhover(currentDot());
+    expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it("steps on the next key press after a held press was let go off the button", () => {
+    vi.useFakeTimers();
+    render(<Slides slides={8} />);
+    fireEvent.pointerDown(next(), { button: 0, pointerType: "mouse" });
+    act(() => {
+      vi.advanceTimersByTime(550);
+    });
+    fireEvent.pointerLeave(next());
+    fireEvent.pointerUp(document.body);
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    fireEvent.click(next());
+    expect(slide(3).inert).toBe(false);
+  });
+
+  it("forgets a press that is released outside the track before it became a drag", () => {
+    render(<Slides />);
+    const pointer = (target: Element, type: string, clientX: number, clientY: number) => {
+      const event = new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY });
+      Object.defineProperties(event, { pointerType: { value: "mouse" }, pointerId: { value: 1 } });
+      fireEvent(target, event);
+    };
+    pointer(track(), "pointerdown", 400, 20);
+    pointer(document.body, "pointerup", 400, 400);
+    pointer(track(), "pointermove", 100, 20);
+    expect(track()).not.toHaveAttribute("data-dragging");
   });
 });

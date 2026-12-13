@@ -78,6 +78,10 @@ export interface CarouselController {
  * is a function of the plain numbers.
  */
 export interface CarouselLabels {
+  /** What a screen reader calls the carousel, after its name. @default 'carousel' */
+  roleDescription: string;
+  /** What a screen reader calls one slide, after its name. @default 'slide' */
+  slideRoleDescription: string;
   /** The accessible name of the scrolling track of slides. @default 'Slides' */
   track: string;
   /** The accessible name of one slide, given its place and the number of slides. @default (n, total) => `${n} of ${total}` (through `formatNumber`) */
@@ -140,8 +144,9 @@ export interface CarouselProps extends Omit<ComponentPropsWithoutRef<"div">, "de
   slidesPerMove?: number | "view";
   /**
    * Wraps round with no seam: from the last slide the next one is the first, and the first's previous is the last. Copies of
-   * the slides at each end make it seamless (hidden from assistive technology and never pressable, so an `id` inside a slide
-   * is repeated in them: don't point `aria-labelledby` at one), and a carousel that already shows every slide does not wrap.
+   * the slides at each end make it seamless. A copy drawn in the view is used in place of its original, and the rest are hidden
+   * from assistive technology. A copy has its own state and repeats any `id` inside the slide (don't point `aria-labelledby`
+   * at one). A carousel that already shows every slide does not wrap.
    * @default false
    */
   loop?: boolean;
@@ -261,7 +266,7 @@ export interface CarouselNextProps extends CarouselPartProps, NativeButtonProps 
   "aria-label"?: string;
 }
 
-export interface CarouselIndicatorsProps extends CarouselPartProps, Omit<ComponentPropsWithoutRef<"div">, "children" | "onChange" | "id" | "className" | "style" | "aria-label"> {
+export interface CarouselIndicatorsProps extends CarouselPartProps, Omit<ComponentPropsWithoutRef<"div">, "children" | "onChange" | "id" | "className" | "style" | "aria-label" | "dir"> {
   /** The look of the indicators, in place of the carousel's `indicators`. */
   variant?: IndicatorsVariant;
   /** Where they are drawn, in place of the carousel's `indicatorsPlacement`. */

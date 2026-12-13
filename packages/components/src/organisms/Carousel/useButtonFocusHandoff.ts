@@ -23,7 +23,7 @@ export function useButtonFocusHandoff(
     // A carousel inside one of this one's slides has buttons of its own, so only those that belong to this carousel count.
     const owner = root.current;
     [...owner.querySelectorAll<HTMLButtonElement>(`[data-carousel-control="${other}"]:not(:disabled)`)]
-      .find((button) => button.closest('[aria-roledescription="carousel"]') === owner)
+      .find((button) => button.closest("[data-carousel]") === owner)
       ?.focus();
   }, [root, value, canNext, canPrevious]);
   return pressed;

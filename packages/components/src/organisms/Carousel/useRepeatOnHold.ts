@@ -23,21 +23,36 @@ export function useRepeatOnHold(step: () => boolean, enabled: boolean): RepeatOn
   useEffect(() => {
     latestStep.current = step;
   });
-  const timers = useRef<{ delay?: number; repeat?: number }>({});
+  const timers = useRef<{ delay?: number; repeat?: number; forget?: number }>({});
   const repeated = useRef(false);
 
   const stop = useCallback(() => {
     window.clearTimeout(timers.current.delay);
     window.clearInterval(timers.current.repeat);
   }, []);
-  useEffect(() => stop, [stop]);
+  // The click that ends a held press follows the release at once; after it, or with no click at all (let go elsewhere), forget.
+  const release = useCallback(() => {
+    stop();
+    timers.current.forget = window.setTimeout(() => {
+      repeated.current = false;
+    }, 0);
+  }, [stop]);
+  useEffect(
+    () => () => {
+      stop();
+      window.removeEventListener("pointerup", release);
+      window.clearTimeout(timers.current.forget);
+    },
+    [stop, release],
+  );
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     if (!enabled || event.button !== 0) return;
     repeated.current = false;
     stop();
+    window.clearTimeout(timers.current.forget);
     // A disabled button receives no pointer-up of its own, so the window hears the release too.
-    window.addEventListener("pointerup", stop, { once: true });
+    window.addEventListener("pointerup", release, { once: true });
     timers.current.delay = window.setTimeout(() => {
       repeated.current = true;
       if (!latestStep.current()) {

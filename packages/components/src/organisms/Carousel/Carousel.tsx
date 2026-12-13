@@ -56,7 +56,7 @@ function holdsRotation(target: EventTarget): boolean {
 /**
  * Slides that scroll sideways (or up and down) through a window, one position at a time, with previous and next buttons,
  * position indicators and optional automatic rotation. A compound component: put one `Carousel.Slide` per slide inside
- * `Carousel`, and name it with `aria-label`. A region the person swipes, drags with a mouse, scrolls with a wheel or trackpad,
+ * `Carousel`, and name it with `aria-label`. A region the person swipes, drags with a mouse, scrolls with a trackpad (or, when vertical, a wheel),
  * or steps with the buttons, the indicators or the arrow keys on the focused track; the slides are the browser's own
  * scroll-snapping, so touch, momentum and inertia are the platform's.
  *
@@ -115,8 +115,6 @@ const CarouselRoot = forwardRef<HTMLDivElement, CarouselProps>(
       "aria-labelledby": ariaLabelledBy,
       className,
       style,
-      onPointerEnter,
-      onPointerLeave,
       onFocus,
       onBlur,
       ...props
@@ -155,9 +153,10 @@ const CarouselRoot = forwardRef<HTMLDivElement, CarouselProps>(
 
     // A slide that takes focus with only its edge in view (the peeking one) is brought fully into view: the browser scrolls
     // a partly visible element no further.
-    const reveal = (index: number) => {
-      if (count === 0 || slidesOutside(index, { count, perView, loop: looping, center, value, peek: false }) === 0) return;
-      request(center ? index : Math.max(0, index - visible + 1));
+    const reveal = (place: number) => {
+      if (count === 0 || slidesOutside(place, { count, perView, loop: false, center, value, peek: false }) === 0) return;
+      const first = center ? place : place - visible + 1;
+      request(looping ? ((first % count) + count) % count : Math.max(0, first));
     };
 
         const neighbour = (direction: 1 | -1, wrapEnds: boolean): number | undefined =>
@@ -304,14 +303,19 @@ const CarouselRoot = forwardRef<HTMLDivElement, CarouselProps>(
       ...style,
     } as CSSProperties;
 
-    const slideAt = (slide: ReactElement<CarouselSlideProps>, index: number, copy: "pre" | "post" | null) => (
-      <CarouselSlideContext.Provider
-        key={copy ? `${copy}-${slide.key}` : slide.key}
-        value={{ index, total: count, inView: !copy && slidesOutside(index, viewState) === 0, clone: copy !== null, render: drawn.has(index) }}
-      >
-        {slide}
-      </CarouselSlideContext.Provider>
-    );
+    // The track rests on the real slide at `value`, so what is drawn there is one instance of each slide in view: the slide
+    // itself, or the copy of it past an end. That instance is the one that can be used; every other is `inert`.
+    const slideAt = (slide: ReactElement<CarouselSlideProps>, index: number, copy: "pre" | "post" | null) => {
+      const place = copy === "pre" ? index - count : copy === "post" ? index + count : index;
+      return (
+        <CarouselSlideContext.Provider
+          key={copy ? `${copy}-${slide.key}` : slide.key}
+          value={{ index, place, total: count, inView: slidesOutside(place, { ...viewState, loop: false }) === 0, clone: copy !== null, render: drawn.has(index) }}
+        >
+          {slide}
+        </CarouselSlideContext.Provider>
+      );
+    };
 
     return (
       <CarouselContext.Provider value={context}>
@@ -331,7 +335,8 @@ const CarouselRoot = forwardRef<HTMLDivElement, CarouselProps>(
           style={rootStyle}
           {...props}
           role="region"
-          aria-roledescription="carousel"
+          aria-roledescription={labels.roleDescription}
+          data-carousel=""
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           dir={dir}
@@ -341,14 +346,8 @@ const CarouselRoot = forwardRef<HTMLDivElement, CarouselProps>(
         >
           <div
             className={styles.viewport}
-            onPointerEnter={(event) => {
-              onPointerEnter?.(event);
-              setHovered(true);
-            }}
-            onPointerLeave={(event) => {
-              onPointerLeave?.(event);
-              setHovered(false);
-            }}
+            onPointerEnter={() => setHovered(true)}
+            onPointerLeave={() => setHovered(false)}
           >
             {/* A scrolling box has to be reachable by keyboard (WCAG 2.1.1), and it is the arrow keys' target: a focusable named group. */}
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}

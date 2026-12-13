@@ -42,7 +42,8 @@
   scroll-padding: var(--carousel-room-across) var(--carousel-room-along);
   overflow-x: auto;
   overflow-y: hidden;
-  overscroll-behavior: contain;
+  /* Only along the slides, so a swipe past an end doesn't turn the page back; a wheel up or down still scrolls the page. */
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   /* The scroll bar is replaced by the buttons and indicators. */
   scrollbar-width: none;
@@ -60,6 +61,7 @@
   flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: auto;
   scroll-snap-type: y mandatory;
 }
 

@@ -115,8 +115,9 @@ export const CarouselIndicators = forwardRef<HTMLDivElement, CarouselIndicatorsP
           ref={ref}
           className={className}
           {...props}
-          {...(carousel.hasArrows ? { "data-compact": "" } : undefined)}
+          {...(carousel.hasArrows ? { "data-compact": carousel.controlsPlacement === "auto" ? "wide" : "" } : undefined)}
           count={carousel.stops.length}
+          dir={carousel.dir}
           activeIndex={carousel.stopPlace}
           onIndexChange={(place) => carousel.request(carousel.stops[place] ?? 0)}
           orientation={carousel.orientation}

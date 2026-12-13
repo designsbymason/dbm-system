@@ -2,6 +2,20 @@
 
 **Status:** Finalized 2026-10-31, declared by the maintainer after the final review round below. Open at finalization: the `Indicators` target size (met since 2026-11-17 through the equivalent-control exception, below) and the checks not run in a real browser (Safari and Firefox, a real touch swipe, a full dark-mode and Emerald-brand pass).
 
+## Post-Finalization review (2026-12-13, at explicit direction) — seven findings fixed
+
+All reproduced with real clicks, keys and wheel, then fixed; each has a test or check that failed first. Defects, so `Carousel` stays Finalized.
+
+- **Below 640px** the default left the buttons out but kept the dots close (8px targets). `data-compact="wide"` now stands them apart there. This also closes the gap in the 2026-11-17 equivalent-control note below.
+- **A loop's copy drawn in the view** could not be pressed or read ([ADR-0269](../adr/0269-carousel-makes-the-copy-drawn-at-the-seam-the-usable-slide-over-keeping-every-copy-inert.md)).
+- **A vertical wheel over a horizontal carousel** did not scroll the page (`overscroll-behavior: contain`). Only sideways overscroll is contained now; a vertical carousel contains none.
+- **A press released outside the track** left a drag armed. The release is heard on the window.
+- **A held press released off the button** swallowed the next key press.
+- **"carousel" and "slide"** were not in `labels`; the root is now found by `data-carousel`, not its role description.
+- **`onPointerEnter` and `onPointerLeave`** sat on the slides area; they are on the root.
+
+Documentation: the peek control text, the Tab order and indicator-key rows, the mouse-wheel wording, the pause button's owned props and `defaultValue` in the Playground snippet. Not checked: a screen reader, Safari, Firefox, a real touch swipe.
+
 ## Second round (ADR-0148)
 
 Added after the first build: a seamless `loop` through copies of the end slides, a mouse drag, a pressable peeking slide (with focus bringing it into view), `align="center"`, a fractional `slidesPerView`, `lazy` with a slide `placeholder`, rotation held by playing media and `controller.hold()`, a deterministic put-back when a controlled owner refuses a settled swipe, and a development warning for a vertical carousel with no height. New real-browser checks cover the drag (a real mouse through the DevTools Protocol), the click that still presses, the seamless loop, the centred slide, the fractional view, the peeking press and the refused swipe; two of them were broken on purpose once and failed.
