@@ -1,12 +1,13 @@
 import { cx } from "@dbm-system/utils";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { forwardRef, useRef } from "react";
-import type { MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Icon } from "../Icon";
 import type { IconTone } from "../Icon";
 import styles from "./Button.module.css";
 import type { ButtonProps, ButtonSize, ButtonVariant } from "./Button.types";
 import { useButtonGroup } from "./buttonGroupContext";
+import { unavailableHandlers } from "./unavailable";
 
 const variantClass: Record<ButtonVariant, string | undefined> = {
   primary: styles.variantPrimary,
@@ -94,6 +95,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       type = "button",
       onClick,
       onClickCapture,
+      onAuxClickCapture,
+      onPointerDownCapture,
+      onKeyDownCapture,
       ...props
     },
     ref,
@@ -109,14 +113,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const rounded = roundedProp ?? group?.rounded ?? false;
     const iconSize = iconSizeForButtonSize[size];
     const iconTone = (neutral ? iconToneForNeutralVariant : iconToneForVariant)[variant];
-    // `||`, not `??` — `isLoading` must disable the button even when a
-    // consumer explicitly passes `disabled={false}`; `??` would let that
-    // explicit `false` win and leave a "loading" button fully clickable.
-    const isDisabled = disabled || group?.disabled || isLoading;
-    // `Slot` can't take a native `disabled` attribute (the child might be
-    // an <a> or any other element) — `aria-disabled` plus this handler
-    // conveys and enforces the same state instead.
-    const slottedDisabled = asChild && isDisabled;
+    // `||`, not `??`: an explicit `disabled={false}` must not win over a disabled group.
+    const nativeDisabled = Boolean(disabled || group?.disabled);
+    // Unavailable without the native attribute: a slotted element can't take one, and a button that starts `isLoading`
+    // under the keyboard has to keep focus. Either says `aria-disabled` and ignores presses (ADR-0271).
+    const softDisabled = asChild ? nativeDisabled || isLoading : isLoading && !nativeDisabled;
     // In `asChild` mode the label is the slotted element's own content, regardless of `loadingText`; the icons and the
     // spinner are still drawn, inside that element (see the render below).
     const effectiveLabel = !asChild && isLoading ? loadingText || children : children;
@@ -136,31 +137,67 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       }
     }
 
-    // Capture-phase, not `onClick`: this has to run before any bubble-phase handler, including the slotted
-    // child's own. Radix `Slot` runs the child's own `onClick` first and this component's second, so a
-    // bubble-phase guard blocked only this component's own handler and let a link's own (a router's
-    // navigation, say) run on a disabled or loading button. Same fix as `Link`'s
-    // (05-component-api-conventions.md §3). `onClickCapture` from the caller still runs when not blocked.
-    const handleClickCapture = (event: MouseEvent<HTMLButtonElement>) => {
-      if (slottedDisabled) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-      onClickCapture?.(event);
-    };
-
-    const decorate = (label: ReactNode) => (
+    const spinner = <span className={styles.spinner} />;
+    const icon = (source: typeof leadingIcon) => source && <Icon icon={source} size={iconSize} tone={iconTone} />;
+    // The spinner where an icon goes: the icon's own box, so nothing around it moves.
+    const slot = (content: ReactNode) => (
+      <span className={styles.slot} aria-hidden="true">
+        {content}
+      </span>
+    );
+    const row = (label: ReactNode) => (
       <>
-        {isLoading ? (
-          <span className={styles.spinner} aria-hidden="true" />
-        ) : (
-          leadingIcon && <Icon icon={leadingIcon} size={iconSize} tone={iconTone} />
-        )}
+        {icon(leadingIcon)}
         {label}
-        {!isLoading && trailingIcon && <Icon icon={trailingIcon} size={iconSize} tone={iconTone} />}
+        {icon(trailingIcon)}
       </>
     );
+
+    // Loading never changes the button's size.
+    const decorate = (label: ReactNode): ReactNode => {
+      // With its own loading text the two forms are stacked in one cell, so the button is always as wide as the wider.
+      // The hidden one stays out of the name and, at rest, out of the text (the stylesheet writes it from `data-text`).
+      if (!asChild && loadingText) {
+        return (
+          <span className={styles.stack}>
+            <span className={cx(styles.layer, isLoading && styles.reserved)} aria-hidden={isLoading || undefined}>
+              {row(children)}
+            </span>
+            <span className={cx(styles.layer, !isLoading && styles.reserved)} aria-hidden={!isLoading || undefined}>
+              {slot(isLoading && spinner)}
+              {isLoading ? loadingText : <span className={styles.sizer} data-text={loadingText} />}
+            </span>
+          </span>
+        );
+      }
+      if (!isLoading) return row(label);
+      if (leadingIcon) {
+        return (
+          <>
+            {slot(spinner)}
+            {label}
+            {trailingIcon && <span className={cx(styles.slot, styles.reserved)}>{icon(trailingIcon)}</span>}
+          </>
+        );
+      }
+      if (trailingIcon) {
+        return (
+          <>
+            {label}
+            {slot(spinner)}
+          </>
+        );
+      }
+      // No icon to take the place of: the spinner sits over the label, which stays the button's name.
+      return (
+        <span className={styles.stack}>
+          <span className={cx(styles.layer, styles.covered)}>{label}</span>
+          <span className={styles.layer} aria-hidden="true">
+            {spinner}
+          </span>
+        </span>
+      );
+    };
 
     return (
       <Component
@@ -176,14 +213,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         // `aria-disabled={false}` from a caller would have silently won
         // over Button's own computed loading/disabled state).
         type={asChild ? undefined : type}
-        disabled={asChild ? undefined : isDisabled}
-        aria-disabled={slottedDisabled || undefined}
+        disabled={asChild ? undefined : nativeDisabled}
+        aria-disabled={softDisabled || undefined}
         aria-busy={isLoading || undefined}
         // Lets a `ButtonGroup`'s stylesheet draw the right separator for this variant; absent outside a group.
         data-variant={group ? variant : undefined}
         data-tone={group && neutral ? "neutral" : undefined}
         onClick={onClick}
-        onClickCapture={handleClickCapture}
+        {...unavailableHandlers(softDisabled, { onClickCapture, onAuxClickCapture, onPointerDownCapture, onKeyDownCapture })}
         className={cx(
           styles.root,
           variantClass[variant],
@@ -191,7 +228,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           sizeClass[size],
           rounded && styles.rounded,
           fullWidth && styles.fullWidth,
-          slottedDisabled && styles.disabled,
+          softDisabled && styles.disabled,
           className,
         )}
       >
@@ -200,7 +237,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           // spinner) are drawn around the element's own content, inside it, and the element is still the one rendered.
           <Slottable child={children}>{decorate}</Slottable>
         ) : (
-          decorate(effectiveLabel)
+          decorate(children)
         )}
       </Component>
     );

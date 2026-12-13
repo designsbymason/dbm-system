@@ -160,7 +160,7 @@ A row for the form's buttons. It also accepts any native `<div>` attribute.
 ### Form.Submit properties
 
 A `Button` with `type="submit"` that is loading while the form's `onSubmit` is running and disabled while the
-form is. It takes every `Button` prop except `type` and `asChild`.
+form is. While it saves, the button keeps keyboard focus. It takes every `Button` prop except `type` and `asChild`.
 
 <PropertiesTable of={FormSubmitStories} order={submitPropOrder} />
 
@@ -313,7 +313,7 @@ Some things are deliberately not here, so a form stays something you can read in
   fields stay editable and keep focus. A field whose rule is running is `aria-busy` too.
 - `Form.Error` is announced when it appears (it is an alert), and nothing else is announced for it.
 - While a promise is running the form is `aria-busy`, every field is disabled and the submit button shows its
-  loading state. When it finishes, focus goes back to where it was if nothing else has it, since disabling a
+  loading state (`Form.Submit` keeps focus). When it finishes, focus goes back to where it was if nothing else has it, since disabling a
   control makes the browser drop focus.
 - The browser's own validation bubbles are held back (`noValidate`) so the message can sit in the page, next
   to the field and read by assistive technology. The browser's rules still apply: the form reads each control's

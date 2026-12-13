@@ -1,5 +1,6 @@
 import { TrashIcon } from "@dbm-system/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { IconButton } from "../IconButton";
@@ -205,6 +206,159 @@ export const SameHeightAcrossVariants: Story = {
       );
       // the outline adds its own width, which the secondary's block padding gives back
       expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(0.1);
+    }
+  },
+};
+
+async function press(key: " " | "Enter") {
+  const code = key === " " ? "Space" : "Enter";
+  const windowsVirtualKeyCode = key === " " ? 32 : 13;
+  const text = key === " " ? " " : "\r";
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key, code, windowsVirtualKeyCode, text });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode });
+}
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  return <Button onClick={() => setCount((value) => value + 1)}>Pressed {count}</Button>;
+}
+
+export const RealKeys: Story = {
+  name: "Enter and Space both press it — keyboard test",
+  render: () => <Counter />,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button");
+    button.focus();
+    await press("Enter");
+    await waitFor(() => expect(button).toHaveTextContent("Pressed 1"));
+    await press(" ");
+    await waitFor(() => expect(button).toHaveTextContent("Pressed 2"));
+  },
+};
+
+function Saving() {
+  const [saving, setSaving] = useState(false);
+  const [sent, setSent] = useState(0);
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent((value) => value + 1);
+        setSaving(true);
+      }}
+    >
+      <input aria-label="Name" />
+      <Button type="submit" isLoading={saving}>
+        Save
+      </Button>
+      <output>{sent}</output>
+    </form>
+  );
+}
+
+export const LoadingKeepsFocus: Story = {
+  name: "Loading keeps keyboard focus and can't send the form again — keyboard test",
+  render: () => <Saving />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Save" });
+    button.focus();
+    await press("Enter");
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    await expect(button).toHaveFocus();
+    await press(" ");
+    await press("Enter");
+    // Enter in a field presses the form's button too.
+    canvas.getByRole("textbox").focus();
+    await press("Enter");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await expect(canvas.getByRole("status")).toHaveTextContent("1");
+  },
+};
+
+export const ForcedColors: Story = {
+  name: "Every variant keeps an outline in forced colours, at the same height — layout test",
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-2)", background: "Canvas" }}>
+      {(["primary", "secondary", "tertiary", "ghost", "destructive"] as const).map((variant) => (
+        <Button key={variant} variant={variant}>
+          {variant}
+        </Button>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const emulate = (value: "active" | "none") =>
+      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const buttons = within(canvasElement).getAllByRole("button");
+    const height = buttons[0]!.getBoundingClientRect().height;
+    await emulate("active");
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await expect(window.matchMedia("(forced-colors: active)").matches).toBe(true);
+      const page = getComputedStyle(buttons[0]!.parentElement!).backgroundColor;
+      for (const button of buttons) {
+        const style = getComputedStyle(button);
+        await expect(style.borderTopStyle).toBe("solid");
+        await expect(style.borderTopColor).not.toBe(page);
+        await expect(button.getBoundingClientRect().height).toBeCloseTo(height, 0);
+      }
+    } finally {
+      await send("Emulation.setEmulatedMedia", { features: [] });
+    }
+  },
+};
+
+export const LongLabel: Story = {
+  name: "A long label wraps instead of widening the page — layout test",
+  render: () => (
+    <div style={{ width: "200px" }}>
+      <Button>Subscribe to the weekly product newsletter today</Button>
+      <Button fullWidth leadingIcon={TrashIcon}>
+        Subscribe to the weekly product newsletter today
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const button of within(canvasElement).getAllByRole("button")) {
+      await expect(button.getBoundingClientRect().width).toBeLessThanOrEqual(200.5);
+      await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+    }
+  },
+};
+
+const loadingShapes = [
+  { name: "plain", props: {} },
+  { name: "text", props: { loadingText: "Saving your changes…" } },
+  { name: "leading", props: { leadingIcon: TrashIcon } },
+  { name: "trailing", props: { trailingIcon: TrashIcon } },
+  { name: "both", props: { leadingIcon: TrashIcon, trailingIcon: TrashIcon } },
+];
+
+export const SameSizeWhileLoading: Story = {
+  name: "Starting to load changes neither the width nor the height — layout test",
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-2)", justifyItems: "start" }}>
+      {allSizes.flatMap((size) =>
+        loadingShapes.flatMap(({ name, props }) =>
+          [false, true].map((loading) => (
+            <Button key={`${size}-${name}-${loading}`} {...props} size={size} isLoading={loading} data-testid={`${size}-${name}-${loading}`}>
+              Save
+            </Button>
+          )),
+        ),
+      )}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const size of allSizes) {
+      for (const { name } of loadingShapes) {
+        const idle = canvas.getByTestId(`${size}-${name}-false`).getBoundingClientRect();
+        const busy = canvas.getByTestId(`${size}-${name}-true`).getBoundingClientRect();
+        expect(Math.abs(busy.width - idle.width), `${size} ${name} width`).toBeLessThan(0.1);
+        expect(Math.abs(busy.height - idle.height), `${size} ${name} height`).toBeLessThan(0.1);
+      }
     }
   },
 };

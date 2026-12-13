@@ -273,7 +273,7 @@
               "props": {
                 "isLoading": true
               },
-              "note": "also disables the button"
+              "note": "also ignores presses; the button keeps keyboard focus and its size"
             }
           }
         },

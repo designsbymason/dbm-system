@@ -20,6 +20,7 @@ import {
   TrashIcon,
   WalletIcon,
 } from "@dbm-system/icons";
+import { escapeJsxText, quote } from "../../snippetHelpers";
 import type { ButtonSize, ButtonTone, ButtonVariant } from "./Button.types";
 
 export const buttonSnippets = {
@@ -123,9 +124,9 @@ export function buttonPlaygroundSnippet(args: ButtonPlaygroundSnippetArgs): stri
   if (leading) attributes.push(`leadingIcon={${leading}}`);
   if (trailing) attributes.push(`trailingIcon={${trailing}}`);
   if (args.isLoading) attributes.push("isLoading");
-  if (args.loadingText) attributes.push(`loadingText="${args.loadingText}"`);
+  if (args.loadingText) attributes.push(`loadingText=${quote(args.loadingText)}`);
   if (args.fullWidth) attributes.push("fullWidth");
-  if (args["aria-label"]) attributes.push(`aria-label="${args["aria-label"]}"`);
+  if (args["aria-label"]) attributes.push(`aria-label=${quote(args["aria-label"])}`);
   if (args.disabled) attributes.push("disabled");
-  return `<Button${attributes.length > 0 ? ` ${attributes.join(" ")}` : ""}>${String(args.children ?? "Button")}</Button>`;
+  return `<Button${attributes.length > 0 ? ` ${attributes.join(" ")}` : ""}>${escapeJsxText(String(args.children ?? "Button"))}</Button>`;
 }

@@ -425,14 +425,15 @@ ToolbarRoot.displayName = "Toolbar";
 const ToolbarButton = forwardRef<HTMLButtonElement, ButtonProps & ToolbarPinnedProps>(({ pinned = false, ...props }, ref) => {
   const toolbar = useContext(ToolbarContext);
   const overflow = useContext(ToolbarOverflowContext);
-  const disabled = Boolean(props.disabled) || toolbar.disabled || Boolean(props.isLoading);
+  // A loading button keeps focus and its place in the arrow-key order; only the overflow menu draws it as unavailable.
+  const disabled = Boolean(props.disabled) || toolbar.disabled;
   const nodeRef = useRef<HTMLButtonElement | null>(null);
   const mergedRef = useMemo(() => mergeRefs(ref, nodeRef), [ref]);
   useOverflowEntry(nodeRef, () => ({
     kind: "button",
     label: props.children,
     icon: props.leadingIcon,
-    disabled,
+    disabled: disabled || Boolean(props.isLoading),
     danger: props.variant === "destructive",
   }));
   return (
@@ -450,14 +451,14 @@ ToolbarButton.displayName = "Toolbar.Button";
 const ToolbarIconButton = forwardRef<HTMLButtonElement, IconButtonProps & ToolbarPinnedProps>(({ pinned = false, ...props }, ref) => {
   const toolbar = useContext(ToolbarContext);
   const overflow = useContext(ToolbarOverflowContext);
-  const disabled = Boolean(props.disabled) || toolbar.disabled || Boolean(props.isLoading);
+  const disabled = Boolean(props.disabled) || toolbar.disabled;
   const nodeRef = useRef<HTMLButtonElement | null>(null);
   const mergedRef = useMemo(() => mergeRefs(ref, nodeRef), [ref]);
   useOverflowEntry(nodeRef, () => ({
     kind: "icon-button",
     label: String(props["aria-label"] ?? ""),
     icon: props.icon,
-    disabled,
+    disabled: disabled || Boolean(props.isLoading),
     danger: props.variant === "destructive",
   }));
   return (

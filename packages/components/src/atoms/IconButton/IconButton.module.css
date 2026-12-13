@@ -40,6 +40,11 @@
   opacity: var(--dbm-opacity-40);
 }
 
+/* It can still have focus, and the ring would fade with it. */
+.disabled:focus-visible {
+  opacity: 1;
+}
+
 .rounded {
   border-radius: var(--dbm-radius-full);
 }

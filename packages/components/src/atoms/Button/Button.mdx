@@ -161,8 +161,11 @@ in a toolbar, a cancel beside a primary. Every variant but `destructive` follows
   for standard forms, `lg`/`xl` for high-emphasis marketing/landing contexts.
 - Keep labels as short, specific verbs ("Save changes", not "Submit") — this is what makes a
   button scannable at a glance and legible to a screen reader user tabbing through a form.
-- `isLoading` always makes the button non-interactive (`isDisabled = disabled || isLoading`),
-  even if `disabled` is explicitly `false` — you don't need to pass both.
+- `isLoading` makes the button ignore presses, even if `disabled` is explicitly `false`; you don't need to pass
+  both. It keeps keyboard focus, so a test or selector should look for `aria-disabled`, not `:disabled`.
+- Loading never changes the button's size: the spinner takes the leading icon's place, else the trailing icon's,
+  else it sits over the label. A button with a `loadingText` is always as wide as the wider of its two labels.
+- A label that doesn't fit wraps onto more lines.
 - For a set of related buttons, put them in a `ButtonGroup` rather than styling each: it fuses or spaces them
   and hands its `variant`, `size`, `rounded` and `disabled` down as defaults. A button's own props still win,
   and a disabled group disables every button in it, even one that says `disabled={false}`.
@@ -173,8 +176,11 @@ in a toolbar, a cancel beside a primary. Every variant but `destructive` follows
 
 - Renders a native `<button type="button">` by default — full keyboard support (`Tab` to focus,
   `Enter`/`Space` to activate) comes for free from the browser, not from custom key handling.
-- `aria-busy="true"` is set automatically while `isLoading`, so assistive tech announces the
-  in-progress state.
+- While `isLoading` the button is `aria-disabled` and `aria-busy` rather than natively disabled, so focus stays
+  on it. `Enter`, `Space` and clicks do nothing, and a `type="submit"` button sends nothing.
+- Screen readers don't reliably announce that a button started loading. If the wait matters, say it in a live
+  region of your own, and say when it ends.
+- In forced colours every variant has an outline, grey when disabled or loading.
 - In `asChild` mode, the slotted element can't take a native `disabled` attribute (it might not
   even be a `<button>`), so `disabled` instead applies `aria-disabled` plus a click-blocking
   handler — the visual and interactive effect matches native `disabled` even though the DOM
@@ -229,8 +235,24 @@ in a toolbar, a cancel beside a primary. Every variant but `destructive` follows
 <TokenRow token="radius.md" usage="corner radius (8px)" />
 <TokenRow token="radius.sm" usage="focus-visible outline corner radius (overrides radius.md while focused)" />
 <TokenRow token="radius.full" usage="loading spinner shape; the `rounded` prop's corner radius and its focus-visible outline radius" />
-<TokenRow token="space.1–space.8" usage="per-size padding/gap (scales with `size`)" />
-<TokenRow token="font-size.xs–font-size.lg" usage="per-size type scale" />
+<TokenRow token="space.1" usage="`xs` block padding and gap" />
+<TokenRow token="space.2" usage="`sm`/`md` block padding and gap; `xs` inline padding" />
+<TokenRow token="space.3" usage="`lg` block padding and gap; `sm` inline padding" />
+<TokenRow token="space.4" usage="`xl` block padding; `md` inline padding" />
+<TokenRow token="space.5" usage="`xl` gap" />
+<TokenRow token="space.6" usage="`lg` inline padding" />
+<TokenRow token="space.8" usage="`xl` inline padding" />
+<TokenRow token="font-size.xs" usage="`xs` label" />
+<TokenRow token="font-size.sm" usage="`sm` label" />
+<TokenRow token="font-size.base" usage="`md` label" />
+<TokenRow token="font-size.md" usage="`lg` label" />
+<TokenRow token="font-size.lg" usage="`xl` label" />
+<TokenRow token="icon-size.xs" usage="the loading spinner's place at `xs`/`sm`" />
+<TokenRow token="icon-size.sm" usage="the loading spinner's place at `md`/`lg`" />
+<TokenRow token="icon-size.md" usage="the loading spinner's place at `xl`" />
+<TokenRow token="border-width.1" usage="`secondary` variant border; every variant's outline in forced colours" />
+<TokenRow token="border-width.2" usage="focus ring width and the loading spinner's stroke" />
+<TokenRow token="font-family.primary" usage="label typeface" />
 <TokenRow token="font-weight.semibold" usage="label weight" />
 <TokenRow token="line-height.tight" usage="label line-height" />
 <TokenRow token="motion.duration.fast" usage="hover/focus/loading-state transitions" />

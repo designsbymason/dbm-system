@@ -57,11 +57,10 @@ export interface IconButtonProps extends Omit<
    */
   hideLabelBelow?: Exclude<Breakpoint, "base">;
   /**
-   * Shows a spinner in place of the icon and disables interaction while
-   * `true`. When `asChild` is also set, the spinner is drawn inside the
-   * slotted element (unless it has content of its own), and since that
-   * element can't take a native `disabled` attribute, this applies
-   * `aria-disabled` plus matching dimmed styling and blocks its click handler.
+   * Shows a spinner in place of the icon and ignores presses while `true`.
+   * The button is marked `aria-disabled`, not natively disabled, so it keeps
+   * keyboard focus. With `asChild` the spinner is drawn inside the slotted
+   * element (unless it has content of its own).
    * @default false
    */
   isLoading?: boolean;
@@ -129,7 +128,7 @@ export interface IconButtonProps extends Omit<
    * Disables the button natively. When `asChild` is also set, the slotted
    * element can't take a native `disabled` attribute, so this instead
    * applies `aria-disabled` plus matching dimmed styling and blocks its
-   * click handler — the same mechanism `isLoading` uses.
+   * click handler, the same way `isLoading` does.
    * @default false
    */
   disabled?: boolean;
@@ -139,8 +138,8 @@ export interface IconButtonProps extends Omit<
    * Shows a tooltip on hover and keyboard focus, so a sighted user can read what an icon means. `true` uses the
    * button's own `aria-label` as the text; any other content (a string, or a node such as a label with its shortcut)
    * is shown instead. Left out, or `false`, there is no tooltip. The button is still named by `aria-label`, so the
-   * tooltip is a convenience for sighted users, never the only name. A tooltip doesn't open on a disabled or
-   * loading button (it can't be hovered or focused), and is built on `Tooltip`.
+   * tooltip is a convenience for sighted users, never the only name. A tooltip doesn't open on a disabled
+   * button (it can't be hovered or focused), and is built on `Tooltip`.
    * @default false
    */
   tooltip?: ReactNode;

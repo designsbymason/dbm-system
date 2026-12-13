@@ -622,7 +622,7 @@ describe("Timeline — loading more, loading and empty", () => {
     await user.click(screen.getByRole("button", { name: "Load more" }));
     expect(onLoadMore).toHaveBeenCalledTimes(1);
     rerender(<Basic onLoadMore={onLoadMore} loading />);
-    expect(screen.getByRole("button", { name: "Loading…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Loading…" })).toHaveAttribute("aria-disabled", "true");
     expect(container.querySelector("ol")).toHaveAttribute("aria-busy", "true");
   });
 

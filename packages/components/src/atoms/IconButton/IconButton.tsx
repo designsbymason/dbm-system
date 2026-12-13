@@ -4,6 +4,7 @@ import { forwardRef, isValidElement, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import type { ButtonSize, ButtonVariant } from "../Button/Button.types";
 import { useButtonGroup } from "../Button/buttonGroupContext";
+import { unavailableHandlers } from "../Button/unavailable";
 import { Icon } from "../Icon";
 import { Tooltip } from "../Tooltip";
 import styles from "./IconButton.module.css";
@@ -89,6 +90,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       type = "button",
       onClick,
       onClickCapture,
+      onAuxClickCapture,
+      onPointerDownCapture,
+      onKeyDownCapture,
       "aria-label": ariaLabel,
       ...props
     },
@@ -125,16 +129,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       defaultPressed ?? false,
     );
     const isPressed = pressed !== undefined ? pressed : uncontrolledPressed;
-    // `||`, not `??` — `isLoading` must disable the button even when a
-    // consumer explicitly passes `disabled={false}`; `??` would let that
-    // explicit `false` win and leave a "loading" button fully clickable.
-    // Same fix as Button's identical bug.
-    const isDisabled = disabled || group?.disabled || isLoading;
-    // `Slot` can't take a native `disabled` attribute (the child might be
-    // an <a> or any other element) — `aria-disabled` plus this handler
-    // conveys and enforces the same state instead. Same rationale as
-    // Button's identical fix.
-    const slottedDisabled = asChild && isDisabled;
+    // As in `Button`: only `disabled` (its own or the group's) is the native attribute. A slotted element can't take one,
+    // and a loading button has to keep focus, so either says `aria-disabled` and ignores presses (ADR-0271).
+    const nativeDisabled = Boolean(disabled || group?.disabled);
+    const softDisabled = asChild ? nativeDisabled || isLoading : isLoading && !nativeDisabled;
     // `||`, not `??` — an explicit `loadingLabel=""` must still fall back
     // to `aria-label` while loading; `??` would let that empty string win
     // and leave the button with no accessible name at all. Same bug and
@@ -183,20 +181,6 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         );
       }
     }
-
-    // Capture-phase, not `onClick`: this has to run before any bubble-phase handler, including the slotted
-    // child's own. Radix `Slot` runs the child's own `onClick` first and this component's second, so a
-    // bubble-phase guard blocked only this component's own handler and let a link's own (a router's
-    // navigation, say) run on a disabled or loading button. Same fix as `Link`'s
-    // (05-component-api-conventions.md §3). `onClickCapture` from the caller still runs when not blocked.
-    const handleClickCapture = (event: MouseEvent<HTMLButtonElement>) => {
-      if (slottedDisabled) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-      onClickCapture?.(event);
-    };
 
     const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
       if (isToggle) {
@@ -249,8 +233,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         // from a caller would have silently won over this component's own
         // computed loading/disabled state).
         type={asChild ? undefined : type}
-        disabled={asChild ? undefined : isDisabled}
-        aria-disabled={slottedDisabled || undefined}
+        disabled={asChild ? undefined : nativeDisabled}
+        aria-disabled={softDisabled || undefined}
         aria-busy={isLoading || undefined}
         // Lets a `ButtonGroup`'s stylesheet draw the right separator for this variant; absent outside a group.
         data-variant={group ? variant : undefined}
@@ -263,7 +247,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         aria-pressed={isToggle && !asChild ? isPressed : undefined}
         aria-label={effectiveAriaLabel}
         onClick={handleClick}
-        onClickCapture={handleClickCapture}
+        {...unavailableHandlers(softDisabled, { onClickCapture, onAuxClickCapture, onPointerDownCapture, onKeyDownCapture })}
         className={cx(
           styles.root,
           variantClass[variant],
@@ -273,7 +257,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           labelled && (hideLabelBelow ? hideLabelBelowClass[hideLabelBelow] : styles.labelAlways),
           rounded && styles.rounded,
           isToggle && isPressed && styles.pressed,
-          slottedDisabled && styles.disabled,
+          softDisabled && styles.disabled,
           className,
         )}
       >

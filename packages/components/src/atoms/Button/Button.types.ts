@@ -42,13 +42,12 @@ export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   /** Trailing icon — a component reference, not a string name. */
   trailingIcon?: PhosphorIcon;
   /**
-   * Shows a spinner in place of the leading icon (or before the label if
-   * there is none), swaps in `loadingText`, and disables interaction while
-   * `true`. When `asChild` is also set, the spinner is drawn inside the
-   * slotted element but the label stays that element's own content (no
-   * `loadingText` swap), and since the element can't take a native
-   * `disabled` attribute, `aria-disabled`, dimmed styling and a blocked
-   * click handler signal the loading state.
+   * Shows a spinner, swaps in `loadingText` and ignores presses while `true`.
+   * The button is marked `aria-disabled`, not natively disabled, so it keeps
+   * keyboard focus; `onClick` isn't called and a submit button sends nothing.
+   * Its size doesn't change: the spinner takes the leading icon's place, else
+   * the trailing icon's, else it sits over the label. With `asChild` the label
+   * stays the slotted element's own content (no `loadingText` swap).
    * @default false
    */
   isLoading?: boolean;
@@ -56,7 +55,8 @@ export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
    * Text shown in place of `children` while `isLoading` is `true` — lets
    * the label reflect the in-progress action (e.g. "Saving…") without the
    * caller managing conditional children. Falls back to `children` when
-   * omitted.
+   * omitted. A button that has one is always as wide as the wider of the two
+   * states.
    */
   loadingText?: string;
   /**

@@ -383,7 +383,10 @@ describe("Form", () => {
       await submit();
       await waitFor(() => expect(formElement()).toHaveAttribute("aria-busy", "true"));
       expect(screen.getByLabelText("Username")).toBeDisabled();
-      expect(screen.getByRole("button", { name: /Create account/ })).toBeDisabled();
+      const button = screen.getByRole("button", { name: /Create account/ });
+      // Loading, not natively disabled, so a person on it keeps their place.
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      expect(button).toBeEnabled();
 
       fireEvent.submit(formElement());
       expect(onSubmit).toHaveBeenCalledTimes(1);
@@ -606,7 +609,7 @@ describe("Form", () => {
 
     it("Form.Submit lets isLoading and disabled be set by hand", () => {
       render(<Form.Submit isLoading loadingText="Saving…">Save</Form.Submit>);
-      expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Saving…" })).toHaveAttribute("aria-disabled", "true");
     });
   });
 
@@ -828,7 +831,7 @@ describe("Form, rules that ask something", () => {
     const gate = deferred<undefined>();
     render(<Asking rule={() => gate.promise} onSubmit={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Go" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: /Go/ })).toBeDisabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: /Go/ })).toHaveAttribute("aria-disabled", "true"));
     await act(async () => gate.resolve(undefined));
   });
 });

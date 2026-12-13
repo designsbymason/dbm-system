@@ -110,6 +110,7 @@ const meta: Meta<typeof Button> = {
     asChild: { control: false },
     type: { control: "select", options: ["button", "submit", "reset"] },
     disabled: {
+      table: { defaultValue: { summary: "false" } },
       description:
         "Disables the button natively. Prefer this over `isLoading` alone when the button should look and behave as inert, not just busy.",
     },
@@ -462,7 +463,8 @@ export const AsChildWithIcons: Story = {
 };
 
 export const ClickInteraction: Story = {
-  name: "Interaction: fires onClick",
+  name: "Click fires onClick — interaction test",
+  tags: ["!dev"],
   args: { children: "Click me" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -472,7 +474,8 @@ export const ClickInteraction: Story = {
 };
 
 export const DisabledInteraction: Story = {
-  name: "Interaction: disabled blocks click",
+  name: "Disabled ignores a click — interaction test",
+  tags: ["!dev"],
   args: { children: "Click me", disabled: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -487,7 +490,8 @@ export const DisabledInteraction: Story = {
 };
 
 export const KeyboardInteraction: Story = {
-  name: "Interaction: focusable and activatable via Enter",
+  name: "Tab reaches it and Enter presses — keyboard test",
+  tags: ["!dev"],
   args: { children: "Click me" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -500,7 +504,8 @@ export const KeyboardInteraction: Story = {
 };
 
 export const SpaceKeyInteraction: Story = {
-  name: "Interaction: activatable via Space",
+  name: "Space presses — keyboard test",
+  tags: ["!dev"],
   args: { children: "Click me" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -516,7 +521,8 @@ export const SpaceKeyInteraction: Story = {
 };
 
 export const AsChildDisabledInteraction: Story = {
-  name: "Interaction: asChild + disabled blocks click",
+  name: "A disabled link ignores a click — interaction test",
+  tags: ["!dev"],
   args: { onClick: fn() },
   render: (args) => (
     <Button asChild disabled onClick={args.onClick}>

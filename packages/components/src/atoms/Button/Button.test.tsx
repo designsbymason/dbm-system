@@ -4,6 +4,7 @@ import { axe } from "jest-axe";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "./Button";
+import { buttonPlaygroundSnippet } from "./Button.snippets";
 
 describe("Button", () => {
   it('renders a native <button type="button"> by default', () => {
@@ -237,7 +238,7 @@ describe("Button", () => {
       const button = screen.getByTestId("btn");
       expect(button.className).toMatch(/rounded/);
       expect(button.className).toMatch(/fullWidth/);
-      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute("aria-disabled", "true");
       expect(button).toHaveAttribute("aria-busy", "true");
     });
 
@@ -264,7 +265,9 @@ describe("Button", () => {
   it("shows a spinner and disables the button when isLoading", () => {
     render(<Button isLoading>Saving</Button>);
     const button = screen.getByRole("button", { name: "Saving" });
-    expect(button).toBeDisabled();
+    // Not natively disabled: that would drop keyboard focus to the page.
+    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).toHaveAttribute("aria-busy", "true");
     expect(button.querySelector("[aria-hidden='true']")).toBeInTheDocument();
   });
@@ -304,7 +307,95 @@ describe("Button", () => {
         Save
       </Button>,
     );
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("aria-disabled", "true");
+  });
+
+  describe("loading under the person's hand", () => {
+    it("ignores presses, the handlers and the form it would submit", () => {
+      const handlers = { onClick: vi.fn(), onClickCapture: vi.fn(), parent: vi.fn(), submit: vi.fn() };
+      render(
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+        <div onClick={handlers.parent}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              handlers.submit();
+            }}
+          >
+            <Button type="submit" isLoading onClick={handlers.onClick} onClickCapture={handlers.onClickCapture}>
+              Save
+            </Button>
+          </form>
+        </div>,
+      );
+      expect(fireEvent.click(screen.getByRole("button", { name: "Save" }))).toBe(false);
+      for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
+    });
+
+    it("is natively disabled when disabled is set as well", () => {
+      render(
+        <Button disabled isLoading>
+          Save
+        </Button>,
+      );
+      expect(screen.getByRole("button")).toBeDisabled();
+    });
+
+    it("claims a pointer press and the opening keys, so a menu trigger doesn't open", () => {
+      const onPointerDown = vi.fn((event) => event.defaultPrevented);
+      const onKeyDown = vi.fn((event) => event.defaultPrevented);
+      render(
+        <Button isLoading aria-haspopup="menu" onPointerDown={onPointerDown} onKeyDown={onKeyDown}>
+          Save
+        </Button>,
+      );
+      const button = screen.getByRole("button");
+      fireEvent.pointerDown(button);
+      expect(onPointerDown.mock.results[0]?.value).toBe(true);
+      for (const key of ["Enter", " ", "ArrowDown"]) fireEvent.keyDown(button, { key });
+      expect(onKeyDown.mock.results.map((result) => result.value)).toEqual([true, true, true]);
+      // Tab and the arrows of a toolbar are left alone.
+      for (const key of ["Tab", "ArrowRight"]) expect(fireEvent.keyDown(button, { key })).toBe(true);
+    });
+
+    it("does not open a disabled link on a middle click", () => {
+      const onAuxClickCapture = vi.fn();
+      render(
+        <Button asChild disabled onAuxClickCapture={onAuxClickCapture}>
+          <a href="/next">Continue</a>
+        </Button>,
+      );
+      const press = new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 });
+      expect(fireEvent(screen.getByRole("link"), press)).toBe(false);
+      expect(onAuxClickCapture).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("width while loading", () => {
+    it("keeps the loadingText's room at rest without adding it to the name or the text", () => {
+      const { rerender } = render(<Button loadingText="Saving now…">Save</Button>);
+      const button = screen.getByRole("button", { name: "Save" });
+      expect(button).toHaveTextContent(/^Save$/);
+      expect(button.querySelector('[data-text="Saving now…"]')).toBeInTheDocument();
+
+      rerender(
+        <Button isLoading loadingText="Saving now…">
+          Save
+        </Button>,
+      );
+      expect(screen.getByRole("button", { name: "Saving now…" })).toBe(button);
+    });
+
+    it("keeps the label as the name when the spinner is drawn over it", () => {
+      render(<Button isLoading>Save</Button>);
+      expect(screen.getByRole("button", { name: "Save" })).toHaveTextContent("Save");
+    });
+  });
+
+  it("writes typed text into the Playground snippet so it still parses", () => {
+    expect(buttonPlaygroundSnippet({ children: "a <b> {c}", loadingText: 'say "hi"', "aria-label": "A & B" })).toBe(
+      '<Button loadingText={"say \\"hi\\""} aria-label={"A & B"}>a &lt;b&gt; &#123;c&#125;</Button>',
+    );
   });
 
   it("calls onClick when clicked", () => {

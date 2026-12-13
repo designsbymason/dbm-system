@@ -55,3 +55,16 @@ At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own
 ## `secondary` is the same height as the other variants, 2026-11-22 (stays Finalized)
 
 At explicit direction: `secondary` was 2px taller than `primary`, `tertiary`, `ghost` and `destructive` at every size, because its 1px border adds to a height that has no fixed value (found drawing the Figma set). Its block padding now gives the border back: each size's `padding-block` is the token minus `--button-border-inset`, a custom property only `secondary` sets, to `border-width-1`. All five variants are now the same height at each size (29.8, 39.3, 42.4, 54.8 and 60.3px, measured in the browser), and `Input`, `PinInput`, `TimePicker`, `Navbar` and `Tour`, which are sized to a Button, are unchanged. A transparent border on every variant was tried first and dropped: it made every Button 2px taller than those components. A hidden check (`Button.checks.stories.tsx`) measures all five variants at all five sizes and fails without the offset.
+
+## Accessibility review fixes, 2026-12-13 (behaviour and visual change; stays Finalized)
+
+At explicit direction, eight findings. Each new test and browser check failed on the old code first.
+
+1. **Loading dropped keyboard focus.** Now `aria-disabled` with presses ignored ([ADR-0271](../adr/0271-a-loading-button-and-iconbutton-are-aria-disabled-and-ignore-presses-over-being-natively-disabled.md)); the focus ring stays unfaded.
+2. **Forced colours left four variants without an outline.** A `ButtonText` border, `GrayText` when unavailable, at the same height.
+3. **A long label widened a 320px page.** It now wraps, centred (`white-space: nowrap` removed).
+4. **A disabled or loading link opened on middle click.** Stopped. The browser's own context menu can still open it.
+5. **The Playground snippet didn't escape typed text.** It uses `snippetHelpers`.
+6. **Docs.** The claim that `aria-busy` is announced was removed; token rows are one per token and held to the stylesheet by `Button.docs.test.ts`; `disabled` shows its default.
+7. **Interaction stories were in the sidebar,** and no real key was pressed. Hidden and renamed; `Enter`, `Space`, loading focus and implicit form submission are now checked with real keys.
+8. **Loading grew the button** ("Save" 75px to 103px). The spinner now takes an icon's place, or sits over the label; a `loadingText` button reserves the wider of its labels at rest (the maintainer's choice over reserving room for a spinner on every button that can load). Consequence: such a button is wider at rest than before.

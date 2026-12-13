@@ -9,13 +9,15 @@
 - **Every variant is the same height.** The code's `secondary` border added 2 px to its height, so its block padding gives one border width back (`calc()` in the CSS). Figma draws that padding as the number (7, 11, 15), unbound, the only unbound values in the set. The fix was made in code first ([review file](../../component-reviews/Button.md)) and the set follows it.
 - **`rounded` is a variant property,** not a boolean: it changes the corner radius, and a boolean property can only show or hide a layer ([ADR-0242](../../adr/0242-a-component-set-draws-a-core-of-values-with-every-state-at-every-drawn-size-and-documents-the-rest-over-drawing-every-combination-of-every-value.md)).
 - **An icon is an `Icon` instance, with no swap property.** A swap property has one default for the whole set, so every variant would share one icon colour. The icon is shown by a boolean; its `size` and `tone` are set per variant on the nested `Icon` and its glyph by `name` on the exposed `Glyph` ([ADR-0251](../../adr/0251-icon-is-one-component-over-a-single-glyph-set-with-the-glyph-and-weight-on-a-hidden-set-and-the-size-and-tone-on-the-wrapper-over-a-component-set-for-every-glyph.md)).
-- **Loading uses the Spinner set.** The loading state nests a `Spinner` instance (size `xs`, `sm`, `md` or `lg` at the button's `sm`, `md`, `lg` or `xl`, tone `on-brand`, `brand` or `on-danger` to match the label, 80% opacity as in the code) in place of a hand-drawn ellipse, so the ring is the same shape as the Spinner's everywhere. The sizes and the buttons' own sizes did not change.
+- **Loading uses the Spinner set.** The loading state nests a `Spinner` instance (size `xs`, `sm`, `md` or `lg` at the button's `sm`, `md`, `lg` or `xl`, tone `on-brand`, `brand` or `on-danger` to match the label, 80% opacity as in the code) in place of a hand-drawn ellipse, centred over the label, which is hidden (opacity 0) so the variant is the size of its `default` one, so the ring is the same shape as the Spinner's everywhere. The sizes and the buttons' own sizes did not change.
 - **The focus ring is a layer.** An absolute 2 px frame outside the edge, shown only in the focus variants, so the ring does not change the size.
 - **The default is the top-left cell:** `size=md` first, so Figma takes the code's defaults ([plan §6](../01-plan.md)).
 
 ## Differences from the code
 
-See `deviations` in the map: `destructive` ignores the tone and only the brand tone is drawn, `rounded` is a variant, and `fullWidth` is set by making the instance fill its container.
+In the code a loading button with an icon draws the spinner in the icon's place and keeps the label; the loading variants draw no icon layers, so turning an icon on there changes nothing. The spec frame says so.
+
+See also `deviations` in the map: `destructive` ignores the tone and only the brand tone is drawn, `rounded` is a variant, and `fullWidth` is set by making the instance fill its container.
 
 ## Not drawn
 
@@ -32,3 +34,5 @@ See `deviations` in the map: `destructive` ignores the tone and only the brand t
 2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to their `hover` variant while hovering (120 ms, the code's fast motion on its standard easing). Read back; not played, since the API cannot run a prototype.
 
 2026-12-02 (the maintainer's change, not a reopened review): the one-value `tone` property is dropped from the set ([ADR-0253](../../adr/0253-a-property-drawn-at-one-value-is-not-a-figma-property-and-stays-in-the-map-as-fixed-over-a-one-value-variant-property.md)): every variant name lost `tone=brand`, the spec frame's Properties row reads `brand only (not a Figma property)`, and the map keeps `tone` as `fixed`; node ids, instances and Code Connect are unchanged.
+
+2026-12-13 (the maintainer's direction, not a reopened review): the 40 loading variants follow the code's new loading layout (the spinner centred over a hidden label, so each is the size of its default), and two spec frame notes were reworded. Checked: all 40 match their default variant's width and height, and the spinner is centred.

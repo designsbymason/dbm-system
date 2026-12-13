@@ -107,7 +107,9 @@ describe("IconButton", () => {
   it("shows a spinner and disables the button when isLoading", () => {
     render(<IconButton icon={TrashIcon} aria-label="Delete" isLoading />);
     const button = screen.getByRole("button", { name: "Delete" });
-    expect(button).toBeDisabled();
+    // Not natively disabled: that would drop keyboard focus to the page.
+    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).toHaveAttribute("aria-busy", "true");
     expect(button.querySelector("svg")).not.toBeInTheDocument();
     expect(button.querySelector("[aria-hidden='true']")).toBeInTheDocument();
@@ -126,7 +128,16 @@ describe("IconButton", () => {
         disabled={false}
       />,
     );
-    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("ignores presses while loading, a toggle's included", () => {
+    const onClick = vi.fn();
+    const onPressedChange = vi.fn();
+    render(<IconButton icon={TrashIcon} aria-label="Delete" isLoading onClick={onClick} onPressedChange={onPressedChange} />);
+    expect(fireEvent.click(screen.getByRole("button", { name: "Delete" }))).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onPressedChange).not.toHaveBeenCalled();
   });
 
   it("never lets a same-named consumer prop override the computed aria-busy (found in review — TypeScript's JSX checker allows aria-* props through regardless of the declared prop type, so this is enforced by JSX attribute order, not by the type system alone)", () => {
