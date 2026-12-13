@@ -30,7 +30,7 @@ import type {
   ImageViewerProps,
 } from "./ImageViewer.types";
 import { neighbour, turn } from "./imageViewerMath";
-import { ViewerButton, ImageViewerThumbnails } from "./ImageViewerParts";
+import { ViewerButton, ImageViewerCaption, ImageViewerThumbnails } from "./ImageViewerParts";
 
 export { ViewerButton as ImageViewerButton } from "./ImageViewerParts";
 import { ImageViewerStage } from "./ImageViewerStage";
@@ -312,12 +312,12 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
     // Everything the controller and the keys read is the latest render's.
     const latest = useRef({
       open, controlledOpen, onOpenChange, index, count, isValueControlled, onValueChange, loop, imageKey, zoom, rotation, status, playing,
-      image, getOrigin, inline, onImageLoad, onImageError, onZoomChange, onRotationChange,
+      image, getOrigin, inline, onImageLoad, onImageError, onZoomChange, onRotationChange, labels,
     });
     useEffect(() => {
       latest.current = {
         open, controlledOpen, onOpenChange, index, count, isValueControlled, onValueChange, loop, imageKey, zoom, rotation, status, playing,
-        image, getOrigin, inline, onImageLoad, onImageError, onZoomChange, onRotationChange,
+        image, getOrigin, inline, onImageLoad, onImageError, onZoomChange, onRotationChange, labels,
       };
     });
 
@@ -380,13 +380,23 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
       const current = latest.current;
       if (current.image) current.onImageLoad?.(current.image, current.index);
     }, []);
+    const { message, announce } = useAnnouncement();
     const handleFailed = useCallback(() => {
       const current = latest.current;
-      if (current.image) current.onImageError?.(current.image, current.index);
-    }, []);
+      if (!current.image) return;
+      // The place goes with it, since this replaces the announcement of the step that led here.
+      if (current.open && !current.playing) {
+        const { labels: text, count: total } = current;
+        const place = total > 1 ? text.announcement(current.index + 1, total, current.image.alt).replace(/\.$/, "") : current.image.alt.replace(/\.$/, "");
+        announce(place ? `${place}. ${text.failed}` : text.failed);
+      }
+      current.onImageError?.(current.image, current.index);
+    }, [announce]);
 
     const stageApi = useRef<ImageZoomApi | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
+    const focusViewer = useCallback(() => panelRef.current?.focus(), []);
+    const isViewerFocused = useCallback(() => document.activeElement === panelRef.current, []);
     const ready = status === "ready";
 
     const rotateBy = useCallback((degrees: number) => {
@@ -612,7 +622,6 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
 
     // --- The announcement of a new image. Opening is not a change: the dialog announces itself. A running slideshow is
     // silent, so it does not read over the person.
-    const { message, announce } = useAnnouncement();
     const lastIndex = useRef<number | null>(null);
     useEffect(() => {
       if (!open) {
@@ -676,6 +685,8 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
       // through the page, and is not the viewer's.
       if (!event.currentTarget.contains(event.target as Node)) return;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isEditable(event.target)) return;
+      // A long caption with focus scrolls with its own keys, which otherwise step between images.
+      if ((event.target as Element).matches("[data-scrollable]") && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) return;
       // Any key but Escape brings back controls a tap has hidden.
       if (chromeHidden && event.key !== "Escape") setChromeHidden(false);
       const api = stageApi.current;
@@ -778,7 +789,7 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
       <ViewerButton label={labels.zoomOut} icon={MagnifyingGlassMinusIcon} aria-keyshortcuts="-" unavailable={!ready || zoom <= minZoom} onClick={() => stageApi.current?.zoomOut()} />
     );
     const zoomValueButton = (
-      <ViewerButton label={labels.resetZoom(zoomText)} aria-keyshortcuts="0" unavailable={!ready || zoom === 1} className={styles.zoomValue} onClick={() => stageApi.current?.reset()}>
+      <ViewerButton label={labels.resetZoom(zoomText)} aria-keyshortcuts="0" unavailable={!ready || zoom === 1} onClick={() => stageApi.current?.reset()}>
         {zoomText}
       </ViewerButton>
     );
@@ -805,7 +816,6 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
           label={fullscreen ? labels.exitFullscreen : labels.enterFullscreen}
           icon={fullscreen ? CornersInIcon : CornersOutIcon}
           aria-keyshortcuts="F"
-          aria-pressed={fullscreen}
           onClick={toggleFullscreen}
         />
       ) : null;
@@ -845,6 +855,15 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
       };
     }, [layoutEl]);
 
+    // Where the controls float, the arrows sit under the toolbar, whose height depends on how many rows its buttons take.
+    const [toolbarEl, setToolbarEl] = useState<HTMLDivElement | null>(null);
+    useEffect(() => {
+      if (!toolbarEl || !layoutEl || typeof ResizeObserver === "undefined") return undefined;
+      const observer = new ResizeObserver(() => layoutEl.style.setProperty("--iv-toolbar-height", `${toolbarEl.offsetHeight}px`));
+      observer.observe(toolbarEl);
+      return () => observer.disconnect();
+    }, [toolbarEl, layoutEl]);
+
     const hiddenTitle = ariaLabel ?? labels.viewer;
     // The caption describes the viewer, in addition to anything the consumer points at.
     const describedBy = [props["aria-describedby"], caption ? captionId : undefined].filter(Boolean).join(" ") || undefined;
@@ -852,7 +871,7 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
     // What is inside the viewer, whether it is a dialog or drawn in the page.
     const inner = (
       <div ref={setLayout} className={styles.layout}>
-        <div className={styles.toolbar}>
+        <div ref={setToolbarEl} className={styles.toolbar}>
           <div className={styles.toolbarStart}>
             {counterShown && count > 0 && (
               <span className={styles.counter}>
@@ -904,6 +923,8 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
               onFitChange={handleFitChange}
               onLoaded={handleLoaded}
               onFailed={handleFailed}
+              focusViewer={focusViewer}
+              isViewerFocused={isViewerFocused}
               onSwipeNavigate={(toward) => step(toward)}
               onSwipeDismiss={() => closeFor("swipe")}
               onBackgroundPress={() => {
@@ -967,9 +988,9 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
           {(caption || (thumbnails && canNavigate)) && (
             <div className={styles.footer}>
               {caption && (
-                <div id={captionId} className={styles.caption}>
+                <ImageViewerCaption key={imageKey} id={captionId}>
                   {caption}
-                </div>
+                </ImageViewerCaption>
               )}
               {thumbnails && canNavigate && <ImageViewerThumbnails images={images} value={index} labels={labels} onSelect={changeValue} />}
             </div>

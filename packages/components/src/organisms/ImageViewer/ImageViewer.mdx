@@ -291,7 +291,8 @@ that takes the same keys while it has focus; it has no focus trap, so Tab leaves
 
 When the image changes, a polite live region says "Image 3 of 12: its alt text" (only a change, never the first appearance). The image
 is a real `<img>` with its `alt`; while it loads a spinner is announced, and one that fails shows "This image could not be loaded."
-in its place.
+in its place, which is announced too. "Try again" hands focus to the viewer, and takes it back if the image fails again. A caption
+too long for its box scrolls, and only then is a tab stop, where the arrow, page, Home and End keys scroll it.
 
 An arrow, zoom button or other control that cannot do anything (the first image without `loop`, the largest zoom) is
 `aria-disabled`, not `disabled`, so a press that turns it off keeps focus where it is.

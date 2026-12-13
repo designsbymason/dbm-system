@@ -52,13 +52,16 @@ ${viewer("  thumbnails", `  images={[
 
   controlled: `{/* const [open, setOpen] = useState(false);
     const [index, setIndex] = useState(0); */}
-<ImageViewer
-  open={open}
-  onOpenChange={setOpen}
-  value={index}
-  onValueChange={setIndex}
+<>
+  <Button onClick={() => setOpen(true)}>View photos</Button>
+  <ImageViewer
+    open={open}
+    onOpenChange={setOpen}
+    value={index}
+    onValueChange={setIndex}
 ${images}
-/>`,
+  />
+</>`,
 
   loop: `{/* loop: the arrows and keys go on from the last image to the first, and back. */}
 ${viewer("  loop")}`,
@@ -67,10 +70,11 @@ ${viewer("  loop")}`,
 ${viewer('  controls="hidden"\n  rotatable={false}')}`,
 
   actions: `{/* Content of your own in the toolbar. ImageViewerButton is drawn for the dark stage in every theme (give it an
-    icon for a round button, or text); useImageViewerController() inside it says which image is in view. */}
+    icon for a round button, or text); useImageViewerController() inside it says which image is in view.
+    copyName: a function of your own. */}
 <ImageViewer
   trigger={<Button>View photos</Button>}
-  actions={<ImageViewerButton label="Copy link" onClick={copyLink}>Copy link</ImageViewerButton>}
+  actions={<ImageViewerButton label="Copy name" onClick={copyName}>Copy name</ImageViewerButton>}
 ${images}
 />`,
 

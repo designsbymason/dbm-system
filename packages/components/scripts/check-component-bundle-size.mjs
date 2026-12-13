@@ -137,7 +137,9 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // AppShell (2026-12-13, at the user's direction): the review fixes (keeping a stored width within its limits, warning about a limit it can't use,
 // finding whether the column scrolls so the resize handle keeps clear of the scrollbar, and saying the width was reset): 28.97KB before and 29.31KB
 // after. Raised to 29.5KB.
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 25.5, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 42.5, DatePicker: 18, DateRangePicker: 22, PageShell: 12, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13, Menubar: 12, MultiSelect: 18, Navbar: 22, Sidebar: 23, TimeRangePicker: 12, Toolbar: 13.5, TableOfContents: 17, Tour: 16 };
+// ImageViewer (2026-12-13, at the user's direction): the review fixes (arrows placed under the toolbar's measured height, swiping away from a
+// failed image, keeping focus through "Try again", announcing a failure, a caption that scrolls by keyboard) take its JS to 13.39KB. Raised to 13.5KB.
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 25.5, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 42.5, DatePicker: 18, DateRangePicker: 22, PageShell: 12, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22, Sidebar: 23, TimeRangePicker: 12, Toolbar: 13.5, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,

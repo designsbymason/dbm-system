@@ -1230,3 +1230,188 @@ export const ArrowsClearTheBarsOnAShortPhone: Story = {
     await closeWithEscape();
   },
 };
+
+/** A viewer kept in a box of a given size, to look at the sizes a test window can't be set to. */
+function SizedStage({ width, height, ...props }: Partial<ImageViewerProps> & { width: number; height: number }) {
+  const [container, setContainer] = useState<HTMLElement | null>(null);
+  return (
+    <div ref={setContainer} style={{ position: "relative", transform: "translateZ(0)", inlineSize: `${width}px`, blockSize: `${height}px`, overflow: "hidden" }}>
+      <ImageViewer container={container} trigger={<Button>Open</Button>} images={sampleImages} {...props} />
+    </div>
+  );
+}
+
+/** Each named button is the thing at its own middle and near its edges: nothing lies over it. */
+async function expectUncovered(dialog: HTMLElement, names: string[]) {
+  for (const name of names) {
+    const button = within(dialog).getByRole("button", { name });
+    const rect = button.getBoundingClientRect();
+    for (const [x, y] of [[0.5, 0.5], [0.5, 0.2], [0.5, 0.8], [0.2, 0.5], [0.8, 0.5]] as const) {
+      const hit = document.elementFromPoint(rect.left + rect.width * x, rect.top + rect.height * y);
+      await expect(hit?.closest("button"), `${name} at ${x} ${y}`).toBe(button);
+    }
+  }
+}
+
+export const AWrappedToolbarKeepsCloseClear: Story = {
+  name: "On a short viewer whose toolbar takes two rows, close and the arrows cover nothing and nothing covers them",
+  tags: ["!dev"],
+  render: () => <SizedStage width={660} height={440} flippable autoPlay={{ interval: 60000 }} thumbnails actions={phoneActions} />,
+  play: async () => {
+    const dialog = await openViewer();
+    const close = within(dialog).getByRole("button", { name: "Close" }).getBoundingClientRect();
+    const zoomOut = within(dialog).getByRole("button", { name: "Zoom out" }).getBoundingClientRect();
+    await expect(Math.abs(close.top - zoomOut.top), "close stays in the first row").toBeLessThan(2);
+    const tools = dialog.querySelector("[class*='tools']") as HTMLElement;
+    await expect(tools.getBoundingClientRect().height, "the other buttons wrap").toBeGreaterThan(zoomOut.height * 1.5);
+    await waitFor(() => expectUncovered(dialog, ["Close", "Next image", "Previous image", "Zoom in"]));
+    await closeWithEscape();
+  },
+};
+
+export const AVeryShortViewerScrollsItsDock: Story = {
+  name: "At 320 by 256 no bar sits on another: what does not fit under the arrows scrolls",
+  tags: ["!dev"],
+  render: () => <SizedStage width={320} height={256} thumbnails />,
+  play: async () => {
+    const dialog = await openViewer();
+    await waitFor(() => expectUncovered(dialog, ["Close", "Next image", "Previous image", "Zoom out", "More tools"]));
+    const strip = within(dialog).getByRole("group", { name: "Thumbnails" });
+    const dock = strip.parentElement?.parentElement as HTMLElement;
+    await expect(dock.scrollHeight).toBeGreaterThan(dock.clientHeight);
+    await expect(dock.getBoundingClientRect().top).toBeGreaterThanOrEqual(within(dialog).getByRole("button", { name: "Next image" }).getBoundingClientRect().bottom - 1);
+    await closeWithEscape();
+  },
+};
+
+export const AFailedImageCanStillBeLeft: Story = {
+  name: "On a failed image a swipe steps on, a press on the message stays, and a press beside it closes",
+  tags: ["!dev"],
+  render: () => <Harness images={brokenImages} />,
+  play: async () => {
+    await userEvent.click(await body.findByRole("button", { name: "Open" }));
+    const dialog = await body.findByRole("dialog");
+    const message = await within(dialog).findByRole("img", { name: /could not be loaded/ });
+    await settled(dialog);
+    const rect = message.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    await realClickAt(x, y);
+    await expect(body.queryByRole("dialog")).not.toBeNull();
+    await swipe(message, { x, y }, { x: x - 200, y });
+    await waitFor(() => expect(counterOf(dialog)).toHaveTextContent("2 / 3"));
+    await userEvent.keyboard("{Home}");
+    const again = await within(dialog).findByRole("img", { name: /could not be loaded/ });
+    const box = again.getBoundingClientRect();
+    await realClickAt(dialog.getBoundingClientRect().left + 100, box.top + box.height / 2);
+    await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+  },
+};
+
+export const TryAgainKeepsFocus: Story = {
+  name: "Try again hands focus to the viewer, takes it back when the image fails again, and a step away keeps it in the viewer",
+  tags: ["!dev"],
+  render: () => <ImageViewer inline aria-label="Broken photos" images={brokenImages} style={{ blockSize: "520px" }} />,
+  play: async () => {
+    const group = await body.findByRole("group", { name: "Broken photos" });
+    const retry = await within(group).findByRole("button", { name: "Try again" });
+    retry.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => {
+      const next = within(group).getByRole("button", { name: "Try again" });
+      expect(next).not.toBe(retry);
+      expect(next).toHaveFocus();
+    });
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(group).toHaveFocus());
+  },
+};
+
+export const ALongCaptionScrollsByKeyboard: Story = {
+  name: "A caption too long for its box is a tab stop that the arrow keys scroll without stepping the images",
+  tags: ["!dev"],
+  render: () => <Harness images={[{ ...sampleImages[0]!, caption: "A long caption about the harbour. ".repeat(30) }, sampleImages[1]!]} />,
+  play: async () => {
+    const dialog = await openViewer();
+    const caption = dialog.querySelector("[class*='caption']") as HTMLElement;
+    await waitFor(() => expect(caption).toHaveAttribute("tabindex", "0"));
+    caption.focus();
+    await realKey("ArrowDown", 40);
+    await waitFor(() => expect(caption.scrollTop).toBeGreaterThan(0));
+    await realKey("End", 35);
+    await waitFor(() => expect(caption.scrollTop + caption.clientHeight).toBeGreaterThanOrEqual(caption.scrollHeight - 1));
+    await expect(counterOf(dialog)).toHaveTextContent("1 / 2");
+    dialog.focus();
+    await closeWithEscape();
+  },
+};
+
+/** A real key press, sent through the browser. `text` is what a printable key types. */
+async function realKey(key: string, windowsVirtualKeyCode: number, { text, shift = false }: { text?: string; shift?: boolean } = {}) {
+  const event = { key, windowsVirtualKeyCode, modifiers: shift ? 8 : 0 };
+  await send("Input.dispatchKeyEvent", { type: "keyDown", ...event, ...(text ? { text } : {}) });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
+}
+
+export const EveryKeyTheDocsNameWorksForReal: Story = {
+  name: "Every key the Docs page names, pressed for real, does what it says",
+  tags: ["!dev"],
+  render: () => <Harness flippable />,
+  play: async () => {
+    const dialog = await openViewer();
+    const count = sampleImages.length;
+    const at = async (place: number) => waitFor(() => expect(counterOf(dialog)).toHaveTextContent(`${place} / ${count}`));
+    const ready = async () => {
+      await waitFor(() => expect(dialog).toHaveAttribute("data-status", "ready"), { timeout: 5000 });
+      await settled(dialog);
+    };
+    await realKey("ArrowRight", 39);
+    await at(2);
+    await realKey("ArrowLeft", 37);
+    await at(1);
+    await realKey("PageDown", 34);
+    await at(2);
+    await realKey("PageUp", 33);
+    await at(1);
+    await realKey("End", 35);
+    await at(count);
+    await realKey("Home", 36);
+    await at(1);
+    await ready();
+    await realKey("+", 187, { text: "+", shift: true });
+    await waitFor(() => expect(scaleOf(boxOf(dialog))).toBeGreaterThan(1));
+    await realKey("-", 189, { text: "-" });
+    await waitFor(() => expect(scaleOf(boxOf(dialog))).toBe(1));
+    await realKey("1", 49, { text: "1" });
+    await waitFor(() => expect(scaleOf(boxOf(dialog))).toBeGreaterThan(1));
+    await settled(dialog);
+    const from = translationOf(boxOf(dialog));
+    await realKey("ArrowRight", 39);
+    await waitFor(() => expect(translationOf(boxOf(dialog)).x).toBeLessThan(from.x));
+    await realKey("ArrowLeft", 37);
+    await waitFor(() => expect(translationOf(boxOf(dialog)).x).toBeCloseTo(from.x, 0));
+    await realKey("ArrowDown", 40);
+    await waitFor(() => expect(translationOf(boxOf(dialog)).y).toBeLessThan(from.y));
+    await realKey("ArrowUp", 38);
+    await waitFor(() => expect(translationOf(boxOf(dialog)).y).toBeCloseTo(from.y, 0));
+    await realKey("0", 48, { text: "0" });
+    await waitFor(() => expect(scaleOf(boxOf(dialog))).toBe(1));
+    await realKey("r", 82, { text: "r" });
+    await waitFor(() => expect(boxOf(dialog).style.transform).toContain("rotate(90deg)"));
+    await realKey("R", 82, { text: "R", shift: true });
+    await waitFor(() => expect(boxOf(dialog).style.transform).toContain("rotate(0deg)"));
+    await realKey("h", 72, { text: "h" });
+    await waitFor(() => expect(boxOf(dialog).style.transform).toContain("scale(-1, 1)"));
+    await realKey("v", 86, { text: "v" });
+    await waitFor(() => expect(boxOf(dialog).style.transform).toContain("scale(-1, -1)"));
+    const panel = document.querySelector('[role="dialog"]') as HTMLElement;
+    let asked = false;
+    panel.requestFullscreen = async () => {
+      asked = true;
+    };
+    await realKey("f", 70, { text: "f" });
+    await waitFor(() => expect(asked).toBe(true));
+    await realKey("Escape", 27);
+    await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+  },
+};

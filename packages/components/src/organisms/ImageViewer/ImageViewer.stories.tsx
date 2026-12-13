@@ -68,7 +68,7 @@ const meta: Meta<PlaygroundArgs> = {
     },
     onOpenChange: {
       control: false,
-      description: "Called with the new open state and { reason }: trigger, escape, outside, close-button, swipe or controller.",
+      description: "Called with the new open state and { reason }: trigger, escape, outside, close-button, swipe, history or controller.",
     },
     onOpenChangeComplete: {
       control: false,
@@ -93,7 +93,7 @@ const meta: Meta<PlaygroundArgs> = {
       description: "Writes the numbers the viewer shows (the place, the zoom) in your own digits. Callbacks keep plain numbers.",
       table: { defaultValue: { summary: "String" } },
     },
-    controllerRef: { control: false, description: "Hands code outside the viewer its controls: open, close, next, previous, goTo, zoomIn, zoomOut, resetZoom, rotate and toggleFullscreen. The object never changes." },
+    controllerRef: { control: false, description: "Hands code outside the viewer its controls: open, close, next, previous, goTo, zoomIn, zoomOut, resetZoom, actualSize, rotate, flip, play, pause and toggleFullscreen. The object never changes." },
     onKeyDown: { control: false, description: "Called on a key pressed inside the viewer, before the viewer's own handling. Call event.preventDefault() to stop the viewer acting on the key (an arrow, +, r and so on)." },
     onOpenAutoFocus: { control: false, description: "Called when focus moves into the viewer on open. Call event.preventDefault() to choose the element to focus yourself." },
     onCloseAutoFocus: { control: false, description: "Called when focus returns to what opened the viewer on close. Call event.preventDefault() to place it yourself." },
@@ -133,7 +133,7 @@ const meta: Meta<PlaygroundArgs> = {
     },
     rotatable: {
       control: "boolean",
-      description: "Shows a rotate button in the toolbar. The image turns a quarter turn at a time; r does the same from the keyboard.",
+      description: "Shows rotate buttons in the toolbar. The image turns a quarter turn at a time; r turns it clockwise and Shift+R the other way.",
       table: { defaultValue: { summary: "true" } },
     },
     flippable: {

@@ -306,7 +306,8 @@ export function useImageZoom(options: ImageZoomOptions): { fitted: Size; fit: nu
         lastTime: event.timeStamp,
         velocityX: 0,
         velocityY: 0,
-        onImage: boxRef.current ? boxRef.current.contains(event.target as Node) : false,
+        // The message shown for a failed image stands where the image would, so a press on it is not one beside it.
+        onImage: (boxRef.current?.contains(event.target as Node) ?? false) || (event.target as Element).closest?.("[data-stage-content]") != null,
       };
     };
 
@@ -336,12 +337,8 @@ export function useImageZoom(options: ImageZoomOptions): { fitted: Size; fit: nu
       if (event.pointerType === "mouse" && event.button !== 0) return;
       if ((event.target as Element).closest("[data-viewer-ui]")) return;
       stopCoast();
+      // An image that is loading or has failed can't be zoomed, but it can be swiped away from, and a press beside it closes.
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (!latest.current.enabled) {
-        // Nothing to zoom yet, but a press on the stage outside the image still closes the viewer.
-        if (pointers.size === 1) beginSingle(event, view.current);
-        return;
-      }
       try {
         element.setPointerCapture(event.pointerId);
       } catch {
@@ -349,6 +346,7 @@ export function useImageZoom(options: ImageZoomOptions): { fitted: Size; fit: nu
       }
       if (pointers.size === 2) {
         single = null;
+        if (!latest.current.enabled) return;
         pinch = { distance: Math.max(1, distanceOf()), mid: midpointOf(), start: view.current };
         element.setAttribute("data-gesture", "pinch");
       } else if (pointers.size === 1) {
@@ -360,7 +358,6 @@ export function useImageZoom(options: ImageZoomOptions): { fitted: Size; fit: nu
       if (!pointers.has(event.pointerId)) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       const current = latest.current;
-      if (!current.enabled) return;
 
       if (pinch && pointers.size >= 2) {
         const nextScale = clamp(pinch.start.scale * (distanceOf() / pinch.distance), current.minZoom, maxNow());

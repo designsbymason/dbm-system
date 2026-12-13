@@ -1,6 +1,6 @@
 import { ImageBrokenIcon } from "@dbm-system/icons";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import type { Ref, SyntheticEvent } from "react";
+import type { MouseEvent, Ref, SyntheticEvent } from "react";
 import { Icon } from "../../atoms/Icon";
 import { Image } from "../../atoms/Image";
 import { Spinner } from "../../atoms/Spinner";
@@ -38,6 +38,9 @@ export interface ImageViewerStageProps extends ZoomGestureHandlers {
   onFitChange: (fit: number) => void;
   onLoaded: () => void;
   onFailed: () => void;
+  /** Moves focus to the viewer itself. */
+  focusViewer: () => void;
+  isViewerFocused: () => boolean;
 }
 
 function sizeOf(image: ImageViewerImage): Size | null {
@@ -70,6 +73,8 @@ export function ImageViewerStage({
   onFitChange,
   onLoaded,
   onFailed,
+  focusViewer,
+  isViewerFocused,
   onSwipeNavigate,
   onSwipeDismiss,
   onBackgroundPress,
@@ -136,7 +141,28 @@ export function ImageViewerStage({
     changeStatus("ready");
   };
 
-  const retry = () => {
+  // "Try again" goes away as it is pressed: its focus goes to the viewer, so the keys keep working, and comes back to the
+  // button if the image fails again and the person has not moved on.
+  const retryRef = useRef<HTMLButtonElement | null>(null);
+  const retried = useRef(false);
+  useEffect(() => {
+    if (status === "loading") return;
+    if (status === "failed" && retried.current && isViewerFocused()) retryRef.current?.focus();
+    retried.current = false;
+  }, [status, isViewerFocused]);
+  // A step to another image takes this stage out of the page; focus inside it goes to the viewer first.
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    return () => {
+      if (stage?.contains(document.activeElement)) focusViewer();
+    };
+  }, [focusViewer]);
+
+  const retry = (event: MouseEvent<HTMLButtonElement>) => {
+    if (event.currentTarget === document.activeElement) {
+      retried.current = true;
+      focusViewer();
+    }
     setStatus("loading");
     onStatusChange("loading");
     setAttempt((count) => count + 1);
@@ -176,17 +202,17 @@ export function ImageViewerStage({
         </div>
       )}
       {status === "loading" && (
-        <div className={styles.stageMessage} data-viewer-ui="">
+        <div className={styles.stageMessage}>
           <Spinner size="lg" label={labels.loading} />
         </div>
       )}
       {status === "failed" && (
-        <div className={styles.stageMessage} data-viewer-ui="">
-          <div role="img" aria-label={image.alt ? `${image.alt}. ${labels.failed}` : labels.failed} className={styles.failed}>
+        <div className={styles.stageMessage}>
+          <div role="img" aria-label={image.alt ? `${image.alt}. ${labels.failed}` : labels.failed} className={styles.failed} data-stage-content="">
             <Icon icon={ImageBrokenIcon} size="3xl" tone="white" />
             <span className={styles.failedText}>{labels.failed}</span>
           </div>
-          <ViewerButton label={labels.retry} onClick={retry}>
+          <ViewerButton ref={retryRef} label={labels.retry} onClick={retry} data-viewer-ui="">
             {labels.retry}
           </ViewerButton>
         </div>

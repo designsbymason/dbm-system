@@ -59,7 +59,6 @@ Added after the first build: the zoom shown as the share of the image's own pixe
 ## Open findings
 
 - **`text.white` and `border.white` were added** (semantic, `neutral.white` in all four themes, like `icon.white`) for the stage's text and focus ring, in place of `icon.white`. They are only for a surface that is dark in every theme.
-- **No Docs-page review yet in a running Storybook** beyond the stories: the Docs page, every "Show code" and the four themes need the §9 pass.
 - **Not checked:** Safari and Firefox, a real touch screen, and a real full screen (the button is covered by a mocked `requestFullscreen` in jsdom only). The touch gestures are driven by the pointer events a touch screen raises, not by a real finger. `closeOnHistoryBack` is checked in Chromium's history only; an unmount caused by a navigation leaves its entry, which is one extra Back to the same page.
 - **The counter reads "6 / 1" in a right-to-left stage** (the first image's "1 / 6" in logical order, drawn from the right). That is the order a right-to-left paragraph gives two numbers and a slash, and it matches the thumbnail strip and the toolbar mirroring; it is listed for the review to confirm rather than isolate the numbers.
 
@@ -80,3 +79,16 @@ Approved by the maintainer after a plan; the reasoning is [ADR-0259](../adr/0259
 - **Later:** the Figma set gains `platform` (`desktop`, `mobile`) after this is Finalized.
 - **Added by the review of the phone layout (2026-12-06):** while the controls float, the arrows sit under the top bar, not at the middle of the picture, because on a 320 by 568 screen with the more row open the bars reached them (reproduced by a check). A ResizeObserver on the layout moves focus to the same action in the layout that is drawn (or to the viewer) when a layout change hides the focused button, as a phone turned on its side does (reproduced by a check). The `Compact` story opens as a dialog so close shows.
 
+
+## Review pass (2026-12-13)
+Eight findings, all fixed with the maintainer's go-ahead:
+1. On short viewers the wrapped toolbar and the bottom bar lay under or over other buttons, close among them. The toolbar's tools now wrap among themselves, the floating layout gives the toolbar, the arrows and the dock a row each (the dock scrolls when it does not fit), and the arrows sit under the toolbar's measured height. The layout switch is still a container query (ADR-0259).
+2. The loading and failed layer covered the stage, so a press beside the image did not close and a swipe did not step.
+3. "Try again" removed itself with focus on it.
+4. A load failure was not announced.
+5. The full screen button had `aria-pressed` and a changing name.
+6. A caption that scrolled had no tab stop of its own.
+7. The controlled and actions snippets did not work as shown.
+8. Stale Controls descriptions, a class that did not exist, and keys the Docs name pressed only by simulated events.
+
+Not checked: screen readers, Safari, Firefox, a real touch screen, a real full screen.

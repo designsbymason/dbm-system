@@ -1330,3 +1330,29 @@ describe("ImageViewer compact layout", () => {
     expect(container).toBeInTheDocument();
   });
 });
+
+describe("ImageViewer failure, retry and the full screen button", () => {
+  it("announces that an image could not be loaded, with its place", async () => {
+    render(<Viewer defaultOpen />);
+    fireEvent.error(screen.getByRole("img", { name: "First picture" }));
+    await waitFor(() => expect(screen.getByText("Image 1 of 3: First picture. This image could not be loaded.")).toBeInTheDocument());
+  });
+
+  it("moves focus to the viewer as Try again goes away, and back if the image fails again", async () => {
+    const user = userEvent.setup();
+    render(<ImageViewer inline aria-label="Photos" images={[{ src: "a.png", alt: "Harbour" }]} />);
+    fireEvent.error(screen.getByRole("img", { name: "Harbour" }));
+    screen.getByRole("button", { name: "Try again" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("group", { name: "Photos" })).toHaveFocus();
+    fireEvent.error(screen.getByRole("img", { name: "Harbour" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Try again" })).toHaveFocus());
+  });
+
+  it("names the full screen button by what it does, with no pressed state", () => {
+    Object.defineProperty(document, "fullscreenEnabled", { value: true, configurable: true });
+    render(<ImageViewer inline aria-label="Photos" images={[{ src: "a.png", alt: "Harbour" }]} />);
+    expect(screen.getByRole("button", { name: "Enter full screen" })).not.toHaveAttribute("aria-pressed");
+    Reflect.deleteProperty(document, "fullscreenEnabled");
+  });
+});

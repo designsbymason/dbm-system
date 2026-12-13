@@ -1,4 +1,4 @@
-import { cx } from "@dbm-system/utils";
+import { cx, useIsScrollable } from "@dbm-system/utils";
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { Icon } from "../../atoms/Icon";
@@ -40,6 +40,19 @@ export const ViewerButton = forwardRef<HTMLButtonElement, ImageViewerButtonProps
   ),
 );
 ViewerButton.displayName = "ImageViewerButton";
+
+/** The caption under the image. One too long for its box scrolls, and only then is it a tab stop. */
+export function ImageViewerCaption({ id, children }: { id: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const scrollable = useIsScrollable(ref, "y");
+  return (
+    // A scrolling box has to be focusable for a keyboard to scroll it (WCAG 2.1.1).
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <div ref={ref} id={id} className={styles.caption} data-scrollable={scrollable ? "" : undefined} tabIndex={scrollable ? 0 : undefined}>
+      {children}
+    </div>
+  );
+}
 
 /** More thumbnails than this are drawn a window at a time, so a long set does not mount hundreds of buttons. */
 const WINDOW_FROM = 80;

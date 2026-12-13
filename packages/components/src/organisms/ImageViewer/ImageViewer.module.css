@@ -50,11 +50,11 @@
 
 /* --- The toolbar. --- */
 .toolbar {
-  align-items: center;
+  align-items: flex-start;
   align-self: var(--iv-top, auto);
   display: flex;
   gap: var(--dbm-space-3);
-  grid-area: var(--iv-area, auto);
+  grid-area: var(--iv-toolbar-area, auto);
   justify-content: space-between;
   padding: var(--dbm-space-3) var(--dbm-space-4);
   /* Over the stage when floating; the gaps between the chips let a touch through to the picture. */
@@ -71,9 +71,15 @@
   pointer-events: auto;
 }
 
-/* The wide layout's zoom, turn and full screen buttons and the consumer's `actions`, in the toolbar's own flow; the compact layout draws them in its bars. */
+/* The wide layout's zoom, turn and full screen buttons and the consumer's `actions`. They wrap among themselves, so close
+   keeps its place in the top corner; the compact layout draws them in its bars instead. */
 .tools {
-  display: contents;
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dbm-space-2);
+  justify-content: flex-end;
+  min-inline-size: 0;
 }
 
 /* The compact layout's bottom bar and the row of more tools under it. Not drawn in the wide layout. */
@@ -95,8 +101,12 @@
 /* What is under the stage: the compact bars, the caption and the thumbnails. */
 .dock {
   align-self: var(--iv-bottom, auto);
-  grid-area: var(--iv-area, auto);
+  grid-area: var(--iv-dock-area, auto);
+  /* On a very short screen the bars, the caption and the thumbnails can't all fit under the toolbar and arrows: they scroll. */
+  max-block-size: 100%;
+  min-block-size: 0;
   min-inline-size: 0;
+  overflow-y: auto;
   pointer-events: var(--iv-bars, auto);
   position: relative;
   z-index: 1;
@@ -110,8 +120,14 @@
   min-inline-size: 0;
 }
 
+/* As tall as a button, so the counter stays level with the first row of them. */
+.toolbarStart {
+  flex: none;
+  min-block-size: var(--dbm-image-viewer-control-size);
+}
+
 .toolbarEnd {
-  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: flex-end;
 }
 
@@ -175,6 +191,11 @@
   outline-offset: var(--dbm-space-1);
 }
 
+.caption:focus-visible {
+  outline: var(--dbm-border-width-2) solid var(--dbm-border-white);
+  outline-offset: calc(-1 * var(--dbm-border-width-2));
+}
+
 .control[aria-disabled="true"] {
   cursor: default;
   opacity: var(--dbm-opacity-40);
@@ -205,11 +226,12 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--dbm-font-weight-medium);
   padding: var(--dbm-space-2) var(--dbm-space-3);
+  white-space: nowrap;
 }
 
 /* --- The stage. It covers the area, takes the gestures, and the box inside it carries the zoom, pan and turn. --- */
 .stageArea {
-  grid-area: var(--iv-area, auto);
+  grid-area: var(--iv-stage-area, auto);
   min-block-size: 0;
   min-inline-size: 0;
   position: relative;
@@ -302,7 +324,13 @@
   gap: var(--dbm-space-3);
   inset: var(--dbm-space-0);
   justify-content: center;
+  /* The layer covers the stage, so presses and swipes go through it to the stage, except on the message and its button. */
+  pointer-events: none;
   position: absolute;
+}
+
+.stageMessage > * {
+  pointer-events: auto;
 }
 
 .failedText {
@@ -500,14 +528,16 @@
    `md` 48rem, `lg` 64rem. --- */
 @container not (min-width: 40rem) {
   .panel[data-compact-below="sm"] .layout {
-    --iv-area: 1 / 1;
+    --iv-dock-area: 3 / 1;
+    --iv-stage-area: 1 / 1 / 4 / 2;
+    --iv-toolbar-area: 1 / 1;
     --iv-arrow-shift: 0;
-    --iv-arrow-top: calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2 + var(--dbm-space-2));
+    --iv-arrow-top: var(--iv-toolbar-height, calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2));
     --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
     --iv-bars: none;
     --iv-bottom: end;
     --iv-floating: 1;
-    --iv-rows: minmax(0, 1fr);
+    --iv-rows: auto var(--dbm-image-viewer-control-size) minmax(0, 1fr);
     --iv-top: start;
   }
 
@@ -523,14 +553,16 @@
 
 @container not (min-width: 48rem) {
   .panel[data-compact-below="md"] .layout {
-    --iv-area: 1 / 1;
+    --iv-dock-area: 3 / 1;
+    --iv-stage-area: 1 / 1 / 4 / 2;
+    --iv-toolbar-area: 1 / 1;
     --iv-arrow-shift: 0;
-    --iv-arrow-top: calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2 + var(--dbm-space-2));
+    --iv-arrow-top: var(--iv-toolbar-height, calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2));
     --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
     --iv-bars: none;
     --iv-bottom: end;
     --iv-floating: 1;
-    --iv-rows: minmax(0, 1fr);
+    --iv-rows: auto var(--dbm-image-viewer-control-size) minmax(0, 1fr);
     --iv-top: start;
   }
 
@@ -546,14 +578,16 @@
 
 @container not (min-width: 64rem) {
   .panel[data-compact-below="lg"] .layout {
-    --iv-area: 1 / 1;
+    --iv-dock-area: 3 / 1;
+    --iv-stage-area: 1 / 1 / 4 / 2;
+    --iv-toolbar-area: 1 / 1;
     --iv-arrow-shift: 0;
-    --iv-arrow-top: calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2 + var(--dbm-space-2));
+    --iv-arrow-top: var(--iv-toolbar-height, calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2));
     --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
     --iv-bars: none;
     --iv-bottom: end;
     --iv-floating: 1;
-    --iv-rows: minmax(0, 1fr);
+    --iv-rows: auto var(--dbm-image-viewer-control-size) minmax(0, 1fr);
     --iv-top: start;
   }
 
@@ -567,17 +601,27 @@
   }
 }
 
+/* The narrowest screens (320px) keep the bottom bar on one row. */
+@container (max-width: 22.5rem) {
+  .bottomBar {
+    gap: var(--dbm-space-1);
+    padding-inline: var(--dbm-space-2);
+  }
+}
+
 /* A short viewer (a phone on its side) floats the wide layout's controls over the picture, whatever the width. */
 @container (max-height: 30rem) {
   .layout {
-    --iv-area: 1 / 1;
+    --iv-dock-area: 3 / 1;
+    --iv-stage-area: 1 / 1 / 4 / 2;
+    --iv-toolbar-area: 1 / 1;
     --iv-arrow-shift: 0;
-    --iv-arrow-top: calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2 + var(--dbm-space-2));
+    --iv-arrow-top: var(--iv-toolbar-height, calc(var(--dbm-image-viewer-control-size) + var(--dbm-space-3) * 2));
     --iv-band: color-mix(in srgb, var(--dbm-bg-overlay) calc(var(--dbm-opacity-60) * 100%), transparent);
     --iv-bars: none;
     --iv-bottom: end;
     --iv-floating: 1;
-    --iv-rows: minmax(0, 1fr);
+    --iv-rows: auto var(--dbm-image-viewer-control-size) minmax(0, 1fr);
     --iv-top: start;
   }
 }
@@ -620,6 +664,7 @@
   }
 
   .control:focus-visible,
+  .caption:focus-visible,
   .thumbnail:focus-visible {
     outline-color: Highlight;
   }
