@@ -232,3 +232,8 @@ export function durationSeconds(start: TimeParts, end: TimeParts, overnight: boo
   if (difference >= 0) return difference;
   return overnight ? difference + 24 * 3600 : undefined;
 }
+
+/** A `step` or `secondStep` that can be walked: a whole number from 1 to 59, and 1 for anything else. */
+export function wholeStep(step: number | undefined): number {
+  return step !== undefined && Number.isInteger(step) && step >= 1 && step <= 59 ? step : 1;
+}

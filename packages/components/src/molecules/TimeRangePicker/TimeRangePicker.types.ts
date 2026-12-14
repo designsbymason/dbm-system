@@ -164,7 +164,7 @@ export interface TimeRangePickerProps
    */
   required?: boolean;
   /**
-   * Makes both ends read-only.
+   * Makes both ends read-only: their segments can be read but not changed, and there are no picker or clear buttons.
    * @default false
    */
   readOnly?: boolean;

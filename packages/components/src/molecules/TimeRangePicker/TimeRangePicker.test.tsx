@@ -530,3 +530,78 @@ describe("TimeRangePicker", () => {
     expect(await axe(screen.getByRole("dialog"), { rules: { region: { enabled: false } } })).toHaveNoViolations();
   });
 });
+
+describe("TimeRangePicker read-only, steps and form reset", () => {
+  it("never opens the shared popover, or shows its button, when read-only", async () => {
+    const user = userEvent.setup();
+    render(<TimeRangePicker aria-label="r" hourCycle="24" sharedPicker openOnFocus readOnly defaultValue={["09:00", "17:00"]} />);
+    await user.click(within(screen.getByRole("group", { name: "Start time" })).getByRole("spinbutton", { name: "Hour" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Choose time" })).not.toBeInTheDocument();
+  });
+
+  it.each(["disabled", "readOnly"] as const)("closes an open shared popover when the range becomes %s, for good", async (state) => {
+    const user = userEvent.setup();
+    const view = (on: boolean) => <TimeRangePicker aria-label="r" sharedPicker {...{ [state]: on }} />;
+    const { rerender } = render(view(false));
+    await user.click(screen.getByRole("button", { name: "Choose time" }));
+    await screen.findByRole("dialog");
+    rerender(view(true));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    rerender(view(false));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it.each([0, -5])("treats a step of %s in the shared popover as 1", async (step) => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const user = userEvent.setup();
+    render(<TimeRangePicker aria-label="r" sharedPicker showSeconds step={step} secondStep={step} />);
+    await user.click(screen.getByRole("button", { name: "Choose time" }));
+    const dialog = await screen.findByRole("dialog");
+    const minutes = within(within(dialog).getByRole("group", { name: "Start time" })).getByRole("listbox", { name: "Minute" });
+    expect(within(minutes).getAllByRole("option")).toHaveLength(60);
+  });
+
+  it("goes back to defaultValue on a form reset, and reports it", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form aria-label="f">
+        <TimeRangePicker aria-label="r" name="t" hourCycle="24" defaultValue={["09:00", "17:00"]} onValueChange={onValueChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const start = within(screen.getByRole("group", { name: "Start time" }));
+    await user.click(start.getByRole("spinbutton", { name: "Hour" }));
+    await user.keyboard("1415");
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    await waitFor(() => expect(start.getByRole("spinbutton", { name: "Hour" })).toHaveValue("09"));
+    expect(new FormData(container.querySelector("form")!).getAll("t[]")).toEqual(["09:00", "17:00"]);
+    expect(onValueChange).toHaveBeenLastCalledWith(["09:00", "17:00"]);
+  });
+
+  it("reports what the shared popover held before onBlur, once", async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    render(
+      <>
+        <TimeRangePicker
+          aria-label="r"
+          hourCycle="24"
+          sharedPicker
+          commitOn="blur"
+          defaultValue={["09:00", "17:00"]}
+          onValueChange={(value) => calls.push(value.join("-"))}
+          onBlur={() => calls.push("blur")}
+        />
+        <button type="button">After</button>
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Choose time" }));
+    const dialog = await screen.findByRole("dialog");
+    within(within(dialog).getByRole("group", { name: "Start time" })).getByRole("listbox", { name: "Hour" }).focus();
+    await user.keyboard("{ArrowDown}");
+    await user.click(screen.getByRole("button", { name: "After" }));
+    expect(calls).toEqual(["10:00-17:00", "blur"]);
+  });
+});

@@ -16,8 +16,10 @@ import {
   parseTime,
   pickIntoDraft,
   valueToDraft,
+  wholeStep,
 } from "../../internal/time/timeValue";
 import type { Period, Segment, TimeParts } from "../../internal/time/timeValue";
+import { useFormReset } from "../../internal/useFormReset";
 import styles from "./TimeRangePicker.module.css";
 import type { TimeRangePickerLabels, TimeRangePickerProps, TimeRangeValue } from "./TimeRangePicker.types";
 
@@ -116,6 +118,15 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
     const pair = isControlled ? valueProp : uncontrolled;
     // Picks made in the shared popover that `commitOn` is holding back, shown in the fields and wheels meanwhile.
     const [held, setHeld] = useState<TimeRangeValue | null>(null);
+    // The same, for handlers: a blur and the popover's close can both come before the next render, and report once.
+    const heldRef = useRef(held);
+    useEffect(() => {
+      heldRef.current = held;
+    });
+    const hold = (next: TimeRangeValue | null) => {
+      heldRef.current = next;
+      setHeld(next);
+    };
     const committedStart = typeof pair?.[0] === "string" ? pair[0] : "";
     const committedEnd = typeof pair?.[1] === "string" ? pair[1] : "";
     // A range set from outside while picks are held wins over them, as a `TimePicker`'s value does over a held edit.
@@ -139,9 +150,12 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
     }, []);
 
     const change = (next: TimeRangeValue) => {
-      setHeld(null);
+      hold(null);
       if (!isControlled) setUncontrolled(next);
       onValueChange?.(next);
+    };
+    const flush = () => {
+      if (heldRef.current) change(heldRef.current);
     };
 
     const startParts = parseTime(start);
@@ -197,12 +211,14 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
     const leave = (event: FocusEvent<HTMLElement>) => {
       if (withinPair(event.relatedTarget)) return;
       inside.current = false;
+      // Reported before `onBlur`, so validating on the way out sees what was picked.
+      flush();
       onBlur?.(event as FocusEvent<HTMLDivElement>);
     };
     const onEndFocus = (event: FocusEvent<HTMLDivElement>) => {
       const entering = !inside.current;
       arrive(event);
-      if (shared && openOnFocus && entering && event.target instanceof HTMLInputElement && !open) {
+      if (shared && openOnFocus && entering && !disabled && !readOnly && event.target instanceof HTMLInputElement && !open) {
         openedByFocus.current = true;
         setOpen(true);
       }
@@ -210,8 +226,23 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
     // Closing the shared popover is the end of choosing in it: what `commitOn` held is reported.
     const changeOpen = (next: boolean) => {
       setOpen(next);
-      if (!next && held) change(held);
+      if (!next) flush();
     };
+    // A range that becomes disabled or read-only closes its popover, and doesn't reopen it when it is usable again.
+    useEffect(() => {
+      if ((disabled || readOnly) && open) changeOpen(false);
+      // Only a change of state closes it; `changeOpen` reads refs and this render's values.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [disabled, readOnly]);
+
+    // A form's reset puts an uncontrolled range back to its `defaultValue`; each end puts its own segments right.
+    const initialPair = useRef(defaultValue);
+    useFormReset(() => rootElement.current?.querySelector<HTMLInputElement>('input[type="time"]'), rootElement, () => {
+      hold(null);
+      if (isControlled) return;
+      const [from, to] = initialPair.current;
+      if (from !== committedStart || to !== committedEnd) change(initialPair.current);
+    });
 
     const pickerLabels: Partial<TimePickerLabels> = labels;
     const common = {
@@ -244,8 +275,8 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
       return {
         min: parseTime(bound.min),
         max: parseTime(bound.max),
-        step: step ?? 1,
-        secondStep: secondStep ?? 1,
+        step: wholeStep(step),
+        secondStep: wholeStep(secondStep),
         blocked: blocked ? (parts: TimeParts) => blocked(formatTime(parts, showSeconds)) : undefined,
       };
     };
@@ -254,7 +285,7 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
       const next = draftToValue(pickIntoDraft(valueToDraft(current, cycle, showSeconds), segment, picked, cycle, showSeconds), cycle, showSeconds);
       const nextPair: TimeRangeValue = which === "start" ? [next, end] : [start, next];
       if (commitOn === undefined || commitOn === "change") change(nextPair);
-      else setHeld(nextPair);
+      else hold(nextPair);
     };
 
     return (
@@ -299,15 +330,15 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
           onClear={onClear ? () => onClear("end") : undefined}
           onValueChange={(next) => change([start, next])}
         />
-        {shared && (
-          <Popover open={open} onOpenChange={changeOpen}>
+        {shared && !readOnly && (
+          <Popover open={open && !disabled} onOpenChange={changeOpen}>
             <Popover.Trigger asChild>
               <IconButton
                 icon={ClockIcon}
                 variant="ghost"
                 size={size}
                 aria-label={labels.openPicker}
-                disabled={disabled || readOnly}
+                disabled={disabled}
                 onFocus={arrive}
                 onBlur={leave}
               />

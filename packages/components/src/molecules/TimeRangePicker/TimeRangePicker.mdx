@@ -86,6 +86,14 @@ the `id` goes on the start field's first segment.
 
 ## Variants
 
+### Sizes
+
+<Canvas of={TimeRangePickerStories.Sizes} />
+
+### Error, disabled and read-only
+
+<Canvas of={TimeRangePickerStories.States} />
+
 ### 12-hour and 24-hour
 
 <Canvas of={TimeRangePickerStories.HourCycles} />
@@ -145,8 +153,8 @@ the `id` goes on the start field's first segment.
 </Callout>
 <Callout tone="danger" title="Don't">
 
-- Don't use it for a range across midnight (22:00 to 02:00): the end is held to be no earlier than the start, so
-  an overnight range reads as invalid. Use two pickers and your own rule for that.
+- Don't expect a range across midnight (22:00 to 02:00) to be accepted by default: pass `allowOvernight`, or the
+  end reads as invalid.
 - Don't use it for a duration; the value is two times of day.
 - Don't treat an end before the start as refused: it is reported and flagged, and your own validation decides.
 
@@ -155,11 +163,13 @@ the `id` goes on the start field's first segment.
 
 ## Best practices
 
-- The start is not limited by the end, only the other way round: constraining both would flag the start whenever
-  the end was momentarily earlier while being typed. Validate the pair yourself on submit.
+- The start is not limited by the end by default, only the other way round: constraining both flags the start
+  whenever the end is momentarily earlier while being typed. Pass `constrainStart` if you want that, or validate
+  the pair yourself on submit.
 - Both ends share `hourCycle`, `showSeconds`, `step`, `min`, `max` and `size`; if two ends need different settings
   they are two separate `TimePicker` fields.
-- Submitted in a form, the two values travel as `name[]`, start first, the same as `RangeSlider`'s.
+- Submitted in a form, the two values travel as `name[]`, start first, the same as `RangeSlider`'s. The form's
+  reset puts an uncontrolled range back to its `defaultValue`.
 
 ## Accessibility
 

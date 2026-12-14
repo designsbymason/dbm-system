@@ -1,5 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { fn } from "storybook/test";
 import { Text } from "../../atoms/Text";
 import { FormField } from "../FormField";
@@ -12,6 +12,14 @@ const meta: Meta<typeof TimeRangePicker> = {
   id: "molecules-inputs-timerangepicker",
   component: TimeRangePicker,
   parameters: { layout: "padded" },
+  // An uncontrolled field keeps the `defaultValue` it mounted with, so it is remounted when the control changes.
+  decorators: [
+    (Story, context) => (
+      <Fragment key={JSON.stringify(context.args.defaultValue)}>
+        <Story />
+      </Fragment>
+    ),
+  ],
   argTypes: {
     size: {
       control: "select",
@@ -264,6 +272,32 @@ export const Playground: Story = {
       },
     },
   },
+};
+
+export const Sizes: Story = {
+  name: "Sizes",
+  parameters: { docs: { source: { code: timeRangePickerSnippets.sizes } } },
+  argTypes: { ...noControls },
+  render: () => (
+    <div style={stack}>
+      {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
+        <TimeRangePicker key={size} size={size} aria-label={`Opening hours, ${size}`} defaultValue={["09:00", "17:30"]} />
+      ))}
+    </div>
+  ),
+};
+
+export const States: Story = {
+  name: "Error, disabled and read-only",
+  parameters: { docs: { source: { code: timeRangePickerSnippets.states } } },
+  argTypes: { ...noControls },
+  render: () => (
+    <div style={stack}>
+      <TimeRangePicker hasError aria-label="Opening hours, error" defaultValue={["09:00", "17:30"]} />
+      <TimeRangePicker disabled aria-label="Opening hours, disabled" defaultValue={["09:00", "17:30"]} />
+      <TimeRangePicker readOnly aria-label="Opening hours, read-only" defaultValue={["09:00", "17:30"]} />
+    </div>
+  ),
 };
 
 export const HourCycles: Story = {

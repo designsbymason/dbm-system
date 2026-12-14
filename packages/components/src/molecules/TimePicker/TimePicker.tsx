@@ -7,6 +7,7 @@ import { Popover } from "../Popover";
 import styles from "./TimePicker.module.css";
 import type { TimePickerLabels, TimePickerProps, TimePickerSize } from "./TimePicker.types";
 import { TimePickerColumns } from "./TimePickerColumns";
+import { useFormReset } from "../../internal/useFormReset";
 import { digitValue, enterDigit, periodFromLetter } from "../../internal/time/segmentEntry";
 import {
   draftToParts,
@@ -20,6 +21,7 @@ import {
   segmentsFor,
   stepSegment,
   valueToDraft,
+  wholeStep,
 } from "../../internal/time/timeValue";
 import type { Period, Segment, TimeDraft, TimeParts } from "../../internal/time/timeValue";
 
@@ -144,8 +146,8 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
   ) => {
     const labels = mergeDefined(defaultLabels, labelOverrides);
     const cycle = hourCycle === "24" ? "24" : "12";
-    const step = Number.isInteger(stepProp) && stepProp >= 1 && stepProp <= 59 ? stepProp : 1;
-    const secondStep = Number.isInteger(secondStepProp) && secondStepProp >= 1 && secondStepProp <= 59 ? secondStepProp : 1;
+    const step = wholeStep(stepProp);
+    const secondStep = wholeStep(secondStepProp);
     const minParts = parseTime(min);
     const maxParts = parseTime(max);
     const periodFirst = cycle === "12" && periodPosition === "start";
@@ -275,10 +277,8 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
     }, [open]);
 
     // A form's reset puts an uncontrolled field back to its `defaultValue`; a controlled one shows `value` again.
-    // Read through a ref so the listener is added once and sees the latest render.
     const initialValue = useRef(defaultValue);
-    const handleReset = useRef<() => void>(() => {});
-    handleReset.current = () => {
+    useFormReset(() => proxy.current, group, () => {
       const next = draftToValue(valueToDraft(isControlled ? rawValue : initialValue.current, cycle, showSeconds), cycle, showSeconds);
       const restored = valueToDraft(next, cycle, showSeconds);
       setPending(null);
@@ -286,25 +286,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       setDraft(restored);
       setHeld(false);
       if (!isControlled) report(next);
-    };
-
-    useEffect(() => {
-      const root = group.current?.getRootNode();
-      if (!root) return;
-      let timer: number | undefined;
-      // Waits a task, so a handler that cancels the reset has had its say.
-      const onReset = (event: Event) => {
-        if (event.target !== proxy.current?.form) return;
-        timer = window.setTimeout(() => {
-          if (!event.defaultPrevented) handleReset.current();
-        });
-      };
-      root.addEventListener("reset", onReset);
-      return () => {
-        root.removeEventListener("reset", onReset);
-        window.clearTimeout(timer);
-      };
-    }, []);
+    });
 
     const format = (n: number) => (n < 10 ? formatNumber(0) : "") + formatNumber(n);
 

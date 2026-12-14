@@ -54,8 +54,8 @@ which both import.
 - **Names:** the group takes `aria-label`/`aria-labelledby` (a `FormField` supplies them); the ends are named
   "Start time" and "End time" (`labels.start`, `labels.end`, in the same object as `TimePicker`'s labels). `id` goes
   on the start field's first segment. `onClear(end)` says which end.
-- **No overnight range.** The rule is "end is not before start", so 22:00 to 02:00 reads as invalid; the Docs page
-  says to use two pickers for that.
+- **Overnight is opt-in.** By default the end can't be before the start, so 22:00 to 02:00 reads as invalid;
+  `allowOvernight` accepts it (second round, below).
 
 ## Follow-up round, 2026-10-03
 
@@ -85,8 +85,23 @@ molecules, in the types, stories and Docs page; each end also takes `TimePicker`
 ## Not checked, or open
 
 - **A narrow screen.** The row wraps (the end drops under the start); not measured in a real browser at a phone's width.
-- **A range across midnight**, by design (above).
 
 ## Post-Finalization note (2026-10-10) — the wheel fix it inherits
 
 `TimeRangePicker` draws its picker with `TimePicker`'s wheels, so it takes the defect fix recorded in `TimePicker.md` (a quick second arrow key could be reverted on a busy page). No file of its own changed; its 8 browser checks and unit tests pass, and Finalized status is unchanged.
+
+## Review fixes, 2026-12-13 (at explicit direction; stays Finalized)
+
+- **A read-only range could be changed**: with `sharedPicker` and `openOnFocus`, focus opened the popover and its
+  wheels wrote to the value; an open popover also stayed open when the range became `disabled` or `readOnly`.
+  It now never opens then, and closes (reporting what it held) without reopening later.
+- **`step={0}` or a negative one with `sharedPicker` looped forever** (found by reading): the shared wheels take
+  `step` and `secondStep` through the same `wholeStep` check as `TimePicker`.
+- **A form reset did not restore `defaultValue`** (each end is controlled by the range). The range resets the pair;
+  the listener is now `internal/useFormReset`, shared with `TimePicker`.
+- **`onBlur` fired before a held shared-picker value was reported.** It reports first, once.
+- A read-only range has no shared-picker button, as `TimePicker` has none.
+- Docs no longer rule out ranges across midnight and mention `constrainStart`; `Sizes` and
+  `Error, disabled and read-only` stories added; the Playground remounts for `defaultValue`.
+
+Checked in Chromium. Not checked: a real phone, Safari, Firefox, a screen reader. JS is 11.84KB of its 12KB budget.

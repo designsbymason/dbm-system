@@ -7,6 +7,13 @@ import type { TimePickerCommitOn, TimePickerHourCycle, TimePickerPeriodPosition,
 export const timeRangePickerSnippets = {
   basic: `<TimeRangePicker aria-label="Opening hours" defaultValue={["09:00", "17:30"]} />`,
 
+  sizes: `{/* size: "xs" | "sm" | "md" (default) | "lg" | "xl", for both fields. */}
+<TimeRangePicker aria-label="Opening hours" size="lg" defaultValue={["09:00", "17:30"]} />`,
+
+  states: `<TimeRangePicker aria-label="Opening hours" hasError defaultValue={["09:00", "17:30"]} />
+<TimeRangePicker aria-label="Opening hours" disabled defaultValue={["09:00", "17:30"]} />
+<TimeRangePicker aria-label="Opening hours" readOnly defaultValue={["09:00", "17:30"]} />`,
+
   hourCycles: `{/* hourCycle: "12" (default) | "24". Both values are 24-hour strings either way. */}
 <TimeRangePicker aria-label="Opening hours" hourCycle="24" defaultValue={["09:00", "17:30"]} />`,
 
