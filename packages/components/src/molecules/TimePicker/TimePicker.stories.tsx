@@ -1,5 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "../../atoms/Button";
 import { Text } from "../../atoms/Text";
@@ -12,6 +12,14 @@ const meta: Meta<typeof TimePicker> = {
   id: "molecules-inputs-timepicker",
   component: TimePicker,
   parameters: { layout: "padded" },
+  // An uncontrolled field keeps what it mounted with, so it is remounted when one of these controls changes.
+  decorators: [
+    (Story, context) => (
+      <Fragment key={`${String(context.args.defaultValue)}|${String(context.args.defaultOpen)}`}>
+        <Story />
+      </Fragment>
+    ),
+  ],
   // Core value props first, then the format and constraint props, then visual and state props, then the picker and
   // form wiring, then advanced/escape-hatch props last (07-storybook-and-documentation-standards.md §4 item 3).
   argTypes: {
@@ -509,21 +517,25 @@ export const Translated: Story = {
   parameters: { docs: { source: { code: timePickerSnippets.translated } } },
   argTypes: { ...noControls },
   render: () => (
-    <div dir="rtl">
+    <div dir="rtl" lang="fa">
       <TimePicker
-        aria-label="وقت البدء"
+        aria-label="زمان شروع"
         defaultValue="21:05"
         labels={{
-          hour: "الساعة",
-          minute: "الدقيقة",
-          period: "ص/م",
-          am: "ص",
-          pm: "م",
-          openPicker: "اختر الوقت",
-          pickerName: "اختر وقتًا",
-          clear: "مسح",
+          hour: "ساعت",
+          minute: "دقیقه",
+          second: "ثانیه",
+          period: "ق.ظ/ب.ظ",
+          am: "ق.ظ",
+          pm: "ب.ظ",
+          empty: "خالی",
+          openPicker: "انتخاب ساعت",
+          pickerName: "یک ساعت انتخاب کنید",
+          clear: "پاک کردن ساعت",
+          incomplete: "ساعت را کامل وارد کنید",
+          unavailable: "این ساعت در دسترس نیست",
         }}
-        formatNumber={(n) => n.toLocaleString("ar-EG")}
+        formatNumber={(n) => n.toLocaleString("fa-IR")}
         clearable
       />
     </div>

@@ -10733,13 +10733,13 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the segments to Control/Regular/xs, the padding to space/2 (space/2 less 1 px top and bottom), the segments 2.25 digits wide and the buttons' Icon to xs in a space/6 square; name it TimePicker (size=xs)"
+              "recipe": "Set the segments to Control/Regular/xs, the padding to space/2 (space/2 less 1 px top and bottom), the segments 24 px wide (space/6) and the buttons' Icon to xs in a space/6 square; name it TimePicker (size=xs)"
             },
             "xl": {
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the segments to Control/Regular/lg, the padding to space/4 (space/4 less 1 px), the segments 2.25 digits wide and the buttons' Icon to xl; name it TimePicker (size=xl)"
+              "recipe": "Set the segments to Control/Regular/lg, the padding to space/4 (space/4 less 1 px), the segments 24 px wide (space/6) and the buttons' Icon to xl; name it TimePicker (size=xl)"
             }
           }
         },
@@ -10752,7 +10752,7 @@
             },
             "hover": {
               "props": {},
-              "note": "border/neutral"
+              "note": "border/strong"
             },
             "focus": {
               "props": {},

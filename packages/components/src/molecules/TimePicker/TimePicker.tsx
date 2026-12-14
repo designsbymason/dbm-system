@@ -213,6 +213,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       onOpenChange?.(next);
     };
 
+    const group = useRef<HTMLDivElement | null>(null);
     const segmentRefs = useRef<Partial<Record<Segment, HTMLInputElement | null>>>({});
     const focusSegment = (segment: Segment | undefined) => {
       if (segment) segmentRefs.current[segment]?.focus();
@@ -273,6 +274,38 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
 
+    // A form's reset puts an uncontrolled field back to its `defaultValue`; a controlled one shows `value` again.
+    // Read through a ref so the listener is added once and sees the latest render.
+    const initialValue = useRef(defaultValue);
+    const handleReset = useRef<() => void>(() => {});
+    handleReset.current = () => {
+      const next = draftToValue(valueToDraft(isControlled ? rawValue : initialValue.current, cycle, showSeconds), cycle, showSeconds);
+      const restored = valueToDraft(next, cycle, showSeconds);
+      setPending(null);
+      latest.current.draft = restored;
+      setDraft(restored);
+      setHeld(false);
+      if (!isControlled) report(next);
+    };
+
+    useEffect(() => {
+      const root = group.current?.getRootNode();
+      if (!root) return;
+      let timer: number | undefined;
+      // Waits a task, so a handler that cancels the reset has had its say.
+      const onReset = (event: Event) => {
+        if (event.target !== proxy.current?.form) return;
+        timer = window.setTimeout(() => {
+          if (!event.defaultPrevented) handleReset.current();
+        });
+      };
+      root.addEventListener("reset", onReset);
+      return () => {
+        root.removeEventListener("reset", onReset);
+        window.clearTimeout(timer);
+      };
+    }, []);
+
     const format = (n: number) => (n < 10 ? formatNumber(0) : "") + formatNumber(n);
 
     const parts = draftToParts(draft, cycle, showSeconds);
@@ -280,6 +313,8 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
     const invalid = hasError || outsideConstraints;
     const hasContent = hasContentOf(draft, cycle);
     const showClear = (clearable ?? onClear !== undefined) && hasContent && !disabled && !readOnly;
+    // A read-only field has nothing to pick, so there is no button for it.
+    const showPickerButton = showPicker && !readOnly;
     // What a form says when it is asked to submit: a time that isn't there yet, or one that isn't allowed.
     const validationMessage = outsideConstraints ? labels.unavailable : parts === undefined && hasContent ? labels.incomplete : "";
     const proxy = useRef<HTMLInputElement>(null);
@@ -437,8 +472,14 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
     // What a keyboard that doesn't report keys (a phone's), an autofill or a paste inserts: the text it added.
     const onSegmentChange = (event: ChangeEvent<HTMLInputElement>, segment: Segment) => {
       if (disabled || readOnly) return;
-      const inserted = (event.nativeEvent as InputEvent).data ?? "";
-      if (inserted) typeText(segment, inserted);
+      const { data, inputType } = event.nativeEvent as InputEvent;
+      // A phone keyboard can delete without sending a key, so the input event is all there is.
+      if (inputType?.startsWith("delete")) {
+        setPending(null);
+        commit({ ...draft, [draftKey[segment]]: undefined });
+        return;
+      }
+      if (data) typeText(segment, data);
     };
 
     // A press on the field's own padding or on a colon (not on a segment or a button) goes to the nearest segment, as in a
@@ -458,7 +499,6 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
 
     // The field as a whole, for `onFocus`/`onBlur` and `openOnFocus`: the group and the portaled picker are one thing, so
     // focus moving between their parts is neither arriving nor leaving.
-    const group = useRef<HTMLDivElement | null>(null);
     const picker = useRef<HTMLDivElement | null>(null);
     const inside = useRef(false);
     // The picker was opened by arriving in the field, so focus has stayed on the segment and should stay there.
@@ -596,66 +636,70 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
             );
           })}
         </div>
-        {showClear && (
-          <button
-            type="button"
-            className={cx(styles.iconButton, buttonClass[size])}
-            aria-label={labels.clear}
-            onClick={clear}
-          >
-            <Icon icon={XIcon} size={iconSizeFor[size]} tone="default" />
-          </button>
-        )}
-        {showPicker && (
-          <Popover open={open} onOpenChange={setOpen}>
-            <Popover.Trigger asChild>
-              <button
-                type="button"
-                className={cx(styles.iconButton, buttonClass[size])}
-                aria-label={labels.openPicker}
-                disabled={disabled || readOnly}
-              >
-                <Icon icon={ClockIcon} size={iconSizeFor[size]} tone="default" />
-              </button>
-            </Popover.Trigger>
-            <Popover.Content
-              ref={picker}
-              align="end"
-              hideArrow
-              aria-label={labels.pickerName}
-              className={styles.picker}
-              onOpenAutoFocus={(event) => {
-                event.preventDefault();
-                // Opened by arriving in the field, focus stays on the segment being typed into; otherwise it goes to the
-                // hours wheel (not the AM/PM one, even when that is drawn first), not the panel itself.
-                if (openedByFocus.current) return;
-                const wheels = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="listbox"]')];
-                (wheels.find((wheel) => wheel.getAttribute("aria-label") === labels.hour) ?? wheels[0])?.focus();
-              }}
-              onCloseAutoFocus={(event) => {
-                // Focus never left the segment, so there is nothing to give back to the button.
-                if (openedByFocus.current) event.preventDefault();
-                openedByFocus.current = false;
-              }}
-              onInteractOutside={(event) => {
-                // With the picker opening on focus it sits open beside the segments: a click or Tab among them is not a
-                // dismissal. Anything outside the field still is.
-                if (openOnFocus && withinField(event.target)) event.preventDefault();
-              }}
+        {(showClear || showPickerButton) && (
+          <span className={styles.actions}>
+          {showClear && (
+            <button
+              type="button"
+              className={cx(styles.iconButton, buttonClass[size])}
+              aria-label={labels.clear}
+              onClick={clear}
             >
-              <TimePickerColumns
-                draft={draft}
-                cycle={cycle}
-                showSeconds={showSeconds}
-                rules={rules}
-                periodFirst={periodFirst}
-                labels={labels}
-                format={format}
-                onPick={pick}
-                onDone={() => setOpen(false)}
-              />
-            </Popover.Content>
-          </Popover>
+              <Icon icon={XIcon} size={iconSizeFor[size]} tone="default" />
+            </button>
+          )}
+          {showPickerButton && (
+            <Popover open={open} onOpenChange={setOpen}>
+              <Popover.Trigger asChild>
+                <button
+                  type="button"
+                  className={cx(styles.iconButton, buttonClass[size])}
+                  aria-label={labels.openPicker}
+                  disabled={disabled}
+                >
+                  <Icon icon={ClockIcon} size={iconSizeFor[size]} tone="default" />
+                </button>
+              </Popover.Trigger>
+              <Popover.Content
+                ref={picker}
+                align="end"
+                hideArrow
+                aria-label={labels.pickerName}
+                className={styles.picker}
+                onOpenAutoFocus={(event) => {
+                  event.preventDefault();
+                  // Opened by arriving in the field, focus stays on the segment being typed into; otherwise it goes to the
+                  // hours wheel (not the AM/PM one, even when that is drawn first), not the panel itself.
+                  if (openedByFocus.current) return;
+                  const wheels = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="listbox"]')];
+                  (wheels.find((wheel) => wheel.getAttribute("aria-label") === labels.hour) ?? wheels[0])?.focus();
+                }}
+                onCloseAutoFocus={(event) => {
+                  // Focus never left the segment, so there is nothing to give back to the button.
+                  if (openedByFocus.current) event.preventDefault();
+                  openedByFocus.current = false;
+                }}
+                onInteractOutside={(event) => {
+                  // With the picker opening on focus it sits open beside the segments: a click or Tab among them is not a
+                  // dismissal. Anything outside the field still is.
+                  if (openOnFocus && withinField(event.target)) event.preventDefault();
+                }}
+              >
+                <TimePickerColumns
+                  draft={draft}
+                  cycle={cycle}
+                  showSeconds={showSeconds}
+                  rules={rules}
+                  periodFirst={periodFirst}
+                  labels={labels}
+                  format={format}
+                  onPick={pick}
+                  onDone={() => setOpen(false)}
+                />
+              </Popover.Content>
+            </Popover>
+          )}
+          </span>
         )}
         {/* The value a form submits and validates. A hidden input is never validated, so this is a time input that is only
             hidden from sight (and from assistive tech, which has the segments): `required` and the custom message above

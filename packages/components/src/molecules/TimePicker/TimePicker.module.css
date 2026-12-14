@@ -9,9 +9,16 @@
   border-radius: var(--dbm-radius-md);
   color: var(--dbm-text-primary);
   display: inline-flex;
+  /* The buttons drop under the segments where there is no room for both (the largest sizes on a narrow screen). */
+  flex-wrap: wrap;
+  /* Beside a wider neighbour in a row it keeps its own width, and wraps only where the whole row is narrower than it. */
+  flex-shrink: 0;
   font-family: var(--dbm-font-family-primary);
   gap: var(--dbm-space-2);
   line-height: var(--dbm-line-height-tight);
+  max-inline-size: 100%;
+  /* Only seen once wrapped: a button reaches past its line by its negative margin, and this keeps it off the segments. */
+  row-gap: var(--dbm-space-4);
   /* The anchor for the hidden form input (`.proxy`), so a browser's validation message points at the field. */
   position: relative;
   transition:
@@ -153,6 +160,13 @@
   font-size: var(--dbm-font-size-lg);
   padding-block: calc(var(--dbm-space-4) - var(--dbm-border-width-1));
   padding-inline: var(--dbm-space-4);
+}
+
+/* The buttons move to a second line together, at the field's end. */
+.actions {
+  display: inline-flex;
+  gap: var(--dbm-space-2);
+  margin-inline-start: auto;
 }
 
 /* The two small buttons at the end of the field (clear, open the picker): neutral, icon-only, no fill at rest
@@ -303,7 +317,7 @@
   user-select: none;
 }
 
-.wheelRow[aria-disabled="true"] {
+.wheelRow[data-disabled] {
   color: var(--dbm-text-disabled);
   cursor: not-allowed;
 }
@@ -312,6 +326,10 @@
 @media (forced-colors: active) {
   .band {
     border: var(--dbm-border-width-1) solid CanvasText;
+  }
+
+  .wheelRow[data-disabled] {
+    color: GrayText;
   }
 
   .segment:focus {

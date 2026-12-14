@@ -1,7 +1,8 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, StrictMode, useState } from "react";
+import type { FormEventHandler, ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FieldLabel } from "../../atoms/FieldLabel";
 import { FormField } from "../FormField";
@@ -437,7 +438,7 @@ describe("TimePicker states", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it("read-only: segments can be focused and read but not changed, and the buttons are gone or inert", async () => {
+  it("read-only: segments can be focused and read but not changed, and there are no buttons", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<TimePicker aria-label="t" readOnly defaultValue="09:30" onClear={() => {}} onValueChange={onValueChange} />);
@@ -449,7 +450,7 @@ describe("TimePicker states", () => {
     await user.keyboard("{ArrowRight}");
     expect(segment("Minute")).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Clear time" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Choose time" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Choose time" })).not.toBeInTheDocument();
   });
 
   it("hides the picker button with showPicker off", () => {
@@ -1491,5 +1492,74 @@ describe("TimePicker accessibility", () => {
   it("has no axe violations with the picker open", { timeout: 30_000 }, async () => {
     render(<TimePicker aria-label="Start time" defaultValue="15:45" defaultOpen />);
     expect(await axe(screen.getByRole("dialog"), { rules: { region: { enabled: false } } })).toHaveNoViolations();
+  });
+});
+
+describe("TimePicker deleting, resetting and unavailable rows", () => {
+  it("empties a segment when a keyboard deletes its text without sending a key", () => {
+    const onValueChange = vi.fn();
+    render(<TimePicker aria-label="t" defaultValue="09:30" onValueChange={onValueChange} />);
+    fireEvent.input(segment("Minute"), { target: { value: "" }, inputType: "deleteContentBackward" });
+    expect(texts()).toEqual(["09", "", "AM"]);
+    expect(onValueChange).toHaveBeenLastCalledWith("");
+  });
+
+  const inForm = (picker: ReactElement, onReset?: FormEventHandler) => {
+    const { container, unmount } = render(
+      <form aria-label="f" onReset={onReset}>
+        {picker}
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    return { unmount, form: container.querySelector("form")!, reset: screen.getByRole("button", { name: "Reset" }) };
+  };
+
+  it.each(["change", "blur"] as const)("goes back to defaultValue on a form reset, with commitOn %s", async (commitOn) => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { form, reset } = inForm(
+      <TimePicker aria-label="t" name="time" hourCycle="24" defaultValue="09:30" commitOn={commitOn} onValueChange={onValueChange} />,
+    );
+    await user.click(segment("Hour"));
+    await user.keyboard("1415{Enter}");
+    await user.click(reset);
+    await waitFor(() => expect(texts()).toEqual(["09", "30"]));
+    expect(new FormData(form).get("time")).toBe("09:30");
+    expect(onValueChange).toHaveBeenLastCalledWith("09:30");
+  });
+
+  it("empties a half-typed field on a form reset", async () => {
+    const user = userEvent.setup();
+    const { reset } = inForm(<TimePicker aria-label="t" hourCycle="24" />);
+    await user.click(segment("Hour"));
+    await user.keyboard("14");
+    await user.click(reset);
+    await waitFor(() => expect(texts()).toEqual(["", ""]));
+  });
+
+  it("keeps showing a controlled value after a form reset, and stays put when the reset is cancelled", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const first = inForm(<TimePicker aria-label="t" hourCycle="24" value="11:00" onValueChange={onValueChange} />);
+    await user.click(first.reset);
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+    expect(texts()).toEqual(["11", "00"]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    first.unmount();
+
+    const second = inForm(<TimePicker aria-label="u" hourCycle="24" defaultValue="09:30" />, (event) => event.preventDefault());
+    const hour = within(second.form).getByRole("spinbutton", { name: "Hour" });
+    await user.click(hour);
+    await user.keyboard("15");
+    await user.click(second.reset);
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+    expect(hour).toHaveValue("15");
+  });
+
+  it("marks every looped copy of an unavailable row, not only the one in the accessibility tree", () => {
+    render(<TimePicker aria-label="t" hourCycle="24" max="10:00" defaultValue="00:00" defaultOpen />);
+    const rows = [...screen.getByRole("listbox", { name: "Hour" }).children].filter((row) => row.textContent === "22");
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of rows) expect(row).toHaveAttribute("data-disabled");
   });
 });

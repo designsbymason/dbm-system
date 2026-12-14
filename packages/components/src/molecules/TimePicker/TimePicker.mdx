@@ -205,6 +205,7 @@ and the `id` goes on the first segment (the hour), which is what a `FieldLabel`'
 - `onFocus` and `onBlur` are for the field as a whole: they fire once on arriving and once on leaving, not as focus
   moves between the segments, the buttons and the picker, so `onBlur` is the place for validate-on-blur.
 - When the owner controls `value`, a change it doesn't apply is undone: the field shows what `value` says.
+- A form's reset puts an uncontrolled field back to its `defaultValue`.
 - In a table row or a toolbar, drop to `size="sm"` or `"xs"`; each size is as tall as an `Input` or a `Button` at the
   same step, so a row of mixed controls lines up.
 
@@ -232,19 +233,19 @@ and the `id` goes on the first segment (the hour), which is what a `FieldLabel`'
   copies that let it loop are hidden. Focus moves to the hours wheel; each wheel is a single tab stop;
   `ArrowUp`/`ArrowDown` choose the next allowed value (looping), `Home`/`End` the first and last,
   `ArrowLeft`/`ArrowRight` change wheel, `Enter` closes, `Escape` closes and returns focus to the button.
-- Scrolling a wheel with the mouse wheel, a swipe or a drag chooses the row that stops in the middle, live as it
+- Scrolling a wheel with the mouse wheel or a swipe chooses the row that stops in the middle, live as it
   passes, and a row that isn't allowed is moved off to the nearest allowed one when the wheel rests. Clicking a
   row chooses it and scrolls it to the middle. A reduced-motion preference turns the scrolling animation off.
 - `hasError` and an out-of-range or off-grid time set `aria-invalid`, and `required` sets `aria-required`, on
   each segment (a group can't carry either); `disabled` sets `aria-disabled` and removes the segments from the
   tab order.
-- A press on the box's padding or a colon goes to the nearest segment, as in a native time field, so the small
-  segments aren't the only target. The picker is the equivalent for a pointer, with options and a button of at least
-  24 × 24 pixels; with `showPicker={false}` the segments are the only pointer targets.
+- Each segment and button is a target of at least 24 × 24 pixels, and a press on the box's padding or a colon goes
+  to the nearest segment, as in a native time field.
+- Where the field is too narrow for them, as at the largest size on a phone, the buttons move under the segments.
 - Everything the field says (segment names, AM and PM, "Empty", button names) is in `labels`, and the digits it
   shows and announces go through `formatNumber`, so what a person sees is what a screen reader reads.
 - The digits always read left to right, in a right-to-left page too, and the buttons follow the page's direction.
-  In Windows high-contrast mode the focused segment and the chosen option are drawn in the system highlight colours.
+  In Windows high-contrast mode the focused segment is drawn in the system highlight colours, the chosen row keeps an outlined band, and unavailable rows are in the system's greyed text.
 - A dev-mode console warning fires once per field if it has no accessible name.
 
 </Callout>
@@ -318,8 +319,8 @@ function Example() {
 <TokenRow token="space.1" usage="gap between segments and between the picker's wheels; the focus-ring offset; padding of the clear button at xs" />
 <TokenRow token="space.2" usage="gap between the segments and the buttons; padding at xs; the picker's padding" />
 <TokenRow token="space.3" usage="padding at sizes sm and md" />
-<TokenRow token="space.4" usage="padding at sizes lg and xl" />
-<TokenRow token="space.6" usage="the smallest a button gets (24px), so it stays a large enough target at size xs" />
+<TokenRow token="space.4" usage="padding at sizes lg and xl; the space between the lines when the buttons move under the segments" />
+<TokenRow token="space.6" usage="the smallest a segment or a button gets (24px), so each stays a large enough target" />
 <TokenRow token="space.10" usage="the height of a picker row, so a wheel is five of them tall" />
 <TokenRow token="space.16" usage="the narrowest a picker wheel gets" />
 <TokenRow token="time-picker.segment-width" usage="the width of a two-digit segment" />

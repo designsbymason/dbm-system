@@ -354,6 +354,8 @@ function Wheel({ column, chosen, onPick, onDone, onNavigate }: WheelProps) {
                 }
               : { "aria-hidden": true as const })}
             className={styles.wheelRow}
+            // On every copy: the looped rows look like the ones in the accessibility tree.
+            data-disabled={option.disabled || undefined}
             // A click is a choice; the wheel itself (the nearest focusable ancestor) takes focus.
             onClick={() => choose(valueIndex)}
           >

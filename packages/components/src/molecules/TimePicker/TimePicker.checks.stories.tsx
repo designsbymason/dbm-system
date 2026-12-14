@@ -441,6 +441,63 @@ export const ForcedColors: Story = {
   },
 };
 
+export const ForcedColorsUnavailableRows: Story = {
+  name: "Forced colours: an unavailable row is greyed, every copy of it",
+  render: () => <TimePicker aria-label="Start time" hourCycle="24" max="10:00" defaultValue="00:00" defaultOpen />,
+  play: async () => {
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const hours = await screen.findByRole("listbox", { name: "Hour" });
+    await emulate("active");
+    try {
+      await settle(400);
+      const colourOf = (text: string) => [...hours.children].filter((row) => row.textContent === text).map((row) => getComputedStyle(row).color);
+      const probe = document.createElement("span");
+      probe.style.color = "GrayText";
+      document.body.appendChild(probe);
+      const grey = getComputedStyle(probe).color;
+      probe.remove();
+      await expect(new Set(colourOf("22"))).toEqual(new Set([grey]));
+      await expect(colourOf("01")).not.toContain(grey);
+    } finally {
+      await emulate("none");
+    }
+  },
+};
+
+export const ButtonsWrapWhereNarrow: Story = {
+  name: "Where the field is too narrow, the buttons move under the segments",
+  render: () => (
+    <div style={{ display: "grid", justifyItems: "start", gridTemplateColumns: "minmax(0, 1fr)", inlineSize: 288 }}>
+      <TimePicker aria-label="Start time" size="xl" showSeconds clearable defaultValue="12:59:59" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("group", { name: "Start time" });
+    const box = field.getBoundingClientRect();
+    await expect(box.width).toBeLessThanOrEqual(288);
+    const segments = canvas.getAllByRole("spinbutton").map((element) => element.getBoundingClientRect());
+    const clear = canvas.getByRole("button", { name: "Clear time" }).getBoundingClientRect();
+    const picker = canvas.getByRole("button", { name: "Choose time" }).getBoundingClientRect();
+    await expect(Math.abs(clear.top - picker.top)).toBeLessThan(1);
+    await expect(clear.top).toBeGreaterThanOrEqual(Math.max(...segments.map((segment) => segment.bottom)));
+    await expect(picker.right).toBeLessThanOrEqual(box.right);
+    await expect(picker.bottom).toBeLessThanOrEqual(box.bottom);
+  },
+};
+
+export const DeletingWithoutAKey: Story = {
+  name: "Text deleted with no key press (a phone's keyboard) empties the segment",
+  render: () => <TimePicker aria-label="Start time" defaultValue="09:30" />,
+  play: async ({ canvasElement }) => {
+    const minute = within(canvasElement).getByRole<HTMLInputElement>("spinbutton", { name: "Minute" });
+    minute.focus();
+    minute.select();
+    document.execCommand("delete");
+    await waitFor(() => expect(minute).toHaveValue(""));
+  },
+};
+
 export const PickerKeyboard: Story = {
   name: "Open the picker, choose with the arrow keys, close with Escape",
   render: () => <TimePicker aria-label="Start time" hourCycle="24" defaultValue="10:00" />,

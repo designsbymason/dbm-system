@@ -76,10 +76,10 @@ export const timePickerSnippets = {
 
   translated: `{/* labels: every word the field writes. formatNumber: the digits shown, picked and announced. */}
 <TimePicker
-  aria-label="وقت البدء"
+  aria-label="زمان شروع"
   defaultValue="21:05"
-  labels={{ hour: "الساعة", minute: "الدقيقة", period: "ص/م", am: "ص", pm: "م", openPicker: "اختر الوقت", pickerName: "اختر وقتًا", clear: "مسح" }}
-  formatNumber={(n) => n.toLocaleString("ar-EG")}
+  labels={{ hour: "ساعت", minute: "دقیقه", period: "ق.ظ/ب.ظ", am: "ق.ظ", pm: "ب.ظ", openPicker: "انتخاب ساعت", pickerName: "یک ساعت انتخاب کنید", clear: "پاک کردن ساعت" }}
+  formatNumber={(n) => n.toLocaleString("fa-IR")}
   clearable
 />`,
 } as const;

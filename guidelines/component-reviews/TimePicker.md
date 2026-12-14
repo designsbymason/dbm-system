@@ -36,8 +36,8 @@ with `showSeconds`), `""` while the field is empty or only partly filled.
     full size and strength at the middle, 90% and 68% a row away, 80% and 35% two or more away, in two straight lines
     between, so a number grows into the chosen size as it arrives (`transform` and `opacity` only, from tokens).
   - **Scroll-snap** on a hidden-scrollbar column (`touch-action: pan-y`, `overscroll-behavior: contain`), padded
-    by two rows above and below so the first and last values can reach the middle. The mouse wheel, a swipe and a drag
-    all work; a click on a row chooses it and scrolls it to the middle; reduced motion turns the animation off.
+    by two rows above and below so the first and last values can reach the middle. The mouse wheel and a swipe
+    work (a mouse drag does not); a click on a row chooses it and scrolls it to the middle; reduced motion turns the animation off.
   - **Hours, minutes and seconds loop** (59 is followed by 00); AM/PM doesn't (two rows with blanks above and below).
     A loop is drawn as an odd number of copies of its values (enough for about 200 rows) and put back to the middle
     copy, invisibly, each time it comes to rest, so a fling never reaches its ends. Only the middle copy is in the
@@ -258,10 +258,7 @@ lint, both typechecks and build clean; `pnpm audit` shows only the already-accep
   has no scroll-driven animation, which is why the fade is set from script, not CSS alone.
 - **Scroll events and the live choice.** A very fast fling reports every row it passes (like iOS), so
   `onValueChange` can be called many times; the Docs page says each call is the current time.
-- **WCAG 2.5.8 for the segments themselves.** At 16–24px wide they are under 24 × 24; the picker's options and
-  button are the equivalent control for a pointer, and a press on the box's padding is sent to a segment, but with
-  `showPicker={false}` the segments are the only pointer targets. Recorded rather than fixed (a native time field
-  has the same segments).
+- **WCAG 2.5.8 for the segments** was recorded here as under 24 × 24; they are now at least 24 × 24 (`space.6`).
 - **A picker option scroll that moves the page.** `scrollTop` is set on the column, not `scrollIntoView`, so the page
   doesn't move; not tried inside a scrolling ancestor with `hideWhenDetached`.
 - **`dir` below `body`.** The picker is portaled to `body`; same as `Popover` and `HoverCard`.
@@ -278,3 +275,19 @@ The same field-family rule as `Input`'s (see [Input.md](Input.md) and `05-compon
 ## Icons at the input's own step, 2026-10-19 (visual change; stays Finalized)
 
 At explicit direction, following `Input`'s own change (see [Input](Input.md)): the icons this component draws in the field are the same step as its `size` (`xs` 12px … `xl` 32px) instead of one step below it. The clock and clear buttons' compensating margins are recomputed, with `space.2` of padding at `lg` and `xl` (was `space.3`) so the larger button stays inside the field's padding; the field is no taller than a plain `Input` (measured). `TimeRangePicker` is built on this component, so its two fields follow; its own picker button is an `IconButton` at its `size` and was not changed. A real-browser check in `Input.checks.stories.tsx` measures the icons at every size.
+
+## Review fixes, 2026-12-13 (at explicit direction; stays Finalized)
+
+- **Looped copies of an unavailable row looked enabled** (with `max="10:00"`, the 22 and 23 above 00). Every copy now
+  carries `data-disabled`, which the style reads; `aria-disabled` stays on the middle copy.
+- **Forced colours drew unavailable rows like the rest.** They are `GrayText` now.
+- **A delete sent with no key press** (some phone keyboards) did nothing; the input event now empties the segment.
+- **A form reset** did not restore `defaultValue`. It does now, as `NumberInput` does; a controlled field keeps its value.
+- **The widest field overflowed 320px** (`xl`, seconds, AM/PM, both buttons: 324px). The buttons move under the
+  segments together where there is no room; in a row beside wider fields it keeps its own width (`flex-shrink: 0`).
+- **A read-only field showed a disabled picker button that looked enabled.** The button is gone, as the docs said.
+- The translated story and its snippet are Persian with `lang="fa"`; the Playground remounts for `defaultValue` and
+  `defaultOpen`; Docs corrected (no mouse drag, forced colours, `space.6`, target sizes).
+
+Checked in Chromium (stories and screenshots). Not checked: a real phone, Safari, Firefox, a screen reader.
+`TimeRangePicker`'s own picker button (`picker="shared"`) has the same read-only look and was not changed.
