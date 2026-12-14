@@ -2,6 +2,7 @@
   align-items: center;
   display: inline-flex;
   font-family: var(--dbm-font-family-primary);
+  flex-wrap: wrap;
   gap: var(--dbm-space-3);
   max-inline-size: 100%;
 }
@@ -10,7 +11,14 @@
    selection, autofill and paste. */
 .field {
   display: inline-flex;
-  max-inline-size: 100%;
+  /* The room the cells need at their narrowest: only a box with less than that beside them moves the reveal button (or
+     the spinner) to the next line. */
+  flex: 1 1
+    calc(
+      var(--pin-length) * (var(--dbm-space-6) + var(--dbm-space-2)) - var(--dbm-space-2) + (var(--pin-groups) - 1) *
+        var(--dbm-space-6)
+    );
+  max-inline-size: max-content;
   min-inline-size: 0;
   position: relative;
 }
@@ -31,7 +39,10 @@
 .separator {
   color: var(--dbm-text-tertiary);
   display: inline-flex;
-  flex: none;
+  /* Gives up a pixel or two before the cells would spill, in a box only just too narrow for them. */
+  flex: 0 1 auto;
+  justify-content: center;
+  min-inline-size: 0;
   user-select: none;
 }
 

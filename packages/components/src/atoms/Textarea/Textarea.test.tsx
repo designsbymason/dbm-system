@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, useState } from "react";
@@ -583,5 +583,32 @@ describe("Textarea", () => {
     );
     const results = await axe(container);
     expect(results).toHaveNoViolations();
+  });
+});
+
+describe("Textarea form reset and clear", () => {
+  const resetForm = async (form: HTMLFormElement) => {
+    act(() => form.reset());
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+  };
+
+  it("counts the restored text after a reset", async () => {
+    const { container } = render(
+      <form>
+        <Textarea aria-label="t" defaultValue="ab" maxLength={20} showCount />
+      </form>,
+    );
+    await userEvent.type(screen.getByRole("textbox"), "cde");
+    await resetForm(container.querySelector("form")!);
+    expect(screen.getByText("2/20")).toBeInTheDocument();
+  });
+
+  it.each([{ disabled: true }, { readOnly: true }])("cannot be cleared when %o", async (state) => {
+    const onClear = vi.fn();
+    render(<Textarea aria-label="t" defaultValue="ab" onClear={onClear} {...state} />);
+    const clear = screen.getByRole("button", { name: "Clear" });
+    expect(clear).toBeDisabled();
+    await userEvent.click(clear);
+    expect(onClear).not.toHaveBeenCalled();
   });
 });

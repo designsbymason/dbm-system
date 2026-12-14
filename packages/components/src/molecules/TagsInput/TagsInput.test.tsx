@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { StrictMode, createRef, useState } from "react";
@@ -1035,5 +1035,25 @@ describe("TagsInput", () => {
       expect(screen.getByRole("alert")).toBeInTheDocument();
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("TagsInput form reset", () => {
+  const resetForm = async (form: HTMLFormElement) => {
+    act(() => form.reset());
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+  };
+
+  it("puts uncontrolled tags and typed text back, also from no tags at all", async () => {
+    const { container } = render(
+      <form>
+        <TagsInput aria-label="t" name="tags" defaultValue={["one"]} />
+      </form>,
+    );
+    const entry = screen.getByRole("textbox");
+    await userEvent.type(entry, "{Backspace}draft");
+    await resetForm(container.querySelector("form")!);
+    expect(new FormData(container.querySelector("form")!).getAll("tags")).toEqual(["one"]);
+    expect(entry).toHaveValue("");
   });
 });

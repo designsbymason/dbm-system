@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { emptyHsva, formatColor, hsvaToRgb, normalizeColor, parseColor, rgbToHsva } from "../../internal/color/colorValue";
 import type { ColorFormat, Hsva } from "../../internal/color/colorValue";
 import type { ColorPickerCommitOn } from "./ColorPicker.types";
@@ -87,5 +87,16 @@ export function useColorPickerValue({ value, defaultValue, format, alpha, commit
     report("", "commit", changed);
   };
 
-  return { text: model.text, hsva: model.hsva, setHsva, setText, clear };
+  // A form's reset: an uncontrolled picker goes back to its first `defaultValue`; a controlled one keeps its `value`.
+  const initialValue = useRef(defaultValue);
+  const reset = () => {
+    if (controlled) return;
+    const next = normalize(initialValue.current);
+    const changed = next !== model.text;
+    setHeld(initialValue.current ?? "");
+    setModel({ source: next, text: next, hsva: hsvaFromText(next, emptyHsva) });
+    if (changed) onValueChange?.(next);
+  };
+
+  return { text: model.text, hsva: model.hsva, setHsva, setText, clear, reset };
 }

@@ -117,13 +117,17 @@
    and `05-component-api-conventions.md` §6): `tone="default"` on the icon
    itself (see Textarea.tsx) plus `bg.neutral-subtle` here on hover, in
    place of the previous `icon.brand`/`bg.brand-subtle` pairing. */
-.clear:hover {
+.clear:hover:not(:disabled) {
   background-color: var(--dbm-bg-neutral-subtle);
 }
 
 .clear:focus-visible {
   outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
   outline-offset: var(--dbm-space-1);
+}
+
+.clear:disabled {
+  cursor: not-allowed;
 }
 
 .textarea:disabled {

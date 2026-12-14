@@ -27,6 +27,7 @@ import { DatePickerPanel } from "./DatePickerPanel";
 import type { PresetChoice } from "./DatePickerPanel";
 import { reasonOf } from "./datePickerReason";
 import { useDatePickerValue } from "./useDatePickerValue";
+import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 
 const defaultLabels: DatePickerLabels = {
@@ -222,7 +223,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const { value, draft, draftValue, pending, setPending, commit, flush, typeText, toDraft } = useDatePickerValue({
+    const { value, draft, draftValue, pending, setPending, commit, flush, typeText, reset, toDraft } = useDatePickerValue({
       value: valueProp,
       defaultValue,
       onValueChange,
@@ -278,6 +279,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     useEffect(() => {
       proxy.current?.setCustomValidity(validationMessage);
     }, [validationMessage]);
+    useFormReset(() => proxy.current, proxy, reset);
 
     // The calendar's own labels: the month names for what a screen reader hears of the month segment, and the base of a
     // day's name, which gets the reason a date is unavailable.
@@ -543,7 +545,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             <Icon icon={XIcon} size={iconSizeFor[size]} tone="default" />
           </button>
         )}
-        {showPicker && (
+        {showPicker && !readOnly && (
           <button
             ref={pickerButton}
             type="button"
@@ -552,7 +554,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={open ? panelId : undefined}
-            disabled={disabled || readOnly}
+            disabled={disabled}
             onClick={() => {
               openedFrom.current = "button";
               setOpen(!open);

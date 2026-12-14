@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, useState } from "react";
@@ -373,5 +373,26 @@ describe("Input", () => {
     );
     const results = await axe(container);
     expect(results).toHaveNoViolations();
+  });
+});
+
+describe("Input form reset", () => {
+  const resetForm = async (form: HTMLFormElement) => {
+    act(() => form.reset());
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+  };
+
+  it("counts the restored text and drops the clear button of an empty field", async () => {
+    const { container } = render(
+      <form>
+        <Input aria-label="counted" defaultValue="ab" maxLength={20} showCount />
+        <Input aria-label="empty" onClear={() => {}} />
+      </form>,
+    );
+    await userEvent.type(screen.getByRole("textbox", { name: "counted" }), "cde");
+    await userEvent.type(screen.getByRole("textbox", { name: "empty" }), "x");
+    await resetForm(container.querySelector("form")!);
+    expect(screen.getByText("2/20")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
   });
 });

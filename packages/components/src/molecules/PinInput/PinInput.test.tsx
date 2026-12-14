@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { StrictMode, createRef, useState } from "react";
@@ -670,5 +670,28 @@ describe("PinInput", () => {
       const { container } = render(<PinInput aria-label="Code" disabled />);
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("PinInput form reset", () => {
+  const resetForm = async (form: HTMLFormElement) => {
+    act(() => form.reset());
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+  };
+
+  it("puts an uncontrolled code back and reports it, and leaves a controlled one", async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form>
+        <PinInput aria-label="free" name="free" length={4} defaultValue="12" onValueChange={onValueChange} />
+        <PinInput aria-label="held" name="held" length={4} value="34" />
+      </form>,
+    );
+    await userEvent.type(screen.getByLabelText("free"), "99");
+    await resetForm(container.querySelector("form")!);
+    const data = new FormData(container.querySelector("form")!);
+    expect(data.get("free")).toBe("12");
+    expect(data.get("held")).toBe("34");
+    expect(onValueChange).toHaveBeenLastCalledWith("12");
   });
 });

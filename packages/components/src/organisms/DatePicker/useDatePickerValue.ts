@@ -174,5 +174,18 @@ export function useDatePickerValue({
     return current;
   };
 
-  return { value, draft, draftValue, pending, setPending, commit, flush, typeText, toDraft };
+  // A form's reset: an uncontrolled field goes back to its first `defaultValue`, a controlled one shows `value`
+  // again, and anything half-typed or held back is dropped.
+  const initialValue = useRef(defaultValue);
+  const reset = () => {
+    const next = toValue(toDraft(isControlled ? rawValue : initialValue.current));
+    const restored = toDraft(next);
+    setPending(null);
+    latest.current.draft = restored;
+    setDraft(restored);
+    setHeld(false);
+    if (!isControlled) report(next);
+  };
+
+  return { value, draft, draftValue, pending, setPending, commit, flush, typeText, reset, toDraft };
 }

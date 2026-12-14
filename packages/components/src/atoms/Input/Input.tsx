@@ -4,6 +4,7 @@ import { cloneElement, forwardRef, isValidElement, useLayoutEffect, useRef, useS
 import type { ReactNode } from "react";
 import type { ChangeEvent, MouseEvent as ReactMouseEvent } from "react";
 import { Icon } from "../Icon";
+import { useFormReset } from "../../internal/useFormReset";
 import styles from "./Input.module.css";
 import type { InputProps, InputSize } from "./Input.types";
 
@@ -118,9 +119,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       if (value !== undefined) setLiveLength(value.toString().length);
     }, [value]);
 
+    const readText = (text: string) => {
+      setHasTypedValue(text.length > 0);
+      setLiveLength(text.length);
+    };
+    // A form's reset restores the input itself without firing an event, so the count and the clear button read it again.
+    useFormReset(
+      () => inputRef.current,
+      inputRef,
+      () => readText(inputRef.current!.value),
+    );
+
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-      setHasTypedValue(event.target.value.length > 0);
-      setLiveLength(event.target.value.length);
+      readText(event.target.value);
       onChange?.(event);
     };
 

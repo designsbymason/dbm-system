@@ -1184,3 +1184,25 @@ describe("ColorPicker presentation", () => {
     await act(async () => undefined);
   });
 });
+
+describe("ColorPicker form reset", () => {
+  const resetForm = async (form: HTMLFormElement) => {
+    act(() => form.reset());
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+  };
+
+  it("puts an uncontrolled color back and drops what was being typed", async () => {
+    const { container } = render(
+      <form>
+        <ColorPicker aria-label="c" name="color" defaultValue="#112233" />
+      </form>,
+    );
+    const entry = screen.getByRole("textbox", { name: "Color value" });
+    await userEvent.clear(entry);
+    await userEvent.type(entry, "#abcdef{Enter}");
+    await userEvent.type(entry, "zz");
+    await resetForm(container.querySelector("form")!);
+    expect(new FormData(container.querySelector("form")!).get("color")).toBe("#112233");
+    expect(entry).toHaveValue("#112233");
+  });
+});

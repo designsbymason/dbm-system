@@ -13,10 +13,13 @@
   border-radius: var(--dbm-radius-md);
   color: var(--dbm-text-primary);
   display: inline-flex;
+  /* Beside another field in a row it keeps its width; only a box narrower than itself takes room from the value. */
+  flex-shrink: 0;
   font-family: var(--dbm-font-family-primary);
   gap: var(--dbm-space-2);
   line-height: var(--dbm-line-height-tight);
   /* The anchor for the hidden form input (`.proxy`), so a browser's validation message points at the field. */
+  max-inline-size: 100%;
   position: relative;
   transition:
     border-color var(--dbm-motion-duration-fast) var(--dbm-motion-easing-standard),
@@ -65,6 +68,8 @@
    the copy holds the longest text shown so far, so a drag that changes the number of digits does not move the field's edge. */
 .entryBox {
   display: inline-grid;
+  /* Narrower than its text when the field is: the value scrolls in the entry, as in any text field. */
+  grid-template-columns: minmax(0, 1fr);
   flex: 0 1 auto;
   min-inline-size: 0;
 }
@@ -73,6 +78,7 @@
   content: attr(data-text);
   font-variant-numeric: tabular-nums;
   grid-area: 1 / 1;
+  overflow: hidden;
   visibility: hidden;
   white-space: pre;
 }

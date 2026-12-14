@@ -9,9 +9,15 @@
   border-radius: var(--dbm-radius-md);
   color: var(--dbm-text-primary);
   display: inline-flex;
+  /* The buttons wrap only in a box narrower than the field itself: beside another field in a row it keeps its width. */
+  flex-shrink: 0;
+  flex-wrap: wrap;
   font-family: var(--dbm-font-family-primary);
   gap: var(--dbm-space-2);
+  /* Buttons that wrap onto a second line, in a very narrow box, stay at the field's end. */
+  justify-content: flex-end;
   line-height: var(--dbm-line-height-tight);
+  max-inline-size: 100%;
   /* The anchor for the hidden form input (`.proxy`), so a browser's validation message points at the field. */
   position: relative;
   transition:

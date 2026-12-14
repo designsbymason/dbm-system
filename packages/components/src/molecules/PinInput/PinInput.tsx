@@ -1,13 +1,14 @@
 import { EyeIcon } from "@dbm-system/icons";
 import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
 import { Fragment, forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, SyntheticEvent } from "react";
+import type { CSSProperties, ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, SyntheticEvent } from "react";
 import type { InputSize } from "../../atoms/Input";
 import { Spinner } from "../../atoms/Spinner";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { IconButton } from "../../atoms/IconButton";
 import styles from "./PinInput.module.css";
 import type { PinInputLabels, PinInputProps, PinInputTransform, PinInputType } from "./PinInput.types";
+import { useFormReset } from "../../internal/useFormReset";
 
 const defaultLabels: PinInputLabels = { reveal: "Show code", loading: "Verifying code" };
 
@@ -219,6 +220,19 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       return () => input.removeEventListener("beforeinput", block);
     }, [type, length]);
 
+    // A form's reset puts an uncontrolled code back to its `defaultValue`; a controlled one keeps its `value`.
+    const initialValue = useRef(defaultValue);
+    useFormReset(
+      () => inputRef.current,
+      fieldRef,
+      () => {
+        if (isControlled) return;
+        const next = sanitize(typeof initialValue.current === "string" ? initialValue.current : "", type, length, transform);
+        setUncontrolledValue(next);
+        if (next !== current) onValueChange?.(next);
+      },
+    );
+
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
       let raw = event.target.value;
       // Characters added to the end of a full code (a caret that has not been moved onto the last cell yet, or text
@@ -313,7 +327,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
         // A code reads left to right whatever the page's direction, like a phone number.
         dir="ltr"
       >
-        <div className={styles.field} ref={fieldRef}>
+        <div className={styles.field} ref={fieldRef} style={{ "--pin-length": length, "--pin-groups": layout.length } as CSSProperties}>
           <div className={cx(styles.cells, shaking && styles.shake)} aria-hidden="true" onAnimationEnd={() => setShaking(false)}>
             {layout.map((group, groupIndex) => (
               <Fragment key={group[0]}>

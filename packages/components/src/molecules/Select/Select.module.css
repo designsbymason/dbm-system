@@ -52,6 +52,13 @@
   opacity: var(--dbm-opacity-40);
 }
 
+/* The value's own span (Radix drops a `className` on it): a word longer than the field breaks instead of spilling. */
+.trigger > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
 .trigger [data-placeholder] {
   color: var(--dbm-text-tertiary);
 }
@@ -330,6 +337,7 @@
   cursor: pointer;
   font-size: var(--dbm-font-size-base);
   outline: none;
+  overflow-wrap: anywhere;
   padding-block: var(--dbm-space-2);
   padding-inline: var(--dbm-space-3);
   user-select: none;
@@ -366,4 +374,21 @@
   display: inline-flex;
   flex-shrink: 0;
   margin-inline-start: var(--dbm-space-2);
+}
+
+/* Forced colours drop the fill that marks the highlighted option and the colour that marks a disabled one. */
+@media (forced-colors: active) {
+  .option[data-highlighted] {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .option[data-highlighted] .optionIndicator {
+    color: inherit;
+  }
+
+  .option[data-disabled] {
+    color: GrayText;
+  }
 }

@@ -375,7 +375,8 @@ export const EveryFormatFits: Story = {
   name: "The whole value shows in every format, with and without opacity, at every size",
   render: () => (
     <Page>
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-2)", alignItems: "flex-start" }}>
+      {/* Wide enough for the longest value at `xl`: a field with less room than its value scrolls it, as a text field does. */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-2)", alignItems: "flex-start", inlineSize: "40rem" }}>
       {(["hex", "rgb", "hsl", "oklch"] as const).flatMap((format) =>
         (["xs", "xl"] as const).flatMap((size) =>
           [false, true].map((alpha) => (
@@ -392,6 +393,21 @@ export const EveryFormatFits: Story = {
     for (const input of body().getAllByRole("textbox", { name: "Color value" }) as HTMLInputElement[]) {
       await expect(input.scrollWidth, input.value).toBeLessThanOrEqual(input.clientWidth);
     }
+  },
+};
+
+export const NarrowerThanItsValue: Story = {
+  name: "In a box narrower than its value, the value stops short of the clear button",
+  render: () => (
+    <Page>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", inlineSize: "15rem" }}>
+        <ColorPicker aria-label="Brand color" format="oklch" alpha size="xl" clearable defaultValue="#fedcba8c" />
+      </div>
+    </Page>
+  ),
+  play: async () => {
+    const clear = body().getByRole("button", { name: "Clear color" });
+    await expect(entry().getBoundingClientRect().right).toBeLessThanOrEqual(clear.getBoundingClientRect().left);
   },
 };
 

@@ -11,6 +11,7 @@ import { TooltipProvider } from "../../atoms/Tooltip";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import styles from "./TagsInput.module.css";
 import { TagsInputChip } from "./TagsInputChip";
+import { useFormReset } from "../../internal/useFormReset";
 import { fitCount } from "./fitCount";
 import type { TagsInputAddSource, TagsInputLabels, TagsInputProps } from "./TagsInput.types";
 
@@ -198,6 +199,22 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
       if (!isInputControlled) setUncontrolledText(next);
       onInputValueChange?.(next);
     };
+
+    // A form's reset puts uncontrolled tags and typed text back to their defaults; controlled ones are kept. The entry
+    // carries `form`, so it finds the form even with no tags and so no hidden input.
+    const initialTags = useRef(defaultValue);
+    useFormReset(
+      () => entryRef.current,
+      entryRef,
+      () => {
+        setMessage(undefined);
+        setExpanded(false);
+        if (!isInputControlled && text !== defaultInputValue) setText(defaultInputValue);
+        if (isValueControlled) return;
+        const next = initialTags.current ?? [];
+        if (next.length !== tags.length || next.some((tag, index) => tag !== tags[index])) setTags(next);
+      },
+    );
 
     // The consumer's functions are untrusted: a throw falls back to the plain behaviour with a warning.
     const normalize = (raw: string): string => {
@@ -604,6 +621,7 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
               type="text"
               id={id}
               data-testid={dataTestId}
+              form={form}
               className={styles.entry}
               value={text}
               placeholder={tags.length === 0 ? placeholder : undefined}

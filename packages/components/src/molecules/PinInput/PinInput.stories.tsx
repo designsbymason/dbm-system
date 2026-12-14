@@ -502,6 +502,12 @@ export const NarrowContainerCheck: Story = {
       // Still a target of at least 24 CSS pixels (WCAG 2.5.8).
       await expect(rect.width).toBeGreaterThanOrEqual(24);
     }
+    // The reveal button does not sit on a cell: with no room beside the cells it is on the next line.
+    const eye = canvasElement.querySelector("button")!.getBoundingClientRect();
+    for (const cell of canvasElement.querySelectorAll<HTMLElement>("[data-cell]")) {
+      const rect = cell.getBoundingClientRect();
+      await expect(rect.right <= eye.left + 0.5 || rect.bottom <= eye.top + 0.5).toBe(true);
+    }
   },
 };
 

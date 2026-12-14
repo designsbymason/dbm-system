@@ -13,6 +13,7 @@ import type { ColorPickerLabels, ColorPickerProps, ColorPickerSize } from "./Col
 import { ColorPickerPanel } from "./ColorPickerPanel";
 import type { SwatchChoice } from "./ColorPickerPanel";
 import { useColorPickerValue } from "./useColorPickerValue";
+import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 
 const defaultLabels: ColorPickerLabels = {
@@ -172,7 +173,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       setRecent([canonical, ...recentRef.current.filter((item) => item !== canonical)].slice(0, limit));
     };
 
-    const { text, hsva, setHsva, setText, clear } = useColorPickerValue({
+    const { text, hsva, setHsva, setText, clear, reset } = useColorPickerValue({
       value,
       defaultValue,
       format,
@@ -425,6 +426,17 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     };
 
     // The entry is as wide as its text; while the panel is open it keeps the longest text it has shown, so a drag doesn't move its edge.
+    // The form owner is read off the hidden input, which also shows what is submitted.
+    useFormReset(
+      () => proxy.current,
+      proxy,
+      () => {
+        setEntry(null);
+        setInvalidEntry(false);
+        reset();
+      },
+    );
+
     const shown = entry ?? text;
     const [widest, setWidest] = useState("");
     if (open ? shown.length > widest.length : widest !== "") setWidest(open ? shown : "");

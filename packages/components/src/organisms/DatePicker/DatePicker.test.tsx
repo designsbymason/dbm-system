@@ -370,12 +370,12 @@ describe("DatePicker states", () => {
     expect(screen.queryByRole("button", { name: "Clear date" })).toBeNull();
   });
 
-  it("read-only: segments can be focused and read but not changed, and the buttons are gone or inert", async () => {
+  it("read-only: segments can be focused and read but not changed, and the buttons are gone", async () => {
     render(<DatePicker aria-label="d" readOnly defaultValue="2026-10-03" clearable />);
     await userEvent.click(segment("Day"));
     await userEvent.keyboard("{ArrowUp}5");
     expect(segment("Day").value).toBe("03");
-    expect(screen.getByRole("button", { name: "Choose date" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Choose date" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Clear date" })).toBeNull();
   });
 
@@ -1394,5 +1394,25 @@ describe("DatePicker align with a full-width panel", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     render(<DatePicker aria-label="d" presentation="full-width" />);
     expect(warn.mock.calls.some(([message]) => String(message).includes("`align` has no effect"))).toBe(false);
+  });
+});
+
+describe("DatePicker form reset", () => {
+  const resetForm = async (form: HTMLFormElement) => {
+    act(() => form.reset());
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+  };
+
+  it("puts an uncontrolled date back to its default", async () => {
+    const { container } = render(
+      <form>
+        <DatePicker aria-label="d" name="date" defaultValue="2026-03-04" />
+      </form>,
+    );
+    await userEvent.click(screen.getByRole("spinbutton", { name: "Day" }));
+    await userEvent.keyboard("{ArrowUp}");
+    await resetForm(container.querySelector("form")!);
+    expect(new FormData(container.querySelector("form")!).get("date")).toBe("2026-03-04");
+    expect(screen.getByRole<HTMLInputElement>("spinbutton", { name: "Day" }).value).toBe("04");
   });
 });

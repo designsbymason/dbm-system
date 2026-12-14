@@ -148,7 +148,9 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 //   5.05KB against the 5KB default, raised to 5.1KB.
 //   Icon (2026-12-13, at the user's direction): a toned icon takes the text's system colour in forced colours, which puts
 //   Toolbar's CSS 2 bytes over 5.3KB (5429 bytes gzipped). Raised to 5.35KB.
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 43, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22, Sidebar: 23, TimeRangePicker: 12, Toolbar: 14, TableOfContents: 17, Tour: 16 };
+// The field review fixes (2026-12-13): `Input` reads its count and clear button again after a form reset, which `Navbar`
+// carries through its `SearchInput`: 22.04KB against 22KB. Raised to 22.25KB.
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 43, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22.25, Sidebar: 23, TimeRangePicker: 12, Toolbar: 14, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,
@@ -181,7 +183,9 @@ const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12,
 // against 12KB, so its budget is 13KB.
 // `Button`'s stylesheet grew a little when `secondary` took the same height as the other variants (2026-11-22): each size's block padding is
 // the token minus the border `secondary` adds. `Toolbar` bundles it and went to 5.01KB against its 5KB, so its budget is 5.1KB.
-const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.2, EditorTabs: 5.1, TableToolbar: 11.5, Navbar: 11, PageShell: 7, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.35, DateRangePicker: 5.2 };
+// The field review fixes (2026-12-13): forced-colour rules for `ToggleGroup`'s pressed item and `Select`'s highlighted
+// and disabled options. `Toolbar`'s CSS went to 5.39KB (raised to 5.45KB) and `DataTable`'s to 15.21KB (raised to 15.3KB).
+const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.3, EditorTabs: 5.1, TableToolbar: 11.5, Navbar: 11, PageShell: 7, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.45, DateRangePicker: 5.2 };
 
 // Words only an opt-in extra's code contains, and the component whose bundle must not contain them: `CodeBlock`
 // ships Python, Go and Java as separate exports an app registers (ADR-0027). If a change makes the component

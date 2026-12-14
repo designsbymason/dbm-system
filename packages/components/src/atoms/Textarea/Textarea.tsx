@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { InputEvent } from "react";
 import { Icon } from "../Icon";
+import { useFormReset } from "../../internal/useFormReset";
 import styles from "./Textarea.module.css";
 import type { TextareaProps, TextareaSize } from "./Textarea.types";
 
@@ -65,6 +66,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       className,
       style,
       disabled,
+      readOnly,
       rows = 3,
       maxLength,
       value,
@@ -181,6 +183,19 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       if (autoResize) resizeToFitContent();
     }, [autoResize, value, resizeToFitContent]);
 
+    // A form's reset restores the textarea itself without firing an event, so the count, the clear button and the
+    // height read it again.
+    useFormReset(
+      () => textareaRef.current,
+      textareaRef,
+      () => {
+        const text = textareaRef.current?.value ?? "";
+        setHasTypedValue(text.length > 0);
+        setLiveLength(text.length);
+        if (autoResize) resizeToFitContent();
+      },
+    );
+
     const handleInput = (event: InputEvent<HTMLTextAreaElement>) => {
       setLiveLength(event.currentTarget.value.length);
       setHasTypedValue(event.currentTarget.value.length > 0);
@@ -239,6 +254,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         <textarea
           ref={mergeRefs(ref, textareaRef)}
           disabled={disabled}
+          readOnly={readOnly}
           className={cx(styles.textarea, onClear && styles.hasClear)}
           rows={rows}
           maxLength={maxLength}
@@ -257,6 +273,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           <button
             type="button"
             aria-label="Clear"
+            disabled={disabled || readOnly}
             className={styles.clear}
             onClick={() => {
               onClear?.();
