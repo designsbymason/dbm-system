@@ -51,19 +51,16 @@ ${stat('size="lg"', usersParts)}`,
     together automatically wherever they appear. Everything else stays stacked below either way. */}
 ${stat('orientation="horizontal"', usersParts)}`,
 
-  trendIncrease: `{/* A positive value is an increase — an upward icon, coloured text.success by default. */}
+  trendDirections: `{/* The sign picks the icon and, by default, the colour: up and text.success, down and text.danger,
+    a dash and text.secondary at exactly 0. */}
 <Stat.Value>
   12,480
   <Stat.Trend value={4.2} />
-</Stat.Value>`,
-
-  trendDecrease: `{/* A negative value is a decrease — a downward icon, coloured text.danger by default. */}
+</Stat.Value>
 <Stat.Value>
   1,204
   <Stat.Trend value={-2.1} />
-</Stat.Value>`,
-
-  trendFlat: `{/* Exactly 0 is flat — a dash icon, coloured text.secondary, regardless of goodDirection. */}
+</Stat.Value>
 <Stat.Value>
   842
   <Stat.Trend value={0} />
@@ -75,13 +72,6 @@ ${stat('orientation="horizontal"', usersParts)}`,
 <Stat.Value>
   58
   <Stat.Trend value={-12} goodDirection="decrease" />
-</Stat.Value>`,
-
-  trendFormatNumber: `{/* formatNumber writes the plain signed number for display and for the accessible name
-    (e.g. "Increased by 12.5%") — write your own sign, unit, or locale numerals. */}
-<Stat.Value>
-  12,480
-  <Stat.Trend value={12.5} formatNumber={(n) => \`\${n}%\`} />
 </Stat.Value>`,
 
   partsOptional: `{/* Every part is optional — a label and a value alone */}

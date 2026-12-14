@@ -110,7 +110,7 @@ const meta: Meta<PlaygroundArgs> = {
     announce: {
       control: "boolean",
       description:
-        "Announces the value (and trend) to screen readers whenever their text changes after this stat is already on the page. The very first value shown is never announced. Nothing changes visually.",
+        "Announces the value (and trend) to screen readers whenever their text changes after this stat is already on the page, with Stat.Label's text first. The very first value shown is never announced. Nothing changes visually.",
       table: { defaultValue: { summary: "false" } },
     },
     fitValue: {
@@ -340,7 +340,7 @@ export const ToneAcrossVariants: Story = {
 export const TrendDirections: Story = {
   name: "Trend — increase, decrease, and no change",
   argTypes: noControls,
-  parameters: { docs: { source: { code: statSnippets.trendIncrease } } },
+  parameters: { docs: { source: { code: statSnippets.trendDirections } } },
   render: () => (
     <div style={{ ...gridStyle(3), maxWidth: "48rem" }}>
       <Stat variant="outlined" size="sm">

@@ -209,3 +209,45 @@ export const GrowsBackInteraction: Story = {
     );
   },
 };
+
+export const LongTrendWraps: Story = {
+  name: "A long trend wraps inside the stat, with and without fitValue — layout test",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ inlineSize: "18rem" }}>
+      {[false, true].map((fitValue) => (
+        <Stat key={String(fitValue)} variant="outlined" fitValue={fitValue} data-testid={`stat-${fitValue}`}>
+          <Stat.Value>
+            12
+            <Stat.Trend value={3} formatNumber={() => "+3 Neuanmeldungsdurchschnittsveränderung"} />
+          </Stat.Value>
+        </Stat>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const fitValue of [false, true]) {
+      const stat = within(canvasElement).getByTestId(`stat-${fitValue}`);
+      await waitFor(() => expect(stat.scrollWidth).toBeLessThanOrEqual(stat.clientWidth));
+    }
+  },
+};
+
+export const FitFollowsTheFont: Story = {
+  name: "A fitValue stat refits when its text gets wider with no render and no new width — layout test",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ inlineSize: "11rem" }}>
+      <Stat variant="outlined" fitValue data-testid="stat">
+        <Stat.Value>$9,851.50</Stat.Value>
+      </Stat>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const stat = within(canvasElement).getByTestId("stat");
+    const value = stat.querySelector("p") as HTMLElement;
+    // Stands for a web font arriving: the text grows, and nothing React or the stat's width can tell.
+    value.style.letterSpacing = "0.25em";
+    await waitFor(() => expect(stat.scrollWidth).toBeLessThanOrEqual(stat.clientWidth));
+  },
+};

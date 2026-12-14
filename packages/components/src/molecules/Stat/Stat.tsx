@@ -111,7 +111,9 @@ const defaultTrendLabels: StatTrendLabels = {
 };
 
 function defaultFormatTrend(value: number): string {
-  return value > 0 ? `+${value}` : String(value);
+  // Twelve significant digits drop the noise of binary arithmetic (0.1 + 0.2) and keep every digit a real change has.
+  const rounded = Number(value.toPrecision(12));
+  return rounded > 0 ? `+${rounded}` : String(rounded);
 }
 
 /**
@@ -193,9 +195,9 @@ const StatRoot = forwardRef<HTMLDivElement, StatProps>((statProps, ref) => {
     }
     const root = rootRef.current;
     // Only this stat's own value/trend — not those of one nested inside it.
-    const values = [...(root?.querySelectorAll(`.${styles.value}`) ?? [])].filter(
-      (element) => element.closest(`.${styles.root}`) === root,
-    );
+    const own = (selector: string) =>
+      [...(root?.querySelectorAll(selector) ?? [])].filter((element) => element.closest(`.${styles.root}`) === root);
+    const values = own(`.${styles.value}`);
     const text = values
       .map((value) => {
         // `Stat.Trend` usually nests inside `Stat.Value`, so its own text would otherwise be read
@@ -219,7 +221,9 @@ const StatRoot = forwardRef<HTMLDivElement, StatProps>((statProps, ref) => {
     }
     if (previousText.current === text) return;
     previousText.current = text;
-    announceChange(text);
+    // The label is said with it, so that several live stats can be told apart. Only the value and trend decide whether to speak.
+    const label = own(`.${styles.label}`)[0]?.textContent?.trim();
+    announceChange([label, text].filter(Boolean).join(", "));
   });
 
   // On unmount, forget what was announced (the hook cancels its own timers). React's
@@ -346,6 +350,16 @@ const StatTrend = forwardRef<HTMLSpanElement, StatTrendProps>(
   ({ value, goodDirection = "increase", formatNumber = defaultFormatTrend, labels: labelsProp, className, ...props }, ref) => {
     const size = useContext(StatSizeContext);
     const labels = mergeDefined(defaultTrendLabels, labelsProp);
+    // A change from nothing (a division by zero) has no number to show: no trend, sooner than "NaN" beside "No change".
+    const isNumber = Number.isFinite(value);
+
+    useEffect(() => {
+      if (process.env.NODE_ENV !== "production" && !isNumber) {
+        console.warn(`Stat.Trend: \`value\` must be a finite number; got ${String(value)}. Nothing is shown.`);
+      }
+    }, [isNumber, value]);
+
+    if (!isNumber) return null;
 
     const direction = value > 0 ? "increase" : value < 0 ? "decrease" : "flat";
     const sentiment = direction === "flat" ? "flat" : direction === goodDirection ? "positive" : "negative";

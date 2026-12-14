@@ -29,7 +29,7 @@ function drawnWidth(value: HTMLElement): number {
  * measurements, because part of the value (a trend beside the number) keeps its own size, so the width is a line in the scale and two
  * points find where it meets the room.
  */
-function fit(value: HTMLElement, root: HTMLElement): void {
+function scaleToFit(value: HTMLElement, root: HTMLElement): boolean {
   value.style.removeProperty(fitProperty);
   const available = availableWidth(root);
   let width = drawnWidth(value);
@@ -51,6 +51,15 @@ function fit(value: HTMLElement, root: HTMLElement): void {
     value.style.setProperty(fitProperty, String(scale));
     width = drawnWidth(value);
   }
+  return available <= 0 || width <= available + 0.5;
+}
+
+/** Fits the value on one line; where even that leaves it too wide (a long trend keeps its size), lets the trend wrap and fits again. */
+function fit(value: HTMLElement, root: HTMLElement): void {
+  value.removeAttribute("data-wrap");
+  if (scaleToFit(value, root)) return;
+  value.setAttribute("data-wrap", "");
+  scaleToFit(value, root);
 }
 
 /**
@@ -77,24 +86,35 @@ export function useFitValue(
     const value = valueRef.current;
     const root = value?.closest<HTMLElement>(rootSelector);
     if (!enabled || !value || !root) return undefined;
-    // Refit when the stat's width changes, not its height: shrinking the text changes the height, and refitting for that would chase itself.
-    // The refit waits for the next frame: changing the height inside the observer's own callback makes the browser report a loop.
-    let lastWidth = root.clientWidth;
+    // Refit when the stat's width or the value's own drawn width changes (a web font arriving), not their height: shrinking the text changes
+    // the height, and refitting for that would chase itself. The refit waits for the next frame: changing the height inside the observer's own
+    // callback makes the browser report a loop.
+    const widths = () => `${root.clientWidth}:${Math.round(drawnWidth(value))}`;
+    let last = widths();
     let frame = 0;
+    const refit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        fit(value, root);
+        last = widths();
+      });
+    };
     const observer =
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver(() => {
-            if (root.clientWidth === lastWidth) return;
-            lastWidth = root.clientWidth;
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => fit(value, root));
+            if (widths() !== last) refit();
           });
     observer?.observe(root);
+    observer?.observe(value);
+    // A font that changes the text without changing the value's box (one already as wide as it may be) is told by the document.
+    document.fonts?.addEventListener("loadingdone", refit);
     return () => {
       observer?.disconnect();
+      document.fonts?.removeEventListener("loadingdone", refit);
       cancelAnimationFrame(frame);
       value.style.removeProperty(fitProperty);
+      value.removeAttribute("data-wrap");
     };
   }, [enabled, valueRef, rootSelector]);
 }

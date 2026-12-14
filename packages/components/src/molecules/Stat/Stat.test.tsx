@@ -564,6 +564,27 @@ describe("Stat", () => {
       expect(screen.getByRole("status")).toHaveTextContent("Decreased by -2");
     });
 
+    it("says the label first, and a label change alone says nothing", async () => {
+      vi.useFakeTimers();
+      const stat = (label: string, value: string) => (
+        <Stat announce>
+          <Stat.Label>{label}</Stat.Label>
+          <Stat.Value>{value}</Stat.Value>
+        </Stat>
+      );
+      const { rerender } = render(stat("Open tickets", "1"));
+      rerender(stat("Tickets open", "1"));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect(screen.getByRole("status")).toHaveTextContent("");
+      rerender(stat("Open tickets", "2"));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect(screen.getByRole("status")).toHaveTextContent("Open tickets, 2");
+    });
+
     it("does not read the trend's own text twice — once raw from the value, once from its own label", async () => {
       // Real defect, found live: Stat.Trend usually nests inside Stat.Value, so its formatted text
       // ("+1.9") is part of the value's own textContent too — announcing both the value's raw text
@@ -593,6 +614,7 @@ describe("Stat", () => {
       });
       const region = screen.getByRole("status");
       expect(region).toHaveTextContent("13,188, Increased by +1.9");
+      // No label here; with one it is said first (below).
       // Neither the formatted trend text nor the value's own text appears a second time.
       expect(region.textContent?.match(/\+1\.9/g)?.length).toBe(1);
       expect(region.textContent?.match(/13,188/g)?.length).toBe(1);
@@ -683,5 +705,25 @@ describe("Stat", () => {
         expect(await axe(container)).toHaveNoViolations();
       },
     );
+  });
+
+  describe("a trend's number", () => {
+    it.each([NaN, Infinity, -Infinity])("draws no trend for %s, and warns", (value) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(
+        <Stat.Value>
+          12
+          <Stat.Trend value={value} />
+        </Stat.Value>,
+      );
+      expect(screen.queryByRole("img")).toBeNull();
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("finite number"));
+      warn.mockRestore();
+    });
+
+    it("drops the noise of binary arithmetic in the default format", () => {
+      render(<Stat.Trend value={0.1 + 0.2} />);
+      expect(screen.getByRole("img", { name: "Increased by +0.3" })).toHaveTextContent("+0.3");
+    });
   });
 });

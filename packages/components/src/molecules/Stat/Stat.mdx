@@ -49,7 +49,7 @@ beside it), and `Stat.Description` inside `Stat`, in the order they should be re
 `size` sets the padding, the spacing, and the size of the icon and text — small for a dense dashboard grid,
 large for a stat that is a card's main content. A `variant` picks the surface (none, a solid border, or a
 fill), a `tone` colours `Stat.Icon` and `Stat.Label` together (plus the border on `outlined` and the whole
-surface on `filled`), and `orientation` puts the icon above the content or beside it.
+surface on `filled`), and `orientation` puts the icon above the label or beside it.
 `Stat.Trend` colours and points its icon from a plain signed number — an increase or a decrease, and whether
 that particular direction is an improvement or a regression for this metric. `announce` tells a screen reader
 about a value that changes after this stat is already on the page — a live dashboard. `fitValue` shrinks the value
@@ -98,7 +98,7 @@ straight through.
 ### Stat.Value properties
 
 The metric itself, bold and large, sized to the stat's `size`. Lays out a following `Stat.Trend` beside it on
-the same line, or below it where there is no room. Also accepts any other native `<p>` attribute beyond what's listed here (e.g. `onClick`, `lang`)
+the same line, or below it where there is no room, where long trend text wraps. Also accepts any other native `<p>` attribute beyond what's listed here (e.g. `onClick`, `lang`)
 — passed straight through.
 
 <PropertiesTable of={StatValueStories} order={valuePropOrder} />
@@ -226,7 +226,7 @@ the very first value shown is never announced, only a later change. Click the bu
 ## Best practices
 
 - Reserve `Stat` for the headline number, not a general key/value list — for several label/value pairs together,
-  reach for `DescriptionList` instead once it exists.
+  reach for `DescriptionList` instead.
 - `Stat.Value`'s digits use `tabular-nums`, so a value that changes in place (a live dashboard) doesn't shift
   layout next to it as it gains or loses digits.
 - Pick the icon for the metric's subject (a person for users, a coin for revenue, a ticket for support), not for
@@ -261,7 +261,8 @@ the very first value shown is never announced, only a later change. Click the bu
   always accompanies it, and the accessible name always states the direction in words.
 - `announce` renders a visually hidden `role="status"` region that starts empty and fills a moment after
   `Stat.Value` (and `Stat.Trend`)'s own text actually changes — never on the very first value shown, since that
-  isn't a change from anything a reader already knew. It's announced politely, without moving focus.
+  isn't a change from anything a reader already knew. `Stat.Label`'s text is said first, so several live stats
+  can be told apart. It's announced politely, without moving focus.
 - To make the stat a named region, give it `role="region"` and `aria-labelledby` pointing at `Stat.Label`'s
   `id` (or an `aria-label`).
 
@@ -383,9 +384,9 @@ import { UsersIcon, CurrencyDollarIcon, TicketIcon } from "@dbm-system/icons";
 <TokenRow token="font-weight.bold" usage="Stat.Value's weight" />
 <TokenRow token="line-height.tight" usage="Stat.Value's line height" />
 <TokenRow token="space.1" usage="the gap between parts at size xs/sm, and between Stat.Trend's icon and its own number" />
-<TokenRow token="space.2" usage="the gap between parts at size md, the gap between the icon badge and the content at xs/sm, and between Stat.Value's own text and a following Stat.Trend" />
-<TokenRow token="space.3" usage="the padding at size xs, the gap between parts at size xl, and the gap between the icon badge and the content at size md" />
-<TokenRow token="space.4" usage="the padding at size sm, and the gap between the icon badge and the content at size lg/xl" />
+<TokenRow token="space.2" usage="the gap between parts at size md, the gap between the icon and label in a horizontal row at xs/sm, and between Stat.Value's own text and a following Stat.Trend" />
+<TokenRow token="space.3" usage="the padding at size xs, the gap between parts at size xl, and the gap between the icon and label in a horizontal row at size md" />
+<TokenRow token="space.4" usage="the padding at size sm, and the gap between the icon and label in a horizontal row at size lg/xl" />
 <TokenRow token="space.5" usage="the padding at size md" />
 <TokenRow token="space.6" usage="the padding at size lg" />
 <TokenRow token="space.8" usage="the padding at size xl, and the icon badge's diameter at size xs" />

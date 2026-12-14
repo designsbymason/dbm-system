@@ -392,3 +392,14 @@ No real screen reader (VoiceOver, NVDA, JAWS) was run against it; `Stat.Trend`'s
 were checked through the accessibility tree and axe, and by reading the live DOM after a real click, not by listening to actual screen-reader
 output. Right-to-left rendering was not separately checked with a real-browser test — `Stat` uses only logical CSS properties throughout (no
 physical `left`/`right`), so it's expected to mirror correctly, but that expectation hasn't been confirmed the way `Tabs`' own RTL behaviour was.
+
+## Review fixes, 2026-12-13
+A review after the accessibility fixes, approved and fixed (additive, the look at normal widths is unchanged):
+- Long trend text wraps instead of running past the stat. Under `fitValue` the trend still stays on the line, unless it is too wide on its own.
+- `fitValue` refits when the value's drawn width changes, or a web font finishes loading, not only on a render or a new stat width.
+- A `Stat.Trend` value that isn't finite draws nothing (it showed "NaN" beside "No change"); the default format drops binary-arithmetic noise.
+- `announce` says `Stat.Label`'s text first.
+- In forced colours a `ghost` stat no longer draws a box.
+- The trend-directions "Show code" shows all three directions.
+
+Left open: a large value without `fitValue` overflows a very narrow stat (`open-items.md`).

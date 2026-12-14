@@ -271,8 +271,8 @@ p.label {
    otherwise push the number down to its own middle). Digits keep a fixed
    width per character, so a value that changes in place (a live dashboard)
    doesn't shift the layout next to it as it gains or loses digits. Where
-   both don't fit, the trend drops to the next line; the number itself never
-   splits — give it enough room. */
+   both don't fit, the trend drops to the next line, and long trend text wraps
+   there; the number itself never splits — give it enough room. */
 .value {
   align-items: baseline;
   column-gap: var(--dbm-space-2);
@@ -288,10 +288,30 @@ p.label {
   flex-wrap: nowrap;
 }
 
+/* A trend too wide for the stat on its own can't be fitted by shrinking the number, so it wraps after all. */
+.valueFit[data-wrap] {
+  flex-wrap: wrap;
+}
+
 .trend {
   align-items: baseline;
   display: inline-flex;
   gap: var(--dbm-space-1);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+}
+
+/* The trend's words have to count as breakable when its width is worked out, so `anywhere`: `Text` sets `break-word`, which does not. */
+.trend > :last-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.valueFit:not([data-wrap]) .trend {
+  flex-shrink: 0;
+  max-inline-size: none;
+  white-space: nowrap;
 }
 
 /* The icon is decorative (the accessible name is on `.trend` itself, via
@@ -300,4 +320,11 @@ p.label {
 .trendIcon {
   flex-shrink: 0;
   transform: translateY(0.05em);
+}
+
+/* Forced colours paints every border, the transparent one of a ghost stat too, which would box it. */
+@media (forced-colors: active) {
+  .root:not(.outlined, .filled) {
+    border-color: Canvas;
+  }
 }

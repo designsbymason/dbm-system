@@ -113,7 +113,8 @@ export interface StatProps
    * shown is never announced (it isn't a change from anything a reader
    * already knew), only a later one that differs from it. Renders a visually
    * hidden status region that starts empty and is filled a moment after the
-   * text actually changes. Leave it off for a stat that never updates once
+   * text actually changes, and says `Stat.Label`'s text first so that several
+   * stats can be told apart. Leave it off for a stat that never updates once
    * mounted.
    * @default false
    */
@@ -259,7 +260,8 @@ export interface StatTrendProps
    * an increase, negative for a decrease, `0` for no change. The icon (an
    * upward or downward trend, or a dash) and the colour both follow its sign,
    * not its formatted text, so a negative value always reads as a decrease
-   * even if `formatNumber` drops the sign.
+   * even if `formatNumber` drops the sign. A value that isn't a finite number
+   * (a change from zero, divided out) draws no trend, with a development warning.
    */
   value: number;
   /**
@@ -273,7 +275,8 @@ export interface StatTrendProps
   /**
    * Formats `value` for display and for the accessible name. Given the plain
    * signed number; write your own sign, unit, or locale numerals as needed
-   * (e.g. `(n) => \`${n > 0 ? "+" : ""}${n}%\``).
+   * (e.g. `(n) => \`${n > 0 ? "+" : ""}${n}%\``). The default drops the noise
+   * of binary arithmetic (`0.1 + 0.2` reads `+0.3`).
    * @default (n) => (n > 0 ? `+${n}` : String(n))
    */
   formatNumber?: (value: number) => string;
