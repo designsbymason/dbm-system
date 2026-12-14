@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, StrictMode, useState } from "react";
@@ -1030,5 +1030,35 @@ describe("DateRangePicker accessibility", () => {
     await screen.findByRole("dialog");
     // The page-level "content in landmarks" rule is about whole pages, not a field.
     expect(await axe(document.body, { rules: { region: { enabled: false } } })).toHaveNoViolations();
+  });
+});
+
+describe("DateRangePicker form reset", () => {
+  const resetForm = async (form: HTMLFormElement) => {
+    act(() => form.reset());
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+  };
+
+  it("puts an uncontrolled range back and reports it, and leaves a controlled one", async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form>
+        <DateRangePicker aria-label="free" name="free" defaultValue={["2026-03-04", "2026-03-10"]} onValueChange={onValueChange} />
+        <DateRangePicker aria-label="empty" name="empty" />
+        <DateRangePicker aria-label="held" name="held" value={["2026-05-01", "2026-05-03"]} />
+      </form>,
+    );
+    const [freeDay, , emptyDay] = screen.getAllByRole<HTMLInputElement>("spinbutton", { name: "Day" });
+    await userEvent.click(freeDay!);
+    await userEvent.keyboard("{ArrowUp}");
+    await userEvent.click(emptyDay!);
+    await userEvent.keyboard("7");
+    const form = container.querySelector("form")!;
+    await resetForm(form);
+    const data = new FormData(form);
+    expect(data.getAll("free[]")).toEqual(["2026-03-04", "2026-03-10"]);
+    expect(data.getAll("held[]")).toEqual(["2026-05-01", "2026-05-03"]);
+    expect(onValueChange).toHaveBeenLastCalledWith(["2026-03-04", "2026-03-10"]);
+    for (const day of screen.getAllByRole<HTMLInputElement>("spinbutton", { name: "Day" }).slice(2, 4)) expect(day.value).toBe("");
   });
 });

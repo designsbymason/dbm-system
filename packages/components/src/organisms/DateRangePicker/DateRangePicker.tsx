@@ -8,6 +8,7 @@ import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { padSegment, segmentWidth, segmentsForFormat } from "../../internal/date/dateEntry";
 import { formatMonth, parseDate, parseMonth } from "../../internal/date/dateValue";
 import { useViewportRoom } from "../../internal/useViewportRoom";
+import { useFormReset } from "../../internal/useFormReset";
 import { noClockOnTheServer, readClock, subscribeToNothing } from "../../molecules/Calendar/calendarHelpers";
 import { buildLabels } from "../../molecules/Calendar/calendarLabels";
 import { DatePicker } from "../DatePicker";
@@ -353,6 +354,21 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       focusStartAfterClear.current = false;
       rootElement.current?.querySelector<HTMLInputElement>('input[role="spinbutton"]')?.focus();
     }, [epoch]);
+    // A form's reset puts an uncontrolled range back to its `defaultValue` (a controlled one keeps its `value`), drops
+    // picks `commitOn` was holding and, with new ends, anything half-typed.
+    const initialPair = useRef(defaultValue);
+    useFormReset(
+      () => rootElement.current?.querySelector<HTMLInputElement>('input[type="date"], input[type="month"]'),
+      rootElement,
+      () => {
+        setHeld(null);
+        setEpoch((count) => count + 1);
+        if (isControlled) return;
+        const [from, to] = initialPair.current;
+        if (textOf(from) !== committedStart || textOf(to) !== committedEnd) change(initialPair.current);
+      },
+    );
+
     const clear = () => {
       change(["", ""]);
       focusStartAfterClear.current = true;
