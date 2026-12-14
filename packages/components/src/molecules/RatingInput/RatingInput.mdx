@@ -197,7 +197,10 @@ outermost box; `ref`, `id`, `data-testid` and the `aria-*` props go on the eleme
 - A required rating that is missing should say so with `hasError` and an error message, not only by colour.
 - For a review summary, set `readOnly`, `showValue`, `count` and a `suffix` link: `4.2 ★★★★☆ (124) Read reviews`. The
   count and the link are for a summary; they are ignored on a rating a person can change.
-- A `readOnly` rating is not a form control: it has no tab stop. It still submits its value when it has a `name`.
+- A `readOnly` rating is not a form control: it has no tab stop. It still submits its value when it has a `name`,
+  unless it is also `disabled`.
+- A form's reset puts an uncontrolled rating back to its `defaultValue` and reports it through `onValueChange`; a
+  controlled one keeps its `value`.
 - The scale reads left to right by default, the way a number does. In a right-to-left app wrap it in a `DirectionProvider`, or set `dir="rtl"` on each rating (it is not read from the page): the first icon is then at the right, it fills from the right, and the arrow keys follow the picture.
 - A read-only average draws exactly by default. Set `roundTo` to draw it to the nearest whole or half icon (3.3 as three and a half) while the number and the text alternative stay exact.
 
@@ -221,7 +224,7 @@ outermost box; `ref`, `id`, `data-testid` and the `aria-*` props go on the eleme
   chooses. The stars it would add are drawn pale with a tone-coloured outline, apart from the solid ones already
   chosen, and in forced colours as outlines.
 - `readOnly` is one image whose text alternative says the value ("Rated 4.3 out of 5", or "Not rated"), not a group
-  of disabled radios. With `count` it also says how many ratings are behind it ("Rated 4.2 out of 5, 124 reviews").
+  of disabled radios. The default wording reads an average to one decimal. With `count` it also says how many ratings are behind it ("Rated 4.2 out of 5, 124 reviews").
 - The number from `showValue` and the count are drawn for the eye and hidden from assistive technology, so nothing is
   read twice; the `suffix` is a real control and is read and focused as itself, after the rating.
 - `hasError` sets `aria-invalid`; `required` sets `aria-required` and a real form constraint.

@@ -70,6 +70,7 @@ export const Icon = forwardRef<SVGSVGElement, IconProps>(
         styles.root,
         sizeClass[size],
         tone && toneClass[tone],
+        tone && styles.toned,
         className,
       )}
       {...props}

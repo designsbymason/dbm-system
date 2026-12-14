@@ -20,7 +20,17 @@ export const ratingInputSnippets = {
 <RatingInput aria-label="Average rating" readOnly value={3.3} roundTo={0.5} showValue />`,
 
   rightToLeft: `{/* dir: "ltr" (default) | "rtl". Left out, it follows the nearest DirectionProvider; it is not read from the page. */}
-<RatingInput aria-label="Rating" dir="rtl" precision={0.5} defaultValue={3.5} />`,
+<div dir="rtl" lang="fa">
+  <RatingInput
+    aria-label="امتیاز"
+    dir="rtl"
+    precision={0.5}
+    defaultValue={3.5}
+    showValue
+    labels={{ itemLabel: (value, max) => \`\${value.toLocaleString("fa-IR")} از \${max.toLocaleString("fa-IR")}\` }}
+    formatValue={(value) => (value > 0 ? value.toLocaleString("fa-IR", { minimumFractionDigits: 1 }) : "–")}
+  />
+</div>`,
 
   readOnly: `{/* An average: any value from 0 to max is drawn exactly. */}
 <RatingInput aria-label="Average rating" readOnly value={4.3} />`,

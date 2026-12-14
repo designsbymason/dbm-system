@@ -351,6 +351,17 @@ export const RightToLeft: Story = {
   parameters: { docs: { source: { code: ratingInputSnippets.rightToLeft } } },
   argTypes: { dir: { control: false }, precision: { control: false } },
   args: { dir: "rtl", precision: 0.5, defaultValue: 3.5, showValue: true },
+  render: (args) => (
+    <div dir="rtl" lang="fa">
+      <RatingInput
+        {...args}
+        aria-label="امتیاز"
+        valueNames={["ضعیف", "متوسط", "خوب", "خیلی خوب", "عالی"]}
+        labels={{ itemLabel: (value, max) => `${value.toLocaleString("fa-IR")} از ${max.toLocaleString("fa-IR")}` }}
+        formatValue={(value) => (value > 0 ? value.toLocaleString("fa-IR", { minimumFractionDigits: 1 }) : "–")}
+      />
+    </div>
+  ),
 };
 
 export const ValueNames: Story = {

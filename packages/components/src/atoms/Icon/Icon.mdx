@@ -151,6 +151,9 @@ import { Wallet } from "@dbm-system/icons";
 - **`mirrored` only changes the visual transform, never the accessible name** — a mirrored
   directional icon still needs its own `label` (or its container's accessible name) to convey
   "back" vs. "forward" correctly regardless of visual direction.
+- **In forced colours every `tone` gives way** to the system colour of the text around the icon, since a browser
+  leaves an SVG's own colour alone and a theme colour could be faint on the system's background. A meaning carried by
+  tone needs a shape or text of its own.
 
 </Callout>
 

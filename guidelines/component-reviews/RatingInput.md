@@ -97,3 +97,13 @@ A full `06-engineering-standards.md` §9 pass over the finished component (re-re
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`, else left to right, as before; the prop and its own value are unchanged. The `dir` JSDoc, the Controls description and the Docs text say so. A unit test next to the existing right-to-left one wraps the same fixture in a provider. Finalized status is unchanged: nothing changes without a provider, and the existing right-to-left tests and checks were re-run.
+
+## Review fixes, 2026-12-13
+
+A review after the accessibility fixes, all approved and fixed:
+- **A form reset left the screen and the form disagreeing** (drawn 5, submitted the default). This replaces the accepted "doesn't reset with a native form reset": an uncontrolled rating now returns to `defaultValue` and reports it, a controlled one keeps `value`, through the shared `useFormReset`.
+- A disabled read-only rating still submitted its value through the hidden input.
+- The default `valueText` read an average to many decimal places; it now rounds to one. Custom labels and the submitted value get the exact number.
+- A long value name with no break widened the rating past a 320px screen.
+- In forced colours the stars kept their theme colours (about 2.85:1 on a black background). Fixed in `Icon`, so it covers every toned icon.
+- The right-to-left story and snippet are in Persian (`07` §5).

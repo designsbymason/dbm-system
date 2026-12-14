@@ -104,3 +104,11 @@
 .toneWhite {
   color: var(--dbm-icon-white);
 }
+
+/* Forced colours leaves an SVG's own `color` alone, so a tone would keep its theme value on the system's background.
+   A toned icon takes the surrounding text's system colour instead. Last, so that it wins over the tone. */
+@media (forced-colors: active) {
+  .toned {
+    color: inherit;
+  }
+}

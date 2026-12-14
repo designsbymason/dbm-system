@@ -183,7 +183,11 @@
   color: var(--dbm-text-secondary);
   display: inline-grid;
   font-size: var(--name-font-size);
+  grid-template-columns: minmax(0, auto);
   line-height: var(--dbm-line-height-tight);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .nameSlot {

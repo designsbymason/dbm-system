@@ -7,6 +7,8 @@ import {
   WalletIcon,
 } from "@dbm-system/icons";
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor } from "storybook/test";
+import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { Icon } from "./Icon";
 import { iconPlaygroundSnippet, iconSnippets } from "./Icon.snippets";
 import type { IconProps, IconTone } from "./Icon.types";
@@ -270,4 +272,24 @@ export const Mirrored: Story = {
       <Icon icon={ArrowRightIcon} size="lg" tone="brand" mirrored />
     </div>
   ),
+};
+
+export const ForcedColorsCheck: Story = {
+  name: "Forced colours: a tone gives way to the text colour — interaction test",
+  tags: ["!dev"],
+  render: () => (
+    <span style={{ color: "var(--dbm-text-primary)" }}>
+      <Icon icon={ArrowRightIcon} tone="brand" />
+    </span>
+  ),
+  play: async ({ canvasElement }) => {
+    const icon = canvasElement.querySelector("svg") as SVGElement;
+    const emulate = (features: { name: string; value: string }[]) => send("Emulation.setEmulatedMedia", { features });
+    try {
+      await emulate([{ name: "forced-colors", value: "active" }]);
+      await waitFor(() => expect(getComputedStyle(icon).color).toBe(getComputedStyle(icon.parentElement as Element).color));
+    } finally {
+      await emulate([]);
+    }
+  },
 };

@@ -1,6 +1,6 @@
 import { StarIcon } from "@dbm-system/icons";
 import { cx, mergeDefined } from "@dbm-system/utils";
-import { forwardRef, useEffect, useId, useState } from "react";
+import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { Icon } from "../../atoms/Icon";
 import type { IconProps } from "../../atoms/Icon";
@@ -8,6 +8,7 @@ import type { InputSize } from "../../atoms/Input";
 import styles from "./RatingInput.module.css";
 import type { RatingInputLabels, RatingInputProps, RatingInputTone } from "./RatingInput.types";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormReset } from "../../internal/useFormReset";
 
 const defaultMax = 5;
 const defaultFormatValue = (value: number) => (value > 0 ? value.toFixed(1) : "–");
@@ -115,7 +116,7 @@ export const RatingInput = forwardRef<HTMLDivElement, RatingInputProps>(
 
     const defaultLabels: RatingInputLabels = {
       itemLabel: (current, total) => `${formatNumber(current)} out of ${formatNumber(total)}`,
-      valueText: (current, total) => `Rated ${formatNumber(current)} out of ${formatNumber(total)}`,
+      valueText: (current, total) => `Rated ${formatNumber(Math.round(current * 10) / 10)} out of ${formatNumber(total)}`,
       notRated: "Not rated",
       count: (total) => `(${formatNumber(total)})`,
       countText: (total) => `${formatNumber(total)} ${total === 1 ? "review" : "reviews"}`,
@@ -170,6 +171,20 @@ export const RatingInput = forwardRef<HTMLDivElement, RatingInputProps>(
       if (!isControlled) setUncontrolledValue(next);
       if (next !== current) onValueChange?.(next);
     };
+
+    // A form's reset puts an uncontrolled rating back to its `defaultValue`; a controlled one keeps its `value`. The
+    // browser has already moved the radios by then, so they are set again whether or not anything renders.
+    const rootRef = useRef<HTMLDivElement>(null);
+    const initialValue = useRef(defaultValue);
+    const radio = () => rootRef.current?.querySelector<HTMLInputElement>("input[type=radio]");
+    useFormReset(radio, rootRef, () => {
+      const initial = Number.isFinite(initialValue.current) ? Math.min(max, Math.max(0, initialValue.current)) : 0;
+      const next = isControlled ? current : Math.round(initial / step) * step;
+      rootRef.current?.querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((input) => {
+        input.checked = Number(input.value) === next;
+      });
+      if (!isControlled) commit(next);
+    });
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event);
@@ -308,6 +323,7 @@ export const RatingInput = forwardRef<HTMLDivElement, RatingInputProps>(
 
     return (
       <div
+        ref={rootRef}
         className={cx(styles.root, sizeClass[size], toneClass[tone], hasError && styles.error, disabled && styles.disabled, className)}
         style={style}
         // Left to right unless `dir` says otherwise: set explicitly, never read from the page.
@@ -322,7 +338,7 @@ export const RatingInput = forwardRef<HTMLDivElement, RatingInputProps>(
           ) : null}
           {group}
         </span>
-        {readOnly && name ? <input type="hidden" name={name} value={reported} /> : null}
+        {readOnly && name ? <input type="hidden" name={name} value={reported} disabled={disabled} /> : null}
         {showValueName && valueNames && valueNames.length > 0 ? (
           <span className={styles.valueName} aria-hidden="true">
             {valueNames.map((text, index) => (

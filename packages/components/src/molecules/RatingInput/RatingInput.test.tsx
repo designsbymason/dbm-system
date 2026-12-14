@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { StrictMode, createRef, useState } from "react";
@@ -380,6 +380,58 @@ describe("RatingInput", () => {
       expect(radios()[0]?.checkValidity()).toBe(false);
       await user.click(radios()[0] as HTMLElement);
       expect(radios()[0]?.checkValidity()).toBe(true);
+    });
+  });
+
+  describe("review fixes", () => {
+    it("goes back to defaultValue when its form is reset", async () => {
+      const onValueChange = vi.fn();
+      const { container } = render(
+        <form>
+          <RatingInput aria-label="Rating" name="rating" defaultValue={2} showValue onValueChange={onValueChange} />
+          <button type="reset">Reset</button>
+        </form>,
+      );
+      await userEvent.click(screen.getByRole("radio", { name: "5 out of 5" }));
+      // jsdom keeps the pointer's preview up unless it is taken off the icon, so the number would be the preview's.
+      await userEvent.unhover(screen.getByRole("radio", { name: "5 out of 5" }));
+      await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+      await waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith(2));
+      expect(checked()).toBe("2");
+      await waitFor(() => expect(container.querySelector("form")).toHaveTextContent("2.0"));
+    });
+
+    it("keeps a controlled value checked through a form reset", async () => {
+      function Controlled() {
+        const [value, setValue] = useState(2);
+        return (
+          <form>
+            <RatingInput aria-label="Rating" name="rating" value={value} onValueChange={setValue} />
+            <button type="reset">Reset</button>
+          </form>
+        );
+      }
+      const { container } = render(<Controlled />);
+      await userEvent.click(screen.getByRole("radio", { name: "5 out of 5" }));
+      await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+      expect(checked()).toBe("5");
+      expect(new FormData(container.querySelector("form")!).get("rating")).toBe("5");
+    });
+
+    it("does not submit a disabled read-only rating", () => {
+      const { container } = render(
+        <form>
+          <RatingInput aria-label="Rating" name="rating" readOnly disabled value={4} />
+        </form>,
+      );
+      expect(new FormData(container.querySelector("form")!).get("rating")).toBeNull();
+    });
+
+    it("reads an average to one decimal, and submits it exactly", () => {
+      const { container } = render(<RatingInput aria-label="Average" name="average" readOnly value={13 / 3} />);
+      expect(screen.getByRole("img")).toHaveAccessibleName("Average, Rated 4.3 out of 5");
+      expect(container.querySelector("input[type=hidden]")).toHaveValue(String(13 / 3));
     });
   });
 
