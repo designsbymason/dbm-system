@@ -97,3 +97,6 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 
 The "+N more", "Show less" and summary tags drew their text in `TagsInput`'s `.chipLabel` span; with `Tag` shortening its own label that span is gone and they give plain text, and the chips read the label through `Tag`'s `labelRef` (see [TagsInput](./TagsInput.md)). `MultiSelect`'s tests pass unchanged.
 
+
+## Full review, 2026-12-14 (defect fixes; stays Finalized)
+Fixed: inside a disabled `fieldset` a press opened the list and chips could be moved; a form reset kept the chosen values, typed text and message; "+N more" and "Show less" dropped focus to the page (they are now one button); the stories turned `autoHighlight` on, against the default with typed values; dead story controls; the Docs keys table on Tab; an app's own `setCustomValidity` message was cleared. The typing field now carries `form`, so a form elsewhere in the page enforces `required` and `minSelected` and resets the field.

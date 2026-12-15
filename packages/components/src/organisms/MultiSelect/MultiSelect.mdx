@@ -398,7 +398,7 @@ import { MultiSelect } from "@dbm-system/components";
   windowed, each option is read with its group's name instead.
 - The chosen options are a list named "Selected options" (`labels.selected`), each chip with a remove button named
   "Remove" and the option's label. Once something is chosen, the typing field is described by a hint on how to reach the
-  chips. The chips are not tab stops: the field is one stop, and the arrow keys move among the chips.
+  chips. The chips are not tab stops: the arrow keys move among them from the field. "+N more" and "Show less" are one button, a tab stop, that keeps focus when pressed.
 - A choice, a removal and a clear are announced with how many are now chosen, in a status region that was already in
   the page. The number of matches is announced only as the person types and the count changes, never when the list
   merely opens. A refused choice at the limit, and an error, are announced.
@@ -447,7 +447,7 @@ import { MultiSelect } from "@dbm-system/components";
 | Escape (`reorderable`) | From the typing field, puts down a chip that was picked up with a tap. |
 | Space (`reorderable`) | On a chip, picks it up. Arrow keys (flipped in a right-to-left page), Home and End then move it, Space or Enter drops it, Escape puts it back. Leaving the chip drops it where it is. |
 | Alt + arrow (`reorderable`) | On a chip, moves it one place without picking it up. |
-| Tab | Leaves the field. The typed text is dropped. |
+| Tab | Leaves the field. The typed text is dropped, or with `allowCustomValue` made a chip. Where chips are hidden behind "+N more", that button is a stop of its own before the field. |
 | Typing | Opens the list and narrows it; the first match is highlighted. With `onCreate`, a "Create …" row comes last. |
 
 ## Code examples

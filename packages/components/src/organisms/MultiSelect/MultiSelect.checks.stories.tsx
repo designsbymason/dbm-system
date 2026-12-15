@@ -1035,3 +1035,32 @@ export const NoEmptyRowWhileIdle: Story = {
     await waitFor(() => expect(Math.abs(height(filled) - height(reference))).toBeLessThan(1.5));
   },
 };
+
+export const DisabledFieldset: Story = {
+  name: "In a disabled fieldset a press opens nothing and a drag moves no chip",
+  render: () => (
+    <div style={{ padding: "var(--dbm-space-4)", maxInlineSize: "24rem" }}>
+      <fieldset disabled style={{ border: 0, margin: 0, padding: 0, minInlineSize: 0 }}>
+        <MultiSelect aria-label="Off" options={countries} defaultValue={["ca", "us"]} reorderable />
+      </fieldset>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const entry = await within(canvasElement).findByRole("combobox");
+    const items = () => within(canvasElement).getAllByRole("listitem");
+    const before = items().map((item) => item.textContent);
+    const [first, last] = [items()[0]!, items()[1]!];
+    const to = last.getBoundingClientRect();
+    await userEvent.pointer([
+      { keys: "[MouseLeft>]", target: first, coords: { clientX: first.getBoundingClientRect().left + 8, clientY: to.top + 8 } },
+      { coords: { clientX: to.right - 4, clientY: to.top + 8 } },
+      { keys: "[/MouseLeft]" },
+    ]);
+    const box = first.closest("ul")!.parentElement!.getBoundingClientRect();
+    await userEvent.pointer({ keys: "[MouseLeft]", target: first.closest("ul")!.parentElement!, coords: { clientX: box.right - 4, clientY: box.top + 4 } });
+    await nextFrame();
+    await expect(items().map((item) => item.textContent)).toEqual(before);
+    await expect(entry).toHaveAttribute("aria-expanded", "false");
+    await expect(getComputedStyle(first).cursor).toBe("not-allowed");
+  },
+};

@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ChangeEvent, ClipboardEvent, FocusEvent, KeyboardEvent, MouseEvent } from "react";
+import type { ChangeEvent, ClipboardEvent, FocusEvent, KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { Button } from "../../atoms/Button";
 import { FieldError } from "../../atoms/FieldError";
 import { Spinner } from "../../atoms/Spinner";
@@ -52,6 +52,7 @@ import { useMultiSelectRows } from "./useMultiSelectRows";
 import { useMultiSelectWarnings } from "./useMultiSelectWarnings";
 import { useTypedValues } from "./useTypedValues";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormReset } from "../../internal/useFormReset";
 
 // How far the Page Up and Page Down keys move the highlight.
 const PAGE_STEP = 10;
@@ -277,6 +278,8 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     const rootRef = useRef<HTMLDivElement>(null);
     const boxRef = useRef<HTMLDivElement>(null);
     const { message: announcement, announce } = useAnnouncement();
+    // A surrounding `fieldset` can disable the field without the `disabled` prop saying so; only the entry knows.
+    const isOff = () => Boolean(entryRef.current?.matches(":disabled"));
 
     // Development-only warnings, each once for a mounted field.
     const warned = useRef(new Set<string>());
@@ -334,6 +337,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
 
     // The chosen values. A value that isn't an array of strings (untyped data on its way) reads as empty.
     const isValueControlled = valueProp !== undefined;
+    const initialValue = useRef(defaultValue ?? NO_VALUES);
     const [innerValue, setInnerValue] = useState<string[]>(defaultValue ?? NO_VALUES);
     const rawValue = isValueControlled ? valueProp : innerValue;
     const values = useMemo(() => (Array.isArray(rawValue) ? rawValue.filter(isString) : NO_VALUES), [rawValue]);
@@ -372,7 +376,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     const open = (isOpenControlled ? openProp : innerOpen) && canEdit;
     const setOpen = useCallback(
       (next: boolean) => {
-        if (next && !canEdit) return;
+        if (next && (!canEdit || isOff())) return;
         if (!isOpenControlled) setInnerOpen(next);
         if (next !== open) onOpenChange?.(next);
       },
@@ -689,7 +693,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     });
 
     const choose = (option: MultiSelectOption) => {
-      if (isDisabled(option)) return;
+      if (isDisabled(option) || isOff()) return;
       const group = groupOfRowValue(option.value);
       if (option.value === CREATE_VALUE) runCreate();
       else if (option.value === SELECT_ALL_VALUE) runSelectAll();
@@ -698,7 +702,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     };
 
     const clearAll = () => {
-      if (!canEdit) return;
+      if (!canEdit || isOff()) return;
       const kept = values.filter(isLocked);
       if (kept.length < values.length) commit(kept, "clear");
       if (text !== "") setText("", "clear");
@@ -788,7 +792,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     // plain field.
     const handleBoxMouseDown = (event: MouseEvent<HTMLDivElement>) => {
       const target = event.target as HTMLElement;
-      if (target === entryRef.current || target.closest("button, a, input, [role=button]")) return;
+      if (isOff() || target === entryRef.current || target.closest("button, a, input, [role=button]")) return;
       event.preventDefault();
       entryRef.current?.focus();
       // A press on a chip hands the typing back to the entry, but is not a request for the list (it may be the start of a drag).
@@ -886,16 +890,34 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     // key handler); the typed text stays until a second press.
     const handleEscape = () => setNavigated(null);
 
+    // A form reset puts back what the field started with. A controlled value or text stays the owner's.
+    useFormReset(
+      () => entryRef.current,
+      entryRef,
+      () => {
+        setMessage(undefined);
+        setNavigated(null);
+        chips.setExpanded(false);
+        const startText = defaultInputValue ?? "";
+        if (!isInputControlled && text !== startText) setText(startText, "reset");
+        if (!isValueControlled) setInnerValue(initialValue.current);
+      },
+    );
+
     // A form reads the values from hidden inputs, one per value, and refuses an empty or short field through the
     // entry itself: a custom validity on it is the field's constraint, so a surrounding `Form` finds the field's own
     // control, shows the message in its error slot and focuses it.
+    // Only a message the field set is ever cleared, so one the app set itself stays.
+    const ownValidity = useRef("");
     useEffect(() => {
       const entry = entryRef.current;
       if (!entry) return;
       let message = "";
       if (required && values.length === 0) message = labels.required;
       else if (minSelected !== undefined && values.length < minSelected) message = labels.minSelected(minSelected);
-      entry.setCustomValidity(message);
+      if (message === "" && ownValidity.current === "") return;
+      if (message !== "" || entry.validationMessage === ownValidity.current) entry.setCustomValidity(message);
+      ownValidity.current = message;
     });
 
     // The controller: an object whose identity never changes and whose methods read the latest state.
@@ -906,7 +928,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     const controller = useMemo<MultiSelectController>(
       () => ({
         open: () => {
-          if (latest.current.open || !latest.current.canEdit) return false;
+          if (latest.current.open || !latest.current.canEdit || entryRef.current?.matches(":disabled")) return false;
           latest.current.setOpen(true);
           return true;
         },
@@ -916,7 +938,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
           return true;
         },
         clear: () => {
-          if (!latest.current.canEdit || !latest.current.hasValues) return false;
+          if (!latest.current.canEdit || !latest.current.hasValues || entryRef.current?.matches(":disabled")) return false;
           latest.current.clearAll();
           return true;
         },
@@ -962,6 +984,11 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
         return times === 0 ? chosen : `${chosen}\u0000${times}`;
       });
     })();
+    // A chip in a disabled `fieldset` can't be dragged or tapped to a new place; the browser stops only its buttons.
+    const chipDragProps = (index: number) => {
+      const props = sortableItemProps(index);
+      return { ...props, onPointerDown: (event: PointerEvent<HTMLElement>) => (isOff() ? undefined : props.onPointerDown(event)) };
+    };
     const chipContent = (chosen: string) => (renderValue ? renderValue(optionFor(chosen), chosen) : undefined);
     const chipTone = (chosen: string) => optionFor(chosen)?.tone ?? tone;
 
@@ -1032,33 +1059,22 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
                         note={isLocked(chosen) ? lockedReason(chosen) : undefined}
                         removeLabel={labels.remove(labelOf(chosen))}
                         onRemove={() => chips.removeFromChip(index)}
-                        itemProps={reorderable && canEdit ? sortableItemProps(index) : undefined}
+                        itemProps={reorderable && canEdit ? chipDragProps(index) : undefined}
                       />
                     ))}
                   </ul>
                 </TooltipProvider>
-                {!summaryMode && chips.collapsed && (
+                {/* One button for both, so it keeps the focus that pressed it. */}
+                {!summaryMode && (chips.collapsed || (chips.expanded && chips.overflowing)) && (
                   <Tag
                     className={cx(chipStyles.more, styles.more)}
                     tone={tone}
                     variant={variant}
                     size={tagSize}
-                    aria-expanded={false}
-                    onClick={() => chips.setExpanded(true)}
+                    aria-expanded={!chips.collapsed}
+                    onClick={() => chips.setExpanded(chips.collapsed)}
                   >
-                    {labels.more(chips.hiddenCount)}
-                  </Tag>
-                )}
-                {!summaryMode && !chips.collapsed && chips.expanded && chips.overflowing && (
-                  <Tag
-                    className={cx(chipStyles.more, styles.more)}
-                    tone={tone}
-                    variant={variant}
-                    size={tagSize}
-                    aria-expanded={true}
-                    onClick={() => chips.setExpanded(false)}
-                  >
-                    {labels.less}
+                    {chips.collapsed ? labels.more(chips.hiddenCount) : labels.less}
                   </Tag>
                 )}
                 {summaryMode && values.length > 0 && (
@@ -1071,6 +1087,8 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
                     ref={mergeRefs(ref, entryRef)}
                     type="text"
                     id={inputId}
+                    // Not submitted (it has no name): it ties the entry, and so its validity, to a form elsewhere in the page.
+                    form={form}
                     data-testid={dataTestId}
                     className={chipStyles.entry}
                     value={text}

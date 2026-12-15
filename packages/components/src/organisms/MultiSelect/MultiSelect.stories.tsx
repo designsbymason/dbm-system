@@ -369,7 +369,6 @@ const meta: Meta<typeof MultiSelect> = {
     tone: "brand",
     variant: "subtle",
     overflow: "wrap",
-    autoHighlight: true,
     closeOnSelect: false,
     reorderable: false,
     selectAll: false,
@@ -435,8 +434,8 @@ export const Playground: Story = {
 export const AllSizes: Story = {
   name: "All sizes",
   parameters: { docs: { source: { code: multiSelectSnippets.allSizes } } },
-  // Each instance sets its own size, so no single control value could represent them.
-  argTypes: { size: { control: false } },
+  // Each instance sets its own size, name and placeholder, so no single control value could represent them.
+  argTypes: { size: { control: false }, "aria-label": { control: false }, placeholder: { control: false } },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)", maxWidth: "26rem" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
@@ -708,8 +707,8 @@ export const Locked: Story = {
 export const Overflow: Story = {
   name: "Many chips",
   parameters: { docs: { source: { code: multiSelectSnippets.overflow } } },
-  // Each instance sets its own overflow, so no single control value could represent them.
-  argTypes: { overflow: { control: false }, maxVisible: { control: false } },
+  // Each instance sets its own overflow and name, so no single control value could represent them.
+  argTypes: { overflow: { control: false }, maxVisible: { control: false }, "aria-label": { control: false } },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)", maxWidth: "22rem", minHeight: "22rem" }}>
       <MultiSelect {...args} options={people} aria-label="Wrapping" defaultValue={["ada", "grace", "alan", "katherine", "margaret"]} />
@@ -722,8 +721,8 @@ export const Overflow: Story = {
 export const ChipLook: Story = {
   name: "The look of the chips",
   parameters: { docs: { source: { code: multiSelectSnippets.chipLook } } },
-  // Each instance sets its own tone and variant.
-  argTypes: { tone: { control: false }, variant: { control: false } },
+  // Each instance sets its own tone, variant and name.
+  argTypes: { tone: { control: false }, variant: { control: false }, "aria-label": { control: false } },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)", maxWidth: "26rem" }}>
       <MultiSelect {...args} aria-label="Subtle" defaultValue={["ca", "us"]} />
@@ -786,8 +785,8 @@ export const FullWidth: Story = {
 export const States: Story = {
   name: "Loading, error and empty",
   parameters: { docs: { source: { code: multiSelectSnippets.states } } },
-  // Each instance sets its own state.
-  argTypes: { loading: { control: false }, error: { control: false } },
+  // Each instance sets its own state, name and placeholder.
+  argTypes: { loading: { control: false }, error: { control: false }, "aria-label": { control: false }, placeholder: { control: false } },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)", maxWidth: "26rem", minHeight: "30rem" }}>
       <MultiSelect {...args} aria-label="Loading" placeholder="Loading" options={[]} loading />
@@ -811,8 +810,8 @@ export const ErrorState: Story = {
 
 export const Disabled: Story = {
   parameters: { docs: { source: { code: multiSelectSnippets.disabled } } },
-  // The two instances set their own state.
-  argTypes: { disabled: { control: false }, readOnly: { control: false } },
+  // The two instances set their own state and name.
+  argTypes: { disabled: { control: false }, readOnly: { control: false }, "aria-label": { control: false } },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)", maxWidth: "26rem" }}>
       <MultiSelect {...args} aria-label="Disabled" defaultValue={["ca", "us"]} disabled />

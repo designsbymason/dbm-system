@@ -1960,3 +1960,85 @@ describe("MultiSelect", () => {
     });
   });
 });
+
+describe("MultiSelect, field review fixes", () => {
+  const resetForm = async (form: HTMLFormElement) => {
+    act(() => form.reset());
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+  };
+
+  it("stays shut in a disabled fieldset", async () => {
+    const onOpenChange = vi.fn();
+    const controller = createRef<MultiSelectController>();
+    const { container } = render(
+      <fieldset disabled>
+        <MultiSelect aria-label="Countries" options={countries} defaultValue={["ca"]} controllerRef={controller} onOpenChange={onOpenChange} />
+      </fieldset>,
+    );
+    fireEvent.mouseDown(container.querySelector("ul") as HTMLElement);
+    expect(controller.current?.open()).toBe(false);
+    expect(controller.current?.clear()).toBe(false);
+    expect(list()).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(chips()).toEqual(["Canada"]);
+  });
+
+  it("puts an uncontrolled field back on a form reset, and leaves a controlled one", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <form>
+        <MultiSelect aria-label="Countries" name="country" options={countries} defaultValue={["ca"]} allowCustomValue maxTagLength={3} />
+        <MultiSelect aria-label="Held" name="held" options={countries} value={["us"]} />
+      </form>,
+    );
+    const entry = screen.getByRole("combobox", { name: "Countries" });
+    await user.type(entry, "Uruguay,abcdef{Enter}");
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    await resetForm(container.querySelector("form")!);
+    expect(hiddenValues(container.querySelector("form")!)).toEqual(["ca"]);
+    expect(new FormData(container.querySelector("form")!).getAll("held")).toEqual(["us"]);
+    expect(entry).toHaveValue("");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("resets and validates with a form elsewhere in the page", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <form id="away" />
+        <MultiSelect aria-label="Countries" name="country" form="away" options={countries} required />
+      </>,
+    );
+    const away = document.getElementById("away") as HTMLFormElement;
+    expect(away.checkValidity()).toBe(false);
+    await user.click(field());
+    await user.click(screen.getByRole("option", { name: "Canada" }));
+    expect(away.checkValidity()).toBe(true);
+    await resetForm(away);
+    expect(chips()).toEqual([]);
+  });
+
+  it("keeps focus on the button that opens and closes a collapsed row", async () => {
+    const user = userEvent.setup();
+    render(<MultiSelect aria-label="Countries" options={countries} maxVisible={1} defaultValue={["ca", "us", "uy"]} />);
+    await user.tab();
+    const toggle = screen.getByRole("button", { name: "+2 more" });
+    expect(toggle).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(toggle).toHaveTextContent("Show less");
+    expect(toggle).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(toggle).toHaveTextContent("+2 more");
+    expect(toggle).toHaveFocus();
+  });
+
+  it("leaves a validity message the app set", () => {
+    const { rerender } = render(<MultiSelect aria-label="Countries" options={countries} required />);
+    expect(field().validationMessage).not.toBe("");
+    rerender(<MultiSelect aria-label="Countries" options={countries} required value={["ca"]} />);
+    expect(field().validity.valid).toBe(true);
+    field().setCustomValidity("Not this one");
+    rerender(<MultiSelect aria-label="Countries" options={countries} required value={["us"]} />);
+    expect(field().validationMessage).toBe("Not this one");
+  });
+});

@@ -44,6 +44,11 @@
   cursor: grabbing;
 }
 
+/* In a disabled `fieldset` the chips can't be moved. */
+:global(fieldset:disabled) .reorderable [data-sortable-index] {
+  cursor: not-allowed;
+}
+
 .reorderable [data-dragging] {
   opacity: var(--dbm-opacity-40);
 }
