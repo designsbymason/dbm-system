@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { RadioGroup } from "../../molecules/RadioGroup";
 import { Radio } from "./Radio";
+import { Tooltip } from "../Tooltip";
 import { radioPlaygroundSnippet, radioSnippets } from "./Radio.snippets";
 
 const meta: Meta<typeof Radio> = {
@@ -292,5 +293,27 @@ export const HitAreaInteraction: Story = {
     }
     // and the circle is measured as it was: a larger hit area changed nothing visible
     await expect(Math.round((radios[0] as HTMLElement).getBoundingClientRect().width)).toBe(12);
+  },
+};
+
+// A `Tooltip` puts its own `data-state` on the element it wraps. The chosen look is read from ARIA, so it survives.
+export const WrappedInTooltipInteraction: Story = {
+  name: "Wrapped in a tooltip — interaction test",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-8)", padding: "var(--dbm-space-8)" }}>
+      <Tooltip content="Tip">
+        <Radio aria-label="Wrapped" defaultChecked />
+      </Tooltip>
+      <Radio aria-label="Plain" defaultChecked />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const look = (element: Element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.borderTopColor, style.color];
+    };
+    const canvas = within(canvasElement);
+    await expect(look(canvas.getByRole("radio", { name: "Wrapped" }))).toEqual(look(canvas.getByRole("radio", { name: "Plain" })));
   },
 };

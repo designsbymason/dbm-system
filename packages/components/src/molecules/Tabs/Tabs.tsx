@@ -276,7 +276,7 @@ const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
       const list = listRef.current;
       if (!list) return undefined;
 
-      const activeTab = () => list.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+      const activeTab = () => list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
       const first = activeTab();
       if (first) revealTab(list, first, "auto", orientation);
 
@@ -285,7 +285,7 @@ const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
         const tab = activeTab();
         if (tab) revealTab(list, tab, prefersReducedMotion() ? "auto" : "smooth", orientation);
       });
-      observer.observe(list, { attributes: true, attributeFilter: ["data-state"], subtree: true });
+      observer.observe(list, { attributes: true, attributeFilter: ["aria-selected"], subtree: true });
       return () => observer.disconnect();
     }, [orientation]);
 

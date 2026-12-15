@@ -448,6 +448,12 @@ export const AsChild: Story = {
       </ToggleGroup.Item>
     </ToggleGroup>
   ),
+};
+
+export const AsChildInteraction: Story = {
+  ...AsChild,
+  name: "Interaction: an item on your own element",
+  tags: ["!dev"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const bold = canvas.getByRole("button", { name: "Bold" });
@@ -841,5 +847,64 @@ export const KeyboardInteraction: Story = {
     await expect(rtl[2]).toHaveFocus();
     await expect(rect(rtl[2]).left).toBeLessThan(rect(rtl[1]).left);
     await expect(rtl[2]).toHaveAttribute("aria-checked", "true");
+  },
+};
+
+// A `Tooltip` puts its own `data-state` on the element it wraps. The chosen look is read from ARIA, so it survives.
+export const WrappedInTooltipInteraction: Story = {
+  ...Playground,
+  name: "Interaction: a wrapped item stays chosen",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-8)", padding: "var(--dbm-space-8)" }}>
+      {(["subtle", "outlined", "solid"] as const).map((variant) => (
+        <ToggleGroup key={variant} aria-label={variant} type="multiple" variant={variant} defaultValue={["a", "b"]}>
+          <Tooltip content="Tip">
+            <ToggleGroup.Item value="a">Wrapped</ToggleGroup.Item>
+          </Tooltip>
+          <ToggleGroup.Item value="b">Plain</ToggleGroup.Item>
+        </ToggleGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const look = (element: Element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.borderTopColor, style.color];
+    };
+    const canvas = within(canvasElement);
+    const plain = canvas.getAllByRole("button", { name: "Plain" });
+    for (const [index, item] of canvas.getAllByRole("button", { name: "Wrapped" }).entries()) {
+      await expect(look(item)).toEqual(look(plain[index]!));
+    }
+  },
+};
+
+export const LongLabelsInteraction: Story = {
+  ...Playground,
+  name: "Interaction: a long label wraps inside a full-width, vertical or spaced group",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-6)", width: "12rem" }}>
+      <ToggleGroup aria-label="Full" fullWidth defaultValue="a">
+        <ToggleGroup.Item value="a">Notification settings</ToggleGroup.Item>
+        <ToggleGroup.Item value="b">Billing</ToggleGroup.Item>
+      </ToggleGroup>
+      <ToggleGroup aria-label="Column" orientation="vertical">
+        <ToggleGroup.Item value="a">A very long option label that needs two lines</ToggleGroup.Item>
+      </ToggleGroup>
+      <ToggleGroup aria-label="Spaced" attached={false}>
+        <ToggleGroup.Item value="a">Another very long option label that needs two lines</ToggleGroup.Item>
+      </ToggleGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const group of within(canvasElement).getAllByRole("radiogroup")) {
+      await expect(rect(group).right).toBeLessThanOrEqual(rect(group.parentElement!).right + 0.5);
+      for (const item of within(group).getAllByRole("radio")) {
+        await expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth);
+        await expect(rect(item).right).toBeLessThanOrEqual(rect(group).right + 0.5);
+      }
+    }
   },
 };

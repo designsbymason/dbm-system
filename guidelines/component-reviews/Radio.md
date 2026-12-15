@@ -239,3 +239,6 @@ Nothing visible; the circle, its states and its tokens are as they were, and wha
 minimum at three of five sizes failed a requirement that already stood. It stays Finalized. Re-verified: a hidden real-browser check (`HitAreaInteraction`) presses points 11px either side of
 every size's centre and asserts each answers, that each circle still answers at its own centre in a stack, and that the `xs` circle is still 12px. The token (`space.6`) has its row in the
 Docs page. Known cost, as on `Checkbox`: in a stack closer than 24px between centres the two hit areas overlap by a few pixels, and the later one in the document wins there.
+
+## State read from ARIA, not `data-state`, 2026-12-14 (defect fix; stays Finalized)
+A wrapped, checked radio looked unchosen inside a `Tooltip`, which puts its own `data-state` on the element it wraps. The stylesheet now selects on `aria-checked`. A hidden real-browser story compares a wrapped one with a plain one, and fails against the old styles. Found during `ToggleGroup`'s review.

@@ -41,14 +41,15 @@
   outline-offset: var(--dbm-space-1);
 }
 
-.root[data-state="checked"] {
+/* Checked is read from `aria-checked`: a wrapper such as a `Tooltip` replaces the radio's own `data-state`. */
+.root[aria-checked="true"] {
   /* Outline style, not filled — background stays bg.surface (inherited
      from .root above), only the border and inner dot (.indicator, below)
      carry the brand color. */
   border-color: var(--dbm-border-brand);
 }
 
-.root[data-state="checked"]:hover:not(:disabled) {
+.root[aria-checked="true"]:hover:not(:disabled) {
   /* Explicit, not just inherited from the rule above — without this, the
      unchecked :hover rule (border-strong) would win on hover,
      since it ties on specificity with this file's own source order. */

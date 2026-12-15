@@ -429,19 +429,20 @@
   transform: scaleY(0);
 }
 
-.underline[data-state="active"] {
+/* Selected is read from `aria-selected`: a wrapper such as a `Tooltip` replaces the tab's own `data-state`. */
+.underline[aria-selected="true"] {
   color: var(--dbm-text-brand);
 }
 
-.underline[data-state="active"]::after {
+.underline[aria-selected="true"]::after {
   transform: scaleX(1);
 }
 
-.underline[data-orientation="vertical"][data-state="active"]::after {
+.underline[data-orientation="vertical"][aria-selected="true"]::after {
   transform: scaleY(1);
 }
 
-.underline[data-state="active"] .triggerIcon {
+.underline[aria-selected="true"] .triggerIcon {
   color: var(--dbm-icon-brand);
 }
 
@@ -450,7 +451,7 @@
   color: var(--dbm-text-primary);
 }
 
-.underline[data-state="active"]:not(:disabled):not([data-disabled]):hover {
+.underline[aria-selected="true"]:not(:disabled):not([data-disabled]):hover {
   color: var(--dbm-text-brand);
 }
 
@@ -465,17 +466,17 @@
   color: var(--dbm-text-primary);
 }
 
-.subtle[data-state="active"] {
+.subtle[aria-selected="true"] {
   background-color: var(--dbm-bg-brand-subtle);
   color: var(--dbm-text-brand);
 }
 
-.subtle[data-state="active"]:not(:disabled):not([data-disabled]):hover {
+.subtle[aria-selected="true"]:not(:disabled):not([data-disabled]):hover {
   background-color: var(--dbm-bg-brand-subtle-hover);
   color: var(--dbm-text-brand);
 }
 
-.subtle[data-state="active"] .triggerIcon {
+.subtle[aria-selected="true"] .triggerIcon {
   color: var(--dbm-icon-brand);
 }
 
@@ -490,17 +491,17 @@
   color: var(--dbm-text-primary);
 }
 
-.solid[data-state="active"] {
+.solid[aria-selected="true"] {
   background-color: var(--dbm-bg-brand);
   color: var(--dbm-text-on-brand);
 }
 
-.solid[data-state="active"]:not(:disabled):not([data-disabled]):hover {
+.solid[aria-selected="true"]:not(:disabled):not([data-disabled]):hover {
   background-color: var(--dbm-bg-brand-hover);
   color: var(--dbm-text-on-brand);
 }
 
-.solid[data-state="active"] .triggerIcon {
+.solid[aria-selected="true"] .triggerIcon {
   color: var(--dbm-icon-on-brand);
 }
 
@@ -508,7 +509,7 @@
    1.24–1.48:1 against the tab's own `bg.brand` fill, below the 3:1 floor for a
    focus indicator, and it is the very colour of the fill while the tab is hovered,
    so the ring is invisible then. A deliberate choice, not a measured pass. */
-.solid[data-state="active"]:focus-visible {
+.solid[aria-selected="true"]:focus-visible {
   outline-color: var(--dbm-bg-brand-hover);
 }
 
@@ -527,18 +528,18 @@
   color: var(--dbm-text-primary);
 }
 
-.outlined[data-state="active"] {
+.outlined[aria-selected="true"] {
   background-color: var(--dbm-bg-brand-subtle);
   border-color: var(--dbm-border-brand);
   color: var(--dbm-text-brand);
 }
 
-.outlined[data-state="active"]:not(:disabled):not([data-disabled]):hover {
+.outlined[aria-selected="true"]:not(:disabled):not([data-disabled]):hover {
   background-color: var(--dbm-bg-brand-subtle-hover);
   color: var(--dbm-text-brand);
 }
 
-.outlined[data-state="active"] .triggerIcon {
+.outlined[aria-selected="true"] .triggerIcon {
   color: var(--dbm-icon-brand);
 }
 
@@ -616,18 +617,18 @@
   color: var(--dbm-text-primary);
 }
 
-.item:has(> .itemAction:hover) > .underline[data-state="active"]:not(:disabled):not([data-disabled]),
-.item:has(> .itemAction:hover) > .subtle[data-state="active"]:not(:disabled):not([data-disabled]),
-.item:has(> .itemAction:hover) > .outlined[data-state="active"]:not(:disabled):not([data-disabled]) {
+.item:has(> .itemAction:hover) > .underline[aria-selected="true"]:not(:disabled):not([data-disabled]),
+.item:has(> .itemAction:hover) > .subtle[aria-selected="true"]:not(:disabled):not([data-disabled]),
+.item:has(> .itemAction:hover) > .outlined[aria-selected="true"]:not(:disabled):not([data-disabled]) {
   color: var(--dbm-text-brand);
 }
 
-.item:has(> .itemAction:hover) > .subtle[data-state="active"]:not(:disabled):not([data-disabled]),
-.item:has(> .itemAction:hover) > .outlined[data-state="active"]:not(:disabled):not([data-disabled]) {
+.item:has(> .itemAction:hover) > .subtle[aria-selected="true"]:not(:disabled):not([data-disabled]),
+.item:has(> .itemAction:hover) > .outlined[aria-selected="true"]:not(:disabled):not([data-disabled]) {
   background-color: var(--dbm-bg-brand-subtle-hover);
 }
 
-.item:has(> .itemAction:hover) > .solid[data-state="active"]:not(:disabled):not([data-disabled]) {
+.item:has(> .itemAction:hover) > .solid[aria-selected="true"]:not(:disabled):not([data-disabled]) {
   background-color: var(--dbm-bg-brand-hover);
   color: var(--dbm-text-on-brand);
 }

@@ -637,3 +637,6 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 ## `icon` drawn inside an `asChild` tab, 2026-11-15 (additive; stays Finalized)
 
 At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own-icons-spinner-and-caption-inside-the-slotted-element-with-radix-slottable-over-dropping-them-or-asking-the-consumer-to-put-them-in-the-child.md), adopted here): with `asChild`, `Tabs.Trigger`'s `icon` and its label wrapper are drawn inside the slotted element, around its own content, with Radix `Slottable`, which the primitive's own slot finds as its direct child; the development warning that `icon` has no effect is removed. The tabs-as-links story now passes an icon to each tab, with a play check; the warning test is replaced by one that finds the icon inside the link, and the asChild test now finds the label wrapper there too.
+
+## State read from ARIA, not `data-state`, 2026-12-14 (defect fix; stays Finalized)
+A wrapped, selected tab looked unselected, and the list did not scroll it into view inside a `Tooltip`, which puts its own `data-state` on the element it wraps. The stylesheet now selects on `aria-selected`. A hidden real-browser story compares a wrapped one with a plain one, and fails against the old styles. Found during `ToggleGroup`'s review.

@@ -3,6 +3,7 @@ import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Checkbox } from "./Checkbox";
+import { Tooltip } from "../Tooltip";
 import { checkboxPlaygroundSnippet, checkboxSnippets } from "./Checkbox.snippets";
 import type { CheckboxProps } from "./Checkbox.types";
 
@@ -437,5 +438,33 @@ export const HitAreaInteraction: Story = {
     await expect(document.elementFromPoint(...centre(second))).toBe(second);
     // and the box is measured as it was: a larger hit area changed nothing visible
     await expect(Math.round(first.getBoundingClientRect().width)).toBe(12);
+  },
+};
+
+// A `Tooltip` puts its own `data-state` on the element it wraps. The chosen look is read from ARIA, so it survives.
+export const WrappedInTooltipInteraction: Story = {
+  name: "Wrapped in a tooltip — interaction test",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-8)", padding: "var(--dbm-space-8)" }}>
+      <Tooltip content="Tip">
+        <Checkbox aria-label="Wrapped" defaultChecked />
+      </Tooltip>
+      <Checkbox aria-label="Plain" defaultChecked />
+      <Tooltip content="Tip">
+        <Checkbox aria-label="Wrapped mixed" defaultChecked="indeterminate" />
+      </Tooltip>
+      <Checkbox aria-label="Plain mixed" defaultChecked="indeterminate" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const look = (element: Element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.borderTopColor, style.color];
+    };
+    const canvas = within(canvasElement);
+    for (const [wrapped, plain] of [["Wrapped", "Plain"], ["Wrapped mixed", "Plain mixed"]] as const) {
+      await expect(look(canvas.getByRole("checkbox", { name: wrapped }))).toEqual(look(canvas.getByRole("checkbox", { name: plain })));
+    }
   },
 };

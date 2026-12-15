@@ -60,3 +60,6 @@ asserts each answers, that each box still answers at its own centre in a stack (
 still 12px; the `Checkbox` and `CheckboxGroup` suites pass. The new token (`space.6`) has its row in the Docs page. Known cost: in a
 stack closer than 24px between box centres the two hit areas overlap by a few pixels, and the later box in the document wins there; the
 default stacks are further apart than that.
+
+## State read from ARIA, not `data-state`, 2026-12-14 (defect fix; stays Finalized)
+A wrapped, checked or indeterminate box looked empty inside a `Tooltip`, which puts its own `data-state` on the element it wraps. The stylesheet now selects on `aria-checked`. A hidden real-browser story compares a wrapped one with a plain one, and fails against the old styles. Found during `ToggleGroup`'s review.

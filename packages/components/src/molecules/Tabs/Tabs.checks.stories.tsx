@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 import { Navbar } from "../../organisms/Navbar";
 import { Tabs } from "./Tabs";
+import { Tooltip } from "../../atoms/Tooltip";
 
 // Hidden real-browser checks (guidelines/adr/0013): what jsdom can't do, which is real layout and hit-testing across a scrolled page.
 const meta: Meta = {
@@ -61,5 +62,43 @@ export const ScrollButtonStaysUnderAStickyBar: Story = {
     const hit = document.elementFromPoint(box.left + box.width / 2, bar.getBoundingClientRect().bottom - 14);
     await expect(hit).not.toBeNull();
     await expect(bar.contains(hit)).toBe(true);
+  },
+};
+
+// A `Tooltip` puts its own `data-state` on the element it wraps. The chosen look is read from ARIA, so it survives.
+export const WrappedInTooltip: Story = {
+  name: "Wrapped in a tooltip, a tab stays selected — interaction test",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-8)", padding: "var(--dbm-space-8)" }}>
+      {(["underline", "subtle", "solid", "outlined"] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="a" variant={variant}>
+          <Tabs.List aria-label={variant}>
+            <Tooltip content="Tip">
+              <Tabs.Trigger value="a">Wrapped</Tabs.Trigger>
+            </Tooltip>
+          </Tabs.List>
+          <Tabs.Content value="a">Panel</Tabs.Content>
+        </Tabs>
+      ))}
+      {(["underline", "subtle", "solid", "outlined"] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="a" variant={variant}>
+          <Tabs.List aria-label={`plain ${variant}`}>
+            <Tabs.Trigger value="a">Plain</Tabs.Trigger>
+          </Tabs.List>
+          <Tabs.Content value="a">Panel</Tabs.Content>
+        </Tabs>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const look = (element: Element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.borderTopColor, style.color];
+    };
+    const canvas = within(canvasElement);
+    const wrapped = canvas.getAllByRole("tab", { name: "Wrapped" });
+    const plain = canvas.getAllByRole("tab", { name: "Plain" });
+    for (const [index, tab] of wrapped.entries()) await expect(look(tab)).toEqual(look(plain[index]!));
   },
 };

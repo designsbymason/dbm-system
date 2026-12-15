@@ -2,7 +2,7 @@ import { cx, useResolvedResponsiveValue } from "@dbm-system/utils";
 import { Slottable } from "@radix-ui/react-slot";
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
 import { createContext, forwardRef, isValidElement, useContext, useRef, useState } from "react";
-import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
+import type { FocusEvent, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { Icon } from "../../atoms/Icon";
 import type { IconSize } from "../../atoms/Icon";
 import styles from "./ToggleGroup.module.css";
@@ -195,7 +195,7 @@ ToggleGroupRoot.displayName = "ToggleGroup";
 
 /**
  * One choice in a `ToggleGroup`. A real `<button>`: chosen by a click, or `Space` / `Enter` when it has focus, and marked
- * `data-state="on"` while chosen. An icon-only item (no children) needs an `aria-label`.
+ * with `aria-checked` (a single group) or `aria-pressed` while chosen. An icon-only item (no children) needs an `aria-label`.
  */
 const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>((itemProps, ref) => {
   // `role` and the chosen state are the item's own: Radix sets them from the group's `type`, and a consumer prop of the
@@ -233,6 +233,11 @@ const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>((ite
       onFocus={(event: FocusEvent<HTMLButtonElement>) => {
         props.onFocus?.(event);
         onItemFocus?.(value);
+      }}
+      // A disabled link still navigates on a click, whatever its `disabled` attribute says.
+      onClickCapture={(event: MouseEvent<HTMLButtonElement>) => {
+        props.onClickCapture?.(event);
+        if (event.currentTarget.hasAttribute("data-disabled")) event.preventDefault();
       }}
       className={cx(
         styles.item,

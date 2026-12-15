@@ -37,14 +37,15 @@
   outline-offset: var(--dbm-space-1);
 }
 
-.root[data-state="checked"],
-.root[data-state="indeterminate"] {
+/* Checked is read from `aria-checked`: a wrapper such as a `Tooltip` replaces the box's own `data-state`. */
+.root[aria-checked="true"],
+.root[aria-checked="mixed"] {
   background-color: var(--dbm-bg-brand);
   border-color: var(--dbm-bg-brand);
 }
 
-.root[data-state="checked"]:hover:not(:disabled),
-.root[data-state="indeterminate"]:hover:not(:disabled) {
+.root[aria-checked="true"]:hover:not(:disabled),
+.root[aria-checked="mixed"]:hover:not(:disabled) {
   background-color: var(--dbm-bg-brand-hover);
   border-color: var(--dbm-bg-brand-hover);
 }
@@ -90,11 +91,11 @@
   display: none;
 }
 
-.root[data-state="checked"] .checkIcon {
+.root[aria-checked="true"] .checkIcon {
   display: block;
 }
 
-.root[data-state="indeterminate"] .minusIcon {
+.root[aria-checked="mixed"] .minusIcon {
   display: block;
 }
 

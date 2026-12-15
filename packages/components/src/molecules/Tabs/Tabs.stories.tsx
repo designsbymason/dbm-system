@@ -974,7 +974,7 @@ export const HoverInteraction: Story = {
         (candidate) =>
           candidate.selectorText.includes(`.${variantClass}`) &&
           candidate.selectorText.endsWith(":hover") &&
-          candidate.selectorText.includes('[data-state="active"]') === selected,
+          candidate.selectorText.includes('[aria-selected="true"]') === selected,
       );
       return rule?.style.backgroundColor;
     };

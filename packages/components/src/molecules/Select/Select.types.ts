@@ -4,6 +4,12 @@ export type SelectSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type SelectSide = "top" | "right" | "bottom" | "left";
 export type SelectAlign = "start" | "center" | "end";
 
+/** The text Select writes itself. */
+export interface SelectLabels {
+  /** The accessible name of the clear button. @default "Clear" */
+  clear: string;
+}
+
 export interface SelectProps
   extends Omit<
     ComponentPropsWithoutRef<"button">,
@@ -28,6 +34,11 @@ export interface SelectProps
    * take over.
    */
   onClear?: () => void;
+  /**
+   * The words the component writes itself: the clear button's name.
+   * @default { clear: "Clear" }
+   */
+  labels?: Partial<SelectLabels>;
   /**
    * Shown in the trigger when nothing is selected. No effect when
    * `asChild` is set (the built-in value display isn't rendered in that
@@ -76,9 +87,9 @@ export interface SelectProps
    */
   autoComplete?: string;
   /**
-   * Which side of the trigger the dropdown opens on. Radix repositions it
-   * automatically to stay within the viewport if the requested side would
-   * overflow.
+   * Which side of the trigger the dropdown opens on. It flips to the opposite
+   * side when that one has the room. With `left` or `right` on a narrow screen
+   * neither may, and the list runs off it.
    * @default 'bottom'
    */
   side?: SelectSide;

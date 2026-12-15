@@ -1,5 +1,5 @@
 import { TextBIcon, TextItalicIcon } from "@dbm-system/icons";
-import { act, render, screen } from "@testing-library/react";
+import { fireEvent, act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, StrictMode, useState } from "react";
@@ -696,5 +696,22 @@ describe("ToggleGroup", () => {
       await user.click(screen.getByRole("radio", { name: "Right" }));
       expect(screen.getByRole("radio", { name: "Right" })).toHaveAttribute("aria-checked", "true");
     });
+  });
+});
+
+describe("ToggleGroup: a disabled link item", () => {
+  it.each([
+    [true, true],
+    [false, false],
+  ])("disabled=%s: a click's navigation is cancelled: %s", (disabled, cancelled) => {
+    render(
+      <ToggleGroup aria-label="View" disabled={disabled}>
+        <ToggleGroup.Item value="a" asChild>
+          <a href="#there">There</a>
+        </ToggleGroup.Item>
+      </ToggleGroup>,
+    );
+    // `fireEvent` returns false when a handler called `preventDefault`.
+    expect(fireEvent.click(screen.getByRole("radio"))).toBe(!cancelled);
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, useState } from "react";
@@ -579,5 +579,76 @@ describe("Select", () => {
     await user.click(screen.getByRole("combobox"));
     await screen.findByRole("listbox");
     expect((await axe(container)).violations).toHaveLength(0);
+  });
+});
+
+describe("Select: labels and form reset", () => {
+  const options = (
+    <>
+      <Select.Option value="a">Alpha</Select.Option>
+      <Select.Option value="b">Bravo</Select.Option>
+    </>
+  );
+  const choose = async (name: string) => {
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(await screen.findByRole("option", { name }));
+  };
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve)));
+
+  it("names the clear button from labels, keeping the default when the override is undefined", () => {
+    const { rerender } = render(
+      <Select aria-label="Variant" defaultValue="a" onClear={() => {}} labels={{ clear: "Effacer" }}>
+        {options}
+      </Select>,
+    );
+    expect(screen.getByRole("button", { name: "Effacer" })).toBeInTheDocument();
+    rerender(
+      <Select aria-label="Variant" defaultValue="a" onClear={() => {}} labels={{ clear: undefined }}>
+        {options}
+      </Select>,
+    );
+    expect(screen.getByRole("button", { name: "Clear" })).toBeInTheDocument();
+  });
+
+  function InForm({ onReset, ...props }: ComponentProps<"form"> & { value?: string; defaultValue?: string; onValueChange?: (v: string) => void }) {
+    const { value, defaultValue, onValueChange } = props;
+    return (
+      <form onReset={onReset}>
+        <Select aria-label="Variant" name="v" value={value} defaultValue={defaultValue} onValueChange={onValueChange}>
+          {options}
+        </Select>
+        <button type="reset">Reset</button>
+      </form>
+    );
+  }
+  const submitted = () => new FormData(document.querySelector("form")!).get("v");
+
+  it("restores defaultValue on a form reset", async () => {
+    render(<InForm defaultValue="a" />);
+    await choose("Bravo");
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    await settle();
+    expect(screen.getByRole("combobox")).toHaveTextContent("Alpha");
+    expect(submitted()).toBe("a");
+  });
+
+  it("keeps a controlled value on a form reset, without calling onValueChange", async () => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(<InForm value="a" onValueChange={onValueChange} />);
+    rerender(<InForm value="b" onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    await settle();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("combobox")).toHaveTextContent("Bravo");
+    expect(submitted()).toBe("b");
+  });
+
+  it("leaves the value alone when the reset is cancelled", async () => {
+    render(<InForm defaultValue="a" onReset={(event) => event.preventDefault()} />);
+    await choose("Bravo");
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    await settle();
+    expect(screen.getByRole("combobox")).toHaveTextContent("Bravo");
+    expect(submitted()).toBe("b");
   });
 });

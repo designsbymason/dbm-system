@@ -6416,6 +6416,7 @@
         "dir",
         "form",
         "id",
+        "labels",
         "name",
         "onOpenChange",
         "onValueChange",

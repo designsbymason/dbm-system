@@ -150,7 +150,10 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 //   Toolbar's CSS 2 bytes over 5.3KB (5429 bytes gzipped). Raised to 5.35KB.
 // The field review fixes (2026-12-13): `Input` reads its count and clear button again after a form reset, which `Navbar`
 // carries through its `SearchInput`: 22.04KB against 22KB. Raised to 22.25KB.
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 43, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22.25, Sidebar: 23, TimeRangePicker: 12, Toolbar: 14, TableOfContents: 17, Tour: 16 };
+// The Select and ToggleGroup review fixes (2026-12-14, at the user's direction): `Select` handles a form reset itself and draws a 24px
+// hit area for its clear button. `DataTable` went to 43.02KB of JS (raised to 43.2KB) and 15.41KB of CSS (raised to 15.5KB), and
+// `DateRangePicker` to 5.25KB of CSS (raised to 5.3KB).
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15, CommandPalette: 18, DataTable: 43.2, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22.25, Sidebar: 23, TimeRangePicker: 12, Toolbar: 14, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,
@@ -187,7 +190,7 @@ const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12,
 // and disabled options. `Toolbar`'s CSS went to 5.39KB (raised to 5.45KB) and `DataTable`'s to 15.21KB (raised to 15.3KB).
 // The Input review fixes (2026-12-14, at the user's direction): the slot text's ellipsis, the disabled-`fieldset` look and the clear button's
 // 24px hit area, which `PageShell` carries through `Navbar`'s `SearchInput`: 7.02KB against 7KB of CSS. Raised to 7.1KB.
-const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.3, EditorTabs: 5.1, TableToolbar: 11.5, Navbar: 11, PageShell: 7.1, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.45, DateRangePicker: 5.2 };
+const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.5, EditorTabs: 5.1, TableToolbar: 11.5, Navbar: 11, PageShell: 7.1, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.45, DateRangePicker: 5.3 };
 
 // Words only an opt-in extra's code contains, and the component whose bundle must not contain them: `CodeBlock`
 // ships Python, Go and Java as separate exports an app registers (ADR-0027). If a change makes the component

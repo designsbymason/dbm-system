@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { Switch } from "./Switch";
+import { Tooltip } from "../Tooltip";
 
 // Hidden real-browser checks (guidelines/adr/0013): forced colours, real keys, hit areas and reflow, which jsdom can't see.
 const meta: Meta = {
@@ -120,5 +121,27 @@ export const LongLabel: Story = {
   play: async ({ canvasElement }) => {
     const box = within(canvasElement).getByRole("switch").closest("div")!;
     await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  },
+};
+
+// A `Tooltip` puts its own `data-state` on the element it wraps. The chosen look is read from ARIA, so it survives.
+export const WrappedInTooltip: Story = {
+  name: "Wrapped in a tooltip, a switch stays on — interaction test",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-8)", padding: "var(--dbm-space-8)" }}>
+      <Tooltip content="Tip">
+        <Switch aria-label="Wrapped" defaultChecked />
+      </Tooltip>
+      <Switch aria-label="Plain" defaultChecked />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const look = (element: Element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.borderTopColor, style.color];
+    };
+    const canvas = within(canvasElement);
+    await expect(look(canvas.getByRole("switch", { name: "Wrapped" }))).toEqual(look(canvas.getByRole("switch", { name: "Plain" })));
   },
 };

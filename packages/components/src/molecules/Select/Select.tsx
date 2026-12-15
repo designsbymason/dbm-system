@@ -1,12 +1,15 @@
 import { CaretDownIcon, CheckIcon, XIcon } from "@dbm-system/icons";
-import { cx, mergeRefs } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { cloneElement, forwardRef, isValidElement, useId, useRef, useState } from "react";
+import { cloneElement, forwardRef, isValidElement, useEffect, useId, useRef, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { Icon } from "../../atoms/Icon";
 import styles from "./Select.module.css";
-import type { SelectOptionProps, SelectProps, SelectSize } from "./Select.types";
+import type { SelectLabels, SelectOptionProps, SelectProps, SelectSize } from "./Select.types";
+import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+
+const defaultLabels: SelectLabels = { clear: "Clear" };
 
 const sizeClass: Record<SelectSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -94,6 +97,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
       defaultValue,
       onValueChange,
       onClear,
+      labels: labelOverrides,
       name,
       required,
       open,
@@ -113,42 +117,68 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
     const selectId = id ?? generatedId;
     const triggerRef = useRef<HTMLButtonElement>(null);
 
-    // Shadows Radix's own controlled/uncontrolled value so `onClear` can
-    // fully reset an uncontrolled selection too (see `onClear`'s own doc)
-    // — only engaged when `onClear` is actually provided (below), so a
-    // `Select` that doesn't use `onClear` keeps passing `value`/
-    // `defaultValue` straight through to Radix exactly as before, with no
-    // behavior change.
-    //
-    // `""`, never `undefined`, is used as the "nothing selected" sentinel
-    // here — found live, 2026-09-14: passing `undefined` made Radix's own
-    // `value` genuinely flip between controlled and uncontrolled from its
-    // own perspective every time a selection was made vs. cleared (Radix's
-    // own `useControllableState` computes `isControlled` fresh each render
-    // as `prop !== undefined`), which is exactly the anti-pattern Radix's
-    // own dev warning exists to catch ("Select is changing from
-    // uncontrolled to controlled..."). Confirmed live: this made Radix
-    // silently fall back to a *stale* internal value on every clear (it
-    // was "uncontrolled" the moment a real selection was first made, so it
-    // cached that value internally, and resurfaced the exact same stale
-    // value the next time `value` went back to `undefined`) — the trigger
-    // kept showing the just-cleared label instead of the placeholder.
-    // `""` keeps Radix permanently controlled (`"" !== undefined`) from
-    // the first render onward whenever `onClear` is used, so its own
-    // internal uncontrolled fallback is never engaged at all.
+    // `Select` holds the value itself and always hands Radix a controlled one, so that clearing and a form reset are
+    // its own to decide. `""`, never `undefined`, means nothing is selected: an `undefined` would hand the value back to
+    // Radix's internal state, which still holds the last one.
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = useState(() => defaultValue ?? "");
-    const effectiveValue = isControlled ? (value ?? "") : uncontrolledValue;
+    const effectiveValue = isControlled ? value : uncontrolledValue;
+
+    // Radix resets its value on the form's `reset` event: to the value it mounted with, telling the caller through
+    // `onValueChange`, and even when a handler cancels the reset. A capture listener runs before Radix's own, and what
+    // Radix reports during that event is ignored; the reset is done below instead, once nothing has cancelled it.
+    const resettingRef = useRef(false);
+    const formOwner = () => {
+      const node = triggerRef.current;
+      if (!node) return null;
+      return (form ? node.ownerDocument.getElementById(form) : node.closest("form")) as HTMLFormElement | null;
+    };
+    const formOwnerRef = useRef(formOwner);
+    useEffect(() => {
+      formOwnerRef.current = formOwner;
+    });
+    useEffect(() => {
+      const root = triggerRef.current?.getRootNode();
+      if (!root) return;
+      let timer: number | undefined;
+      const listener = (event: Event) => {
+        if (event.target !== formOwnerRef.current()) return;
+        resettingRef.current = true;
+        timer = window.setTimeout(() => {
+          resettingRef.current = false;
+        });
+      };
+      root.addEventListener("reset", listener, true);
+      return () => {
+        root.removeEventListener("reset", listener, true);
+        window.clearTimeout(timer);
+        resettingRef.current = false;
+      };
+    }, []);
+    useFormReset(
+      () => ({ form: formOwner() }),
+      triggerRef,
+      () => {
+        const next = isControlled ? value : (defaultValue ?? "");
+        if (!isControlled) setUncontrolledValue(next);
+        // The browser has put Radix's hidden native `<select>`, which is what gets submitted, back to its first value.
+        const trigger = triggerRef.current;
+        const hidden = (needsClearWrapper ? trigger?.parentElement : trigger)?.nextElementSibling;
+        if (hidden instanceof HTMLSelectElement) hidden.value = next;
+      },
+    );
 
     const handleValueChange = (newValue: string) => {
+      if (resettingRef.current) return;
       if (!isControlled) setUncontrolledValue(newValue);
       onValueChange?.(newValue);
     };
 
     const showClear = Boolean(onClear) && !asChild && !disabled && Boolean(effectiveValue);
+    const labels = mergeDefined(defaultLabels, labelOverrides);
 
     const handleClear = () => {
-      if (!isControlled) setUncontrolledValue("");
+      setUncontrolledValue("");
       onClear?.();
       triggerRef.current?.focus();
     };
@@ -184,10 +214,6 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
       }
     }
 
-    // Only `Select`s actually using `onClear` are handed the shadowed
-    // `effectiveValue`/`handleValueChange` above — every other `Select`
-    // passes `value`/`defaultValue`/`onValueChange` straight through to
-    // Radix exactly as before, unaffected by this feature's existence.
     const needsClearWrapper = Boolean(onClear) && !asChild;
 
     const triggerElement = (
@@ -241,16 +267,11 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
         ) : (
           <>
             <SelectPrimitive.Value placeholder={placeholder} />
-            {/* The caret and the clear button share the same corner —
-                showing both at once would need them to compete for the
-                same reserved space for no benefit, since the whole trigger
-                is already clickable to open the dropdown with or without a
-                visible caret. */}
-            {!showClear && (
-              <SelectPrimitive.Icon className={styles.icon} asChild>
-                <Icon icon={CaretDownIcon} size={clearIconSizeForSelectSize[size]} />
-              </SelectPrimitive.Icon>
-            )}
+            {/* The clear button takes the caret's corner, so the caret is hidden while it shows. It stays in the DOM for
+                the case the stylesheet alone knows about, a disabled `fieldset`, where the clear button gives way to it. */}
+            <SelectPrimitive.Icon className={cx(styles.icon, showClear && styles.iconReplaced, showClear && clearSizeClass[size])} asChild>
+              <Icon icon={CaretDownIcon} size={clearIconSizeForSelectSize[size]} />
+            </SelectPrimitive.Icon>
           </>
         )}
       </SelectPrimitive.Trigger>
@@ -258,9 +279,8 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
 
     return (
       <SelectPrimitive.Root
-        value={onClear ? effectiveValue : value}
-        defaultValue={onClear ? undefined : defaultValue}
-        onValueChange={onClear ? handleValueChange : onValueChange}
+        value={effectiveValue}
+        onValueChange={handleValueChange}
         disabled={disabled}
         name={name}
         required={required}
@@ -281,7 +301,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
             {showClear && (
               <button
                 type="button"
-                aria-label="Clear"
+                aria-label={labels.clear}
                 className={cx(styles.clear, clearSizeClass[size])}
                 onClick={handleClear}
               >

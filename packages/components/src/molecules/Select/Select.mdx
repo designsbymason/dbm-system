@@ -12,6 +12,7 @@ export const propOrder = [
   "defaultValue",
   "onValueChange",
   "onClear",
+  "labels",
   "placeholder",
   "size",
   "hasError",
@@ -81,6 +82,7 @@ import { Select } from "@dbm-system/components";
   exclude={[
     "value",
     "onValueChange",
+    "labels",
     "open",
     "onOpenChange",
     "asChild",
@@ -188,8 +190,8 @@ straight through to the underlying option element (or whichever element `asChild
 - `size` matches `Input`'s identical five-step scale (`xs`–`xl`) — pick the same size for every
   field in a given form/row rather than mixing scales.
 - `side`/`align` control where the dropdown opens relative to the trigger, matching `Tooltip`'s own
-  identical props — Radix repositions automatically to stay within the viewport regardless, so
-  these are a starting preference, not a hard guarantee.
+  identical props. The list flips to the opposite side when that one has the room; with `left` or
+  `right` on a narrow screen neither may, and the list runs off it, so keep the default `bottom` there.
 - Grouped options (a `Select.Group`/label heading, e.g. "Fruits" / "Vegetables") aren't supported
   yet — a deliberate, deferred scope decision (see the component's own JSDoc), not an oversight;
   the children-based `Select.Option` API was chosen specifically so this can be added later without
@@ -205,6 +207,7 @@ straight through to the underlying option element (or whichever element `asChild
   no visible text of its own until a value is selected.
 - Full keyboard support out of the box: `Enter`/`Space` opens the dropdown, arrow keys move the
   highlight, typing jumps to a matching option (typeahead), `Enter` selects, `Escape` closes.
+- The clear button is named "Clear"; pass `labels={{ clear }}` to translate it.
 - `hasError` sets `aria-invalid` automatically — and can't be silently overridden by a stray
   consumer-supplied `aria-invalid`.
 - Automated accessibility check verified closed, open, and with a custom `asChild` trigger — zero
@@ -279,7 +282,7 @@ straight through to the underlying option element (or whichever element `asChild
 </RelatedCard>
 <RelatedCard
   name="FieldLabel"
-  description="A form field's own visible label — associate it with Select via aria-labelledby (Select has no native <label for> target of its own)"
+  description="A form field's own visible label — give it an htmlFor matching Select's id"
   href="/?path=/docs/atoms-inputs-fieldlabel--docs"
 >
   <FieldLabel>Label</FieldLabel>

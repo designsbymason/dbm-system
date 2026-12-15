@@ -96,3 +96,14 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 ## `icon` drawn inside an `asChild` item, 2026-11-15 (additive; stays Finalized)
 
 At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own-icons-spinner-and-caption-inside-the-slotted-element-with-radix-slottable-over-dropping-them-or-asking-the-consumer-to-put-them-in-the-child.md), adopted here): with `asChild`, `ToggleGroup.Item`'s `icon` and its label wrapper are drawn inside the slotted element, before its own content, with Radix `Slottable`; the development warning that `icon` has no effect is removed. An empty element with an `icon` is icon-only (the `iconOnly` look, as for a plain item) and carries the item's `aria-label`. `icon` is optional, so it is always drawn rather than only into an empty element as `IconButton` does: an element that brings its own icon (the only way before) leaves `icon` out, which the JSDoc says. A new story, "Your own element (asChild)", with a play check; one unit test added and the warning test rewritten.
+
+## Forced colours and the field edge, 2026-12-13 (defect fixes; stays Finalized)
+From the accessibility work. An item's resting border moved to `border.neutral-strong`. In forced colours the pressed item is filled with the system's selection colours (it looked like the others in all three looks), and a disabled one is drawn in its disabled colour.
+
+## Full review, 2026-12-14 (all fixed at explicit direction; stays Finalized)
+A full `06-engineering-standards.md` §9 pass, probed with real clicks and keys in Chromium.
+
+1. The chosen look is read from `aria-checked` / `aria-pressed`, not `data-state`: a wrapping `Tooltip` replaced the item's own `data-state`, so a chosen item looked unchosen. `Toolbar`'s overflow menu reads the same attributes.
+2. A long label wraps inside a full-width, vertical or spaced group (it overlapped its neighbour or spilled out; one spaced item was 485px on a 320px screen). An attached row keeps one line. A single word wider than its share breaks inside the word.
+3. A click on a disabled `asChild` link no longer navigates.
+4. The "Your own element" story's interaction test is in a hidden story.

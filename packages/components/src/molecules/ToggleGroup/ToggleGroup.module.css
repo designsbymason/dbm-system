@@ -76,9 +76,12 @@
   opacity: var(--dbm-opacity-40);
 }
 
-/* The chosen item sits above its neighbours, so its border isn't covered by the shared edge of the next one. A
+/* Chosen is read from `aria-checked` (a single group) or `aria-pressed`, never from `data-state`: a wrapper such as a
+   `Tooltip` puts its own `data-state` on the button and would hide the choice.
+
+   The chosen item sits above its neighbours, so its border isn't covered by the shared edge of the next one. A
    positioned element paints above the static siblings around it, whatever its order. */
-.item[data-state="on"] {
+.item:is([aria-checked="true"], [aria-pressed="true"]) {
   position: relative;
   z-index: var(--dbm-z-index-base);
 }
@@ -150,6 +153,22 @@
   min-inline-size: 0;
 }
 
+/* Where an item can't widen its group (a full-width row, a column, a spaced item alone on its line), a long label wraps
+   inside it instead of spilling out. An attached row keeps one line. */
+.fullWidth[data-orientation="horizontal"] > .item,
+.root[data-orientation="vertical"] > .item,
+.spaced > .item {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  padding-block: var(--dbm-space-1);
+  text-align: center;
+  white-space: normal;
+}
+
+.spaced > .item {
+  max-inline-size: 100%;
+}
+
 /* An icon's colour comes from the `icon.*` tokens, never `text.*`, even where the two happen to match today. */
 .itemIcon {
   color: var(--dbm-icon-default);
@@ -158,23 +177,23 @@
 }
 
 /* Hover, for an item that is not chosen: a neutral tint, distinct from the chosen item's brand tint. */
-.item:not([data-state="on"]):not(:disabled):not([data-disabled]):hover {
+.item:not([aria-checked="true"], [aria-pressed="true"]):not(:disabled):not([data-disabled]):hover {
   background-color: var(--dbm-bg-neutral-subtle);
   color: var(--dbm-text-primary);
 }
 
 /* --- Variant: subtle --- no borders; the chosen item takes a soft brand tint. */
 
-.variantSubtle[data-state="on"] {
+.variantSubtle:is([aria-checked="true"], [aria-pressed="true"]) {
   background-color: var(--dbm-bg-brand-subtle);
   color: var(--dbm-text-brand);
 }
 
-.variantSubtle[data-state="on"]:not(:disabled):not([data-disabled]):hover {
+.variantSubtle:is([aria-checked="true"], [aria-pressed="true"]):not(:disabled):not([data-disabled]):hover {
   background-color: var(--dbm-bg-brand-subtle-hover);
 }
 
-.variantSubtle[data-state="on"] .itemIcon {
+.variantSubtle:is([aria-checked="true"], [aria-pressed="true"]) .itemIcon {
   color: var(--dbm-icon-brand);
 }
 
@@ -184,17 +203,17 @@
   border: var(--dbm-border-width-1) solid var(--dbm-border-neutral-strong);
 }
 
-.variantOutlined[data-state="on"] {
+.variantOutlined:is([aria-checked="true"], [aria-pressed="true"]) {
   background-color: var(--dbm-bg-brand-subtle);
   border-color: var(--dbm-border-brand);
   color: var(--dbm-text-brand);
 }
 
-.variantOutlined[data-state="on"]:not(:disabled):not([data-disabled]):hover {
+.variantOutlined:is([aria-checked="true"], [aria-pressed="true"]):not(:disabled):not([data-disabled]):hover {
   background-color: var(--dbm-bg-brand-subtle-hover);
 }
 
-.variantOutlined[data-state="on"] .itemIcon {
+.variantOutlined:is([aria-checked="true"], [aria-pressed="true"]) .itemIcon {
   color: var(--dbm-icon-brand);
 }
 
@@ -204,17 +223,17 @@
   border: var(--dbm-border-width-1) solid var(--dbm-border-neutral-strong);
 }
 
-.variantSolid[data-state="on"] {
+.variantSolid:is([aria-checked="true"], [aria-pressed="true"]) {
   background-color: var(--dbm-bg-brand);
   border-color: var(--dbm-border-brand);
   color: var(--dbm-text-on-brand);
 }
 
-.variantSolid[data-state="on"]:not(:disabled):not([data-disabled]):hover {
+.variantSolid:is([aria-checked="true"], [aria-pressed="true"]):not(:disabled):not([data-disabled]):hover {
   background-color: var(--dbm-bg-brand-hover);
 }
 
-.variantSolid[data-state="on"] .itemIcon {
+.variantSolid:is([aria-checked="true"], [aria-pressed="true"]) .itemIcon {
   color: var(--dbm-icon-on-brand);
 }
 
@@ -259,30 +278,30 @@
   outline-offset: calc(-1 * var(--dbm-border-width-2));
 }
 
-.attached .variantSolid[data-state="on"]:focus-visible {
+.attached .variantSolid:is([aria-checked="true"], [aria-pressed="true"]):focus-visible {
   outline-color: var(--dbm-icon-on-brand);
 }
 
 /* Forced colours drop the fills and tints that say which item is pressed, so the pressed one is filled in the system's
    selection colours; a disabled one is in its disabled colour. */
 @media (forced-colors: active) {
-  .item[data-state="on"],
-  .item[data-state="on"]:not(:disabled):not([data-disabled]):hover {
+  .item:is([aria-checked="true"], [aria-pressed="true"]),
+  .item:is([aria-checked="true"], [aria-pressed="true"]):not(:disabled):not([data-disabled]):hover {
     background-color: Highlight;
     border-color: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
   }
 
-  .item[data-state="on"] .itemIcon {
+  .item:is([aria-checked="true"], [aria-pressed="true"]) .itemIcon {
     color: inherit;
   }
 
-  .item[data-state="on"]:focus-visible {
+  .item:is([aria-checked="true"], [aria-pressed="true"]):focus-visible {
     outline-color: Highlight;
   }
 
-  .attached .item[data-state="on"]:focus-visible {
+  .attached .item:is([aria-checked="true"], [aria-pressed="true"]):focus-visible {
     outline-color: HighlightText;
   }
 
@@ -292,7 +311,7 @@
     opacity: 1;
   }
 
-  .item[data-state="on"][data-disabled] {
+  .item:is([aria-checked="true"], [aria-pressed="true"])[data-disabled] {
     background-color: GrayText;
     color: Canvas;
   }

@@ -210,6 +210,31 @@
    and `05-component-api-conventions.md` §6): `tone="default"` on the icon
    itself (see Select.tsx) plus `bg.neutral-subtle` here on hover, in place
    of the previous `icon.brand`/`bg.brand-subtle` pairing. */
+/* The hit area is at least 24px each way (WCAG 2.5.8) where the button itself is smaller, without changing its look. */
+.clear::after {
+  content: "";
+  inset: min(0rem, calc((100% - var(--dbm-space-6)) / 2));
+  position: absolute;
+}
+
+/* `disabled` on the select draws no clear button; inside a disabled `fieldset` this takes it away and puts the caret back
+   in its corner. */
+.clear:disabled {
+  display: none;
+}
+
+.trigger > .iconReplaced {
+  display: none;
+}
+
+.trigger:disabled > .iconReplaced {
+  display: block;
+  inset-block-start: 50%;
+  margin: 0;
+  position: absolute;
+  transform: translateY(-50%);
+}
+
 .clear:hover {
   background-color: var(--dbm-bg-neutral-subtle);
 }

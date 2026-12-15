@@ -6,7 +6,7 @@ import type { RefObject } from "react";
  * wherever the form is (including a `form` attribute pointing outside), and it waits a task so that a handler which
  * cancels the reset has had its say.
  */
-export function useFormReset(input: () => HTMLInputElement | HTMLTextAreaElement | null | undefined, anchor: RefObject<HTMLElement | null>, onReset: () => void) {
+export function useFormReset(input: () => { form: HTMLFormElement | null } | null | undefined, anchor: RefObject<HTMLElement | null>, onReset: () => void) {
   const latest = useRef({ input, onReset });
   useEffect(() => {
     latest.current = { input, onReset };

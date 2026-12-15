@@ -67,6 +67,11 @@ const meta: Meta<typeof Select> = {
       description:
         "Shows a clear button in place of the caret whenever a value is selected. No effect when asChild is set.",
     },
+    labels: {
+      control: false,
+      description: "The words the component writes itself: the clear button's name.",
+      table: { defaultValue: { summary: '{ clear: "Clear" }' } },
+    },
     placeholder: {
       control: "text",
       description:
@@ -126,7 +131,7 @@ const meta: Meta<typeof Select> = {
     side: {
       control: "select",
       options: ["top", "right", "bottom", "left"],
-      description: "Which side of the trigger the dropdown opens on.",
+      description: "Which side of the trigger the dropdown opens on. It flips to the opposite side when that one has the room; with left or right on a narrow screen neither may.",
     },
     align: {
       control: "select",
@@ -216,7 +221,8 @@ const meta: Meta<typeof Select> = {
   },
   render: (args) => (
     <div style={demoContainerStyle}>
-      <Select {...args}>
+      {/* keyed: an uncontrolled select reads its starting value and open state once */}
+      <Select key={`${args.defaultValue}-${args.defaultOpen}`} {...args}>
         <DemoOptions />
       </Select>
     </div>
@@ -250,7 +256,8 @@ export const Default: Story = {
   },
   render: (args) => (
     <div style={demoContainerStyle}>
-      <Select {...args}>
+      {/* keyed: an uncontrolled select reads its starting value and open state once */}
+      <Select key={`${args.defaultValue}-${args.defaultOpen}`} {...args}>
         <DemoOptions />
       </Select>
     </div>
@@ -274,7 +281,13 @@ export const AllSizes: Story = {
   // every instance visibly showed "Medium", a real control/canvas
   // mismatch — root cause traced to this options-list mismatch, not a
   // missing default). Every other prop stays live, shared across all five.
-  argTypes: { size: { control: false }, defaultValue: { control: false } },
+  argTypes: {
+    size: { control: false },
+    defaultValue: { control: false },
+    // every instance has a value and a name of its own
+    placeholder: { control: false },
+    "aria-label": { control: false },
+  },
   args: { defaultValue: "md" },
   render: (args) => (
     <div
@@ -312,6 +325,7 @@ export const States: Story = {
     hasError: { control: false },
     disabled: { control: false },
     defaultValue: { control: false },
+    "aria-label": { control: false },
   },
   render: (args) => (
     <div
@@ -447,7 +461,8 @@ export const CustomTrigger: Story = {
   // itself, unmodified: no `style` override needed, since there's no longer
   // a competing `.trigger` class to win over. `placeholder` has no effect
   // either (see that argType's own comment).
-  argTypes: { placeholder: { control: false } },
+  // `size` and `hasError` change only the built-in trigger, which this story replaces.
+  argTypes: { placeholder: { control: false }, size: { control: false }, hasError: { control: false } },
   args: { placeholder: undefined },
   render: (args) => (
     // `justifyContent: "center"` in addition to `demoContainerStyle`'s own
@@ -473,9 +488,10 @@ export const CustomOptionRow: Story = {
   // `defaultValue` disabled — the shared meta-level options list (the
   // 5-variant demo set) doesn't match this story's own framework values.
   argTypes: { defaultValue: { control: false } },
+  args: { "aria-label": "Framework", placeholder: "Choose a framework" },
   render: (args) => (
     <div style={demoContainerStyle}>
-      <Select {...args} aria-label="Framework" placeholder="Choose a framework">
+      <Select {...args}>
         {[
           { value: "react", label: "React", description: "UI library" },
           { value: "vue", label: "Vue", description: "Progressive framework" },
@@ -577,5 +593,77 @@ export const NarrowTriggerInteraction: Story = {
     await expect(content.getBoundingClientRect().width).toBeGreaterThanOrEqual(trigger.getBoundingClientRect().width - 1);
     for (const option of options) await expect(option.scrollWidth).toBeLessThanOrEqual(option.clientWidth + 1);
     await userEvent.keyboard("{Escape}");
+  },
+};
+
+export const ClearInteraction: Story = {
+  name: "Clear button: target size, disabled fieldset — interaction test",
+  tags: ["!dev"],
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-6)", width: "16rem", padding: "var(--dbm-space-4)" }}>
+      <Select aria-label="Small" size="xs" defaultValue="a" onClear={() => {}}>
+        <Select.Option value="a">Alpha</Select.Option>
+      </Select>
+      <fieldset disabled style={{ border: "none", margin: 0, padding: 0 }}>
+        <Select aria-label="In a fieldset" defaultValue="a" onClear={() => {}}>
+          <Select.Option value="a">Alpha</Select.Option>
+        </Select>
+      </fieldset>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [small, inFieldset] = canvasElement.querySelectorAll<HTMLElement>('button[aria-label="Clear"]');
+    // 24px each way, though the button is drawn 20px: the points 11px from its centre still hit it.
+    const box = small!.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    for (const [dx, dy] of [[-11, 0], [11, 0], [0, -11], [0, 11]] as const) {
+      await expect(document.elementFromPoint(x + dx, y + dy)?.closest("button")).toBe(small);
+    }
+    // Disabled by the fieldset, the clear button gives way to the caret, at the same edge.
+    await expect(getComputedStyle(inFieldset!).display).toBe("none");
+    const trigger = within(canvasElement).getByRole("combobox", { name: "In a fieldset" });
+    const caret = trigger.querySelector("svg")!.getBoundingClientRect();
+    await expect(caret.width).toBeGreaterThan(0);
+    await expect(trigger.getBoundingClientRect().right - caret.right).toBeLessThan(24);
+  },
+};
+
+export const FormResetInteraction: Story = {
+  name: "Form reset restores the default — interaction test",
+  tags: ["!dev"],
+  render: () => (
+    <form style={{ width: "16rem" }}>
+      {["plain", "cleared", "fixed"].map((name) => (
+        <Select
+          key={name}
+          aria-label={name}
+          name={name}
+          {...(name === "fixed" ? { value: "b" } : { defaultValue: "a" })}
+          {...(name === "cleared" ? { onClear: () => {} } : {})}
+        >
+          <Select.Option value="a">Alpha</Select.Option>
+          <Select.Option value="b">Bravo</Select.Option>
+          <Select.Option value="c">Charlie</Select.Option>
+        </Select>
+      ))}
+      <button type="reset">Reset</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvasElement.querySelector("form")!;
+    const sent = () => Object.fromEntries(new FormData(form));
+    for (const name of ["plain", "cleared"]) {
+      await userEvent.click(canvas.getByRole("combobox", { name }));
+      await userEvent.click(await within(document.body).findByRole("option", { name: "Charlie" }));
+      await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
+    }
+    await expect(sent()).toEqual({ plain: "c", cleared: "c", fixed: "b" });
+    await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
+    // What is shown and what is submitted agree again.
+    await waitFor(() => expect(sent()).toEqual({ plain: "a", cleared: "a", fixed: "b" }));
+    await expect(canvas.getByRole("combobox", { name: "plain" })).toHaveTextContent("Alpha");
+    await expect(canvas.getByRole("combobox", { name: "fixed" })).toHaveTextContent("Bravo");
   },
 };

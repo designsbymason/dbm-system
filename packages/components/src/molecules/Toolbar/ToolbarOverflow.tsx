@@ -220,7 +220,7 @@ function buildItems(bar: HTMLElement, registry: OverflowRegistry): ReactNode[] {
       const toggles = within(node)
         .map((child) => ({ child, entry: entryOf(child) }))
         .filter((pair): pair is { child: HTMLElement; entry: Extract<OverflowEntry, { kind: "toggle-item" }> } => pair.entry?.kind === "toggle-item");
-      const isOn = (child: HTMLElement) => child.getAttribute("data-state") === "on";
+      const isOn = (child: HTMLElement) => child.getAttribute("aria-checked") === "true" || child.getAttribute("aria-pressed") === "true";
       if (entry.multiple) {
         return (
           <Menu.Group key={key} aria-label={entry.label}>

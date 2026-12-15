@@ -36,11 +36,12 @@
   background-color: var(--dbm-bg-neutral);
 }
 
-.root[data-state="checked"] {
+/* On and off are read from `aria-checked`: a wrapper such as a `Tooltip` replaces the switch's own `data-state`. */
+.root[aria-checked="true"] {
   background-color: var(--dbm-bg-brand);
 }
 
-.root[data-state="checked"]:hover:not(:disabled, [aria-disabled="true"]) {
+.root[aria-checked="true"]:hover:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--dbm-bg-brand-hover);
 }
 
@@ -64,7 +65,7 @@
    `:focus-visible`'s own `outline` (both can render at once, e.g. a
    focused+invalid switch), doesn't affect the track's box model/thumb-
    travel math the way adding a real border would, and isn't overridden by
-   the `[data-state="checked"]` background-color rules the way a
+   the `[aria-checked="true"]` background-color rules the way a
    border-color-based approach (Checkbox's own mechanism) would need
    explicit override handling for. */
 .root.error {
@@ -87,7 +88,7 @@
   width: var(--switch-thumb-size);
 }
 
-.root[data-state="checked"] .thumb {
+.root[aria-checked="true"] .thumb {
   transform: translateX(var(--switch-thumb-travel));
 }
 
@@ -97,7 +98,7 @@
    recomputing it, so "checked" still lands the thumb at the track's
    inline-end side (now the visual left) instead of sliding it further
    past the inline-start side .thumb already sits at in RTL. */
-.root[data-state="checked"]:dir(rtl) .thumb {
+.root[aria-checked="true"]:dir(rtl) .thumb {
   transform: translateX(calc(-1 * var(--switch-thumb-travel)));
 }
 
@@ -107,11 +108,11 @@
   display: none;
 }
 
-.root[data-state="unchecked"] .uncheckedIcon {
+.root[aria-checked="false"] .uncheckedIcon {
   display: block;
 }
 
-.root[data-state="checked"] .checkedIcon {
+.root[aria-checked="true"] .checkedIcon {
   color: var(--dbm-icon-brand);
   display: block;
 }
@@ -203,14 +204,14 @@
     opacity: 1;
   }
 
-  .root[data-state="checked"],
-  .root[data-state="checked"]:hover:not(:disabled, [aria-disabled="true"]) {
+  .root[aria-checked="true"],
+  .root[aria-checked="true"]:hover:not(:disabled, [aria-disabled="true"]) {
     background-color: Highlight;
     box-shadow: none;
   }
 
-  .root[data-state="checked"]:disabled,
-  .root[data-state="checked"][aria-disabled="true"] {
+  .root[aria-checked="true"]:disabled,
+  .root[aria-checked="true"][aria-disabled="true"] {
     background-color: GrayText;
   }
 
@@ -221,7 +222,7 @@
       0 0 0 var(--dbm-space-1) CanvasText;
   }
 
-  .root[data-state="checked"].error {
+  .root[aria-checked="true"].error {
     box-shadow:
       0 0 0 var(--dbm-border-width-2) Canvas,
       0 0 0 var(--dbm-space-1) CanvasText;
@@ -235,7 +236,7 @@
     background-color: var(--switch-ink);
   }
 
-  .root[data-state="checked"] .thumb {
+  .root[aria-checked="true"] .thumb {
     background-color: Canvas;
   }
 
@@ -244,7 +245,7 @@
     color: Canvas;
   }
 
-  .root[data-state="checked"] .thumb > * {
+  .root[aria-checked="true"] .thumb > * {
     color: var(--switch-ink);
   }
 }

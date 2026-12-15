@@ -661,3 +661,16 @@ At explicit direction: the icons that only decorate a field are `icon.secondary`
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`; with none, nothing changes. The `dir` JSDoc, the Controls description and the Docs text say so; a unit test and a real-browser check (`DirectionProvider.checks.stories.tsx`) set the direction only with a provider. Finalized status is unchanged.
+
+## Field edges, forced colours and a long value, 2026-12-13 (defect fixes; stays Finalized)
+From the accessibility work's scoped check of the field components. The resting and hover edges moved to `border.neutral-strong` and `border.strong`. In forced colours the highlighted option now takes the system's selection colours and a disabled one its disabled colour (both looked like any other). A value or an option with no break in it wraps (`overflow-wrap: anywhere`) instead of spilling under the clear button and scrolling the page.
+
+## Full review, 2026-12-14 (all fixed at explicit direction; stays Finalized)
+A full `06-engineering-standards.md` §9 pass, probed with real clicks and keys in Chromium. Each finding was a defect, so by the three-question test `Select` stays Finalized.
+
+1. The clear button's hit area is at least 24px each way (it was 20px at `xs`).
+2. New `labels={{ clear }}` names the clear button (it was fixed English).
+3. Inside a disabled `fieldset` the clear button gives way to the caret (it looked enabled).
+4. A form reset is `Select`'s own now: an uncontrolled one goes back to `defaultValue`, a controlled one keeps its value and `onValueChange` is not called, and a cancelled reset does nothing. The wrapped primitive's own reset handling called `onValueChange` with the value it mounted with and ignored a cancel. To do it, `Select` always holds the value and hands the primitive a controlled one, and after a reset writes the value back into the hidden native `<select>` that is submitted.
+5. Story controls that did nothing are wired up or turned off.
+6. The `side` JSDoc, the control and the Docs no longer promise the list stays on screen with `left` or `right` on a narrow one.
