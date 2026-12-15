@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { createRef, useState } from "react";
+import { createRef, useState, useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Textarea } from "./Textarea";
 import styles from "./Textarea.module.css";
@@ -549,18 +549,14 @@ describe("Textarea", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("reserves space on the textarea for the clear button whenever onClear is provided, regardless of whether it's currently visible", () => {
-      const { rerender } = render(
-        <Textarea onClear={() => {}} placeholder="Comment" />,
-      );
-      expect(screen.getByPlaceholderText("Comment")).toHaveClass(
-        hasClearClass,
-      );
+    it("holds the clear button's column whenever onClear is provided, whether or not the button is shown", () => {
+      const { container, rerender } = render(<Textarea onClear={() => {}} placeholder="Comment" />);
+      expect(container.firstElementChild).toHaveClass(hasClearClass);
+      expect(container.querySelector('span[aria-hidden="true"] svg')).not.toBeNull();
 
       rerender(<Textarea placeholder="Comment" />);
-      expect(screen.getByPlaceholderText("Comment")).not.toHaveClass(
-        hasClearClass,
-      );
+      expect(container.firstElementChild).not.toHaveClass(hasClearClass);
+      expect(container.querySelector("svg")).toBeNull();
     });
   });
 
@@ -603,12 +599,54 @@ describe("Textarea form reset and clear", () => {
     expect(screen.getByText("2/20")).toBeInTheDocument();
   });
 
-  it.each([{ disabled: true }, { readOnly: true }])("cannot be cleared when %o", async (state) => {
+  it("cannot be cleared while disabled, and draws no clear button while readOnly", async () => {
     const onClear = vi.fn();
-    render(<Textarea aria-label="t" defaultValue="ab" onClear={onClear} {...state} />);
+    const { rerender } = render(<Textarea aria-label="t" defaultValue="ab" onClear={onClear} disabled />);
     const clear = screen.getByRole("button", { name: "Clear" });
     expect(clear).toBeDisabled();
     await userEvent.click(clear);
     expect(onClear).not.toHaveBeenCalled();
+
+    rerender(<Textarea aria-label="t" defaultValue="ab" onClear={onClear} readOnly />);
+    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Textarea: full review (2026-12-14)", () => {
+  it("drops the clear button and the count after an onClear that empties the field through its ref", async () => {
+    function Uncontrolled() {
+      const ref = useRef<HTMLTextAreaElement>(null);
+      return <Textarea ref={ref} aria-label="t" defaultValue="hello" maxLength={10} showCount onClear={() => { ref.current!.value = ""; }} />;
+    }
+    render(<Uncontrolled />);
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.getByText("0/10")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+  });
+
+  it("names the clear button from labels, and keeps the default for an undefined one", () => {
+    const { rerender } = render(<Textarea aria-label="t" defaultValue="a" onClear={() => {}} labels={{ clear: "Empty it" }} />);
+    expect(screen.getByRole("button", { name: "Empty it" })).toBeInTheDocument();
+    rerender(<Textarea aria-label="t" defaultValue="a" onClear={() => {}} labels={{ clear: undefined }} />);
+    expect(screen.getByRole("button", { name: "Clear" })).toBeInTheDocument();
+  });
+
+  it("adds the count to the field's description, after the caller's own", () => {
+    render(
+      <>
+        <span id="help">Help</span>
+        <Textarea aria-label="t" aria-describedby="help" defaultValue="ab" maxLength={10} showCount />
+      </>,
+    );
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Help 2/10");
+  });
+
+  it("draws a null value as an empty field instead of throwing", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<Textarea aria-label="t" value={null as unknown as string} onChange={() => {}} maxLength={10} showCount />);
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(screen.getByText("0/10")).toBeInTheDocument();
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 });

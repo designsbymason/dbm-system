@@ -170,8 +170,8 @@ import { SearchInput } from "@dbm-system/components";
 
 - Renders a real native `<input type="search">`, exposed to assistive tech with the `searchbox`
   role rather than the generic `textbox` role a plain `Input` gets.
-- The clear button is a real, independently-focusable `<button aria-label="Clear">`, disabled
-  natively (not just visually) when the field is `disabled` or `readOnly`.
+- The clear button is a real, independently-focusable `<button aria-label="Clear">`. It is disabled
+  natively (not just visually) with a `disabled` field, and not drawn while the field is `readOnly`.
 - Escape clears the field — matching the common platform convention (macOS Spotlight, browser
   omnibars) — but only when there's a value to clear and `onClear` is set; the key event stops
   there instead of also bubbling to, say, a parent Dialog's own Escape-to-close handler.

@@ -47,15 +47,20 @@ export const inputSnippets = {
   placeholder="Tell us about yourself"
 />`,
 
-  characterCountLocale: `{/* formatNumber writes the counter's numbers the way a language or region does — here Arabic-Indic digits.
+  characterCountLocale: `{/* formatNumber writes the counter's numbers the way a language or region does — here Persian digits.
     The native maxLength limit and the value itself are unaffected. */}
-<Input
-  aria-label="Bio"
-  defaultValue="مرحبا"
-  maxLength={140}
-  showCount
-  formatNumber={new Intl.NumberFormat("ar-EG").format}
-/>`,
+<div dir="rtl" lang="fa">
+  <Input
+    aria-label="زندگی‌نامه"
+    defaultValue="سلام دنیا"
+    maxLength={140}
+    showCount
+    formatNumber={new Intl.NumberFormat("fa-IR").format}
+  />
+</div>`,
+
+  readOnly: `{/* readOnly keeps the value focusable, selectable and submitted, but not editable */}
+<Input aria-label="Reference" readOnly defaultValue="DBM-2041" />`,
 
   narrowViewport: `{/* An Input fills the width of its container, so on a narrow screen it simply gets narrower */}
 <Input aria-label="Full width" placeholder="Full width on narrow screens" />`,

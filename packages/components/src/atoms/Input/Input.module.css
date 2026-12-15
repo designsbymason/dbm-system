@@ -13,6 +13,8 @@
      browsers/fonts. Needed for the size-by-size height parity with Button
      below (see each `.sizeX`'s own `padding-block` comment). */
   line-height: var(--dbm-line-height-tight);
+  /* A flex or grid item otherwise refuses to be narrower than the input's own default width. */
+  min-inline-size: 0;
   transition:
     border-color var(--dbm-motion-duration-fast)
       var(--dbm-motion-easing-standard),
@@ -20,7 +22,7 @@
   width: 100%;
 }
 
-.wrapper:hover:not(.disabled):not(.error) {
+.wrapper:hover:not(.disabled, .error, :has(> .input:disabled)) {
   border-color: var(--dbm-border-strong);
 }
 
@@ -44,7 +46,9 @@
   outline-color: var(--dbm-border-danger);
 }
 
-.wrapper.disabled {
+/* The second selector is a field turned off from outside, by a disabled `fieldset`. */
+.wrapper.disabled,
+.wrapper:has(> .input:disabled) {
   cursor: not-allowed;
   opacity: var(--dbm-opacity-40);
 }
@@ -77,6 +81,26 @@
   color: var(--dbm-icon-default);
   display: inline-flex;
   flex-shrink: 0;
+}
+
+/* A slot's text takes half the box at most, so a long one is cut short before the input is squeezed to nothing and a
+   short one is never cut. An icon or a button in a slot keeps its size. */
+.affix:has(> .affixText) {
+  max-inline-size: 50%;
+}
+
+.affixText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* SVG keeps its own colour in forced colours, so a decorative icon is handed the slot's system colour. */
+@media (forced-colors: active) {
+  :where(.affix > svg) {
+    color: inherit;
+  }
 }
 
 /* Inline `current/max` character count (Input.tsx's own `showCount`) —
@@ -116,8 +140,16 @@
   display: inline-flex;
   flex-shrink: 0;
   justify-content: center;
+  position: relative;
   transition: background-color var(--dbm-motion-duration-fast)
     var(--dbm-motion-easing-standard);
+}
+
+/* The hit area is at least 24px each way (WCAG 2.5.8) where the button itself is smaller, without changing its look. */
+.clear::after {
+  content: "";
+  inset: min(0rem, calc((100% - var(--dbm-space-6)) / 2));
+  position: absolute;
 }
 
 .clear:hover:not(:disabled) {

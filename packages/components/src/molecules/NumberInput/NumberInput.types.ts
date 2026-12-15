@@ -12,6 +12,8 @@ export interface NumberInputLabels {
   increase: string;
   /** The accessible name of the decrement button. @default "Decrease value" */
   decrease: string;
+  /** The accessible name of the clear button, shown with `onClear`. @default "Clear" */
+  clear: string;
 }
 
 export interface NumberInputProps

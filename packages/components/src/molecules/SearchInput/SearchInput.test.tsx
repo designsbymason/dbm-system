@@ -204,7 +204,7 @@ describe("SearchInput", () => {
       expect(screen.getByRole("searchbox")).toHaveValue("");
     });
 
-    it("disables the clear button (via Input's own fix) when disabled or readOnly", () => {
+    it("disables the clear button when disabled, and draws none while readOnly (via Input)", () => {
       const { rerender } = render(
         <SearchInput
           aria-label="Search"
@@ -223,7 +223,7 @@ describe("SearchInput", () => {
           readOnly
         />,
       );
-      expect(screen.getByRole("button", { name: "Clear" })).toBeDisabled();
+      expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
     });
   });
 

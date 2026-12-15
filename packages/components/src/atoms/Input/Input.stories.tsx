@@ -11,6 +11,8 @@ const meta: Meta<typeof Input> = {
   id: "atoms-inputs-input",
   component: Input,
   parameters: { layout: "padded" },
+  // `defaultValue` is only read as the field mounts, so a new one remounts it and the control drives the canvas.
+  render: (args) => <Input key={String(args.defaultValue)} {...args} />,
   // Ordered content-ish prop first (placeholder, the closest thing this
   // component has to visible content), then the slot props, then core
   // visual/behavioral props, then advanced/escape-hatch props last — the
@@ -68,6 +70,11 @@ const meta: Meta<typeof Input> = {
     defaultValue: {
       control: "text",
       description: "The initial value when uncontrolled.",
+    },
+    labels: {
+      control: false,
+      description: "The words the component writes itself: the clear button's name.",
+      table: { defaultValue: { summary: '{ clear: "Clear" }' } },
     },
     onClear: {
       control: false,
@@ -196,7 +203,7 @@ const meta: Meta<typeof Input> = {
     maxLength: 200,
     showCount: false,
     name: "",
-    "aria-label": "",
+    "aria-label": "Text",
   },
 };
 
@@ -236,7 +243,7 @@ export const AllSizes: Story = {
       }}
     >
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <Input key={size} {...args} size={size} placeholder={`Size ${size}`} />
+        <Input key={size} {...args} aria-label={`Size ${size}`} size={size} placeholder={`Size ${size}`} />
       ))}
     </div>
   ),
@@ -252,6 +259,7 @@ export const WithPrefixIcon: Story = {
     <div style={{ maxWidth: "20rem" }}>
       <Input
         {...args}
+        aria-label="Search"
         prefix={<Icon icon={MagnifyingGlassIcon} />}
         placeholder="Search"
       />
@@ -267,7 +275,7 @@ export const WithSuffix: Story = {
   argTypes: { suffix: { control: false }, placeholder: { control: false } },
   render: (args) => (
     <div style={{ maxWidth: "20rem" }}>
-      <Input {...args} suffix="@example.com" placeholder="username" />
+      <Input {...args} aria-label="Username" suffix="@example.com" placeholder="username" />
     </div>
   ),
 };
@@ -304,6 +312,7 @@ export const Clearable: Story = {
       <div style={{ maxWidth: "20rem" }}>
         <Input
           {...args}
+          aria-label="Search"
           prefix={<Icon icon={MagnifyingGlassIcon} />}
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -358,7 +367,7 @@ export const CharacterCount: Story = {
 export const CharacterCountLocale: Story = {
   name: "Character count in your locale",
   parameters: { docs: { source: { code: inputSnippets.characterCountLocale } } },
-  // `formatNumber` writes the counter's numbers the way a language or region does — here Arabic-Indic digits, in a
+  // `formatNumber` writes the counter's numbers the way a language or region does — here Persian digits, in a
   // right-to-left container. Uncontrolled, so typing updates the count. `maxLength`/`showCount`/`formatNumber` and the
   // starting text are pinned; `size`/`hasError`/`disabled` stay live via `{...args}`.
   argTypes: {
@@ -369,8 +378,8 @@ export const CharacterCountLocale: Story = {
     defaultValue: { control: false },
   },
   render: (args) => (
-    <div dir="rtl" style={{ maxWidth: "20rem" }}>
-      <Input {...args} defaultValue="مرحبا" maxLength={140} showCount formatNumber={new Intl.NumberFormat("ar-EG").format} aria-label="Bio" />
+    <div dir="rtl" lang="fa" style={{ maxWidth: "20rem" }}>
+      <Input {...args} defaultValue="سلام دنیا" maxLength={140} showCount formatNumber={new Intl.NumberFormat("fa-IR").format} aria-label="زندگی‌نامه" />
     </div>
   ),
 };
@@ -385,7 +394,7 @@ export const ErrorState: Story = {
       },
     },
   },
-  args: { hasError: true, placeholder: "Email", defaultValue: "not-an-email" },
+  args: { hasError: true, placeholder: "Email", defaultValue: "not-an-email", "aria-label": "Email" },
 };
 
 export const Disabled: Story = {
@@ -397,7 +406,13 @@ export const Disabled: Story = {
       },
     },
   },
-  args: { disabled: true, placeholder: "Disabled" },
+  args: { disabled: true, placeholder: "Disabled", "aria-label": "Disabled" },
+};
+
+export const ReadOnly: Story = {
+  name: "Read-only",
+  parameters: { docs: { source: { code: inputSnippets.readOnly } } },
+  args: { readOnly: true, defaultValue: "DBM-2041", "aria-label": "Reference" },
 };
 
 export const NarrowViewport: Story = {
@@ -418,13 +433,14 @@ export const NarrowViewport: Story = {
   argTypes: { placeholder: { control: false } },
   render: (args) => (
     <div style={{ width: "100%" }}>
-      <Input {...args} placeholder="Full width on narrow screens" />
+      <Input {...args} aria-label="Full width" placeholder="Full width on narrow screens" />
     </div>
   ),
 };
 
 export const TypingInteraction: Story = {
-  name: "Interaction: typing updates value and reveals the clear button",
+  name: "Typing updates value and reveals the clear button — interaction test",
+  tags: ["!dev"],
   args: { placeholder: "Search", onClear: fn() },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -440,7 +456,8 @@ export const TypingInteraction: Story = {
 };
 
 export const ClearButtonInteraction: Story = {
-  name: "Interaction: clear button calls onClear and refocuses the input",
+  name: "Clear button calls onClear and refocuses the input — interaction test",
+  tags: ["!dev"],
   args: { placeholder: "Search", defaultValue: "hello", onClear: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

@@ -4,6 +4,12 @@ export type TextareaSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export type TextareaResize = "none" | "vertical" | "horizontal" | "both";
 
+/** The text Textarea writes itself. */
+export interface TextareaLabels {
+  /** The accessible name of the clear button. @default "Clear" */
+  clear: string;
+}
+
 export interface TextareaProps
   extends Omit<ComponentPropsWithoutRef<"textarea">, "size"> {
   /**
@@ -66,9 +72,15 @@ export interface TextareaProps
    * whenever it has a value, calling this when it's clicked. Clearing the
    * value — whether that's your own controlled `value` state or the
    * uncontrolled DOM value — is the caller's responsibility, matching
-   * `Input`'s own `onClear`.
+   * `Input`'s own `onClear`; the button, the count and the height read the
+   * field again after the call. Not shown while the textarea is `readOnly`.
    */
   onClear?: () => void;
+  /**
+   * The words the component writes itself: the clear button's name.
+   * @default { clear: "Clear" }
+   */
+  labels?: Partial<TextareaLabels>;
   /**
    * Disables the textarea natively. Redeclared explicitly (native
    * `<textarea>` already has this) so it's positioned correctly in the
@@ -111,8 +123,8 @@ export interface TextareaProps
   /** Maximum number of characters the textarea accepts. */
   maxLength?: number;
   /**
-   * Shows a live `current/max` character count below the textarea. Only
-   * renders when `maxLength` is also set.
+   * Shows a live `current/max` character count below the textarea and adds it
+   * to the field's `aria-describedby`. Only renders when `maxLength` is also set.
    * @default false
    */
   showCount?: boolean;

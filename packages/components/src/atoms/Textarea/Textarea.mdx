@@ -20,6 +20,7 @@ export const propOrder = [
   "value",
   "defaultValue",
   "onClear",
+  "labels",
   "disabled",
   "required",
   "readOnly",
@@ -70,6 +71,7 @@ import { Textarea } from "@dbm-system/components";
   of={TextareaStories.Playground}
   exclude={[
     "formatNumber",
+    "labels",
     "minRows",
     "maxRows",
     "value",
@@ -132,6 +134,10 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
 ### Disabled
 
 <Canvas of={TextareaStories.Disabled} />
+
+### Read-only
+
+<Canvas of={TextareaStories.ReadOnly} />
 
 ### Narrow viewport (fills container width)
 
@@ -197,6 +203,10 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
   other form control.
 - The clear button is a real, independently-focusable `<button aria-label="Clear">`, reachable via
   `Tab` right after the textarea — not a decorative icon with a click handler bolted on.
+- `showCount`'s count is added to the field's `aria-describedby`, after any you pass, so a screen reader reads it
+  with the field.
+- The clear button's name is "Clear"; pass `labels={{ clear }}` for another language. It is not drawn while the field is
+  `readOnly`, and its hit area is at least 24px each way.
 - The focus ring is drawn on the box's own edge, with no gap between it and the border, and the
   corners keep their shape while focused. While `hasError` is set the ring stays in the danger
   colour, so a focused invalid field still reads as invalid.
@@ -212,6 +222,7 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
 <Textarea value={value} onChange={(e) => setValue(e.target.value)} onClear={() => setValue('')} />
 <Textarea maxLength={280} showCount />
 <Textarea maxLength={280} showCount formatNumber={new Intl.NumberFormat("ar-EG").format} />
+<Textarea aria-label="Comment" value={value} onChange={(e) => setValue(e.target.value)} onClear={() => setValue("")} labels={{ clear: "Effacer" }} />
 <Textarea hasError defaultValue="" />
 <Textarea disabled defaultValue="Can't edit this" />
 <Textarea name="bio" required spellCheck={false} />
@@ -219,27 +230,36 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
 
 ## Design tokens used
 
-<TokenRow token="bg.surface" usage="wrapper resting background" />
 <TokenRow token="bg.neutral-subtle" usage="clear button hover background" />
-<TokenRow token="border.neutral-strong" usage="wrapper resting border" />
-<TokenRow token="border.strong" usage="wrapper hover border" />
+<TokenRow token="bg.surface" usage="wrapper resting background" />
 <TokenRow token="border.danger" usage="hasError state border" />
 <TokenRow token="border.focus" usage="focus-within border and outline; clear button focus-visible outline" />
+<TokenRow token="border.neutral-strong" usage="wrapper resting border" />
+<TokenRow token="border.strong" usage="wrapper hover border" />
 <TokenRow token="border-width.1" usage="wrapper border width" />
 <TokenRow token="border-width.2" usage="focus-within outline width; clear button focus-visible outline width" />
-<TokenRow token="radius.md" usage="wrapper resting corner radius" />
-<TokenRow token="radius.full" usage="clear button's own rounded shape" />
+<TokenRow token="radius.full" usage="clear button's rounded shape" />
+<TokenRow token="radius.md" usage="wrapper corner radius" />
 <TokenRow token="text.primary" usage="typed text color" />
-<TokenRow token="text.tertiary" usage="placeholder text; character count text" />
-<TokenRow token="icon.default" usage="clear button icon color" />
-<TokenRow token="icon-size.xs–icon-size.xl" usage="clear button icon size per Textarea size step" />
-<TokenRow token="font-family.primary" usage="wrapper and textarea text" />
-<TokenRow token="font-size.xs–font-size.lg" usage="per-size font size, matched to Input's own size scale" />
-<TokenRow token="space.1–space.4" usage="wrapper padding-block/padding-inline per size; clear button hit-area padding; character count padding" />
-<TokenRow token="space.8" usage="reserved padding-inline-end on the textarea when onClear is provided, so wrapped text never overlaps the clear button" />
+<TokenRow token="text.tertiary" usage="placeholder and character count text" />
+<TokenRow token="icon-size.md" usage="smallest height of a resizable box with a clear button, per size step" />
+<TokenRow token="icon-size.lg" usage="smallest height of a resizable box with a clear button, per size step" />
+<TokenRow token="icon-size.xl" usage="smallest height of a resizable box with a clear button, per size step" />
+<TokenRow token="font-family.primary" usage="wrapper and field text" />
+<TokenRow token="font-size.xs" usage="text size at its size step; the character count" />
+<TokenRow token="font-size.sm" usage="text size at its size step" />
+<TokenRow token="font-size.base" usage="text size at its size step" />
+<TokenRow token="font-size.md" usage="text size at its size step" />
+<TokenRow token="font-size.lg" usage="text size at its size step" />
+<TokenRow token="space.1" usage="padding; the gap before the clear button and its place in the corner" />
+<TokenRow token="space.2" usage="padding per size step" />
+<TokenRow token="space.3" usage="padding per size step" />
+<TokenRow token="space.4" usage="padding per size step" />
+<TokenRow token="space.5" usage="smallest height of a resizable box with a clear button" />
+<TokenRow token="space.6" usage="smallest hit area of the clear button and height of a small resizable box with one" />
 <TokenRow token="opacity.40" usage="disabled state" />
-<TokenRow token="motion.duration.fast" usage="border-color/opacity/background-color transitions" />
-<TokenRow token="motion.easing.standard" usage="border-color/opacity/background-color transitions" />
+<TokenRow token="motion.duration.fast" usage="border, opacity and background transitions" />
+<TokenRow token="motion.easing.standard" usage="border, opacity and background transitions" />
 
 ## Related components
 

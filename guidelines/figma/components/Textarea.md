@@ -19,7 +19,7 @@ See `deviations` in the map: `filled`, the fixed 280 px width and three-line hei
 
 ## Not drawn
 
-Hover on `error` or `disabled` (no style in the CSS), `disabled` with `error`, `readOnly` (no style), the clear button's hover fill, and the corner resize handle.
+Hover on `error` or `disabled` (no style in the CSS), `disabled` with `error`, `readOnly` (no style; a read-only field has no clear button, so a designer turns `clearable` off), the clear button's hover fill, and the corner resize handle.
 
 ## Review
 

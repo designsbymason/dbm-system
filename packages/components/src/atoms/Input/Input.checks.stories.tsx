@@ -1,6 +1,6 @@
 import { MagnifyingGlassIcon } from "@dbm-system/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { Icon } from "../Icon";
 import { Combobox } from "../../organisms/Combobox";
 import { PasswordInput } from "../../molecules/PasswordInput";
@@ -263,5 +263,25 @@ export const DecorativeIconsAreSecondary: Story = {
     };
     const [a, b] = [lum(toRgb(color(field("prefix").querySelector("svg")!))), lum(surface)];
     expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(3);
+  },
+};
+
+export const AutoResizeRefits: Story = {
+  name: "An auto-resizing textarea refits when it is shown and when it gets narrower",
+  render: () => (
+    <div data-testid="frame" style={{ display: "none", inlineSize: "24rem" }}>
+      <Textarea aria-label="refit" autoResize defaultValue="The quick brown fox jumps over the lazy dog and keeps on running for a long while, so this wraps." />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>('[data-testid="frame"]')!;
+    const field = frame.querySelector("textarea")!;
+    const fits = () => expect(field.clientHeight).toBeGreaterThanOrEqual(field.scrollHeight);
+    frame.style.display = "block";
+    await waitFor(fits);
+    const wide = field.clientHeight;
+    frame.style.inlineSize = "10rem";
+    await waitFor(() => expect(field.clientHeight).toBeGreaterThan(wide));
+    await waitFor(fits);
   },
 };

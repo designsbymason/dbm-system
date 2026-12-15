@@ -1,12 +1,15 @@
 import { XIcon } from "@dbm-system/icons";
-import { cx, mergeRefs } from "@dbm-system/utils";
-import { cloneElement, forwardRef, isValidElement, useLayoutEffect, useRef, useState } from "react";
+import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
+import { cloneElement, forwardRef, isValidElement, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ChangeEvent, MouseEvent as ReactMouseEvent } from "react";
 import { Icon } from "../Icon";
 import { useFormReset } from "../../internal/useFormReset";
+import { warnOnce } from "../../internal/warnOnce";
 import styles from "./Input.module.css";
-import type { InputProps, InputSize } from "./Input.types";
+import type { InputLabels, InputProps, InputSize } from "./Input.types";
+
+const defaultLabels: InputLabels = { clear: "Clear" };
 
 // An `<Icon>` passed straight into `prefix`/`suffix` with no `size` of its own takes the step used for the clear icon (the same step as the input
 // (the clear icon's)), so it scales with `size`. An icon that sets a `size`, anything wrapped, and plain text are drawn as written.
@@ -15,6 +18,11 @@ function sizeAffixIcon(affix: ReactNode, size: InputSize): ReactNode {
     return cloneElement(affix, { size: clearIconSizeForInputSize[size] });
   }
   return affix;
+}
+
+// A slot's plain text gets its own element, so that a long one can be cut short with an ellipsis instead of pushing the input away.
+function affixContent(affix: ReactNode, size: InputSize): ReactNode {
+  return typeof affix === "string" || typeof affix === "number" ? <span className={styles.affixText}>{affix}</span> : sizeAffixIcon(affix, size);
 }
 
 const sizeClass: Record<InputSize, string | undefined> = {
@@ -61,7 +69,8 @@ const clearButtonSizeClass: Record<InputSize, string | undefined> = {
 /**
  * A text input with optional leading/trailing slots (icons, currency
  * symbols, unit labels), an optional clear button, an error state, and an
- * optional live character count when `maxLength` is set. `ref` forwards
+ * optional live character count when `maxLength` is set, which also describes
+ * the field. `ref` forwards
  * to the native `<input>` element, not the wrapper, so `.focus()`/`.value`
  * work as expected; `className`/`style` both apply to the wrapper (the
  * visual input box) — clicking anywhere in that box, including the
@@ -89,49 +98,37 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       readOnly,
       onClear,
       onChange,
-      value,
+      value: valueProp,
       defaultValue,
       maxLength,
       showCount = false,
       formatNumber = String,
+      labels: labelOverrides,
+      "aria-describedby": describedBy,
       ...props
     },
     ref,
   ) => {
     const inputRef = useRef<HTMLInputElement>(null);
+    const labels = mergeDefined(defaultLabels, labelOverrides);
+    const countId = useId();
+    // `null` is not in the type, but data on its way is often `null`: it is drawn as an empty controlled field.
+    const isNull = (valueProp as unknown) === null;
+    if (isNull) warnOnce("Input: `value` is null, so the field is drawn empty. Pass an empty string.");
+    const value = isNull ? "" : valueProp;
     const isControlled = value !== undefined;
-    const [hasTypedValue, setHasTypedValue] = useState(() =>
-      Boolean(value ?? defaultValue),
-    );
-    const [liveLength, setLiveLength] = useState(
-      () => (value ?? defaultValue ?? "").toString().length,
-    );
-    const showClear =
-      Boolean(onClear) && (isControlled ? Boolean(value) : hasTypedValue);
+    const [typedLength, setTypedLength] = useState(() => String(defaultValue ?? "").length);
+    // A controlled field counts what it shows, so an edit the owner refuses is not counted.
+    const length = isControlled ? String(value).length : typedLength;
+    const showClear = Boolean(onClear) && !readOnly && length > 0;
     const showCountText = showCount && maxLength != null;
 
-    // Recalculates whenever the *controlled* value changes (e.g. cleared or
-    // set programmatically by the caller) — `handleChange` below already
-    // covers the user-typing case, but that never fires for
-    // externally-driven value changes. Matches Textarea's own
-    // `showCount` implementation.
-    useLayoutEffect(() => {
-      if (value !== undefined) setLiveLength(value.toString().length);
-    }, [value]);
-
-    const readText = (text: string) => {
-      setHasTypedValue(text.length > 0);
-      setLiveLength(text.length);
-    };
-    // A form's reset restores the input itself without firing an event, so the count and the clear button read it again.
-    useFormReset(
-      () => inputRef.current,
-      inputRef,
-      () => readText(inputRef.current!.value),
-    );
+    // An uncontrolled value can change without an event: a form's reset, or `onClear` writing it through the ref.
+    const readValue = () => setTypedLength(inputRef.current?.value.length ?? 0);
+    useFormReset(() => inputRef.current, inputRef, readValue);
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-      readText(event.target.value);
+      setTypedLength(event.target.value.length);
       onChange?.(event);
     };
 
@@ -139,6 +136,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       event: ReactMouseEvent<HTMLSpanElement>,
     ) => {
       const target = event.target as HTMLElement;
+      // A press inside a portaled part of a slot (a popover's panel) reaches this handler through React, but is not in the box.
+      if (!event.currentTarget.contains(target)) return;
       // Don't steal focus from the input itself, or from an interactive
       // element nested in `prefix`/`suffix` (e.g. the clear button below).
       if (
@@ -164,7 +163,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         style={style}
       >
-        {prefix && <span className={styles.affix}>{sizeAffixIcon(prefix, size)}</span>}
+        {prefix && <span className={styles.affix}>{affixContent(prefix, size)}</span>}
         {/* `{...props}` is spread before the computed `aria-invalid` so a
             same-named prop a consumer passes can never silently override
             it — the JSX-attribute-ordering bug already found and fixed on
@@ -184,30 +183,25 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           maxLength={maxLength}
           onChange={handleChange}
           {...props}
+          aria-describedby={cx(describedBy, showCountText && countId) || undefined}
           aria-invalid={hasError || undefined}
         />
-        {suffix && <span className={styles.affix}>{sizeAffixIcon(suffix, size)}</span>}
+        {suffix && <span className={styles.affix}>{affixContent(suffix, size)}</span>}
         {showCountText && (
-          <span className={styles.count}>
-            {formatNumber(liveLength)}/{formatNumber(maxLength)}
+          <span id={countId} className={styles.count}>
+            {formatNumber(length)}/{formatNumber(maxLength)}
           </span>
         )}
-        {/* Disabled/read-only natively (found 2026-09-14, during SearchInput's
-            review of what it consumes) — previously clickable regardless of
-            either state, letting a "disabled" or "read-only" field's value
-            still be reset via this button, unlike every sibling
-            same-row control (NumberInput's stepper, PasswordInput's own
-            toggle both already gate hover/disabled styling the same way).
-            A genuine defect fix, not a design change — see
-            guidelines/component-reviews/Input.md. */}
+        {/* Not drawn while read-only, as the date and time fields' own buttons are not; disabled with a disabled field. */}
         {showClear && (
           <button
             type="button"
-            aria-label="Clear"
-            disabled={disabled || readOnly}
+            aria-label={labels.clear}
+            disabled={disabled}
             className={cx(styles.clear, clearButtonSizeClass[size])}
             onClick={() => {
               onClear?.();
+              readValue();
               inputRef.current?.focus();
             }}
           >

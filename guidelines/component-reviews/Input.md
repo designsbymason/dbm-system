@@ -62,3 +62,30 @@ At explicit direction, superseding the one-step-down sizing in the entry above: 
 At explicit direction: the icons that only decorate a field are `icon.secondary` (`gray.500`) instead of `icon.default`, so the controls beside them read as the stronger ones. `Input`'s `prefix` and `suffix`: an `Icon` placed straight in a slot takes it through a no-specificity rule on a direct child svg, so an `Icon`'s own `tone` still wins, an icon inside a button in a slot (a toggle, a stepper) is untouched, and plain text in a slot stays `icon.default`. Measured contrast on the field's own backgrounds, computed from the primitives: 3.25:1 on the light surface and 4.34:1 on the dark one, and 3.12:1 / 3.10:1 on `bg.neutral-subtle`, all over the 3:1 non-text floor; the deeper `bg.neutral-subtle-hover` (2.86:1 light, 2.12:1 dark) is not under any decorative icon. Clickable icons (clear, show/hide, steppers, pickers' buttons, the `Combobox` caret) stay `icon.default`, and so does text in a slot (it needs 4.5:1). A real-browser check in `Input.checks.stories.tsx` reads the computed colours.
 
 The decision behind the three entries above (the icon steps, sizing a bare `Icon` in a slot with `cloneElement`, and the no-specificity colour rule) is [ADR-0103](../adr/0103-a-fields-icons-are-its-own-size-step-and-a-bare-icon-in-a-slot-is-sized-by-the-field-and-coloured-by-a-no-specificity-rule-over-a-context-read-by-icon.md).
+
+## Field review, batch 7: after the WCAG 2.2 AA fixes (2026-12-13, approved; stays Finalized)
+
+A scoped check of the sections the accessibility changes touched. For `Input`: after a form reset the character count stayed, and the clear button was stale with it. Fixed with `internal/useFormReset` (commit eb6c7f99, changeset `field-review-fixes`). `SearchInput`, `PasswordInput`, `NumberInput` and the other fields built on `Input` get it too.
+
+## Full review, batch 7a (2026-12-14): approved and fixed
+
+Real clicks and keys in Chromium. All findings below were approved and fixed the same day.
+
+1. After an uncontrolled `onClear` (the app empties the field through its `ref`), the button and count now follow.
+2. A press on text inside a popover in `prefix`/`suffix` no longer moves focus to the input and closes the popover.
+3. A controlled field that refuses an edit no longer counts it.
+4. The clear button's hit area is at least 24px (the `xs` button is drawn at 20px).
+5. A read-only field draws no clear button (it drew a disabled one that looked enabled).
+6. The field shrinks inside a flex row, and a slot's text takes at most half the box, cut with an ellipsis.
+7. `labels={{ clear }}` names the clear button.
+8. `value={0}` gets the clear button; `value={null}` is drawn empty, with a development warning.
+9. The count is part of the field's description.
+10. A disabled `fieldset` greys the box.
+11. A decorative slot icon follows forced colours.
+12. Stories: interaction stories hidden and named as tests, the `defaultValue` control and accessible names work, the right-to-left story is Persian, and there is a read-only story.
+13. `Input.docs.test.ts` holds the Docs token table to the stylesheet.
+14. The `type` JSDoc and the Docs page's "not built yet" wording are current.
+
+Checked after the fixes: unit and story tests of both components and the components that draw them, and a browser check at 320px, in forced colours and with a disabled `fieldset`.
+
+Figma: the set needs no redraw. The spec frame's "Not modelled here" line was updated with approval (19 of 28 to 20 of 29, adding `labels` and the read-only note).

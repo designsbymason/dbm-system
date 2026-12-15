@@ -2,6 +2,12 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 
 export type InputSize = "xs" | "sm" | "md" | "lg" | "xl";
 
+/** The text Input writes itself. */
+export interface InputLabels {
+  /** The accessible name of the clear button. @default "Clear" */
+  clear: string;
+}
+
 export interface InputProps extends Omit<
   ComponentPropsWithoutRef<"input">,
   "prefix" | "size"
@@ -34,11 +40,9 @@ export interface InputProps extends Omit<
    * `'email'`, `'tel'`, `'url'`, `'search'` — where that native behavior
    * alone is already the whole feature, no extra UI needed. `'password'`
    * and `'number'` also work here (this is a genuine, unrestricted native
-   * `<input>` attribute), but come with their own dedicated molecules
-   * (`PasswordInput`, `NumberInput`) that add UI this atom doesn't — a
-   * visibility toggle and stepper controls, respectively — once those are
-   * built; using this atom directly with those two types is a stand-in
-   * until then, not the long-term intended usage.
+   * `<input>` attribute), but `PasswordInput` and `NumberInput` are the
+   * components for them: each adds UI this atom doesn't, a visibility
+   * toggle and stepper controls respectively.
    * @default 'text'
    */
   type?: ComponentPropsWithoutRef<"input">["type"];
@@ -59,9 +63,15 @@ export interface InputProps extends Omit<
    * Shows a clear ("×") button after `suffix` whenever the input has a
    * value, calling this when it's clicked. Clearing the value — whether
    * that's your own controlled `value` state or the uncontrolled DOM
-   * value — is the caller's responsibility.
+   * value — is the caller's responsibility; the button and the count read the
+   * field again after the call. Not shown while the field is `readOnly`.
    */
   onClear?: () => void;
+  /**
+   * The words the component writes itself: the clear button's name.
+   * @default { clear: "Clear" }
+   */
+  labels?: Partial<InputLabels>;
   /**
    * Disables the input natively. Redeclared explicitly (native `<input>`
    * already has this) so it's positioned correctly in the rendered
@@ -106,7 +116,8 @@ export interface InputProps extends Omit<
   /** Maximum number of characters the input accepts. */
   maxLength?: number;
   /**
-   * Shows a live `current/max` character count inline, after `suffix`.
+   * Shows a live `current/max` character count inline, after `suffix`, and
+   * adds it to the field's `aria-describedby`.
    * Only renders when `maxLength` is also set — matches `Textarea`'s own
    * `showCount`, positioned inline here instead of below the box, since
    * this component is a compact single-line row rather than a multi-line

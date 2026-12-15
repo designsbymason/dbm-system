@@ -1,7 +1,8 @@
+import { createPortal } from "react-dom";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { createRef, useState } from "react";
+import { createRef, useState, useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { MagnifyingGlassIcon } from "@dbm-system/icons";
 import { Icon } from "../Icon";
@@ -215,11 +216,11 @@ describe("Input", () => {
       expect(screen.getByRole("button", { name: "Clear" })).toBeDisabled();
     });
 
-    it("disables the clear button when readOnly, since clearing genuinely changes the value", () => {
+    it("draws no clear button while readOnly, since clearing would change the value", () => {
       render(
         <Input defaultValue="hello" onClear={() => {}} readOnly placeholder="Search" />,
       );
-      expect(screen.getByRole("button", { name: "Clear" })).toBeDisabled();
+      expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
     });
 
     it("tracks a controlled value directly, showing the clear button whenever value is non-empty", () => {
@@ -394,5 +395,63 @@ describe("Input form reset", () => {
     await resetForm(container.querySelector("form")!);
     expect(screen.getByText("2/20")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+  });
+});
+
+describe("Input: full review (2026-12-14)", () => {
+  it("drops the clear button and the count after an onClear that empties the field through its ref", async () => {
+    function Uncontrolled() {
+      const ref = useRef<HTMLInputElement>(null);
+      return <Input ref={ref} aria-label="t" defaultValue="hello" maxLength={10} showCount onClear={() => { ref.current!.value = ""; }} />;
+    }
+    render(<Uncontrolled />);
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.getByText("0/10")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+  });
+
+  it("does not count an edit that a controlled field refuses", async () => {
+    function Digits() {
+      const [value, setValue] = useState("12");
+      return <Input aria-label="t" maxLength={10} showCount value={value} onChange={(e) => setValue(e.target.value.replace(/\D/g, ""))} />;
+    }
+    render(<Digits />);
+    await userEvent.type(screen.getByRole("textbox"), "abc");
+    expect(screen.getByRole("textbox")).toHaveValue("12");
+    expect(screen.getByText("2/10")).toBeInTheDocument();
+  });
+
+  it("shows the clear button for a value of 0, and draws a null value as an empty field", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { rerender } = render(<Input aria-label="t" value={0} onChange={() => {}} onClear={() => {}} />);
+    expect(screen.getByRole("button", { name: "Clear" })).toBeInTheDocument();
+    rerender(<Input aria-label="t" value={null as unknown as string} onChange={() => {}} onClear={() => {}} />);
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it("leaves a press inside a portaled part of a slot alone", () => {
+    render(<Input aria-label="t" suffix={createPortal(<p>panel text</p>, document.body)} />);
+    expect(fireEvent.mouseDown(screen.getByText("panel text"))).toBe(true);
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
+  });
+
+  it("names the clear button from labels, and keeps the default for an undefined one", () => {
+    const { rerender } = render(<Input aria-label="t" defaultValue="a" onClear={() => {}} labels={{ clear: "Empty it" }} />);
+    expect(screen.getByRole("button", { name: "Empty it" })).toBeInTheDocument();
+    rerender(<Input aria-label="t" defaultValue="a" onClear={() => {}} labels={{ clear: undefined }} />);
+    expect(screen.getByRole("button", { name: "Clear" })).toBeInTheDocument();
+  });
+
+  it("adds the count to the field's description, after the caller's own", () => {
+    render(
+      <>
+        <span id="help">Help</span>
+        <Input aria-label="t" aria-describedby="help" defaultValue="ab" maxLength={10} showCount />
+      </>,
+    );
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Help 2/10");
   });
 });

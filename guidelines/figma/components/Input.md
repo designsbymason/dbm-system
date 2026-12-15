@@ -22,7 +22,7 @@ See `deviations` in the map: `filled`, the fixed 280 px width and height, the cl
 
 ## Not drawn
 
-Hover on `error` or `disabled` (no style in the CSS), `disabled` with `error`, `readOnly` (no style), and the clear button's own hover.
+Hover on `error` or `disabled` (no style in the CSS), `disabled` with `error`, `readOnly` (no style; a read-only field has no clear button, so a designer turns `clearable` off), and the clear button's own hover.
 
 ## Review
 

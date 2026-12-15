@@ -20,6 +20,7 @@ export const propOrder = [
   "value",
   "defaultValue",
   "onClear",
+  "labels",
   "disabled",
   "required",
   "readOnly",
@@ -53,9 +54,8 @@ currency symbol, or plain text), an optional clear (`×`) button, and an error s
 controlled (`value`/`onChange`) and uncontrolled (`defaultValue`) usage, mirroring a native
 `<input>` directly. `type` controls which kind of value it collects — `text` (default), `email`,
 `tel`, `url`, and `search` are what this atom is actually built for; `password` and `number` also
-work (a genuine, unrestricted native attribute) but come with their own dedicated `PasswordInput`/
-`NumberInput` molecules once those ship, each adding UI this atom doesn't (a visibility toggle,
-stepper controls).
+work (a genuine, unrestricted native attribute), but `PasswordInput` and `NumberInput` are the
+components for them, each adding UI this atom doesn't (a visibility toggle, stepper controls).
 
 ### Import
 
@@ -74,6 +74,7 @@ import { Input } from "@dbm-system/components";
   of={InputStories.Playground}
   exclude={[
     "formatNumber",
+    "labels",
     "prefix",
     "suffix",
     "value",
@@ -138,6 +139,10 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
 
 <Canvas of={InputStories.Disabled} />
 
+### Read-only
+
+<Canvas of={InputStories.ReadOnly} />
+
 ### Narrow viewport (fills container width)
 
 <Canvas of={InputStories.NarrowViewport} />
@@ -165,9 +170,9 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
   `checked` does.
 - Don't expect changing `defaultValue` after mount to update an already-rendered input — it only
   sets the value at mount time, exactly like a real `<input defaultValue>`.
-- Don't reach for this atom long-term with `type="password"`/`type="number"` — use `PasswordInput`/
-  `NumberInput` once they ship, since this atom won't grow their dedicated UI (a visibility toggle,
-  stepper controls) itself.
+- Don't reach for this atom with `type="password"`/`type="number"` — use `PasswordInput`/
+  `NumberInput`, since this atom won't grow their dedicated UI (a visibility toggle, stepper controls)
+  itself.
 
 </Callout>
 </div>
@@ -180,7 +185,8 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
   in a real `<form>` but not editable — e.g. a computed or pre-filled field. `disabled` is for a
   value that shouldn't participate in the form at all.
 - Reach for `Textarea` instead when the expected value can span more than one line — `Input` is
-  single-line only, matching a native `<input>`'s own behavior (pressing Enter does nothing here).
+  single-line only, matching a native `<input>`'s own behavior (pressing Enter adds no new line; inside a
+  form it submits).
 
 ## Accessibility
 
@@ -199,6 +205,10 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
   form control.
 - The clear button is a real, independently-focusable `<button aria-label="Clear">`, reachable via
   `Tab` right after the input — not a decorative icon with a click handler bolted on.
+- `showCount`'s count is added to the field's `aria-describedby`, after any you pass, so a screen reader reads it
+  with the field.
+- The clear button's name is "Clear"; pass `labels={{ clear }}` for another language. It is not drawn while the field is
+  `readOnly`, and its hit area is at least 24px each way.
 - The focus ring is drawn on the box's own edge, with no gap between it and the border, and the
   corners keep their shape while focused. While `hasError` is set the ring stays in the danger
   colour, so a focused invalid field still reads as invalid.
@@ -218,30 +228,45 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
 <Input type="email" name="email" required spellCheck={false} />
 <Input maxLength={140} showCount />
 <Input maxLength={140} showCount formatNumber={new Intl.NumberFormat("ar-EG").format} />
+<Input aria-label="Search" value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery("")} labels={{ clear: "Effacer" }} />
 ```
 
 ## Design tokens used
 
-<TokenRow token="bg.surface" usage="wrapper resting background" />
 <TokenRow token="bg.neutral-subtle" usage="clear button hover background" />
+<TokenRow token="bg.surface" usage="wrapper resting background" />
+<TokenRow token="border.danger" usage="hasError state border" />
+<TokenRow token="border.focus" usage="focus-within border and outline; clear button focus-visible outline" />
 <TokenRow token="border.neutral-strong" usage="wrapper resting border" />
 <TokenRow token="border.strong" usage="wrapper hover border" />
-<TokenRow token="border.danger" usage="hasError state border" />
-<TokenRow token="border.focus" usage="focus-within border and outline" />
 <TokenRow token="border-width.1" usage="wrapper border width" />
 <TokenRow token="border-width.2" usage="focus-within outline width; clear button focus-visible outline width" />
-<TokenRow token="radius.md" usage="wrapper resting corner radius" />
-<TokenRow token="radius.full" usage="clear button's own rounded shape" />
+<TokenRow token="radius.full" usage="clear button's rounded shape" />
+<TokenRow token="radius.md" usage="wrapper corner radius" />
+<TokenRow token="text.primary" usage="typed text color" />
+<TokenRow token="text.tertiary" usage="placeholder and character count text" />
 <TokenRow token="icon.default" usage="clear button icon color; text in a prefix/suffix slot" />
 <TokenRow token="icon.secondary" usage="a decorative icon passed straight into a prefix/suffix slot (an `Icon` with its own `tone` keeps it)" />
-<TokenRow token="icon-size.xs–icon-size.lg" usage="clear button icon size per Input size step" />
-<TokenRow token="font-family.primary" usage="wrapper and input text" />
-<TokenRow token="font-size.xs–font-size.lg" usage="per-size font size, matched to Button's own size scale" />
-<TokenRow token="line-height.tight" usage="wrapper and input line-height, matched to Button's own for size parity" />
-<TokenRow token="space.1–space.4" usage="clear button hit-area padding per size; wrapper padding-block/padding-inline" />
+<TokenRow token="icon-size.xs" usage="clear button's margin, per size step" />
+<TokenRow token="icon-size.sm" usage="clear button's margin, per size step" />
+<TokenRow token="icon-size.md" usage="clear button's margin, per size step" />
+<TokenRow token="icon-size.lg" usage="clear button's margin, per size step" />
+<TokenRow token="icon-size.xl" usage="clear button's margin, per size step" />
+<TokenRow token="font-family.primary" usage="wrapper and field text" />
+<TokenRow token="font-size.xs" usage="text size at its size step; the character count" />
+<TokenRow token="font-size.sm" usage="text size at its size step" />
+<TokenRow token="font-size.base" usage="text size at its size step" />
+<TokenRow token="font-size.md" usage="text size at its size step" />
+<TokenRow token="font-size.lg" usage="text size at its size step" />
+<TokenRow token="line-height.tight" usage="wrapper and input line height, matched to Button's for size parity" />
+<TokenRow token="space.1" usage="padding and gap, per size step" />
+<TokenRow token="space.2" usage="padding and gap, per size step" />
+<TokenRow token="space.3" usage="padding and gap, per size step" />
+<TokenRow token="space.4" usage="padding and gap, per size step" />
+<TokenRow token="space.6" usage="smallest hit area of the clear button" />
 <TokenRow token="opacity.40" usage="disabled state" />
-<TokenRow token="motion.duration.fast" usage="border-color/background-color transitions" />
-<TokenRow token="motion.easing.standard" usage="border-color/background-color transitions" />
+<TokenRow token="motion.duration.fast" usage="border, opacity and background transitions" />
+<TokenRow token="motion.easing.standard" usage="border, opacity and background transitions" />
 
 ## Related components
 
@@ -249,28 +274,28 @@ usually through the browser's own `Intl.NumberFormat`. The native `maxLength` li
 <RelatedCard
   name="FieldLabel"
   description="The label atom for this input — sized to match Input's own size scale, with its own required/disabled conventions this component mirrors"
-  href="/?path=/story/atoms-inputs-fieldlabel--playground"
+  href="/?path=/docs/atoms-inputs-fieldlabel--docs"
 >
   <FieldLabel htmlFor="example">Email address</FieldLabel>
 </RelatedCard>
 <RelatedCard
   name="FieldError"
   description="Pairs with hasError to show why an input failed validation, not just that it did"
-  href="/?path=/story/atoms-inputs-fielderror--playground"
+  href="/?path=/docs/atoms-inputs-fielderror--docs"
 >
   <FieldError>Enter a valid email address</FieldError>
 </RelatedCard>
 <RelatedCard
   name="FieldHelperText"
   description="Pairs below an input for supporting instructions, distinct from an error state"
-  href="/?path=/story/atoms-inputs-fieldhelpertext--playground"
+  href="/?path=/docs/atoms-inputs-fieldhelpertext--docs"
 >
   <FieldHelperText>At least 8 characters</FieldHelperText>
 </RelatedCard>
 <RelatedCard
   name="Textarea"
   description="The multi-line counterpart — reach for this instead when the expected value can span more than one line"
-  href="/?path=/story/atoms-inputs-textarea--playground"
+  href="/?path=/docs/atoms-inputs-textarea--docs"
 >
   <Textarea placeholder="Multi-line text" style={{ maxWidth: "12rem" }} />
 </RelatedCard>

@@ -14,11 +14,6 @@
      governed by the textarea's own `overflow`/`overflow-y`, a completely
      separate element from this one. */
   overflow: hidden;
-  /* Positioning context for `.clear` (the optional onClear button),
-     absolutely positioned in the top-inline-end corner — the multi-line
-     equivalent of Input's own inline trailing clear button, which
-     doesn't need this since it's a single-line flex row instead. */
-  position: relative;
   transition:
     border-color var(--dbm-motion-duration-fast)
       var(--dbm-motion-easing-standard),
@@ -26,7 +21,7 @@
   width: 100%;
 }
 
-.wrapper:hover:not(.disabled):not(.error) {
+.wrapper:hover:not(.disabled, .error, :has(> .textarea:disabled)) {
   border-color: var(--dbm-border-strong);
 }
 
@@ -45,7 +40,9 @@
   outline-color: var(--dbm-border-danger);
 }
 
-.wrapper.disabled {
+/* The second selector is a field turned off from outside, by a disabled `fieldset`. */
+.wrapper.disabled,
+.wrapper:has(> .textarea:disabled) {
   cursor: not-allowed;
   opacity: var(--dbm-opacity-40);
 }
@@ -70,8 +67,7 @@
   outline: none;
   /* The browser's own default padding on a `<textarea>` (2px on every side) is no token: left in place it
      put the text 2px inside the padding `.wrapper`'s size classes set and made a one-row box 4px taller than
-     those tokens say. The padding lives on `.wrapper`, so none is wanted here (`.hasClear` below still adds
-     its own inline-end room, and comes later at the same specificity). */
+     those tokens say. The padding lives on `.wrapper`, so none is wanted here. */
   padding: 0;
   /* `resize` lives on `.wrapper` now, not here — see its own comment. */
   resize: none;
@@ -82,34 +78,51 @@
   color: var(--dbm-text-tertiary);
 }
 
-/* Reserves room so the top-inline-end `.clear` button never overlaps the
-   first line's own text — applied whenever `onClear` is provided at all
-   (not just while the button is currently visible), so there's no layout
-   shift as content is typed/cleared. */
+/* With `onClear` the box is two columns, the text and the clear button, so the button covers neither the text nor
+   the textarea's own scrollbar. The button's column is held while the button is hidden. */
 .hasClear {
-  padding-inline-end: var(--dbm-space-8);
+  column-gap: var(--dbm-space-1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
-/* `background`/`border-radius`/`padding` are the same "locally-implemented
-   clear control" treatment already established on Input/Tag — see either
-   component's own `.clear`/`.removeButton` comment for the full
-   reasoning. Positioned absolutely (Input's own version is an inline flex
-   child instead, since Input is a single-line row with no need for this)
-   — `.wrapper`'s own `position: relative` above is what anchors it. */
+.hasClear > .textarea {
+  grid-area: 1 / 1;
+}
+
+.hasClear > .count {
+  grid-area: 2 / 1 / auto / -1;
+  justify-self: end;
+}
+
+/* The same "locally-implemented clear control" treatment as Input's and Tag's. Its margins (with each size below)
+   pull it out of the wrapper's padding, to `space.1` from the top and the inline end. */
 .clear {
   align-items: center;
+  align-self: start;
   background-color: transparent;
   border: none;
   border-radius: var(--dbm-radius-full);
   cursor: pointer;
   display: inline-flex;
-  inset-block-start: var(--dbm-space-1);
-  inset-inline-end: var(--dbm-space-1);
+  grid-area: 1 / 2;
   justify-content: center;
   padding: var(--dbm-space-1);
-  position: absolute;
+  position: relative;
   transition: background-color var(--dbm-motion-duration-fast)
     var(--dbm-motion-easing-standard);
+}
+
+/* The hit area is at least 24px each way (WCAG 2.5.8) where the button itself is smaller, without changing its look. */
+.clear::after {
+  content: "";
+  inset: min(0rem, calc((100% - var(--dbm-space-6)) / 2));
+  position: absolute;
+}
+
+.clearSpace {
+  visibility: hidden;
 }
 
 /* Neutral, not brand (2026-09-14, user-directed, applied consistently
@@ -121,9 +134,10 @@
   background-color: var(--dbm-bg-neutral-subtle);
 }
 
+/* No offset: the box hides its overflow (for `resize`), which would clip a ring that stood further off. */
 .clear:focus-visible {
   outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
-  outline-offset: var(--dbm-space-1);
+  outline-offset: 0;
 }
 
 .clear:disabled {
@@ -172,4 +186,46 @@
   font-size: var(--dbm-font-size-lg);
   padding-block: var(--dbm-space-3);
   padding-inline: var(--dbm-space-4);
+}
+
+.sizeXs > .clear {
+  margin-inline-end: calc(var(--dbm-space-1) - var(--dbm-space-2));
+}
+
+.sizeSm > .clear {
+  margin-inline-end: calc(var(--dbm-space-1) - var(--dbm-space-3));
+}
+
+.sizeMd > .clear {
+  margin-block-start: calc(var(--dbm-space-1) - var(--dbm-space-2));
+  margin-inline-end: calc(var(--dbm-space-1) - var(--dbm-space-3));
+}
+
+.sizeLg > .clear {
+  margin-block-start: calc(var(--dbm-space-1) - var(--dbm-space-2));
+  margin-inline-end: calc(var(--dbm-space-1) - var(--dbm-space-4));
+}
+
+.sizeXl > .clear {
+  margin-block-start: calc(var(--dbm-space-1) - var(--dbm-space-3));
+  margin-inline-end: calc(var(--dbm-space-1) - var(--dbm-space-4));
+}
+
+/* A resize handle sits in the bottom corner of the box: a box with a clear button stays tall enough (the button
+   and `space.5`) that a one-row one doesn't put the button over the handle. */
+.sizeXs.resizable,
+.sizeSm.resizable {
+  min-block-size: calc(var(--dbm-space-6) + var(--dbm-space-5));
+}
+
+.sizeMd.resizable {
+  min-block-size: calc(var(--dbm-icon-size-md) + 2 * var(--dbm-space-1) + var(--dbm-space-5));
+}
+
+.sizeLg.resizable {
+  min-block-size: calc(var(--dbm-icon-size-lg) + 2 * var(--dbm-space-1) + var(--dbm-space-5));
+}
+
+.sizeXl.resizable {
+  min-block-size: calc(var(--dbm-icon-size-xl) + 2 * var(--dbm-space-1) + var(--dbm-space-5));
 }

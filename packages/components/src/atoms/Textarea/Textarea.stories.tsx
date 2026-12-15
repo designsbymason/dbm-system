@@ -9,6 +9,8 @@ const meta: Meta<typeof Textarea> = {
   id: "atoms-inputs-textarea",
   component: Textarea,
   parameters: { layout: "padded" },
+  // `defaultValue` is only read as the field mounts, so a new one remounts it and the control drives the canvas.
+  render: (args) => <Textarea key={String(args.defaultValue)} {...args} />,
   // Ordered content-ish prop first (placeholder), then core visual props,
   // then Textarea's own sizing/behavioral props, then the native
   // passthrough props already in real use by this component today, then
@@ -81,6 +83,11 @@ const meta: Meta<typeof Textarea> = {
     defaultValue: {
       control: "text",
       description: "The initial value when uncontrolled.",
+    },
+    labels: {
+      control: false,
+      description: "The words the component writes itself: the clear button's name.",
+      table: { defaultValue: { summary: '{ clear: "Clear" }' } },
     },
     onClear: {
       control: false,
@@ -202,7 +209,7 @@ const meta: Meta<typeof Textarea> = {
     maxLength: 200,
     showCount: false,
     name: "",
-    "aria-label": "",
+    "aria-label": "Comment",
   },
 };
 
@@ -246,6 +253,7 @@ export const AllSizes: Story = {
         <Textarea
           key={size}
           {...args}
+          aria-label={`Size ${size}`}
           size={size}
           placeholder={`Size ${size}`}
         />
@@ -286,6 +294,7 @@ export const AutoResize: Story = {
           autoResize
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          aria-label="Comment"
           placeholder="Type multiple lines and watch it grow…"
         />
       </div>
@@ -416,7 +425,7 @@ export const CharacterCount: Story = {
 export const CharacterCountLocale: Story = {
   name: "Character count in your locale",
   parameters: { docs: { source: { code: textareaSnippets.characterCountLocale } } },
-  // `formatNumber` writes the counter's numbers the way a language or region does — here Arabic-Indic digits, in a
+  // `formatNumber` writes the counter's numbers the way a language or region does — here Persian digits, in a
   // right-to-left container. Uncontrolled, so typing updates the count. `maxLength`/`showCount`/`formatNumber` and the
   // starting text are pinned; `size`/`hasError`/`disabled` stay live via `{...args}`.
   argTypes: {
@@ -427,8 +436,8 @@ export const CharacterCountLocale: Story = {
     defaultValue: { control: false },
   },
   render: (args) => (
-    <div dir="rtl" style={{ maxWidth: "24rem" }}>
-      <Textarea {...args} defaultValue="مرحبا" maxLength={140} showCount formatNumber={new Intl.NumberFormat("ar-EG").format} aria-label="Bio" />
+    <div dir="rtl" lang="fa" style={{ maxWidth: "24rem" }}>
+      <Textarea {...args} defaultValue="سلام دنیا" maxLength={140} showCount formatNumber={new Intl.NumberFormat("fa-IR").format} aria-label="زندگی‌نامه" />
     </div>
   ),
 };
@@ -446,7 +455,7 @@ export const ErrorState: Story = {
   args: { hasError: true, defaultValue: "" },
   render: (args) => (
     <div style={{ maxWidth: "24rem" }}>
-      <Textarea {...args} />
+      <Textarea key={String(args.defaultValue)} {...args} />
     </div>
   ),
 };
@@ -463,9 +472,15 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "Can't edit this" },
   render: (args) => (
     <div style={{ maxWidth: "24rem" }}>
-      <Textarea {...args} />
+      <Textarea key={String(args.defaultValue)} {...args} />
     </div>
   ),
+};
+
+export const ReadOnly: Story = {
+  name: "Read-only",
+  parameters: { docs: { source: { code: textareaSnippets.readOnly } } },
+  args: { readOnly: true, defaultValue: "DBM-2041", "aria-label": "Reference" },
 };
 
 export const NarrowViewport: Story = {
@@ -485,13 +500,14 @@ export const NarrowViewport: Story = {
   argTypes: { placeholder: { control: false } },
   render: (args) => (
     <div style={{ width: "100%" }}>
-      <Textarea {...args} placeholder="Full width on narrow screens" />
+      <Textarea {...args} aria-label="Full width" placeholder="Full width on narrow screens" />
     </div>
   ),
 };
 
 export const TypingInteraction: Story = {
-  name: "Interaction: typing updates value",
+  name: "Typing updates value — interaction test",
+  tags: ["!dev"],
   args: { placeholder: "Comment", onInput: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -503,7 +519,8 @@ export const TypingInteraction: Story = {
 };
 
 export const AutoResizeInteraction: Story = {
-  name: "Interaction: typing multiple lines grows the textarea when autoResize is set",
+  name: "Typing multiple lines grows the textarea when autoResize is set — interaction test",
+  tags: ["!dev"],
   args: { autoResize: true, placeholder: "Type multiple lines…" },
   argTypes: { autoResize: { control: false }, placeholder: { control: false } },
   play: async ({ canvasElement }) => {
@@ -523,7 +540,8 @@ export const AutoResizeInteraction: Story = {
 };
 
 export const BoundedAutoResizeInteraction: Story = {
-  name: "Interaction: bounded auto-resize stops growing at maxRows and scrolls",
+  name: "Bounded auto-resize stops growing at maxRows and scrolls — interaction test",
+  tags: ["!dev"],
   args: {
     autoResize: true,
     minRows: 2,
@@ -559,7 +577,8 @@ export const BoundedAutoResizeInteraction: Story = {
 };
 
 export const ClearButtonInteraction: Story = {
-  name: "Interaction: clear button calls onClear and refocuses the textarea",
+  name: "Clear button calls onClear and refocuses the textarea — interaction test",
+  tags: ["!dev"],
   args: { placeholder: "Comment", defaultValue: "hello", onClear: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

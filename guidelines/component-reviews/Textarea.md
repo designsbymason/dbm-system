@@ -39,3 +39,27 @@ The same field-family rule as `Input`'s (see [Input.md](Input.md) and `05-compon
 ## Icons at the input's own step, 2026-10-19 (visual change; stays Finalized)
 
 At explicit direction, following `Input`'s own change (see [Input](Input.md)): the icons this component draws in the field are the same step as its `size` (`xs` 12px … `xl` 32px) instead of one step below it. The clear button is a top-corner overlay, so no height changes; the text still stops short of it at every size (measured). A real-browser check in `Input.checks.stories.tsx` measures the icons at every size.
+
+## Field review, batch 7: after the WCAG 2.2 AA fixes (2026-12-13, approved; stays Finalized)
+
+A scoped check of the sections the accessibility changes touched. Two defects, both fixed (commit eb6c7f99, changeset `field-review-fixes`): the clear button worked while the field was `disabled` or `readOnly`; and after a form reset the character count, the clear button and the `autoResize` height stayed as they were (`internal/useFormReset`).
+
+## Full review, batch 7a (2026-12-14): approved and fixed
+
+Real clicks and keys in Chromium. All findings below were approved and fixed the same day.
+
+1. `autoResize` fits when a hidden field is shown, and refits when the width or `size` changes.
+2. After an uncontrolled `onClear` through the `ref`, the button, count and height follow.
+3. The clear button has its own grid column: the ring is not clipped, and it covers neither the scrollbar, the text nor the resize handle.
+4. Its hit area is at least 24px (the `xs` button is drawn at 20px).
+5. A read-only field draws no clear button.
+6. `labels={{ clear }}` names the button.
+7. `value={null}` is drawn empty, with a development warning.
+8. The count is part of the field's description.
+9. A disabled `fieldset` greys the box.
+10. Stories: interaction stories hidden and named as tests, the `defaultValue` control and accessible names work, the right-to-left story is Persian, and there is a read-only story.
+11. `Textarea.docs.test.ts` holds the Docs token table to the stylesheet.
+
+Checked after the fixes: unit and story tests, and a browser check of all five sizes, a 15px scrollbar, a user resize, 320px, forced colours and a disabled `fieldset`.
+
+Figma: the set needs no redraw. The spec frame's "Not modelled here" line was updated with approval (21 of 28 to 22 of 29, adding `labels` and the read-only note). The drawn text layer runs under the clear button, as it did before this change (not changed).

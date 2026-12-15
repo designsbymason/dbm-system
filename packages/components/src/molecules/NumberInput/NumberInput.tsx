@@ -27,6 +27,7 @@ const stepperSizeClass: Record<InputSize, string | undefined> = {
 const defaultLabels: NumberInputLabels = {
   increase: "Increase value",
   decrease: "Decrease value",
+  clear: "Clear",
 };
 
 // The decimal places of a number, exponent notation included (`0.25` → 2, `1e-7` → 7, `3` → 0).
@@ -189,6 +190,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         value={text}
         onChange={handleChange}
         onClear={onClear ? handleClear : undefined}
+        labels={{ clear: labels.clear }}
         min={min}
         max={max}
         step={step}

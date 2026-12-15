@@ -1,8 +1,10 @@
 import { XIcon } from "@dbm-system/icons";
-import { cx, mergeRefs } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
 import {
   forwardRef,
   useCallback,
+  useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -10,8 +12,11 @@ import {
 import type { InputEvent } from "react";
 import { Icon } from "../Icon";
 import { useFormReset } from "../../internal/useFormReset";
+import { warnOnce } from "../../internal/warnOnce";
 import styles from "./Textarea.module.css";
-import type { TextareaProps, TextareaSize } from "./Textarea.types";
+import type { TextareaLabels, TextareaProps, TextareaSize } from "./Textarea.types";
+
+const defaultLabels: TextareaLabels = { clear: "Clear" };
 
 const sizeClass: Record<TextareaSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -38,7 +43,8 @@ const clearIconSizeForTextareaSize: Record<TextareaSize, "xs" | "sm" | "md" | "l
  * token-driven visual treatment. Supports `autoResize` to grow with its
  * content instead of scrolling internally — optionally bounded by
  * `minRows`/`maxRows` — an optional clear button via `onClear`, and an
- * optional live character count when `maxLength` is set. `ref` forwards
+ * optional live character count when `maxLength` is set, which also describes
+ * the field. `ref` forwards
  * to the native `<textarea>` element; `className`/`style` both apply to
  * the wrapper (the visual textarea box).
  *
@@ -69,29 +75,28 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       readOnly,
       rows = 3,
       maxLength,
-      value,
+      value: valueProp,
       defaultValue,
       onClear,
       onInput,
+      labels: labelOverrides,
+      "aria-describedby": describedBy,
       ...props
     },
     ref,
   ) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const labels = mergeDefined(defaultLabels, labelOverrides);
+    const countId = useId();
+    // `null` is not in the type, but data on its way is often `null`: it is drawn as an empty controlled field.
+    const isNull = (valueProp as unknown) === null;
+    if (isNull) warnOnce("Textarea: `value` is null, so the field is drawn empty. Pass an empty string.");
+    const value = isNull ? "" : valueProp;
     const isControlled = value !== undefined;
-    const [hasTypedValue, setHasTypedValue] = useState(() =>
-      Boolean(value ?? defaultValue),
-    );
-    const [liveLength, setLiveLength] = useState(
-      () => (value ?? defaultValue ?? "").toString().length,
-    );
-    // Same show/hide condition as Input's own `onClear` — the clear
-    // button only ever appears once there's real content, whether that's
-    // the caller's own controlled `value` or the DOM's own uncontrolled
-    // value (tracked via `hasTypedValue`, since an uncontrolled value
-    // isn't otherwise observable from here).
-    const showClear =
-      Boolean(onClear) && (isControlled ? Boolean(value) : hasTypedValue);
+    const [typedLength, setTypedLength] = useState(() => String(defaultValue ?? "").length);
+    // A controlled field counts what it shows, so an edit the owner refuses is not counted.
+    const length = isControlled ? String(value).length : typedLength;
+    const showClear = Boolean(onClear) && !readOnly && length > 0;
 
     // Row-count bounds are converted to pixels from the textarea's own
     // *actual rendered* line-height/padding (read fresh each resize, not
@@ -132,6 +137,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       if (!el) return;
       el.style.height = "auto";
       const natural = el.scrollHeight;
+      // Nothing to measure while it isn't laid out (a hidden tab or panel): `rows` sets the height until it is.
+      if (natural === 0) {
+        el.style.height = "";
+        return;
+      }
       const { minHeightPx, maxHeightPx } = getRowBoundsPx(el);
       let next = natural;
       if (minHeightPx != null) next = Math.max(next, minHeightPx);
@@ -172,33 +182,43 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       }
     }
 
-    // Recalculates whenever the *controlled* value changes (e.g. cleared or
-    // set programmatically by the caller) — the `onInput` handler below
-    // already covers the user-typing case, but that never fires for
-    // externally-driven value changes. Also recalculates when the bounds
-    // themselves change, so adjusting `minRows`/`maxRows` live re-clamps
-    // an already-mounted textarea instead of waiting for the next input.
+    // Refits when what decides the height changes without an input event: a value set by the owner, the bounds,
+    // `rows` or the type size.
     useLayoutEffect(() => {
-      if (value !== undefined) setLiveLength(value.toString().length);
       if (autoResize) resizeToFitContent();
-    }, [autoResize, value, resizeToFitContent]);
+    }, [autoResize, value, size, rows, resizeToFitContent]);
 
-    // A form's reset restores the textarea itself without firing an event, so the count, the clear button and the
-    // height read it again.
-    useFormReset(
-      () => textareaRef.current,
-      textareaRef,
-      () => {
-        const text = textareaRef.current?.value ?? "";
-        setHasTypedValue(text.length > 0);
-        setLiveLength(text.length);
-        if (autoResize) resizeToFitContent();
-      },
-    );
+    // The text wraps differently in another width, and a field that was hidden has its first width when shown. Only a
+    // change of width refits (the refit changes the height), in the next frame, so the observer never loops.
+    useEffect(() => {
+      const el = textareaRef.current;
+      if (!autoResize || !el || typeof ResizeObserver === "undefined") return;
+      let width = el.offsetWidth;
+      let frame = 0;
+      const observer = new ResizeObserver(() => {
+        if (el.offsetWidth === width) return;
+        width = el.offsetWidth;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(resizeToFitContent);
+      });
+      observer.observe(el);
+      // A web font that arrives late wraps the text differently in the same width.
+      void document.fonts?.ready.then(resizeToFitContent);
+      return () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+      };
+    }, [autoResize, resizeToFitContent]);
+
+    // An uncontrolled value can change without an event: a form's reset, or `onClear` writing it through the ref.
+    const readValue = () => {
+      setTypedLength(textareaRef.current?.value.length ?? 0);
+      if (autoResize) resizeToFitContent();
+    };
+    useFormReset(() => textareaRef.current, textareaRef, readValue);
 
     const handleInput = (event: InputEvent<HTMLTextAreaElement>) => {
-      setLiveLength(event.currentTarget.value.length);
-      setHasTypedValue(event.currentTarget.value.length > 0);
+      setTypedLength(event.currentTarget.value.length);
       if (autoResize) resizeToFitContent();
       onInput?.(event);
     };
@@ -212,6 +232,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           sizeClass[size],
           hasError && styles.error,
           disabled && styles.disabled,
+          onClear && styles.hasClear,
+          onClear && !autoResize && resize !== "none" && styles.resizable,
           className,
         )}
         // Applies to the wrapper — the visible bordered/backgrounded box —
@@ -255,37 +277,42 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={mergeRefs(ref, textareaRef)}
           disabled={disabled}
           readOnly={readOnly}
-          className={cx(styles.textarea, onClear && styles.hasClear)}
+          className={styles.textarea}
           rows={rows}
           maxLength={maxLength}
           value={value}
           defaultValue={defaultValue}
           onInput={handleInput}
           {...props}
+          aria-describedby={cx(describedBy, showCountText && countId) || undefined}
           aria-invalid={hasError || undefined}
         />
         {showCountText && (
-          <span className={styles.count}>
-            {formatNumber(liveLength)}/{formatNumber(maxLength)}
+          <span id={countId} className={styles.count}>
+            {formatNumber(length)}/{formatNumber(maxLength)}
           </span>
         )}
-        {showClear && (
+        {showClear ? (
           <button
             type="button"
-            aria-label="Clear"
-            disabled={disabled || readOnly}
+            aria-label={labels.clear}
+            disabled={disabled}
             className={styles.clear}
             onClick={() => {
               onClear?.();
+              readValue();
               textareaRef.current?.focus();
             }}
           >
-            <Icon
-              icon={XIcon}
-              size={clearIconSizeForTextareaSize[size]}
-              tone="default"
-            />
+            <Icon icon={XIcon} size={clearIconSizeForTextareaSize[size]} tone="default" />
           </button>
+        ) : (
+          // Holds the button's column, so the text doesn't rewrap as the button comes and goes.
+          onClear && (
+            <span aria-hidden="true" className={cx(styles.clear, styles.clearSpace)}>
+              <Icon icon={XIcon} size={clearIconSizeForTextareaSize[size]} tone="default" />
+            </span>
+          )
         )}
       </div>
     );

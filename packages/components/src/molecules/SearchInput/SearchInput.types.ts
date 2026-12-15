@@ -111,8 +111,8 @@ export interface SearchInputProps
   /**
    * Prevents editing without disabling the input — unlike `disabled`, a
    * read-only input still receives focus and lets the user select/copy its
-   * value. The clear button is disabled too while read-only, since
-   * clearing genuinely changes the value.
+   * value. No clear button is drawn while read-only, since
+   * clearing changes the value.
    * @default false
    */
   readOnly?: boolean;
