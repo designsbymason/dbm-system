@@ -985,7 +985,7 @@ describe("TagsInput", () => {
       const user = userEvent.setup();
       render(<TagsInput aria-label="Labels" maxTags={1} defaultValue={["a"]} formatNumber={(n) => `#${n}`} />);
       await user.type(entry(), "b{Enter}");
-      expect(screen.getByRole("alert")).toHaveTextContent("No more than #1 tags");
+      expect(screen.getByRole("alert")).toHaveTextContent("No more than #1 tag");
     });
 
     it("keeps its own role and does not let a same-named attribute replace the group's", () => {
@@ -1055,5 +1055,48 @@ describe("TagsInput form reset", () => {
     await resetForm(container.querySelector("form")!);
     expect(new FormData(container.querySelector("form")!).getAll("tags")).toEqual(["one"]);
     expect(entry).toHaveValue("");
+  });
+});
+
+describe("TagsInput, field review fixes", () => {
+  it("takes no pasted tags while read-only", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<TagsInput aria-label="Labels" readOnly defaultValue={["one"]} onValueChange={onValueChange} />);
+    await user.click(entry());
+    await user.paste("two,three");
+    expect(chips()).toEqual(["one"]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps focus on the button that opens and closes a collapsed row", async () => {
+    const user = userEvent.setup();
+    render(<TagsInput aria-label="Labels" maxVisible={1} defaultValue={["one", "two", "three"]} />);
+    await user.tab();
+    const toggle = screen.getByRole("button", { name: "+2 more" });
+    expect(toggle).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(toggle).toHaveTextContent("Show less");
+    expect(toggle).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(toggle).toHaveTextContent("+2 more");
+    expect(toggle).toHaveFocus();
+  });
+
+  it("draws the measuring copy of a collapsing row without a Tag warning", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    render(<TagsInput aria-label="Labels" overflow="collapse" defaultValue={["one"]} />);
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("`removable` is set without `onRemove`"));
+    warn.mockRestore();
+  });
+
+  it("announces that the tags were cleared, and counts one tag in the singular", async () => {
+    const user = userEvent.setup();
+    render(<TagsInput aria-label="Labels" clearable maxTags={1} defaultValue={["one"]} />);
+    await user.type(entry(), "two{Enter}");
+    expect(screen.getByRole("alert")).toHaveTextContent("No more than 1 tag");
+    expect(screen.getByRole("alert")).not.toHaveTextContent("1 tags");
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("All tags removed"));
   });
 });

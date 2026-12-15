@@ -695,3 +695,48 @@ describe("PinInput form reset", () => {
     expect(onValueChange).toHaveBeenLastCalledWith("12");
   });
 });
+
+describe("PinInput, field review fixes", () => {
+  it.each([
+    ["a full code", "111111"],
+    ["a part-filled one", "12"],
+  ])("replaces %s with a whole pasted code", async (_name, start) => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    render(<PinInput aria-label="Code" defaultValue={start} onComplete={onComplete} />);
+    await user.click(field());
+    await user.paste("654-321");
+    expect(field()).toHaveValue("654321");
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith("654321");
+  });
+
+  it("takes no pasted code while read-only, and leaves a paste the app has handled", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { rerender } = render(<PinInput aria-label="Code" readOnly defaultValue="12" onValueChange={onValueChange} />);
+    await user.click(field());
+    await user.paste("654321");
+    rerender(<PinInput aria-label="Code" defaultValue="12" onValueChange={onValueChange} onPaste={(event) => event.preventDefault()} />);
+    await user.paste("654321");
+    expect(field()).toHaveValue("12");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("goes to the first empty cell on a Tab after a press that was released outside", async () => {
+    const user = userEvent.setup();
+    render(<PinInput aria-label="Code" defaultValue="123" />);
+    fireEvent.pointerDown(field());
+    fireEvent.pointerUp(document.body);
+    await tabIn(user, 3);
+  });
+
+  it("refuses a short code that no one typed, and leaves the app's own validity message", () => {
+    const { rerender } = render(<PinInput aria-label="Code" required value="12" />);
+    expect(field().validationMessage).toBe("Enter the whole code");
+    rerender(<PinInput aria-label="Code" required value="123456" />);
+    expect(field().validity.valid).toBe(true);
+    field().setCustomValidity("Wrong code");
+    rerender(<PinInput aria-label="Code" required value="654321" />);
+    expect(field().validationMessage).toBe("Wrong code");
+  });
+});

@@ -580,3 +580,25 @@ export const PastedPieceOverTheLimitIsRefused: Story = {
     await expect(canvas.getByRole("alert")).toHaveTextContent("this-one-is-far-too-long is longer than 10 characters");
   },
 };
+
+export const DisabledFieldsetAndLongMessage: Story = {
+  name: "A disabled fieldset dims the field, and a long refused value wraps",
+  render: () => (
+    <div data-box="" style={{ inlineSize: "18rem", display: "flex", flexDirection: "column", gap: "var(--dbm-space-4)" }}>
+      <fieldset disabled style={{ border: 0, margin: 0, padding: 0, minInlineSize: 0 }}>
+        <TagsInput aria-label="Off" clearable defaultValue={["one"]} />
+      </fieldset>
+      <TagsInput aria-label="Long" validate={(tag) => `${tag} is not allowed`} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const off = canvas.getByRole("group", { name: "Off" });
+    await expect(Number(getComputedStyle(off).opacity)).toBeLessThan(1);
+    await expect(getComputedStyle(within(off).getByRole("button", { name: "Clear all" })).cursor).toBe("not-allowed");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Long" }), `${"a".repeat(60)}{Enter}`);
+    const frame = canvasElement.querySelector("[data-box]") as HTMLElement;
+    await waitFor(() => expect(canvas.getByRole("alert")).toBeInTheDocument());
+    await expect(frame.scrollWidth).toBeLessThanOrEqual(frame.clientWidth);
+  },
+};

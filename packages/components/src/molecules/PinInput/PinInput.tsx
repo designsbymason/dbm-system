@@ -1,7 +1,7 @@
 import { EyeIcon } from "@dbm-system/icons";
 import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
 import { Fragment, forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import type { CSSProperties, ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, SyntheticEvent } from "react";
+import type { CSSProperties, ChangeEvent, ClipboardEvent, FocusEvent, KeyboardEvent, MouseEvent, SyntheticEvent } from "react";
 import type { InputSize } from "../../atoms/Input";
 import { Spinner } from "../../atoms/Spinner";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
@@ -10,7 +10,7 @@ import styles from "./PinInput.module.css";
 import type { PinInputLabels, PinInputProps, PinInputTransform, PinInputType } from "./PinInput.types";
 import { useFormReset } from "../../internal/useFormReset";
 
-const defaultLabels: PinInputLabels = { reveal: "Show code", loading: "Verifying code" };
+const defaultLabels: PinInputLabels = { reveal: "Show code", loading: "Verifying code", incomplete: "Enter the whole code" };
 
 const defaultLength = 6;
 const maxLength = 32;
@@ -118,6 +118,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       onClick,
       onPointerDown,
       onPointerCancel,
+      onPaste,
       onCompositionStart,
       onCompositionEnd,
       ...props
@@ -233,6 +234,35 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       },
     );
 
+    // The browser's own `minLength` only counts what a person typed, not a value written by script (a converted or a
+    // default one), so a short code is refused here too. A message the app set itself is left alone.
+    const setIncomplete = useRef(false);
+    const incomplete = current.length > 0 && current.length < length;
+    useEffect(() => {
+      const input = inputRef.current;
+      if (!input || (!incomplete && !setIncomplete.current)) return;
+      input.setCustomValidity(incomplete ? labels.incomplete : "");
+      setIncomplete.current = incomplete;
+    }, [incomplete, labels.incomplete]);
+
+    const commit = (next: string) => {
+      if (!isControlled) setUncontrolledValue(next);
+      if (next !== current) {
+        onValueChange?.(next);
+        if (next.length === length) onComplete?.(next);
+      }
+    };
+
+    // A whole code pasted anywhere in the field replaces what is there, rather than landing at the caret and being cut.
+    const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
+      onPaste?.(event);
+      if (event.defaultPrevented || disabled || readOnly || isLoading) return;
+      const next = sanitize(event.clipboardData.getData("text"), type, length, transform);
+      if (next.length !== length) return;
+      event.preventDefault();
+      commit(next);
+    };
+
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
       let raw = event.target.value;
       // Characters added to the end of a full code (a caret that has not been moved onto the last cell yet, or text
@@ -241,11 +271,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
         raw = current.slice(0, length - 1) + raw.slice(length);
       }
       const next = sanitize(raw, type, length, transform);
-      if (!isControlled) setUncontrolledValue(next);
-      if (next !== current) {
-        onValueChange?.(next);
-        if (next.length === length) onComplete?.(next);
-      }
+      commit(next);
       syncSelection();
     };
 
@@ -299,7 +325,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       let nearestDistance = Number.POSITIVE_INFINITY;
       cells.forEach((cell, index) => {
         const box = cell.getBoundingClientRect();
-        const distance = Math.abs(event.clientX - (box.left + box.width / 2));
+        const distance = Math.hypot(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
         if (distance < nearestDistance) {
           nearest = index;
           nearestDistance = distance;
@@ -332,7 +358,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
             {layout.map((group, groupIndex) => (
               <Fragment key={group[0]}>
                 {groupIndex > 0 ? <span className={styles.separator}>{separator}</span> : null}
-                <div className={styles.group}>
+                <div className={styles.group} style={{ "--pin-cells": group.length } as CSSProperties}>
                   {group.map((index) => {
                     const character = current[index];
                     const active = isActive(index);
@@ -391,12 +417,18 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
             onClick={handleClick}
             onPointerDown={(event) => {
               pressing.current = true;
+              // A press released outside the field makes no click, so the release itself ends it.
+              const release = () => {
+                pressing.current = false;
+                window.removeEventListener("pointerup", release);
+                window.removeEventListener("pointercancel", release);
+              };
+              window.addEventListener("pointerup", release);
+              window.addEventListener("pointercancel", release);
               onPointerDown?.(event);
             }}
-            onPointerCancel={(event) => {
-              pressing.current = false;
-              onPointerCancel?.(event);
-            }}
+            onPointerCancel={onPointerCancel}
+            onPaste={handlePaste}
           />
         </div>
         {isLoading ? <Spinner size={spinnerSize[size]} className={styles.spinner} /> : null}

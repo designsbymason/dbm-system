@@ -28,7 +28,7 @@
 
 **Self-verification (real runs):** `pnpm lint` (eslint plus both typechecks) clean; unit project 5,809/5,809 including the new file; Storybook (Chromium) project 1,112/1,112 (one unrelated `TimePicker` width check failed once under the full run's load and passed on two isolated reruns); `pnpm build` clean; `PinInput` 3.47KB JS / 1.61KB CSS gzipped, within the 10KB budget; the snippets typechecked against the real components; the Docs page opened in a running Storybook (all template sections, 12 canvases, 30 Properties rows, no error text); the All sizes story in light and the Masked story in dark mode, with a click on the second cell moving the ring to it.
 
-**Known limits:** a code longer than 32 cells is refused (falls back to 6); `text` takes letters only (of any script) and drops anything outside the Basic Multilingual Plane, so one character is always one cell and one selection index; the field doesn't reset with a native form reset, like the other controls here that hold their own value.
+**Known limits:** a code longer than 32 cells is refused (falls back to 6); `text` takes letters only (of any script) and drops anything outside the Basic Multilingual Plane, so one character is always one cell and one selection index; the field did not reset with a native form reset (fixed 2026-12-13, below).
 
 ## Final review before Finalization (2026-10-04)
 
@@ -43,9 +43,15 @@ A full `06-engineering-standards.md` §9 pass over the finished component. **Pro
 
 **Contrast and visibility, one judgment for the user:** an empty cell is drawn with `border.default`, like `Input`, which is 1.40:1 against the surface in dark mode. That is a decorative edge by the system's rules, but for a cell-based field the boxes are the main sign of how many characters to enter, and in dark mode an empty cell is very faint. `border.neutral` (3.00:1 dark, 2.32:1 light, the resting-to-hover step of `Input`) would make the boxes plainly visible; it would also remove the hover step on the cells. Left as is when the component was Finalized: the cells keep `Input`'s resting border, a deliberate, accepted choice (revisit it for `Input` and `PinInput` together if the resting border is ever strengthened).
 
-**Known and accepted:** the field doesn't reset with a native form reset (state, like the other controls here); a code longer than 32 cells falls back to 6; `text` and `alphanumeric` take letters in any script but drop characters outside the Basic Multilingual Plane; not run on a real iOS or Android device (the structure is chosen for autofill and long-press paste, but only a device shows it).
+**Known and accepted:** the field did not reset with a native form reset (fixed 2026-12-13, below); a code longer than 32 cells falls back to 6; `text` and `alphanumeric` take letters in any script but drop characters outside the Basic Multilingual Plane; not run on a real iOS or Android device (the structure is chosen for autofill and long-press paste, but only a device shows it).
 
 **Self-verification (real runs):** `pnpm lint` clean; unit project 5,836/5,836; Storybook (Chromium) project 1,118/1,118; `pnpm build` clean; `PinInput` 4.23KB JS / 1.90KB CSS gzipped within the 10KB budget; Foundations token coverage in sync.
 
 ## Change after Finalization: the focus ring is drawn on the field's own edge (2026-10-11)
 The same field-family rule as `Input`'s (see [Input.md](Input.md) and `05-component-api-conventions.md` §6): the ring sits on the active cell's own edge, the corners are not tightened while focused, and an invalid field keeps the ring in the danger colour. The cell's border and ring are the danger colour while invalid. Covered by the shared real-browser check; the four themes and a real phone were not looked at live.
+
+## Field review, 2026-12-13 (defect fixes; stays Finalized)
+A form reset now puts an uncontrolled code back to its `defaultValue` (a controlled one keeps its `value`). In a box too narrow for the cells beside it, the reveal button moves to the next line instead of overlapping the last cell; the cells stay at least 24px.
+
+## Full review, 2026-12-14 (defect fixes; stays Finalized)
+Fixed: a whole code pasted into a full or part-filled field was ignored or cut (it now replaces the value); a press released outside made the next Tab select every cell; a short code written by script (a `transform`, a default) passed a form's validation (new `labels.incomplete`); a disabled `fieldset` did not dim the cells; dead story controls. A code too long for a narrow screen now wraps: each group is a grid of equal columns, 24px at least, so every line is made of the same squares.

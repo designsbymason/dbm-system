@@ -126,11 +126,12 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
     const defaultLabels: TagsInputLabels = {
       remove: (tag) => `Remove ${tag}`,
       clear: "Clear all",
+      cleared: "All tags removed",
       added: (tag) => `${tag} added`,
       removed: (tag) => `${tag} removed`,
       duplicate: (tag) => `${tag} is already added`,
       tooLong: (tag, max) => `${tag} is longer than ${formatNumber(max)} characters`,
-      maxReached: (max) => `No more than ${formatNumber(max)} tags`,
+      maxReached: (max) => `No more than ${formatNumber(max)} ${max === 1 ? "tag" : "tags"}`,
       pasted: (added, refused) => `${formatNumber(added)} added, ${formatNumber(refused)} not added`,
       required: "Add at least one tag",
       flagged: (tag, reason) => `${tag} added, not valid: ${reason}`,
@@ -334,6 +335,8 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
     };
 
     const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
+      // A read-only input still gets `paste` events.
+      if (!canEdit) return;
       const pasted = event.clipboardData.getData("text");
       if (!pastePattern.test(pasted)) return;
       event.preventDefault();
@@ -591,28 +594,17 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
             })}
             </ul>
           </TooltipProvider>
-          {collapsed && (
+          {/* One button for both states, so it stays the same element and keeps focus as it opens and closes the row. */}
+          {(collapsed || (expanded && overflowing)) && (
             <Tag
               className={styles.more}
               tone={tone}
               variant={variant}
               size={tagSizeFor[size]}
-              aria-expanded={false}
-              onClick={() => setExpanded(true)}
+              aria-expanded={!collapsed}
+              onClick={() => setExpanded(collapsed)}
             >
-              {labels.more(hiddenCount)}
-            </Tag>
-          )}
-          {!collapsed && expanded && overflowing && (
-            <Tag
-              className={styles.more}
-              tone={tone}
-              variant={variant}
-              size={tagSizeFor[size]}
-              aria-expanded={true}
-              onClick={() => setExpanded(false)}
-            >
-              {labels.less}
+              {collapsed ? labels.more(hiddenCount) : labels.less}
             </Tag>
           )}
           <div className={styles.entryItem}>
@@ -666,7 +658,7 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
                 if (focusIsInBox()) pendingFocus.current = { kind: "entry" };
                 tags.forEach((tag, index) => onTagRemove?.(tag, { index, source: "clear" }));
                 setTags([]);
-                announce(labels.clear);
+                announce(labels.cleared);
                 setMessage(undefined);
               }}
             >
@@ -677,7 +669,7 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
             <div aria-hidden="true" className={styles.measurerFrame}>
               <div ref={measurerRef} className={styles.measurer}>
                 {tags.map((tag, index) => (
-                  <Tag key={`${index}-${tag}`} tone={tone} variant={variant} size={tagSizeFor[size]} removable={canEdit}>
+                  <Tag key={`${index}-${tag}`} tone={tone} variant={variant} size={tagSizeFor[size]} removable={canEdit} onRemove={noop}>
                     {tag}
                   </Tag>
                 ))}

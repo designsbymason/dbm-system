@@ -135,7 +135,7 @@ const meta: Meta<typeof PinInput> = {
     },
     labels: {
       control: false,
-      description: 'Text this component writes itself, for translation: `{ reveal }`, the show/hide button\'s name. Defaults to `{ reveal: "Show code" }`.',
+      description: 'Text this component writes itself, for translation: `reveal` (the show/hide button\'s name), `loading` (announced while checking) and `incomplete` (a form\'s message for a short code).',
       table: { defaultValue: { summary: undefined } },
     },
     "aria-label": {
@@ -187,7 +187,8 @@ const meta: Meta<typeof PinInput> = {
     "aria-label": "Verification code",
     onComplete: fn(),
   },
-  render: (args) => <PinInput {...args} />,
+  // `defaultValue` is read once, so a new one from the control remounts the field.
+  render: (args) => <PinInput key={String(args.defaultValue)} {...args} />,
 };
 
 export default meta;
@@ -211,12 +212,12 @@ export const AllSizes: Story = {
   name: "All sizes",
   parameters: { docs: { source: { code: pinInputSnippets.allSizes } } },
   // `size` is the whole point of this grid, so no single control value could represent it.
-  argTypes: { size: { control: false } },
+  argTypes: { size: { control: false }, "aria-label": { control: false } },
   args: { length: 4, defaultValue: "12" },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-4)" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <PinInput key={size} {...args} size={size} aria-label={`Size ${size}`} />
+        <PinInput key={`${size}-${args.defaultValue}`} {...args} size={size} aria-label={`Size ${size}`} />
       ))}
     </div>
   ),
@@ -241,7 +242,7 @@ export const Grouped: Story = {
   parameters: { docs: { source: { code: pinInputSnippets.grouped } } },
   argTypes: { length: { control: false } },
   args: { defaultValue: "482", length: 6 },
-  render: (args) => <PinInput {...args} groups={[3, 3]} />,
+  render: (args) => <PinInput key={String(args.defaultValue)} {...args} groups={[3, 3]} />,
 };
 
 export const Masked: Story = {
@@ -261,7 +262,7 @@ export const WithPlaceholder: Story = {
 export const Verifying: Story = {
   name: "Verifying a code",
   parameters: { docs: { source: { code: pinInputSnippets.verifying } } },
-  argTypes: { isLoading: { control: false }, hasError: { control: false }, onComplete: { control: false } },
+  argTypes: { isLoading: { control: false }, hasError: { control: false }, onComplete: { control: false }, defaultValue: { control: false } },
   render: function VerifyingStory(args) {
     const [checking, setChecking] = useState(false);
     const [wrong, setWrong] = useState(false);
@@ -303,10 +304,8 @@ export const ReadOnly: Story = {
 
 export const InFormField: Story = {
   name: "In a FormField",
-  parameters: { docs: { source: { code: pinInputSnippets.inFormField } } },
-  argTypes: Object.fromEntries(
-    ["length", "type", "size", "defaultValue", "placeholder", "mask", "revealable", "hasError", "disabled", "readOnly", "required", "name", "aria-label"].map((key) => [key, { control: false }]),
-  ),
+  // The field is drawn from the `FormField` alone, so there is nothing for a control to drive.
+  parameters: { docs: { source: { code: pinInputSnippets.inFormField } }, controls: { disable: true } },
   render: () => (
     <FormField label="Verification code" helperText="We sent a 6-digit code to your phone.">
       {(fieldProps) => <PinInput {...fieldProps} />}
@@ -317,7 +316,7 @@ export const InFormField: Story = {
 export const OnComplete: Story = {
   name: "Submit when complete",
   parameters: { docs: { source: { code: pinInputSnippets.complete } } },
-  argTypes: { onComplete: { control: false } },
+  argTypes: { onComplete: { control: false }, hasError: { control: false }, defaultValue: { control: false } },
   render: function OnCompleteStory(args) {
     const [message, setMessage] = useState("Type the code 123456.");
     return (
@@ -607,5 +606,38 @@ export const LeftToRightCheck: Story = {
     const cells = Array.from(canvasElement.querySelectorAll<HTMLElement>("[data-cell]"));
     await expect(cells.map((cell) => cell.textContent)).toEqual(["1", "2", "3"]);
     await expect(cells[0]!.getBoundingClientRect().left).toBeLessThan(cells[2]!.getBoundingClientRect().left);
+  },
+};
+
+export const LongCodeAndFieldsetCheck: Story = {
+  name: "A long code wraps and each cell can be pressed; a disabled fieldset dims — interaction test",
+  tags: ["!dev"],
+  args: { length: 12, defaultValue: "123456789012" },
+  render: (args) => (
+    <div data-box="" style={{ inlineSize: "18rem" }}>
+      <PinInput {...args} />
+      <fieldset disabled style={{ border: 0, margin: 0, padding: 0, minInlineSize: 0 }}>
+        <PinInput aria-label="Off" />
+      </fieldset>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector("[data-box]") as HTMLElement;
+    await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+    const input = within(canvasElement).getByLabelText("Verification code") as HTMLInputElement;
+    const cells = Array.from(input.parentElement!.querySelectorAll<HTMLElement>("[data-cell]"));
+    const rects = cells.map((cell) => cell.getBoundingClientRect());
+    for (const rect of rects) {
+      await expect(rect.width).toBeGreaterThanOrEqual(24);
+      await expect(Math.abs(rect.width - rect.height)).toBeLessThan(1);
+    }
+    const last = rects[11]!;
+    // Every line is made of the same squares.
+    await expect(Math.abs(last.width - rects[0]!.width)).toBeLessThan(1);
+    await expect(last.top).toBeGreaterThan(rects[0]!.bottom - 1);
+    await userEvent.pointer({ keys: "[MouseLeft]", target: input, coords: { clientX: last.left + last.width / 2, clientY: last.top + last.height / 2 } });
+    await waitFor(() => expect(cells[11]).toHaveAttribute("data-active", "true"));
+    const off = within(canvasElement).getByLabelText("Off").parentElement!.parentElement!;
+    await expect(Number(getComputedStyle(off).opacity)).toBeLessThan(1);
   },
 };

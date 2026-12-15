@@ -5,6 +5,8 @@
   flex-wrap: wrap;
   gap: var(--dbm-space-3);
   max-inline-size: 100%;
+  /* In a flex or grid parent too, a long code takes the room there is and wraps, rather than widening the parent. */
+  min-inline-size: 0;
 }
 
 /* The one real input lies over the drawn cells, invisible, and owns the text, the
@@ -26,13 +28,21 @@
 .cells {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--dbm-space-3);
   min-inline-size: 0;
 }
 
+/* A grid of equal columns, each at least a 24px target (WCAG 2.5.8) and at most a cell: the cells shrink together,
+   and a code too long for that (on a phone) goes on to a second line of cells the same size. A group asks for its
+   narrowest, so groups share a line while they fit. */
 .group {
-  display: flex;
+  display: grid;
+  flex: 1 1 calc(var(--pin-cells) * (var(--dbm-space-6) + var(--dbm-space-2)) - var(--dbm-space-2));
   gap: var(--dbm-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(var(--dbm-space-6), 1fr));
+  inline-size: calc(var(--pin-cells) * (var(--cell-size) + var(--dbm-space-2)) - var(--dbm-space-2));
+  max-inline-size: calc(var(--pin-cells) * (var(--cell-size) + var(--dbm-space-2)) - var(--dbm-space-2));
   min-inline-size: 0;
 }
 
@@ -47,8 +57,7 @@
 }
 
 /* A cell is as tall as an Input or Button of the same step: the line plus two paddings
-   (the Input's own padding and border add up to the same). The cell shrinks with its
-   row on a narrow screen and keeps its square. */
+   (the Input's own padding and border add up to the same). It stays square as it shrinks. */
 .cell {
   align-items: center;
   aspect-ratio: 1;
@@ -58,20 +67,20 @@
   box-sizing: border-box;
   color: var(--dbm-text-primary);
   display: flex;
-  flex: 0 1 var(--cell-size);
   font-size: var(--cell-font-size);
   font-variant-numeric: tabular-nums;
   font-weight: var(--dbm-font-weight-medium);
   justify-content: center;
   line-height: var(--dbm-line-height-tight);
-  inline-size: var(--cell-size);
-  /* Never smaller than a 24px target (WCAG 2.5.8), so a very narrow container overflows rather than shrinks them. */
-  min-inline-size: var(--dbm-space-6);
+  inline-size: 100%;
+  /* The character's line is taller than a 24px cell at the larger steps; the square wins. */
+  min-block-size: 0;
+  min-inline-size: 0;
   transition: border-color var(--dbm-motion-duration-fast) var(--dbm-motion-easing-standard);
   user-select: none;
 }
 
-.root:not(.error):not(.disabled) .field:hover .cell:not([data-active="true"]) {
+.root:not(.error, .disabled, :has(.input:disabled)) .field:hover .cell:not([data-active="true"]) {
   border-color: var(--dbm-border-strong);
 }
 
@@ -151,7 +160,9 @@
   cursor: not-allowed;
 }
 
-.disabled {
+/* The second selector is a field turned off from outside, by a disabled `fieldset`. */
+.disabled,
+.root:has(.input:disabled) {
   cursor: not-allowed;
   opacity: var(--dbm-opacity-40);
 }

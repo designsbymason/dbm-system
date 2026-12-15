@@ -22,7 +22,7 @@
     opacity var(--dbm-motion-duration-fast) var(--dbm-motion-easing-standard);
 }
 
-.box:hover:not(.disabled):not(.invalid) {
+.box:hover:not(.disabled, .invalid, :has(.entry:disabled)) {
   border-color: var(--dbm-border-strong);
 }
 
@@ -43,9 +43,15 @@
   outline-color: var(--dbm-border-danger);
 }
 
-.disabled {
+/* The second selector is a field turned off from outside, by a disabled `fieldset`. */
+.disabled,
+.box:has(.entry:disabled) {
   cursor: not-allowed;
   opacity: var(--dbm-opacity-40);
+}
+
+.box:has(.entry:disabled) button {
+  cursor: not-allowed;
 }
 
 /* The chips are a real list whose own box is not drawn, so they and the entry that follows share the field's
@@ -175,7 +181,7 @@
   transition: background-color var(--dbm-motion-duration-fast) var(--dbm-motion-easing-standard);
 }
 
-.clear:hover {
+.clear:hover:not(:disabled) {
   background-color: var(--dbm-bg-neutral-subtle);
 }
 
@@ -186,6 +192,8 @@
 
 .message {
   margin-block-start: var(--dbm-space-1);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Visually hidden but a real, rendered control, so a form can refuse an empty required field. */

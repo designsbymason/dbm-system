@@ -7105,7 +7105,7 @@
         "length is not a property: six cells are drawn, and another length is cells copied or deleted by hand",
         "grouped and mask are structure variants drawn at the default state only, as Card's layout is, and not combined; other groupings and the two together are recipes",
         "the active cell, where the next character goes, is a state of the cell that follows the fill (the first cell when empty, the fourth when partial, the last when complete); the code moves it as the user types",
-        "the field hugs its cells (about 312 px at md), as the code's inline-flex does, where the code also shrinks the cells with a narrow row and keeps them square, which an instance cannot do: a narrow field is fewer cells or a smaller size",
+        "the field hugs its cells (about 312 px at md), as the code's inline-flex does, where the code also shrinks the cells with a narrow row, keeps them square and wraps a code too long for it, which an instance cannot do: a narrow field is fewer cells or a smaller size",
         "the caret is drawn still; the code blinks it",
         "the revealed state is a recipe: the eye button's pressed variant and the cells' character content",
         "xs and xl, a placeholder character, other lengths and groupings, and an error and disabled field are recipes"

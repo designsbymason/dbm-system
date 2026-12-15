@@ -189,10 +189,11 @@ import { PinInput } from "@dbm-system/components";
 - Match `length` to what you actually send; a six-digit code is the most familiar, four for a PIN.
 - Use `groups` for a code people read aloud or copy from a message in chunks (`[3, 3]`), and `type="alphanumeric"`
   for an invite code that mixes letters and digits.
-- Pasting is forgiving by design: spaces and dashes are dropped, so `482-916` and `482 916` both fill six cells.
+- Pasting is forgiving by design: spaces and dashes are dropped, so `482-916` and `482 916` both fill six cells. A
+  whole code pasted anywhere in the field replaces what is there.
 - A code stays left to right in a right-to-left page, the way a phone number does.
-- On a narrow screen the cells shrink together and stay square rather than overflowing; set `size` to suit the
-  space you have.
+- On a narrow screen the cells shrink together and stay square; a code too long to fit even at 24px a cell goes on
+  to a second line. Set `size` to suit the space you have.
 - Keep the value in your own state (`value` / `onValueChange`) when a sibling needs it, for example a "Resend code"
   button that clears the field.
 
@@ -209,7 +210,7 @@ import { PinInput } from "@dbm-system/components";
   native selection behaviour.
 - Tabbing in lands on the first empty cell; pressing a cell moves to it.
 - `hasError` sets `aria-invalid`. `required` and a minimum length of `length` are real form constraints, so a
-  `<form>` stops a submit with a missing or short code.
+  `<form>` stops a submit with a missing or short code (`labels.incomplete` is the message for a short one).
 - A masked code is a password-type field, so a screen reader announces bullets instead of the characters; the show
   button is a toggle (`aria-pressed`) with its own name.
 - The active cell and the caret use outlines and text, which stay visible in Windows high-contrast mode.
@@ -229,7 +230,7 @@ import { PinInput } from "@dbm-system/components";
 | Home, End | Move to the first cell, or the first empty cell. |
 | Backspace | Delete the active cell's character, or the last character from the first empty cell. |
 | Shift + arrows, Ctrl or Cmd + A | Select several cells, as in any text field. |
-| Paste | Fills the cells from the cleaned-up text. |
+| Paste | Fills the cells from the cleaned-up text; a whole code replaces what is there. |
 
 ## Code examples
 
@@ -316,7 +317,7 @@ Every cell is drawn from semantic tokens; the show/hide button is an `IconButton
 <RelatedCard
   name="FieldLabel"
   description="The label atom that names this field when you are not using a FormField"
-  href="/?path=/story/atoms-inputs-fieldlabel--playground"
+  href="/?path=/docs/atoms-inputs-fieldlabel--docs"
 >
   <FieldLabel htmlFor="example">Code</FieldLabel>
 </RelatedCard>

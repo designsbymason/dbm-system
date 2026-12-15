@@ -191,7 +191,7 @@ const meta: Meta<typeof TagsInput> = {
     labels: {
       control: false,
       description:
-        "The text the component writes itself: remove, clear, added, removed, duplicate, tooLong, maxReached, pasted, required, flagged, invalid, more, less and chipsHint. An omitted or undefined entry keeps the English default.",
+        "The text the component writes itself: remove, clear, cleared, added, removed, duplicate, tooLong, maxReached, pasted, required, flagged, invalid, more, less and chipsHint. An omitted or undefined entry keeps the English default.",
       table: { defaultValue: { summary: "—" } },
     },
     "aria-label": {
@@ -275,7 +275,7 @@ export const AllSizes: Story = {
   name: "All sizes",
   parameters: { docs: { source: { code: tagsInputSnippets.allSizes } } },
   // Each instance sets its own size, so no single control value could represent them.
-  argTypes: { size: { control: false } },
+  argTypes: { size: { control: false }, placeholder: { control: false }, "aria-label": { control: false } },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)", maxWidth: "24rem" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
@@ -448,8 +448,8 @@ export const ReadOnly: Story = {
 export const InFormField: Story = {
   name: "In a FormField",
   parameters: { docs: { source: { code: tagsInputSnippets.inFormField } } },
-  // The FormField supplies the id, the name and the descriptions.
-  argTypes: { "aria-label": { control: false } },
+  // The FormField supplies the id and the descriptions, and its own name, error, disabled and required.
+  argTypes: Object.fromEntries(["aria-label", "name", "hasError", "disabled", "required"].map((key) => [key, { control: false }])),
   render: ({ "aria-label": _name, ...args }) => (
     <div style={{ maxWidth: "24rem" }}>
       <FormField label="Labels" helperText="Press Enter or type a comma to add one">

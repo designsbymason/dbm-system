@@ -20,7 +20,9 @@ export interface TagsInputLabels {
   remove: (tag: string) => string;
   /** The accessible name of the clear-all button shown by `clearable`. @default "Clear all" */
   clear: string;
-  /** Announced when a tag is added, and the text shown for nothing else. @default (tag) => `${tag} added` */
+  /** Announced after the clear-all button removes every tag. @default "All tags removed" */
+  cleared: string;
+  /** Announced when a tag is added. @default (tag) => `${tag} added` */
   added: (tag: string) => string;
   /** Announced when a tag is removed. @default (tag) => `${tag} removed` */
   removed: (tag: string) => string;

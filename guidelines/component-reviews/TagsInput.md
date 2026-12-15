@@ -74,3 +74,9 @@ The chip (a `Tag` in a list item with the cut-text tooltip) moved unchanged into
 ## Chip label measured through `Tag`'s `labelRef`, 2026-11-25 (no change to what is drawn; stays Finalized)
 
 `Tag` now draws its children in a label `span` of its own and shortens a long label there. The chip no longer wraps its text in a truncating span: `TagsInputChip` reads the tag's own label through its new `labelRef` to decide when the cut chip's tooltip shows, and the "+N more" and "Show less" tags give plain text. The stylesheet's `.chipLabel` rule is deleted; `.chipTag` keeps `min-inline-size: 0` so the chip can shrink in its row. The two real-browser checks that hold the ellipsis and the tooltip pass unchanged, and the tooltip check fails without the ref.
+
+## Field review, 2026-12-13 (defect fixes; stays Finalized)
+A form reset now puts uncontrolled tags and typed text back to their defaults; controlled ones are kept.
+
+## Full review, 2026-12-14 (defect fixes; stays Finalized)
+Fixed: a read-only field took pasted tags; "+N more" and "Show less" dropped focus to the page (they are now one button); a disabled `fieldset` did not dim the field; a long refused value's message spilled out of a narrow field; `overflow="collapse"` logged a `Tag` warning; clearing was announced as "Clear all" (new `labels.cleared`); "1 tags"; dead story controls; a garbled JSDoc line.

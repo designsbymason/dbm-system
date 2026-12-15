@@ -280,7 +280,7 @@ straight through to the outer box. `className` and `style` go on the outer box; 
 | A separator (comma by default) | Adds the text before it as a tag. |
 | Backspace (empty entry) | Removes the last tag. |
 | Escape | Clears the typed text. |
-| Tab | Moves to the entry, then to the clear-all button. Leaving the field adds typed text (`addOnBlur`). |
+| Tab | Moves to the entry (after the "+N more" button, when a row is collapsed), then to the clear-all button. Leaving the field adds typed text (`addOnBlur`). |
 | Left arrow (start of the entry) | Moves onto the last chip. |
 | Left and right arrows (on a chip) | Move to the previous or next chip; the right arrow past the last returns to the entry. |
 | Home, End (on a chip) | Move to the first or last chip. |
@@ -411,7 +411,7 @@ The chips are `Tag`s and the clear-all control borrows `Input`'s treatment; `Tag
 <RelatedCard
   name="FieldLabel"
   description="The label atom that names this field when you are not using a FormField"
-  href="/?path=/story/atoms-inputs-fieldlabel--playground"
+  href="/?path=/docs/atoms-inputs-fieldlabel--docs"
 >
   <FieldLabel htmlFor="example">Labels</FieldLabel>
 </RelatedCard>

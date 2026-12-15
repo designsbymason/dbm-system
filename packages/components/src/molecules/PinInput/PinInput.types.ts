@@ -10,6 +10,8 @@ export interface PinInputLabels {
   reveal: string;
   /** Announced to screen readers when `isLoading` starts. @default "Verifying code" */
   loading: string;
+  /** The message a form shows for a code that is started but short. @default "Enter the whole code" */
+  incomplete: string;
 }
 
 /** A case a `PinInput` writes everything in. */
@@ -154,7 +156,7 @@ export interface PinInputProps
   name?: string;
   /**
    * Text this component writes itself, for translation. Missing keys keep their English defaults.
-   * @default { reveal: "Show code", loading: "Verifying code" }
+   * @default { reveal: "Show code", loading: "Verifying code", incomplete: "Enter the whole code" }
    */
   labels?: Partial<PinInputLabels>;
   /**

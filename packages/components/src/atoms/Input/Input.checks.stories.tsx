@@ -147,7 +147,8 @@ const family = {
         <Select.Option value="a">A</Select.Option>
       </Select>
     ),
-    icons: (field: Element) => Array.from(field.querySelectorAll("button svg")),
+    // The clear button's own: the caret it replaces stays in the trigger, hidden.
+    icons: (field: Element) => Array.from(field.querySelectorAll('button[aria-label="Clear"] svg')),
   },
   datepicker: {
     render: (size: InputSize) => <DatePicker size={size} aria-label={`${size} date`} defaultValue="2026-10-19" clearable />,
