@@ -113,7 +113,8 @@ export interface ColorPickerProps
   hasError?: boolean;
   /**
    * The color, as text in `format` (`"#5548a4"`). `""` or omitted for no color. Any readable spelling is accepted and
-   * written back in `format`; a string that is not a color reads as empty, with a development warning.
+   * written back in `format`; a string that is not a color reads as empty, with a development warning (`transparent` is one
+   * only with `alpha`, since without opacity it names no color).
    */
   value?: string;
   /** The initial color for uncontrolled usage, written like `value` — ignored once `value` is provided. */
@@ -177,7 +178,8 @@ export interface ColorPickerProps
   /**
    * Adds fields to the panel for each channel of the format (one field holding the whole hex code, opacity included, for `hex`; red, green and blue for `rgb`; hue,
    * saturation and lightness for `hsl`; lightness, chroma and hue for `oklch`), and opacity with `alpha` (inside the hex code
-   * for `hex`), for typing an exact value. Each commits as you type a value in range.
+   * for `hex`), for typing an exact value. The color follows each readable value as it is typed, and is committed
+   * (`onValueCommit`, the recent colors) on `Enter` or on leaving the field.
    * @default false
    */
   showChannelInputs?: boolean;

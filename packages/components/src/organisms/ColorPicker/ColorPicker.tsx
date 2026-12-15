@@ -6,13 +6,14 @@ import type { ChangeEvent, CSSProperties, FocusEvent, KeyboardEvent, ReactNode }
 import { ButtonGroupReset } from "../../atoms/Button/buttonGroupContext";
 import { Icon } from "../../atoms/Icon";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
-import { formatColor, hsvaToRgb, normalizeColor, parseColor } from "../../internal/color/colorValue";
+import { formatColor, hsvaToRgb, normalizeColor, parseColor, readColor } from "../../internal/color/colorValue";
 import { useViewportRoom } from "../../internal/useViewportRoom";
 import styles from "./ColorPicker.module.css";
 import type { ColorPickerLabels, ColorPickerProps, ColorPickerSize } from "./ColorPicker.types";
 import { ColorPickerPanel } from "./ColorPickerPanel";
 import type { SwatchChoice } from "./ColorPickerPanel";
 import { useColorPickerValue } from "./useColorPickerValue";
+import { useDisabledByFieldset } from "../../internal/useDisabledByFieldset";
 import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 
@@ -187,19 +188,30 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     });
     const hasValue = text !== "";
 
+    const entryRef = useRef<HTMLInputElement | null>(null);
+    // Off by its own prop or by a `fieldset` around it, which the panel, the area and the sliders would not otherwise hear of.
+    const off = useDisabledByFieldset(entryRef, disabled) || disabled;
+
     const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-    const open = (openProp ?? uncontrolledOpen) && !disabled && !readOnly && !inline;
+    const requestedOpen = (openProp ?? uncontrolledOpen) && !inline;
+    const open = requestedOpen && !off && !readOnly;
     const setOpen = (next: boolean) => {
       if (openProp === undefined) setUncontrolledOpen(next);
       onOpenChange?.(next);
     };
+    // A panel that stops being usable is closed, not only hidden: it must not come back when the field is enabled again.
+    useEffect(() => {
+      if ((off || readOnly) && requestedOpen) setOpen(false);
+      // `setOpen` is a new function on every render and is not a reason to run this again.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [off, readOnly, requestedOpen]);
     const fullWidth = useResolvedResponsiveValue(presentation, "anchored") === "full-width";
 
     const swatches: SwatchChoice[] = [];
     const rejected: string[] = [];
     for (const entry of swatchProp ?? []) {
       const source = typeof entry === "string" ? entry : entry.value;
-      const color = parseColor(source);
+      const color = readColor(source, alpha);
       if (!color) {
         rejected.push(source);
         continue;
@@ -256,7 +268,6 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     const [entry, setEntry] = useState<string | null>(null);
     const [invalidEntry, setInvalidEntry] = useState(false);
     const { message: announcement, announce } = useAnnouncement();
-    const entryRef = useRef<HTMLInputElement | null>(null);
     const proxy = useRef<HTMLInputElement | null>(null);
     const areaRef = useRef<HTMLInputElement | null>(null);
     const group = useRef<HTMLDivElement | null>(null);
@@ -266,7 +277,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     // Where the panel was opened from, so closing puts focus back there: the text entry for `Alt`+`ArrowDown`, else the button.
     const openedFrom = useRef<"entry" | "button">("button");
     const inside = useRef(false);
-    const inert = disabled || readOnly;
+    const inert = off || readOnly;
     const invalid = hasError || invalidEntry;
 
     useEffect(() => {
@@ -274,13 +285,43 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     }, [autoFocus]);
 
     // The hidden input a form checks is told when the typed text is not a color, so its submit is refused with a message.
+    // A message an app put there itself is left alone, and comes back once the text is readable.
+    const writtenMessage = useRef("");
+    const appMessage = useRef("");
     useEffect(() => {
-      proxy.current?.setCustomValidity(invalidEntry ? labels.invalid : "");
+      const input = proxy.current;
+      if (!input) return;
+      if (invalidEntry) {
+        if (writtenMessage.current === "" || input.validationMessage !== writtenMessage.current) {
+          appMessage.current = input.validity.customError ? input.validationMessage : "";
+        }
+        input.setCustomValidity(labels.invalid);
+        writtenMessage.current = labels.invalid;
+      } else if (writtenMessage.current !== "") {
+        if (input.validationMessage === writtenMessage.current) input.setCustomValidity(appMessage.current);
+        writtenMessage.current = "";
+      }
     }, [invalidEntry, labels.invalid]);
 
+    // `Escape` on typed text puts the color's text back and goes no further. The listener is on `window`, in the capture
+    // phase, because a surrounding dialog listens for `Escape` on the document and would close before a handler here ran.
+    const typing = entry !== null;
+    useEffect(() => {
+      if (!typing) return undefined;
+      const onKeyDown = (event: globalThis.KeyboardEvent) => {
+        if (event.key !== "Escape" || event.isComposing || event.composedPath()[0] !== entryRef.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setEntry(null);
+        setInvalidEntry(false);
+      };
+      window.addEventListener("keydown", onKeyDown, true);
+      return () => window.removeEventListener("keydown", onKeyDown, true);
+    }, [typing]);
+
     // From outside, through `controllerRef`: one object for the picker's life, whose methods read the latest state.
-    const latest = useRef({ open, inline, disabled, readOnly, setOpen, setRecent });
-    latest.current = { open, inline, disabled, readOnly, setOpen, setRecent };
+    const latest = useRef({ open, inline, disabled: off, readOnly, setOpen, setRecent });
+    latest.current = { open, inline, disabled: off, readOnly, setOpen, setRecent };
     useImperativeHandle(
       controllerRef,
       () => ({
@@ -362,9 +403,6 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
         event.preventDefault();
         openedFrom.current = "entry";
         setOpen(true);
-      } else if (event.key === "Escape" && entry !== null) {
-        settle();
-        event.stopPropagation();
       }
     };
 
@@ -553,7 +591,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
         format={showFormatSwitch ? format : undefined}
         onFormatChange={changeFormat}
         dir={direction}
-        disabled={disabled}
+        disabled={off}
         readOnly={readOnly}
         onChange={change}
         onPickSwatch={pick}
@@ -570,12 +608,12 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       dir,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
-      "aria-disabled": disabled || undefined,
+      "aria-disabled": off || undefined,
       "data-testid": dataTestId,
       onFocus: onGroupFocus,
       onBlur: onGroupBlur,
     };
-    const fieldClass = cx(styles.root, sizeClass[size], invalid && styles.error, disabled && styles.disabled);
+    const fieldClass = cx(styles.root, sizeClass[size], invalid && styles.error, off && styles.disabled);
 
     if (inline) {
       return (

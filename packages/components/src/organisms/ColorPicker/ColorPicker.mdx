@@ -209,7 +209,7 @@ what a `FieldLabel`'s `htmlFor` should point at.
 <Callout tone="success" title="Do">
 
 - Use `ColorPicker` when a person chooses any color: a brand color, a label, a chart series, a highlight. For a
-  small fixed set, a row of `swatches` with the text entry hidden by its own layout is often all they need.
+  small fixed set, pass `swatches` so most people never need the area.
 - Pass `swatches` for the colors people reach for most (the brand colors, the last few used); the arrow keys move
   between them and Enter or Space chooses one.
 - Pick the `format` your data uses. The field writes it, and the value, `onValueChange`, `onValueCommit` and a form's
@@ -243,7 +243,7 @@ what a `FieldLabel`'s `htmlFor` should point at.
   write to replaces them.
 - The field is as wide as the text it shows. While the panel is open it keeps the widest text it has shown, so dragging does not move its edge, and it narrows again when the panel closes.
 - `format` and `alpha` can change while the picker is mounted: an uncontrolled value is held as it was last written and is re-spelled in the new format (turning `alpha` off hides opacity without losing it, and turning it back on restores it).
-- Text is committed with `Enter` or by leaving the field. Text that isn't a color is kept as typed, flagged
+- Text is committed with `Enter` or by leaving the field, and `Escape` puts the color's text back (inside a dialog, the dialog stays open). Text that isn't a color is kept as typed, flagged
   (`aria-invalid`, a danger border) and never replaces the value; the form's message (`labels.invalid`) refuses a
   submit until it is fixed or emptied.
 - Emptying the text and committing it clears the color, the same as the clear button.
@@ -253,9 +253,9 @@ what a `FieldLabel`'s `htmlFor` should point at.
   `commitOn="commit"` the field keeps a drag until the owner's value changes.
 - The format switch reports the color in the new format through `onValueChange` and `onValueCommit` at the moment it is used (when a color is chosen), and `onFormatChange` with the format. With no color chosen only the format changes. A controlled `format` does not change until `onFormatChange` is wired to state.
 - `onFocus` and `onBlur` are for the field as a whole, panel included: they fire once on arriving and once on leaving.
-- With no color chosen the area, the hue slider and the opacity slider rest at a bright red until a color is chosen, and the field shows "No color"; choosing anything (a drag, a key, a swatch) sets the color from there.
+- With no color chosen the area, the hue slider and the opacity slider rest at a bright red, and the field shows "No color"; choosing anything (a drag, a key, a swatch) sets the color from there.
 - The saturation and brightness area takes a finger's drag, so on a touch screen a drag that starts on it does not scroll the page (`touch-action: none`, which a two-dimensional drag needs). An inline picker in a long page leaves the page's own margin and the other controls to scroll by.
-- Typed text is read as hex (with or without `#`), a CSS color name (`rebeccapurple`, `transparent`), `rgb()`, `hsl()` or `oklch()`, and written back in `format`.
+- Typed text is read as hex (with or without `#`), a CSS color name (`rebeccapurple`; `transparent` only with `alpha`), `rgb()`, `hsl()` or `oklch()`, and written back in `format`.
 - `controllerRef` gives code `open()`, `close()`, `focus()` and `isOpen()`; each says whether it had anything to do (`false` while disabled, read only, inline or already in that state). `Alt`+`ArrowDown` in the text entry opens the panel.
 - The saturation and brightness area never mirrors in a right-to-left page, since a color space isn't text; the
   sliders and the swatches do.
@@ -281,7 +281,7 @@ what a `FieldLabel`'s `htmlFor` should point at.
 - The hue slider (read in degrees) and the opacity slider (read as a percentage) are `role="slider"` with the arrow,
   `Page` and `Home`/`End` keys; in a right-to-left page the keys follow the direction.
 - The format switch is a named `radiogroup` of Hex, RGB, HSL and OKLCH (one tab stop, arrow keys between them), drawn with `ToggleGroup`; every button's name is its visible text.
-- With the `hex` format the panel has one field, "Hex code", for the whole code (opacity inside it with `alpha`); for the other formats the channel fields are number inputs named Red, Green, Blue (or Hue, Saturation, Lightness; Lightness, Chroma, Hue; Opacity) with a letter drawn under each as decoration, and they are detached from a surrounding form so a half-typed number never blocks a submit.
+- With the `hex` format the panel has one field, "Hex code", for the whole code (opacity inside it with `alpha`); for the other formats the channel fields are number inputs named Red, Green, Blue (or Hue, Saturation, Lightness; Lightness, Chroma, Hue; Opacity) with a letter drawn under each as decoration. The color follows each value as it is typed and is committed on `Enter` or on leaving the field. They are detached from a surrounding form so a half-typed number never blocks a submit.
 - `Alt`+`ArrowDown` in the text entry opens the panel, as in a combobox or date field, and closing it returns focus to the text entry; a panel opened with the button returns focus to the button.
 - The copy button says "Color copied" (or that the browser refused) through the status region.
 - The recent row is a captioned group of the same swatch buttons (one tab stop, the same arrow keys), drawn only while it has colors; a color joins it when it is settled, not on every step of a drag. With `persistKey` it is empty on the server and the first client render, so hydration matches.
@@ -289,6 +289,7 @@ what a `FieldLabel`'s `htmlFor` should point at.
   right-to-left), `Home` and `End`.
 - A color chosen from a swatch, the screen or typed text is said aloud ("Color chosen: #5548a4") through a status
   region that is in the page from the start. Dragging says nothing extra: the sliders already speak.
+- A `disabled` `fieldset` around the field switches it off like the `disabled` prop, and closes an open panel. A read-only picker's Saturation and Brightness are read as read only.
 - The thumbs are a white ring inside a black one, so one of the two is at least 3:1 against any color under it, and the
   focused thumb gets a third ring. Every control is at least 24 × 24 pixels. In Windows high-contrast mode the thumbs and
   the selected swatch are drawn in system colors.

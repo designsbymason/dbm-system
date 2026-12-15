@@ -281,8 +281,17 @@ export function formatColor(color: Rgba, format: ColorFormat, alpha: boolean): s
   }
 }
 
+/**
+ * `parseColor` for a value that may or may not keep opacity. Without `alpha`, `transparent` is not a color: it names no
+ * color at all, and dropping its opacity would turn it into black.
+ */
+export function readColor(input: string, alpha: boolean): Rgba | undefined {
+  if (!alpha && input.trim().toLowerCase() === "transparent") return undefined;
+  return parseColor(input);
+}
+
 /** Reads `input` and writes it back in `format`: the one spelling a value is held and compared as. `undefined` if it isn't a color. */
 export function normalizeColor(input: string, format: ColorFormat, alpha: boolean): string | undefined {
-  const color = parseColor(input);
+  const color = readColor(input, alpha);
   return color ? formatColor(color, format, alpha) : undefined;
 }

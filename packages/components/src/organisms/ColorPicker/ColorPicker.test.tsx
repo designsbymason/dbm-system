@@ -840,6 +840,10 @@ describe("ColorPicker channel inputs", () => {
     await user.type(field("Red"), "255");
     expect(entry().value).toBe("rgb(255 0 0)");
     expect(onValueChange).toHaveBeenLastCalledWith("rgb(255 0 0)");
+    expect(onValueCommit).not.toHaveBeenCalled();
+    await user.keyboard("{Enter}");
+    await user.tab();
+    expect(onValueCommit).toHaveBeenCalledTimes(1);
     expect(onValueCommit).toHaveBeenLastCalledWith("rgb(255 0 0)");
   });
 
@@ -1204,5 +1208,110 @@ describe("ColorPicker form reset", () => {
     await resetForm(container.querySelector("form")!);
     expect(new FormData(container.querySelector("form")!).get("color")).toBe("#112233");
     expect(entry).toHaveValue("#112233");
+  });
+});
+
+describe("ColorPicker full review, 2026-12-14", () => {
+  it("counts a typed hex code as one choice, made on leaving the field", async () => {
+    const user = userEvent.setup();
+    const onRecent = vi.fn();
+    render(<ColorPicker aria-label="c" inline showChannelInputs showRecent onRecentColorsChange={onRecent} defaultValue="#5548a4" />);
+    const hex = screen.getByRole("textbox", { name: "Hex code" });
+    await user.clear(hex);
+    await user.type(hex, "#d92d20");
+    expect(onRecent).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onRecent).toHaveBeenCalledTimes(1);
+    expect(onRecent).toHaveBeenLastCalledWith(["#d92d20"]);
+  });
+
+  it("commits what was typed when the panel closes under the field", async () => {
+    const user = userEvent.setup();
+    const onValueCommit = vi.fn();
+    render(<ColorPicker aria-label="c" showChannelInputs defaultValue="#5548a4" onValueCommit={onValueCommit} />);
+    await user.click(openButton());
+    const hex = screen.getByRole("textbox", { name: "Hex code" });
+    await user.clear(hex);
+    await user.type(hex, "#d92d20");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(onValueCommit).toHaveBeenCalledTimes(1);
+    expect(onValueCommit).toHaveBeenLastCalledWith("#d92d20");
+  });
+
+  it("does not read transparent as black where there is no opacity", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { rerender } = render(<ColorPicker aria-label="c" defaultValue="#5548a4" onValueChange={onValueChange} />);
+    await user.clear(entry());
+    await user.type(entry(), "Transparent{Enter}");
+    expect(entry()).toHaveAttribute("aria-invalid", "true");
+    expect(onValueChange).not.toHaveBeenCalled();
+    rerender(<ColorPicker key="alpha" alpha aria-label="c" />);
+    await user.type(entry(), "transparent{Enter}");
+    expect(entry().value).toBe("#00000000");
+  });
+
+  it.each(["Hue", "Opacity"])("reports a key step on the %s slider once", async (name) => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onValueCommit = vi.fn();
+    render(<ColorPicker aria-label="c" inline alpha defaultValue="#5548a4" onValueChange={onValueChange} onValueCommit={onValueCommit} />);
+    screen.getByRole("slider", { name }).focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it("is switched off by a disabled fieldset, and its open panel does not come back", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const field = (off: boolean) => (
+      <fieldset disabled={off}>
+        <ColorPicker aria-label="c" clearable defaultValue="#5548a4" onOpenChange={onOpenChange} />
+      </fieldset>
+    );
+    const { rerender } = render(field(false));
+    await user.click(openButton());
+    rerender(field(true));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("group", { name: "c" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.queryByRole("button", { name: "Clear color" })).not.toBeInTheDocument();
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    rerender(field(false));
+    await waitFor(() => expect(screen.getByRole("group", { name: "c" })).not.toHaveAttribute("aria-disabled"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("locks an inline picker's sliders in a disabled fieldset", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <fieldset disabled>
+        <ColorPicker aria-label="c" inline defaultValue="#5548a4" onValueChange={onValueChange} />
+      </fieldset>,
+    );
+    await waitFor(() => expect(hue()).toHaveAttribute("data-disabled"));
+    hue().focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("leaves an app's own validation message in place", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<ColorPicker aria-label="c" name="brand" />);
+    const proxy = container.querySelector('input[name="brand"]') as HTMLInputElement;
+    proxy.setCustomValidity("Pick the brand color");
+    await user.type(entry(), "zzz{Enter}");
+    expect(proxy.validationMessage).toBe("Enter a color, such as #5548a4");
+    await user.clear(entry());
+    await user.type(entry(), "red{Enter}");
+    expect(proxy.validationMessage).toBe("Pick the brand color");
+  });
+
+  it("says its area is read only", () => {
+    render(<ColorPicker aria-label="c" inline readOnly defaultValue="#5548a4" />);
+    expect(saturation()).toHaveAttribute("aria-readonly", "true");
+    expect(brightness()).toHaveAttribute("aria-readonly", "true");
   });
 });

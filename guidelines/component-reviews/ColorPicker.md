@@ -46,5 +46,33 @@ Eight findings, all fixed or settled:
 - The Docs page in all four themes (two were looked at); the transparency checkerboard's two colors (`bg.track` and `bg.surface`) have not been contrast-checked as a pattern, only seen as a transparency cue.
 - The §5 sweep that drives every Controls-panel control of every story through the preview channel (the Playground's were driven).
 
+## Full review (2026-12-14), batch 7e, all fixed
+
+Batch 7's finding for this component (a long `oklch` value under the clear button) and its form reset are fixed (committed). Then a full read-only review: ESLint, 243 unit and 48 story tests, `check-guidelines` and `check-figma-map` pass; Figma has no drift (39 variants, properties, "30 of 52 props", link, Code Connect; token verify not run). Real clicks and keys in Chromium, four themes, forced colours, 320px, 844×390 and right to left; temporary stories removed. Two Docs sentences and one code comment were corrected.
+
+1. The format switch breaks "OKLCH" over two lines in the floating panel (from the `ToggleGroup` wrapping change of 2026-12-14, not yet released).
+2. Disabled `fieldset`: the field looks enabled, an open panel stays and still chooses; inline, the area and sliders still change the value. From the code: a panel open when `disabled` turns on comes back when it turns off.
+3. The panel is not height limited: 408px tall at 844×390, and keyboard focus leaves the screen.
+4. Typing in a channel or hex field commits on every keystroke: `#d92d20` leaves two junk recent colors.
+5. `transparent` typed with `alpha` off becomes `#000000`.
+6. `Escape` on typed text inside a `Dialog` closes the dialog.
+7. A key step on the hue or opacity slider calls `onValueChange` twice.
+8. Forced colours: keyboard focus on the chosen swatch does not show.
+9. The validity effect clears an app's own `setCustomValidity`.
+10. Read-only: the area's two sliders do not say they are read-only.
+11. Playground: `defaultValue` and `defaultOpen` controls do nothing.
+12. The translated story is German, partly English, with no `lang` (should be Persian, right to left).
+
+All twelve approved and fixed (stays Finalized). What was decided on the way:
+
+- A channel or hex field previews as typed (`onValueChange`) and commits on `Enter`, on leaving the field, or when the panel closes under it.
+- A `disabled` `fieldset` is read by `internal/useDisabledByFieldset` and treated as the `disabled` prop; the panel it closes does not come back.
+- `transparent` is not a color without `alpha` (`readColor` in `internal/color`).
+- `Escape` on typed text is caught on `window` in the capture phase, ahead of a surrounding dialog.
+- Format buttons take their width from their names, which matches the Figma set (57, 60, 58, 77px).
+- Found while fixing 3: tabbing to the area in a scrolled panel showed only the input's pixel; keyboard focus now reveals the whole area.
+
+Verified: 14,477 unit and 52 story tests, lint and both typechecks, build, manifest, `check-figma-map`, changeset check. New browser checks for 1, 3, 6 and 8, each failing without its fix. Looked at in Chromium: 844×390, a disabled fieldset, the Persian story. The component is 15.36KB of JS; its budget was raised from 15KB to 15.5KB (approved). An inline picker's area is not dimmed when disabled, as before with the `disabled` prop.
+
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`; with none, nothing changes (the page's direction, or a Radix `DirectionProvider`, still applies as before). The `dir` JSDoc, the Controls description and the Docs text say so; a test covers it. Finalized status is unchanged.

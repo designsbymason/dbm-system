@@ -1,7 +1,7 @@
 import { CheckIcon, CopyIcon, EyedropperIcon } from "@dbm-system/icons";
 import { cx } from "@dbm-system/utils";
 import * as SliderPrimitive from "@radix-ui/react-slider";
-import { forwardRef, useId, useRef, useState, useSyncExternalStore } from "react";
+import { forwardRef, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent } from "react";
 import { IconButton } from "../../atoms/IconButton";
 import { Input } from "../../atoms/Input";
@@ -169,12 +169,42 @@ interface ChannelInputsProps {
 }
 
 /**
- * A number field for each channel of the format, and opacity. A field shows what is being typed until it loses focus, and applies
- * a number as soon as it is in range. The fields are detached from any surrounding `<form>` (a `form` id that matches nothing), so a
+ * A number field for each channel of the format, and opacity. A field shows what is being typed until it loses focus, and the
+ * color follows each readable number as it is typed; the choice is made (`onValueCommit`, the recent colors) on `Enter` or on
+ * leaving the field, so the digits on the way there are not choices. The fields are detached from any surrounding `<form>` (a `form` id that matches nothing), so a
  * half-typed number never blocks a submit; the value a form sends is the picker's own.
  */
 function ChannelInputs({ hsva, space, alpha, labels, disabled, readOnly, onChange }: ChannelInputsProps) {
   const [draft, setDraft] = useState<{ id: ColorPickerChannel; text: string } | null>(null);
+
+  // Whether the typed color has yet to be committed.
+  const pending = useRef(false);
+  const latest = useRef({ hsva, onChange });
+  useEffect(() => {
+    latest.current = { hsva, onChange };
+  });
+  const preview = (next: Hsva) => {
+    pending.current = true;
+    onChange(next, "change");
+  };
+  const commit = () => {
+    if (!pending.current) return;
+    pending.current = false;
+    latest.current.onChange(latest.current.hsva, "commit");
+  };
+  // A panel closed from the keyboard takes its fields with it: what was typed is still a choice.
+  const commitRef = useRef(commit);
+  useEffect(() => {
+    commitRef.current = commit;
+  });
+  useEffect(() => () => commitRef.current(), []);
+  const leave = () => {
+    setDraft(null);
+    commit();
+  };
+  const commitOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") leave();
+  };
 
   if (space === "hex") {
     // One field for the whole code, opacity inside it (`#rrggbbaa`) with `alpha`. It takes any hex spelling (three, four, six or eight
@@ -199,9 +229,10 @@ function ChannelInputs({ hsva, space, alpha, labels, disabled, readOnly, onChang
               setDraft({ id: "hex", text });
               if (!/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text.trim())) return;
               const color = parseColor(text);
-              if (color) onChange(rgbToHsva(alpha ? color : { ...color, a: 1 }, hsva.h), "commit");
+              if (color) preview(rgbToHsva(alpha ? color : { ...color, a: 1 }, hsva.h));
             }}
-            onBlur={() => setDraft(null)}
+            onKeyDown={commitOnEnter}
+            onBlur={leave}
           />
           <span className={styles.channelLetter} aria-hidden="true">
             {labels.channelLetter("hex")}
@@ -219,7 +250,7 @@ function ChannelInputs({ hsva, space, alpha, labels, disabled, readOnly, onChang
     const number = Number(text);
     if (text.trim() === "" || !Number.isFinite(number)) return;
     if (id === "a") {
-      onChange({ ...hsva, a: Math.min(100, Math.max(0, number)) / 100 }, "commit");
+      preview({ ...hsva, a: Math.min(100, Math.max(0, number)) / 100 });
       return;
     }
     const index = specs.findIndex((spec) => spec.id === id);
@@ -229,7 +260,7 @@ function ChannelInputs({ hsva, space, alpha, labels, disabled, readOnly, onChang
     const next = rgbToHsva(rgb, hsva.h);
     // A hue typed into HSL is the picker's hue as well, even where the color is a gray that has none of its own.
     if (space === "hsl" && id === "h") next.h = Math.min(360, Math.max(0, number));
-    onChange(next, "commit");
+    preview(next);
   };
 
   const fields: Array<{ id: ColorPickerChannel; value: number; step: number }> = [
@@ -251,7 +282,8 @@ function ChannelInputs({ hsva, space, alpha, labels, disabled, readOnly, onChang
             readOnly={readOnly}
             value={draft?.id === id ? draft.text : String(value)}
             onChange={(event) => apply(id, event.target.value)}
-            onBlur={() => setDraft(null)}
+            onKeyDown={commitOnEnter}
+            onBlur={leave}
           />
           <span className={styles.channelLetter} aria-hidden="true">
             {labels.channelLetter(id)}
@@ -353,6 +385,7 @@ export const ColorPickerPanel = forwardRef<HTMLInputElement, ColorPickerPanelPro
         {format !== undefined && (
           <ToggleGroup
             type="single"
+            className={styles.formats}
             size="xs"
             variant="subtle"
             fullWidth
@@ -366,7 +399,7 @@ export const ColorPickerPanel = forwardRef<HTMLInputElement, ColorPickerPanelPro
             }}
           >
             {FORMATS.map((name) => (
-              <ToggleGroup.Item key={name} value={name}>
+              <ToggleGroup.Item key={name} value={name} className={styles.formatItem}>
                 {labels.formatName(name)}
               </ToggleGroup.Item>
             ))}

@@ -66,7 +66,7 @@ const meta: Meta<typeof ColorPicker> = {
     },
     showChannelInputs: {
       control: "boolean",
-      description: "Adds number fields to the panel for each channel of the format (one field for the whole hex code for hex; R, G, B for rgb; H, S, L for hsl; L, C, H for oklch), and opacity with alpha. Each commits as you type a number in range.",
+      description: "Adds number fields to the panel for each channel of the format (one field for the whole hex code for hex; R, G, B for rgb; H, S, L for hsl; L, C, H for oklch), and opacity with alpha. The color follows as you type, and is committed on Enter or on leaving the field.",
       table: { defaultValue: { summary: "false" } },
     },
     showRecent: {
@@ -268,7 +268,8 @@ export const Playground: Story = {
   // The format is a control, so the switch in the panel writes its choice back to it.
   render: function PlaygroundStory(args) {
     const [, updateArgs] = useArgs();
-    return <ColorPicker {...args} swatches={swatchList} onFormatChange={(format) => updateArgs({ format })} />;
+    // `defaultValue` and `defaultOpen` are read once, so a new one starts a new picker.
+    return <ColorPicker key={`${args.defaultValue}|${args.defaultOpen}`} {...args} swatches={swatchList} onFormatChange={(format) => updateArgs({ format })} />;
   },
   parameters: {
     docs: {
@@ -421,7 +422,7 @@ export const ColorNames: Story = {
     <div style={stack}>
       <ColorPicker aria-label="Brand color" defaultValue="rebeccapurple" />
       <Text size="sm" color="secondary">
-        A color name is one of the CSS color keywords, such as rebeccapurple, tomato, teal or transparent. Type one into the field and press Enter: it is read, and written back in the picker&apos;s format (rebeccapurple becomes #663399).
+        A color name is one of the CSS color keywords, such as rebeccapurple, tomato or teal (transparent only with alpha). Type one into the field and press Enter: it is read, and written back in the picker&apos;s format (rebeccapurple becomes #663399).
       </Text>
     </div>
   ),
@@ -567,11 +568,54 @@ export const Translated: Story = {
   parameters: { docs: { source: { code: colorPickerSnippets.translated } } },
   argTypes: { ...noControls },
   render: () => (
-    <ColorPicker
-      aria-label="Markenfarbe"
-      defaultValue="#5548a4"
-      labels={{ openPicker: "Farbe wählen", pickerName: "Farbe wählen", saturation: "Sättigung", brightness: "Helligkeit", hue: "Farbton", value: "Farbwert" }}
-    />
+    <div dir="rtl" lang="fa">
+      <ColorPicker
+        aria-label="رنگ برند"
+        dir="rtl"
+        defaultValue="#5548a4"
+        alpha
+        showFormatSwitch
+        showChannelInputs
+        showRecent
+        noneSwatch
+        copyButton
+        eyeDropper
+        clearable
+        swatches={[
+          { value: "#5548a4", label: "بنفش" },
+          { value: "#2e8a7d", label: "سبزآبی" },
+          { value: "#d92d20", label: "قرمز" },
+        ]}
+        labels={{
+          value: "مقدار رنگ",
+          openPicker: "انتخاب رنگ",
+          pickerName: "یک رنگ انتخاب کنید",
+          clear: "پاک کردن رنگ",
+          saturation: "اشباع",
+          brightness: "روشنایی",
+          hue: "فام",
+          alpha: "کدری",
+          swatches: "نمونه‌ها",
+          eyeDropper: "برداشتن رنگ از صفحه",
+          none: "بدون رنگ",
+          invalid: "یک رنگ وارد کنید، مانند ‎#5548a4",
+          hueText: (degrees) => `${degrees} درجه`,
+          percentText: (percent) => `${percent}٪`,
+          chosen: (color) => `رنگ انتخاب شد: ${color}`,
+          cleared: "رنگ پاک شد",
+          channelName: (channel) =>
+            ({ r: "قرمز", g: "سبز", b: "آبی", h: "فام", s: "اشباع", l: "روشنی", c: "خلوص", a: "کدری", hex: "کد Hex" })[channel],
+          channelLetter: (channel) => (channel === "hex" ? "Hex" : channel.toUpperCase()),
+          recent: "اخیر",
+          copy: "کپی رنگ",
+          copied: "رنگ کپی شد",
+          copyFailed: "کپی رنگ ممکن نشد",
+          formatSwitch: "قالب رنگ",
+          formatName: (format) => (format === "hex" ? "Hex" : format.toUpperCase()),
+        }}
+        formatNumber={(n) => n.toLocaleString("fa-IR", { useGrouping: false })}
+      />
+    </div>
   ),
 };
 

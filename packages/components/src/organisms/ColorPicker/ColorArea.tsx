@@ -1,6 +1,6 @@
 import { cx } from "@dbm-system/utils";
 import { forwardRef, useRef } from "react";
-import type { ChangeEvent, KeyboardEvent, PointerEvent } from "react";
+import type { ChangeEvent, FocusEvent, KeyboardEvent, PointerEvent } from "react";
 import type { Hsva } from "../../internal/color/colorValue";
 import styles from "./ColorPicker.module.css";
 import type { ColorPickerLabels } from "./ColorPicker.types";
@@ -21,7 +21,7 @@ const percent = (value: number) => Math.round(value * 100);
 /**
  * The saturation and brightness area: a surface the pointer drags a thumb across, and two visually hidden native range
  * inputs under it that carry the keyboard and screen reader semantics (a 2D position has no ARIA role of its own).
- * Each input moves its own axis with the vertical or horizontal arrows alike, so either one can be used for both.
+ * Either input takes all four arrows (Left and Right change saturation, Up and Down brightness), so either one can be used for both.
  * The area never mirrors in a right-to-left page: Left and Right always mean less and more saturation.
  */
 export const ColorArea = forwardRef<HTMLInputElement, ColorAreaProps>(({ hsva, labels, formatNumber, disabled, readOnly, onChange }, saturationRef) => {
@@ -105,6 +105,12 @@ export const ColorArea = forwardRef<HTMLInputElement, ColorAreaProps>(({ hsva, l
     onChange(next, "commit");
   };
 
+  // In a panel that scrolls, the browser brings only the focused input's own pixel into view: show the whole area, with its
+  // thumb. Keyboard focus only, so a press never moves the area under the pointer.
+  const reveal = (event: FocusEvent<HTMLInputElement>) => {
+    if (event.currentTarget.matches(":focus-visible")) surface.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  };
+
   const x = `${hsva.s * 100}%`;
   const y = `${(1 - hsva.v) * 100}%`;
 
@@ -132,10 +138,12 @@ export const ColorArea = forwardRef<HTMLInputElement, ColorAreaProps>(({ hsva, l
         aria-label={labels.saturation}
         aria-valuetext={labels.percentText(formatNumber(percent(hsva.s)))}
         aria-disabled={disabled || undefined}
+        aria-readonly={readOnly || undefined}
         disabled={disabled}
         value={percent(hsva.s)}
         onChange={set("s")}
         onKeyDown={(event) => step(event, "s")}
+        onFocus={reveal}
       />
       <input
         type="range"
@@ -146,10 +154,12 @@ export const ColorArea = forwardRef<HTMLInputElement, ColorAreaProps>(({ hsva, l
         aria-label={labels.brightness}
         aria-valuetext={labels.percentText(formatNumber(percent(hsva.v)))}
         aria-disabled={disabled || undefined}
+        aria-readonly={readOnly || undefined}
         disabled={disabled}
         value={percent(hsva.v)}
         onChange={set("v")}
         onKeyDown={(event) => step(event, "v")}
+        onFocus={reveal}
       />
       <span className={styles.areaThumb} aria-hidden="true" />
     </div>

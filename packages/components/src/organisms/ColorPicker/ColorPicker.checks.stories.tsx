@@ -624,3 +624,117 @@ export const RecentRowAndItsStorage: Story = {
     await waitFor(() => expect(body().queryByRole("dialog", { name: "Choose a color" })).not.toBeInTheDocument(), { timeout: 5000 });
   },
 };
+
+export const FormatNamesStayWhole: Story = {
+  name: "Each format's name stays on one line in the floating panel",
+  render: () => (
+    <Page>
+      <ColorPicker aria-label="Brand color" showFormatSwitch defaultValue="#5548a4" />
+    </Page>
+  ),
+  play: async () => {
+    await userEvent.click(body().getByRole("button", { name: "Choose color" }));
+    const panel = await body().findByRole("dialog", { name: "Choose a color" });
+    await settled(panel);
+    for (const item of within(panel).getAllByRole("radio")) {
+      // One line of text is one rectangle; a broken word is two.
+      const range = document.createRange();
+      range.selectNodeContents(document.createTreeWalker(item, NodeFilter.SHOW_TEXT).nextNode() as Text);
+      await expect(range.getClientRects()).toHaveLength(1);
+      await expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth);
+    }
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog", { name: "Choose a color" })).not.toBeInTheDocument(), { timeout: 5000 });
+  },
+};
+
+export const PanelFitsAShortScreen: Story = {
+  name: "With less room than its height, the panel is held to it and scrolls",
+  render: () => (
+    <Page>
+      <ColorPicker aria-label="Brand color" showFormatSwitch showChannelInputs alpha swatches={["#5548a4"]} defaultValue="#5548a4" />
+    </Page>
+  ),
+  play: async () => {
+    await userEvent.click(body().getByRole("button", { name: "Choose color" }));
+    const panel = await body().findByRole("dialog", { name: "Choose a color" });
+    await settled(panel);
+    const wrapper = panel.closest<HTMLElement>("[data-radix-popper-content-wrapper]") as HTMLElement;
+    wrapper.style.setProperty("--radix-popper-available-height", "200px");
+    // Read at once: the positioning code writes the variable again on its next update.
+    await expect(panel.getBoundingClientRect().height).toBeLessThanOrEqual(200);
+    await expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
+    await expect(getComputedStyle(panel).overflowY).toBe("auto");
+    // Tabbed round to from below, the area comes back whole, not just the pixel of its input.
+    const press = async () => {
+      await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    };
+    // Held on the panel itself from here, which the positioning code leaves alone.
+    panel.style.maxBlockSize = "200px";
+    panel.scrollTop = panel.scrollHeight;
+    const saturation = body().getByRole("slider", { name: "Saturation" });
+    // Focus is on the area since the panel opened: tab away, then all the way round to it.
+    await press();
+    for (let step = 0; step < 20 && document.activeElement !== saturation; step += 1) await press();
+    await expect(saturation).toHaveFocus();
+    await nextFrame();
+    await expect(area().getBoundingClientRect().top).toBeGreaterThanOrEqual(panel.getBoundingClientRect().top - 0.5);
+    // A press elsewhere closes it, whatever tooltip was met on the way round.
+    await realClick(body().getByTestId("aside"));
+    await waitFor(() => expect(body().queryByRole("dialog", { name: "Choose a color" })).not.toBeInTheDocument(), { timeout: 5000 });
+  },
+};
+
+export const EscapeOnTypedTextKeepsTheDialog: Story = {
+  name: "Escape on typed text puts the color back and leaves the dialog open",
+  render: () => (
+    <Dialog defaultOpen>
+      <Dialog.Content>
+        <Dialog.Title>Brand</Dialog.Title>
+        <ColorPicker aria-label="Brand color" defaultValue="#5548a4" />
+      </Dialog.Content>
+    </Dialog>
+  ),
+  play: async () => {
+    await userEvent.clear(entry());
+    await userEvent.type(entry(), "zzz");
+    await userEvent.keyboard("{Escape}");
+    await expect(entry()).toHaveValue("#5548a4");
+    // A closing dialog is still on screen while it fades, so give it the time it would take to leave.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(body().getByRole("dialog", { name: "Brand" })).toHaveAttribute("data-state", "open");
+    // With nothing typed, the dialog takes it.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body().queryByRole("dialog", { name: "Brand" })).not.toBeInTheDocument(), { timeout: 5000 });
+  },
+};
+
+export const FocusOnTheChosenSwatchInForcedColours: Story = {
+  name: "In forced colours, focus on the chosen swatch can be told from the choice",
+  render: () => (
+    <Page>
+      <ColorPicker aria-label="Brand color" inline swatches={["#ff0000", "#00ff00"]} defaultValue="#ff0000" />
+    </Page>
+  ),
+  play: async () => {
+    const [chosen] = within(body().getByRole("group", { name: "Swatches" })).getAllByRole("button");
+    await emulate("active");
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const rest = getComputedStyle(chosen as HTMLElement).outlineOffset;
+      // Reached with the keyboard, so `:focus-visible` matches.
+      const press = async () => {
+        await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+        await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+      };
+      body().getByTestId("aside").focus();
+      for (let step = 0; step < 12 && document.activeElement !== chosen; step += 1) await press();
+      await expect(chosen).toHaveFocus();
+      await expect(getComputedStyle(chosen as HTMLElement).outlineOffset).not.toBe(rest);
+      await expect(getComputedStyle(chosen as HTMLElement).borderTopWidth).toBe("2px");
+    } finally {
+      await clearEmulation();
+    }
+  },
+};

@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { emptyHsva, formatColor, hsvaToRgb, normalizeColor, parseColor, rgbToHsva } from "../../internal/color/colorValue";
+import { useEffect, useRef, useState } from "react";
+import { emptyHsva, formatColor, hsvaToRgb, normalizeColor, parseColor, readColor, rgbToHsva } from "../../internal/color/colorValue";
 import type { ColorFormat, Hsva } from "../../internal/color/colorValue";
 import type { ColorPickerCommitOn } from "./ColorPicker.types";
 
@@ -56,6 +56,13 @@ export function useColorPickerValue({ value, defaultValue, format, alpha, commit
     setModel(model);
   }
 
+  // The text last moved to, ahead of the render that shows it: a slider's key step reports the step and its end in one
+  // event, and the second must not count as another change.
+  const latestText = useRef(model.text);
+  useEffect(() => {
+    latestText.current = model.text;
+  }, [model.text, stored]);
+
   const report = (text: string, kind: ChangeKind, changed: boolean) => {
     // A drag released on the color its last step reported is not a second change.
     if (commitOn === "change" ? changed : kind === "commit") onValueChange?.(text);
@@ -66,7 +73,8 @@ export function useColorPickerValue({ value, defaultValue, format, alpha, commit
   const setHsva = (next: Hsva, kind: ChangeKind) => {
     const settled = { ...next, a: alpha ? next.a : 1 };
     const text = formatColor(hsvaToRgb(settled), format, alpha);
-    const changed = text !== model.text;
+    const changed = text !== latestText.current;
+    latestText.current = text;
     setModel({ source: model.source, text, hsva: settled });
     if (!controlled) setHeld(text);
     report(text, kind, changed);
@@ -74,14 +82,15 @@ export function useColorPickerValue({ value, defaultValue, format, alpha, commit
 
   /** Chooses the color written in `input`, in any form; `false` (and nothing changed) if it isn't a color. */
   const setText = (input: string): boolean => {
-    const color = parseColor(input);
+    const color = readColor(input, alpha);
     if (!color) return false;
     setHsva(rgbToHsva(alpha ? color : { ...color, a: 1 }, model.hsva.h), "commit");
     return true;
   };
 
   const clear = () => {
-    const changed = model.text !== "";
+    const changed = latestText.current !== "";
+    latestText.current = "";
     setModel({ source: model.source, text: "", hsva: emptyHsva });
     if (!controlled) setHeld("");
     report("", "commit", changed);
