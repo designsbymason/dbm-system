@@ -8,6 +8,7 @@ import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { padSegment, segmentWidth, segmentsForFormat } from "../../internal/date/dateEntry";
 import { formatMonth, parseDate, parseMonth } from "../../internal/date/dateValue";
 import { useViewportRoom } from "../../internal/useViewportRoom";
+import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useFormReset } from "../../internal/useFormReset";
 import { noClockOnTheServer, readClock, subscribeToNothing } from "../../molecules/Calendar/calendarHelpers";
 import { buildLabels } from "../../molecules/Calendar/calendarLabels";
@@ -294,6 +295,12 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     const leave = (event: FocusEvent<HTMLElement>) => {
       if (withinPair(event.relatedTarget)) return;
       inside.current = false;
+      // What `commitOn` held is reported before `onBlur` hears the pair has been left.
+      const { held: waiting, change: report } = latest.current;
+      if (waiting) {
+        latest.current.held = null;
+        report(waiting);
+      }
       onBlur?.(event as FocusEvent<HTMLDivElement>);
     };
 
@@ -357,6 +364,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     // A form's reset puts an uncontrolled range back to its `defaultValue` (a controlled one keeps its `value`), drops
     // picks `commitOn` was holding and, with new ends, anything half-typed.
     const initialPair = useRef(defaultValue);
+    useCloseWhenDisabled(
+      () => rootElement.current?.querySelector('input[type="date"], input[type="month"]'),
+      open,
+      () => setOpen(false),
+    );
     useFormReset(
       () => rootElement.current?.querySelector<HTMLInputElement>('input[type="date"], input[type="month"]'),
       rootElement,
@@ -487,8 +499,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           // A range needs both ends, so an end that has a partner is required whether or not the pair is.
           required={required || endWhole}
           id={id}
+          // A clear or a form reset draws the ends again; focusing then would take it from whatever was pressed.
           // eslint-disable-next-line jsx-a11y/no-autofocus -- passing on the component's own opt-in prop, not a native attribute
-          autoFocus={autoFocus}
+          autoFocus={autoFocus && epoch === 0}
           aria-label={labels.start}
           value={start}
           min={min}
@@ -512,7 +525,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           onValueChange={(next) => change([start, next])}
         />
         {showClear && <IconButton icon={XIcon} variant="ghost" size={size} aria-label={labels.clear} onClick={clear} onFocus={arrive} onBlur={leave} />}
-        {showPicker && (
+        {showPicker && !readOnly && (
           <IconButton
             ref={pickerButton}
             icon={CalendarBlankIcon}
@@ -522,7 +535,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={open ? panelId : undefined}
-            disabled={disabled || readOnly}
+            disabled={disabled}
             onFocus={arrive}
             onBlur={leave}
             onClick={() => {
@@ -606,6 +619,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                 presets={presetList}
                 presetsLabel={labels.presets}
                 onChoose={choose}
+                onSay={announce}
                 onPreset={choosePreset}
               />
             </PopoverPrimitive.Content>

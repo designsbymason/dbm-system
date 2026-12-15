@@ -1,5 +1,5 @@
 import { cx } from "@dbm-system/utils";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { Button } from "../../atoms/Button";
 import { formatDate, formatMonth, parseDate, parseMonth } from "../../internal/date/dateValue";
@@ -46,6 +46,8 @@ export interface DatePickerPanelProps {
   calendarLabels: CalendarLabels;
   weekStartsOn: DatePickerPanelWeekStart;
   showTodayButton: boolean | undefined;
+  /** Says which year the grid of months shows, after it has changed. */
+  onSay: (text: string) => void;
   /** Draws the days and the month buttons round. */
   rounded: boolean;
   /** Whether a date is ruled out, by `isDateDisabled` or a reason. */
@@ -81,6 +83,7 @@ export function DatePickerPanel({
   weekStartsOn,
   showTodayButton,
   rounded,
+  onSay,
   isBlocked,
   unavailableReason,
   presets,
@@ -93,6 +96,13 @@ export function DatePickerPanel({
   // Why the day under the pointer or focus is unavailable, drawn under the calendar (the day's own name carries it too).
   // Anything else under the pointer or focus (an arrow, a preset) shows no reason.
   const [hint, setHint] = useState("");
+  // The grid of months says which year it shows as it appears, which is not a change; what it says after that is.
+  const gridShown = useRef(false);
+  const say = (text: string) => {
+    if (gridShown.current) onSay(text);
+    gridShown.current = true;
+  };
+
   const hintFrom = (target: EventTarget) => {
     if (!unavailableReason || !(target instanceof Element)) return;
     const control = target.closest<HTMLElement>("button");
@@ -140,7 +150,7 @@ export function DatePickerPanel({
             dir={dir ?? "ltr"}
             labels={calendarLabels}
             formatNumber={formatNumber}
-            say={() => undefined}
+            say={say}
             onChoose={(year, month) => onPick(formatMonth(year, month))}
             onClose={onClose}
           />

@@ -273,7 +273,10 @@ export interface DateRangePickerProps extends Omit<ComponentPropsWithoutRef<"div
   onClear?: () => void;
   /** Called when focus arrives in the pair from outside it. Moving between the ends, the buttons or the calendar is not arriving. */
   onFocus?: FocusEventHandler<HTMLDivElement>;
-  /** Called when focus leaves the pair for somewhere outside it (the calendar counts as part of the pair). */
+  /**
+   * Called when focus leaves the pair for somewhere outside it (the calendar counts as part of the pair). With
+   * `commitOn`, a range still held is reported first.
+   */
   onBlur?: FocusEventHandler<HTMLDivElement>;
   /**
    * Disables the whole pair: no segment takes focus, the buttons are inert, and nothing changes.
@@ -294,7 +297,7 @@ export interface DateRangePickerProps extends Omit<ComponentPropsWithoutRef<"div
    */
   readOnly?: boolean;
   /**
-   * Focuses the start's first segment when the pair mounts. (React's own `autoFocus` only works on a native form
+   * Focuses the start's first segment when the pair mounts, and not again after a clear or a form reset. (React's own `autoFocus` only works on a native form
    * control, so this is done with a ref and an effect.)
    * @default false
    */

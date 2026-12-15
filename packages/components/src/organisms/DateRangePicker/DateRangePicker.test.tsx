@@ -1062,3 +1062,60 @@ describe("DateRangePicker form reset", () => {
     for (const day of screen.getAllByRole<HTMLInputElement>("spinbutton", { name: "Day" }).slice(2, 4)) expect(day.value).toBe("");
   });
 });
+
+describe("DateRangePicker held picks, reading-only, fieldsets and focus", () => {
+  it("reports what commitOn held before onBlur", async () => {
+    const calls: string[] = [];
+    render(
+      <>
+        <DateRangePicker
+          aria-label="Stay"
+          commitOn="blur"
+          today="2026-10-01"
+          onValueChange={(range) => calls.push(range.join("|"))}
+          onBlur={() => calls.push("blur")}
+        />
+        <button type="button">Elsewhere</button>
+      </>,
+    );
+    await open();
+    await userEvent.click(day("2026-10-20"));
+    expect(calls).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Elsewhere" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(calls).toEqual(["2026-10-20|", "blur"]);
+  });
+
+  it("has no calendar button when read-only", () => {
+    render(<DateRangePicker aria-label="Stay" readOnly />);
+    expect(screen.queryByRole("button", { name: "Choose dates" })).toBeNull();
+  });
+
+  it("closes its calendar when a surrounding fieldset disables it", async () => {
+    function Field({ off }: { off: boolean }) {
+      return (
+        <fieldset disabled={off}>
+          <DateRangePicker aria-label="Stay" />
+        </fieldset>
+      );
+    }
+    const { rerender } = render(<Field off={false} />);
+    await open();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    rerender(<Field off />);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("does not take focus again with autoFocus after a form reset", async () => {
+    render(
+      <form>
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the component's own opt-in prop, under test */}
+        <DateRangePicker aria-label="Stay" autoFocus defaultValue={["2026-10-05", "2026-10-09"]} />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    await act(() => new Promise<void>((done) => setTimeout(done)));
+    expect(screen.getByRole("button", { name: "Reset" })).toHaveFocus();
+  });
+});

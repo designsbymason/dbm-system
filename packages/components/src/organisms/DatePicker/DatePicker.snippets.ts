@@ -104,14 +104,41 @@ export const datePickerSnippets = {
 </FormField>`,
 
   translated: `{/* labels: every word the field writes. formatNumber: the digits shown, picked and announced.
-    The month and weekday names are the calendar's own, through calendarProps.labels. */}
+    The month and weekday names are the calendar's own, through calendarProps.labels. Put lang on an element around it. */}
 <DatePicker
-  aria-label="تاريخ البدء"
+  aria-label="تاریخ شروع"
   dir="rtl"
   format="dmy"
+  weekStartsOn={6}
   defaultValue="2026-10-03"
-  labels={{ day: "اليوم", month: "الشهر", year: "السنة", openPicker: "اختر التاريخ", pickerName: "اختر تاريخًا", clear: "مسح" }}
-  formatNumber={(n) => n.toLocaleString("ar-EG", { useGrouping: false })}
+  labels={{
+    day: "روز",
+    month: "ماه",
+    year: "سال",
+    empty: "خالی",
+    incomplete: "تاریخ را کامل وارد کنید",
+    invalid: "این تاریخ وجود ندارد",
+    unavailable: "این تاریخ در دسترس نیست",
+    beforeMin: (earliest) => \`\${earliest} یا بعد از آن را انتخاب کنید\`,
+    afterMax: (latest) => \`\${latest} یا پیش از آن را انتخاب کنید\`,
+    presets: "انتخاب‌های سریع",
+    openPicker: "انتخاب تاریخ",
+    pickerName: "یک تاریخ انتخاب کنید",
+    clear: "پاک کردن تاریخ",
+    chosen: (date) => \`تاریخ انتخاب شد: \${date}\`,
+  }}
+  calendarProps={{
+    labels: {
+      calendar: "تقویم",
+      previousMonth: "ماه قبل",
+      nextMonth: "ماه بعد",
+      months: ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"],
+      weekdays: ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"],
+      weekdaysShort: ["ی", "د", "س", "چ", "پ", "ج", "ش"],
+      today: "امروز",
+    },
+  }}
+  formatNumber={(n) => n.toLocaleString("fa-IR", { useGrouping: false })}
   clearable
 />`,
 } as const;

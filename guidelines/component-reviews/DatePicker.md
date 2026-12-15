@@ -75,3 +75,20 @@ At explicit direction: a `rounded` prop (default `false`) draws the calendar's d
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`; with none, nothing changes. The `dir` JSDoc, the Controls description and the Docs text say so; a unit test and a real-browser check (`DirectionProvider.checks.stories.tsx`) set the direction only with a provider. Finalized status is unchanged.
+
+## Field edges and form reset (batch 7, 2026-12-13; stays Finalized)
+
+A form reset now restores an uncontrolled date; in a box narrower than the field the buttons wrap instead of leaving it; a read-only field no longer draws the calendar button. Changeset `field-review-fixes.md`.
+
+## Batch 7d review and fixes (2026-12-14, approved; stays Finalized)
+
+A full `/review-component` with real clicks, keys and paste, then every finding fixed:
+
+- A disabled `fieldset` dims the field, and an open calendar closes (`internal/useCloseWhenDisabled.ts`).
+- The panel is no taller than the room beside the field, and scrolls.
+- A whole date written as the value is (`2026-10-03`), inserted at once, is read as that date in any format.
+- By month, a change of year is announced.
+- The Playground remounts for `defaultValue`, `granularity` and `defaultOpen`.
+- The translated story is Persian, with `lang` and the calendar's own labels.
+
+Every new test fails on the old code. `tsc`, lint, the whole unit suite (14468), the story tests of the seven files that use either picker, the build, the bundle budgets (all within), `check-manifest`, `check-changeset` and `check-guidelines` (1 older warning) pass. Checked with real clicks, keys and paste in Chromium. Not checked: screen reader, real phone, Safari, Firefox, Windows high contrast. The Figma set has no drift: no property or token changed.

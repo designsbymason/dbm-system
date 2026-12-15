@@ -239,7 +239,7 @@ import { DateRangePicker } from "@dbm-system/components";
 - A range chosen is said aloud ("Dates chosen: 10/05/2026 to 10/09/2026") through a status region that is in the page from
   the start.
 - `onFocus` and `onBlur` are for the pair as a whole: they fire once on arriving and once on leaving, not as focus moves
-  between the ends, the buttons and the calendar.
+  between the ends, the buttons and the calendar. With `commitOn`, a range still held is reported before `onBlur`.
 - Use `container` when the panel would be clipped or must live somewhere else (an element inside a dialog or a shadow
   root, or a box that scopes a demo).
 - The clear button shows while either end shows anything, a half-typed segment included, and empties both ends.
@@ -276,6 +276,10 @@ import { DateRangePicker } from "@dbm-system/components";
   and the digits it shows and announces go through `formatNumber`.
 - The segments always read left to right, in a right-to-left page too, and the buttons and the calendar follow `dir`. In
   Windows high-contrast mode the focused segment is drawn in the system highlight colours.
+- Inside a disabled `fieldset` the pair looks and acts disabled, and an open calendar closes. The calendar is no taller
+  than the room beside the pair, and scrolls on a short screen. By month, a change of year is announced.
+- A read-only pair has no calendar button. A whole date written as the value is (`2026-10-03`), pasted into an end, is
+  read as that date.
 - Every button is at least 24 × 24 pixels. A dev-mode console warning fires once per pair if it has no accessible name.
 
 </Callout>

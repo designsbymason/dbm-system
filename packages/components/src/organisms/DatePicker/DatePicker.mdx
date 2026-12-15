@@ -260,8 +260,9 @@ and the `id` goes on the first segment, which is what a `FieldLabel`'s `htmlFor`
 - Each segment is its own tab stop, as in a native date field. `ArrowLeft`/`ArrowRight` move between segments
   (also a separator key), `ArrowUp`/`ArrowDown` step the segment (the day and month wrap, the year does not),
   `Home`/`End` go to its least and greatest, and `Backspace` clears it. `Alt`+`ArrowDown` opens the calendar.
-- A phone's keyboard that doesn't report keys is handled through the text it inserts, and a pasted or autofilled date
-  (`03/10/2026`) fills every segment, and the segments ask for a numeric keyboard.
+- A phone's keyboard that doesn't report keys is handled through the text it inserts, and a date pasted or autofilled
+  into the first segment, written in the field's own order (`03/10/2026`), fills every segment. A whole
+  date written as the value is (`2026-10-03`) is read as that date from any segment. The segments ask for a numeric keyboard.
 - For a form, the value lives on a hidden `<input type="date">` that carries `required` and the validation messages;
   the browser's message points at the field, and focus goes to the first empty segment.
 - The calendar button has an accessible name, and opens a `role="dialog"` holding the `Calendar`, which is a WAI-ARIA
@@ -273,6 +274,8 @@ and the `id` goes on the first segment, which is what a `FieldLabel`'s `htmlFor`
   segments from the tab order.
 - A press on the box's padding or a separator goes to the nearest segment, as in a native date field. Every button
   is at least 24 × 24 pixels.
+- Inside a disabled `fieldset` the field looks and acts disabled, and an open calendar closes. The calendar is no taller
+  than the room beside the field, and scrolls on a short screen. By month, a change of year is announced.
 - The month segment is announced by name ("October") when it has a value; the digits are what is shown.
 - A date that is unavailable keeps its place in the calendar's arrow-key order, is `aria-disabled`, and has its
   reason as part of its name ("Wednesday, October 21, 2026, Fully booked"); the same text is shown under the calendar

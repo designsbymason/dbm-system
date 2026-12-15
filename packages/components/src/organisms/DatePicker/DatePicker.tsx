@@ -18,6 +18,7 @@ import {
 } from "../../internal/date/dateEntry";
 import type { DateSegment } from "../../internal/date/dateEntry";
 import { parseDate, parseMonth } from "../../internal/date/dateValue";
+import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useViewportRoom } from "../../internal/useViewportRoom";
 import { noClockOnTheServer, readClock, subscribeToNothing } from "../../molecules/Calendar/calendarHelpers";
 import { buildLabels } from "../../molecules/Calendar/calendarLabels";
@@ -280,6 +281,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       proxy.current?.setCustomValidity(validationMessage);
     }, [validationMessage]);
     useFormReset(() => proxy.current, proxy, reset);
+    useCloseWhenDisabled(() => proxy.current, open, () => setOpen(false));
 
     // The calendar's own labels: the month names for what a screen reader hears of the month segment, and the base of a
     // day's name, which gets the reason a date is unavailable.
@@ -655,6 +657,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                 presets={presetList}
                 presetsLabel={labels.presets}
                 onPick={pick}
+                onSay={announce}
                 onClose={() => setOpen(false)}
               />
             </PopoverPrimitive.Content>

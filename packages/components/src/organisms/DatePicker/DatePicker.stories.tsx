@@ -1,5 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../../atoms/Button";
 import { Text } from "../../atoms/Text";
@@ -113,7 +113,7 @@ const meta: Meta<typeof DatePicker> = {
     today: {
       control: false,
       description:
-        "Today's date as YYYY-MM-DD, for marking today in the calendar and starting an empty year at this year. By default the browser's date is read after the first render, so nothing differs between a server and the browser.",
+        "Today's date as YYYY-MM-DD, for marking today in the calendar, today as a bound, the date presets and starting an empty year at this year. By default the browser's date is read after the first render, so nothing differs between a server and the browser.",
     },
     calendarProps: {
       control: false,
@@ -353,6 +353,14 @@ const lastDayOfMonth = (date: string) => {
 
 /** Type a date into the segments, step them with the arrow keys, or open the calendar; drive every prop from the Controls panel. */
 export const Playground: Story = {
+  // An uncontrolled field keeps what it first mounted with, so these controls remount it to be live.
+  decorators: [
+    (Story, context) => (
+      <Fragment key={`${context.args.defaultValue}|${context.args.granularity}|${context.args.defaultOpen}`}>
+        <Story />
+      </Fragment>
+    ),
+  ],
   // A field chosen by month takes "YYYY-MM": the demo date is cut to its month when the control is switched over.
   render: (args) => <DatePicker {...args} defaultValue={args.granularity === "month" ? args.defaultValue?.slice(0, 7) : args.defaultValue} />,
   parameters: {
@@ -654,21 +662,41 @@ export const Translated: Story = {
   parameters: { docs: { source: { code: datePickerSnippets.translated } } },
   argTypes: { ...noControls },
   render: () => (
-    <div dir="rtl">
+    <div dir="rtl" lang="fa">
       <DatePicker
-        aria-label="تاريخ البدء"
+        aria-label="تاریخ شروع"
         dir="rtl"
         format="dmy"
+        weekStartsOn={6}
         defaultValue="2026-10-03"
         labels={{
-          day: "اليوم",
-          month: "الشهر",
-          year: "السنة",
-          openPicker: "اختر التاريخ",
-          pickerName: "اختر تاريخًا",
-          clear: "مسح",
+          day: "روز",
+          month: "ماه",
+          year: "سال",
+          empty: "خالی",
+          incomplete: "تاریخ را کامل وارد کنید",
+          invalid: "این تاریخ وجود ندارد",
+          unavailable: "این تاریخ در دسترس نیست",
+          beforeMin: (earliest) => `${earliest} یا بعد از آن را انتخاب کنید`,
+          afterMax: (latest) => `${latest} یا پیش از آن را انتخاب کنید`,
+          presets: "انتخاب‌های سریع",
+          openPicker: "انتخاب تاریخ",
+          pickerName: "یک تاریخ انتخاب کنید",
+          clear: "پاک کردن تاریخ",
+          chosen: (date) => `تاریخ انتخاب شد: ${date}`,
         }}
-        formatNumber={(n) => n.toLocaleString("ar-EG", { useGrouping: false })}
+        calendarProps={{
+          labels: {
+            calendar: "تقویم",
+            previousMonth: "ماه قبل",
+            nextMonth: "ماه بعد",
+            months: ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"],
+            weekdays: ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"],
+            weekdaysShort: ["ی", "د", "س", "چ", "پ", "ج", "ش"],
+            today: "امروز",
+          },
+        }}
+        formatNumber={(n) => n.toLocaleString("fa-IR", { useGrouping: false })}
         clearable
       />
     </div>

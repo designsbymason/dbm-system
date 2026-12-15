@@ -648,3 +648,38 @@ export const RoundedDaysAndMonths: Story = {
     await expect(radius(cell)).toBeGreaterThanOrEqual(cell.getBoundingClientRect().height / 2 - 0.5);
   },
 };
+
+export const ShortScreen: Story = {
+  name: "On a short screen the panel is held to the room there is, and scrolls",
+  tags: ["!dev"],
+  render: () => (
+    <Page>
+      <DatePicker aria-label="Start date" defaultValue="2026-10-15" today={TODAY} showTodayButton presets={[{ label: "Today", value: TODAY }]} />
+    </Page>
+  ),
+  play: async () => {
+    await userEvent.click(body().getByRole("button", { name: "Choose date" }));
+    const dialog = await body().findByRole("dialog", { name: "Choose a date" });
+    await settled(dialog);
+    // The window here is taller than the panel, so the room is narrowed by hand, as Radix's own variable would be.
+    const wrapper = dialog.closest<HTMLElement>("[data-radix-popper-content-wrapper]") as HTMLElement;
+    wrapper.style.setProperty("--radix-popper-available-height", "200px");
+    await expect(dialog.getBoundingClientRect().height).toBeLessThanOrEqual(200.5);
+    await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
+  },
+};
+
+export const DisabledByAFieldset: Story = {
+  name: "In a disabled fieldset the field looks disabled",
+  tags: ["!dev"],
+  render: () => (
+    <Page>
+      <fieldset disabled>
+        <DatePicker aria-label="Start date" defaultValue="2026-10-15" />
+      </fieldset>
+    </Page>
+  ),
+  play: async () => {
+    await expect(Number(getComputedStyle(field()).opacity)).toBeLessThan(1);
+  },
+};

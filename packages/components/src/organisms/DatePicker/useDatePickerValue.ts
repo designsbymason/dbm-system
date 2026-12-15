@@ -4,6 +4,19 @@ import type { DateBuffer, DateDraft, DateGranularity, DateSegment } from "../../
 import { digitValue } from "../../internal/time/segmentEntry";
 import type { DatePickerCommitOn } from "./DatePicker.types";
 
+// A whole date written as the value is ("2026-10-03", or "2026-10" by month), in any script's digits, inserted at once.
+// Read in the field's own order it would come out as another date, so it is taken as what it says.
+function wholeValue(text: string, granularity: DateGranularity): DateDraft | null {
+  const plain = [...text.trim()].map((character) => digitValue(character) ?? character).join("");
+  const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(plain);
+  if (!match || (granularity === "day" && match[3] === undefined)) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = granularity === "day" ? Number(match[3]) : undefined;
+  if (year < 1 || month < 1 || month > 12 || (day !== undefined && (day < 1 || day > 31))) return null;
+  return { year, month, day };
+}
+
 /** The digits typed into a segment and not yet finished, kept so the next digit can complete the number. */
 export interface PendingDigits {
   segment: DateSegment;
@@ -131,6 +144,12 @@ export function useDatePickerValue({
   // one being typed. One keystroke is one character; a phone's keyboard, an autofill or a paste can deliver several at
   // once ("03102026"), and each goes where the one before it left off. Returns the segment focus belongs on afterwards.
   const typeText = (startSegment: DateSegment, text: string): DateSegment => {
+    const whole = wholeValue(text, granularity);
+    if (whole) {
+      setPending(null);
+      commit(whole);
+      return segments[segments.length - 1]!;
+    }
     let working = draft;
     let current = startSegment;
     let carried = pending;

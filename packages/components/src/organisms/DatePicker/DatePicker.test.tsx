@@ -1416,3 +1416,76 @@ describe("DatePicker form reset", () => {
     expect(screen.getByRole<HTMLInputElement>("spinbutton", { name: "Day" }).value).toBe("04");
   });
 });
+
+describe("DatePicker in a fieldset", () => {
+  it("closes its calendar when a surrounding fieldset disables it", async () => {
+    const onOpenChange = vi.fn();
+    function Field({ off }: { off: boolean }) {
+      return (
+        <fieldset disabled={off}>
+          <DatePicker aria-label="d" defaultValue="2026-10-15" onOpenChange={onOpenChange} />
+        </fieldset>
+      );
+    }
+    const { rerender } = render(<Field off={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "Choose date" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    rerender(<Field off />);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("does not open by default inside a disabled fieldset", async () => {
+    render(
+      <fieldset disabled>
+        <DatePicker aria-label="d" defaultOpen />
+      </fieldset>,
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
+describe("DatePicker a whole date inserted at once", () => {
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  const insert = (element: HTMLElement, data: string) =>
+    act(() => {
+      setValue?.call(element, data);
+      element.dispatchEvent(new InputEvent("input", { data, bubbles: true }));
+    });
+
+  it.each([
+    ["mdy", "Month"],
+    ["mdy", "Day"],
+    ["dmy", "Day"],
+  ] as const)("reads YYYY-MM-DD as what it says (%s, into %s)", async (format, name) => {
+    const onValueChange = vi.fn();
+    render(<DatePicker aria-label="d" format={format} onValueChange={onValueChange} />);
+    await userEvent.click(segment(name));
+    insert(segment(name), " 2026-10-03 ");
+    expect(onValueChange).toHaveBeenLastCalledWith("2026-10-03");
+    expect(segment("Month").value).toBe("10");
+    expect(segment("Day").value).toBe("03");
+  });
+
+  it("reads a month, or a whole date, by month", async () => {
+    const onValueChange = vi.fn();
+    render(<DatePicker aria-label="d" granularity="month" onValueChange={onValueChange} />);
+    await userEvent.click(segment("Month"));
+    insert(segment("Month"), "2026-10");
+    expect(onValueChange).toHaveBeenLastCalledWith("2026-10");
+    insert(segment("Month"), "2027-02-05");
+    expect(onValueChange).toHaveBeenLastCalledWith("2027-02");
+  });
+});
+
+describe("DatePicker choosing by month", () => {
+  it("says the year shown once it changes, not as the grid appears", async () => {
+    render(<DatePicker aria-label="d" granularity="month" defaultValue="2026-10" />);
+    await userEvent.click(screen.getByRole("button", { name: "Choose date" }));
+    const said = () => screen.getAllByRole("status", { hidden: true }).map((node) => node.textContent).join("");
+    await new Promise((done) => setTimeout(done, 200));
+    expect(said()).toBe("");
+    await userEvent.click(screen.getByRole("button", { name: "Next year" }));
+    await waitFor(() => expect(said()).toContain("2027"));
+  });
+});

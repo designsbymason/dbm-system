@@ -61,3 +61,22 @@ Checks: `pnpm lint` clean; unit project 188 files, 10,345 tests; Chromium Storyb
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`; with none, nothing changes. The `dir` JSDoc, the Controls description and the Docs text say so; a unit test and a real-browser check (`DirectionProvider.checks.stories.tsx`) set the direction only with a provider. Finalized status is unchanged.
+
+## Field edges and form reset (batch 7, 2026-12-13; stays Finalized)
+
+A form reset now restores an uncontrolled range and drops held or half-typed input. Changeset `field-review-fixes.md`.
+
+## Batch 7d review and fixes (2026-12-14, approved; stays Finalized)
+
+A full `/review-component` with real clicks, keys and paste, then every finding fixed:
+
+- A disabled `fieldset` dims the pair, and an open calendar closes.
+- The panel is no taller than the room beside the pair, and scrolls.
+- A pasted `YYYY-MM-DD` is read as that date.
+- `autoFocus` no longer takes focus again after a form reset or a clear.
+- With `commitOn`, a held range is reported before `onBlur`.
+- A read-only pair has no calendar button.
+- By month, a change of year is announced.
+- The Playground remounts for `granularity`, and the translated story is Persian.
+
+Every new test fails on the old code. `tsc`, lint, the whole unit suite (14468), the story tests of the seven files that use either picker, the build, the bundle budgets (all within), `check-manifest`, `check-changeset` and `check-guidelines` (1 older warning) pass. Checked with real clicks, keys and paste in Chromium. Not checked: screen reader, real phone, Safari, Firefox, Windows high contrast. Not drawn in Figma.
