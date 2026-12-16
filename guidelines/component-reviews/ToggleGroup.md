@@ -107,3 +107,9 @@ A full `06-engineering-standards.md` §9 pass, probed with real clicks and keys 
 2. A long label wraps inside a full-width, vertical or spaced group (it overlapped its neighbour or spilled out; one spaced item was 485px on a 320px screen). An attached row keeps one line. A single word wider than its share breaks inside the word.
 3. A click on a disabled `asChild` link no longer navigates.
 4. The "Your own element" story's interaction test is in a hidden story.
+
+## Batch 8 scoped check (2026-12-16), fixed after approval
+
+Full-width and vertical rows break single words when narrow ("Comf/ortabl/e" for three items in 240px). This is the behaviour recorded on 2026-12-14; asked whether to keep it.
+
+Partly fixed: a spaced row takes more lines before a word breaks, and full-width items have `space.2` side padding (a column now keeps its words). An attached full-width row too narrow for its words still breaks them; use a responsive `orientation`.

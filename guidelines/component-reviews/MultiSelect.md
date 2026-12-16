@@ -100,3 +100,9 @@ The "+N more", "Show less" and summary tags drew their text in `TagsInput`'s `.c
 
 ## Full review, 2026-12-14 (defect fixes; stays Finalized)
 Fixed: inside a disabled `fieldset` a press opened the list and chips could be moved; a form reset kept the chosen values, typed text and message; "+N more" and "Show less" dropped focus to the page (they are now one button); the stories turned `autoHighlight` on, against the default with typed values; dead story controls; the Docs keys table on Tab; an app's own `setCustomValidity` message was cleared. The typing field now carries `form`, so a form elsewhere in the page enforces `required` and `minSelected` and resets the field.
+
+## Batch 8 scoped check (2026-12-16), fixed after approval
+
+A list open when a `fieldset` is disabled stays open (nothing can be chosen). In a `Dialog`, Escape on typed text with the list closed closes the dialog.
+
+Fixed: a disabled `fieldset` closes the list, and in a `Dialog` Escape clears typed text before the dialog closes.

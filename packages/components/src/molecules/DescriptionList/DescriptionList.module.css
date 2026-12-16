@@ -150,7 +150,8 @@
 .alignedDetails {
   align-items: stretch;
   column-gap: 0;
-  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  /* The 8rem keeps a word whole in a narrow list, where 40% is less than one (a long term can still break: `.term`). */
+  grid-template-columns: fit-content(max(40%, 8rem)) minmax(0, 1fr);
   row-gap: var(--dbm-space-1);
 }
 
@@ -248,6 +249,7 @@
   color: var(--dbm-text-secondary);
   font-weight: var(--dbm-font-weight-medium);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .details {

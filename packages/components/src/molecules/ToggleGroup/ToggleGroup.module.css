@@ -169,6 +169,21 @@
   max-inline-size: 100%;
 }
 
+/* A spaced row can take another line, so it does that before breaking a word: an item's floor is its longest word
+   (`break-word`, unlike `anywhere`, leaves that floor alone), capped at the row's width. */
+.spaced[data-orientation="horizontal"] > .item {
+  overflow-wrap: break-word;
+}
+
+.fullWidth.spaced[data-orientation="horizontal"] > * {
+  min-width: auto;
+}
+
+/* Full width centres the label, so the side padding only shows when room is short, where it is the label's to use. */
+.fullWidth[data-orientation] > .item:not(.iconOnly) {
+  padding-inline: var(--dbm-space-2);
+}
+
 /* An icon's colour comes from the `icon.*` tokens, never `text.*`, even where the two happen to match today. */
 .itemIcon {
   color: var(--dbm-icon-default);

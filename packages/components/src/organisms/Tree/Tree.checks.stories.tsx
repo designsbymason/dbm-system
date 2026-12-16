@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { Tree } from "./Tree";
+import type { TreeNode } from "./Tree.types";
 import { allSizes, Demo, manyNodes, RenameDemo, RowMenuDemo } from "./TreeStoryKit";
 
 // Hidden, real-browser checks (`!dev` on the whole group, ADR-0013's way of keeping a second stories file out of the
@@ -517,5 +518,31 @@ export const ShiftSpaceSelectsWhenCheckable: Story = {
     await user.keyboard("{Shift>} {/Shift}");
     await expect(row).toHaveAttribute("aria-selected", "true");
     await expect(row).toHaveAttribute("aria-checked", "true");
+  },
+};
+
+const deepNodes = (depth: number, level = 1): TreeNode[] =>
+  level > depth ? [] : [{ id: `deep-${level}`, label: `Level ${level} folder`, children: deepNodes(depth, level + 1) }];
+
+export const DeepRowsKeepRoomAndSmallTargetsDoNotOverlap: Story = {
+  name: "A deep row in a narrow tree keeps room for its name, and the arrow and box at xs are each 24px wide",
+  render: () => (
+    <div style={{ inlineSize: "15rem" }}>
+      <Tree aria-label="Deep" size="xs" checkable defaultExpandAll nodes={deepNodes(20)} />
+    </div>
+  ),
+  play: async () => {
+    await settle();
+    expect(box(part(rowOf(/Level 20 folder/), "label")).width).toBeGreaterThan(48);
+    const row = rowOf(/Level 1 folder/);
+    row.scrollIntoView({ block: "center" });
+    for (const name of ["chevron", "check"]) {
+      const target = part(row, name);
+      const { x, y, width, height } = box(target);
+      for (const offset of [-11, 11]) {
+        const hit = document.elementFromPoint(x + width / 2 + offset, y + height / 2);
+        expect(target.contains(hit), `${name} at ${offset}px`).toBe(true);
+      }
+    }
   },
 };

@@ -27,6 +27,8 @@ import type {
   ComboboxOption,
   ComboboxProps,
 } from "./Combobox.types";
+import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
+import { useFormReset } from "../../internal/useFormReset";
 
 // How far the Page Up and Page Down keys move the highlight.
 const PAGE_STEP = 10;
@@ -223,6 +225,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       [interactive, isOpenControlled, open, onOpenChange],
     );
 
+    // A surrounding `fieldset` disables the field without the `disabled` prop saying so; the list is outside it.
+    useCloseWhenDisabled(() => inputRef.current, open, () => setOpen(false));
+
     const { fullWidth, panelSide, contentStyle } = useOptionListLayout({
       rootRef,
       presentation,
@@ -381,6 +386,23 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       onClear?.();
       inputRef.current?.focus();
     };
+
+    // A form reset puts back what the field started with. A controlled value or text stays the owner's.
+    const initialValue = useRef(defaultValue);
+    useFormReset(
+      () => (allowCustomValue ? inputRef.current : hiddenRef.current),
+      rootRef,
+      () => {
+        setTyped(defaultInputValue ?? null);
+        setNavigated(null);
+        setCreated(undefined);
+        if (!isValueControlled) setInnerValue(initialValue.current);
+        const startValue = isValueControlled ? value : initialValue.current;
+        const startText =
+          defaultInputValue ?? options.find((option) => option.value === startValue)?.label ?? (allowCustomValue ? startValue : "");
+        if (inputValueProp === undefined && inputValue !== startText) setText(startText, "reset");
+      },
+    );
 
     // The accessible name for the list, taken from the field's own label when it isn't named with `aria-label`.
     const [fieldLabel, setFieldLabel] = useState<string | undefined>();

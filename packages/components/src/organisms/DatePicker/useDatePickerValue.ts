@@ -206,5 +206,18 @@ export function useDatePickerValue({
     if (!isControlled) report(next);
   };
 
-  return { value, draft, draftValue, pending, setPending, commit, flush, typeText, reset, toDraft };
+  // Whether the segments show something `value` does not: a date part-typed, or an edit held back by `commitOn`.
+  const shown = toDraft(value);
+  const unsaved = draft.year !== shown.year || draft.month !== shown.month || draft.day !== shown.day;
+
+  // Puts the segments back to the value, dropping what was typed since.
+  const revert = () => {
+    const restored = toDraft(latest.current.value);
+    setPending(null);
+    latest.current.draft = restored;
+    setDraft(restored);
+    setHeld(false);
+  };
+
+  return { value, draft, draftValue, pending, setPending, commit, flush, typeText, reset, revert, unsaved, toDraft };
 }

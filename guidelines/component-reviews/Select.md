@@ -674,3 +674,9 @@ A full `06-engineering-standards.md` §9 pass, probed with real clicks and keys 
 4. A form reset is `Select`'s own now: an uncontrolled one goes back to `defaultValue`, a controlled one keeps its value and `onValueChange` is not called, and a cancelled reset does nothing. The wrapped primitive's own reset handling called `onValueChange` with the value it mounted with and ignored a cancel. To do it, `Select` always holds the value and hands the primitive a controlled one, and after a reset writes the value back into the hidden native `<select>` that is submitted.
 5. Story controls that did nothing are wired up or turned off.
 6. The `side` JSDoc, the control and the Docs no longer promise the list stays on screen with `left` or `right` on a narrow one.
+
+## Batch 8 scoped check (2026-12-16), fixed after approval
+
+A list open when a `fieldset` is disabled stays open until a press (the value does not change).
+
+Fixed: a disabled `fieldset` closes the list.

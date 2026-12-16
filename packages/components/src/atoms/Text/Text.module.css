@@ -5,6 +5,13 @@
   overflow-wrap: break-word;
 }
 
+/* A flex item is never narrower than its longest word, so in a row the rule above never applied. Capping the width also caps
+   that floor, at the container's: a short label beside long text still keeps its word whole. `:where`, so any class wins. */
+:where(.root) {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}
+
 .fontFamilyPrimary {
   font-family: var(--dbm-font-family-primary);
 }

@@ -14,6 +14,7 @@ import { TagsInputChip } from "./TagsInputChip";
 import { useFormReset } from "../../internal/useFormReset";
 import { fitCount } from "./fitCount";
 import type { TagsInputAddSource, TagsInputLabels, TagsInputProps } from "./TagsInput.types";
+import { useHoldEscape } from "../../internal/useHoldEscape";
 
 /** The sizer chip is never pressed; without a handler `Tag` would print its development warning about a remove button that does nothing. */
 const noop = () => undefined;
@@ -190,6 +191,8 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
     const keyboardRemoval = useRef(false);
 
     const canEdit = !disabled && !readOnly;
+    // Text in the entry and focus on a chip are the two times `Escape` is this field's, ahead of a surrounding dialog.
+    useHoldEscape((target) => (target === entryRef.current && text !== "") || Boolean(listRef.current?.contains(target)));
 
     const setTags = (next: string[]) => {
       if (!isValueControlled) setUncontrolledTags(next);

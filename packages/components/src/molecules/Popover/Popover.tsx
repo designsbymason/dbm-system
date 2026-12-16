@@ -1,6 +1,6 @@
-import { cx, useResolvedResponsiveValue } from "@dbm-system/utils";
+import { cx, mergeRefs, useResolvedResponsiveValue } from "@dbm-system/utils";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { forwardRef, useEffect } from "react";
+import { forwardRef, useEffect, useMemo, useState } from "react";
 import { CloseButton } from "../../atoms/CloseButton";
 import { OverlayArrow } from "../../internal/OverlayArrow/OverlayArrow";
 import { ButtonGroupReset } from "../../atoms/Button/buttonGroupContext";
@@ -11,6 +11,7 @@ import type {
   PopoverProps,
   PopoverTriggerProps,
 } from "./Popover.types";
+import { useMarkScrolls } from "../../internal/useMarkScrolls";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 
 /**
@@ -129,6 +130,9 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     // breakpoint) has to resolve to a single value in JS before reaching
     // it, unlike a purely CSS-driven responsive prop.
     const resolvedSide = useResolvedResponsiveValue(side, "bottom");
+    const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+    const panelRef = useMemo(() => mergeRefs(ref, setPanel), [ref]);
+    useMarkScrolls(panel);
 
     // A dev-mode warning, not a render-time read — the "haven't warned yet"
     // check reads/writes a ref's `.current`, which `eslint-plugin-react-
@@ -153,7 +157,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     return (
       <PopoverPrimitive.Portal container={container}>
         <PopoverPrimitive.Content
-          ref={ref}
+          ref={panelRef}
           side={resolvedSide}
           align={align}
           sideOffset={sideOffset}
@@ -174,7 +178,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           <ButtonGroupReset>{children}</ButtonGroupReset>
           {!hideArrow && (
             <PopoverPrimitive.Arrow asChild>
-              <OverlayArrow />
+              <OverlayArrow data-panel-arrow="" />
             </PopoverPrimitive.Arrow>
           )}
         </PopoverPrimitive.Content>

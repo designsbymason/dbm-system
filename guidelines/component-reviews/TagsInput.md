@@ -80,3 +80,9 @@ A form reset now puts uncontrolled tags and typed text back to their defaults; c
 
 ## Full review, 2026-12-14 (defect fixes; stays Finalized)
 Fixed: a read-only field took pasted tags; "+N more" and "Show less" dropped focus to the page (they are now one button); a disabled `fieldset` did not dim the field; a long refused value's message spilled out of a narrow field; `overflow="collapse"` logged a `Tag` warning; clearing was announced as "Clear all" (new `labels.cleared`); "1 tags"; dead story controls; a garbled JSDoc line.
+
+## Batch 8 scoped check (2026-12-16), fixed after approval
+
+In a `Dialog`, Escape on typed text closes the dialog.
+
+Fixed: in a `Dialog`, the first Escape clears the text and the dialog stays open.

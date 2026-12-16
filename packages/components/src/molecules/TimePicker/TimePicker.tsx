@@ -24,6 +24,8 @@ import {
   wholeStep,
 } from "../../internal/time/timeValue";
 import type { Period, Segment, TimeDraft, TimeParts } from "../../internal/time/timeValue";
+import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
+import { useDisabledByFieldset } from "../../internal/useDisabledByFieldset";
 
 const defaultLabels: TimePickerLabels = {
   hour: "Hour",
@@ -209,11 +211,16 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
 
     const [pending, setPending] = useState<{ segment: Segment; digit: number } | null>(null);
     const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-    const open = (openProp ?? uncontrolledOpen) && !disabled && !readOnly;
+    // A surrounding `fieldset` disables the field without the `disabled` prop saying so. The browser stops the controls in
+    // it; the field's own look and its picker, which is outside it, follow here.
+    const proxy = useRef<HTMLInputElement>(null);
+    const off = useDisabledByFieldset(proxy, disabled) || disabled;
+    const open = (openProp ?? uncontrolledOpen) && !off && !readOnly;
     const setOpen = (next: boolean) => {
       if (openProp === undefined) setUncontrolledOpen(next);
       onOpenChange?.(next);
     };
+    useCloseWhenDisabled(() => proxy.current, open, () => setOpen(false));
 
     const group = useRef<HTMLDivElement | null>(null);
     const segmentRefs = useRef<Partial<Record<Segment, HTMLInputElement | null>>>({});
@@ -294,12 +301,11 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
     const outsideConstraints = parts !== undefined && !isTimeAllowed(parts, rules);
     const invalid = hasError || outsideConstraints;
     const hasContent = hasContentOf(draft, cycle);
-    const showClear = (clearable ?? onClear !== undefined) && hasContent && !disabled && !readOnly;
+    const showClear = (clearable ?? onClear !== undefined) && hasContent && !off && !readOnly;
     // A read-only field has nothing to pick, so there is no button for it.
     const showPickerButton = showPicker && !readOnly;
     // What a form says when it is asked to submit: a time that isn't there yet, or one that isn't allowed.
     const validationMessage = outsideConstraints ? labels.unavailable : parts === undefined && hasContent ? labels.incomplete : "";
-    const proxy = useRef<HTMLInputElement>(null);
     useEffect(() => {
       proxy.current?.setCustomValidity(validationMessage);
     }, [validationMessage]);
@@ -564,7 +570,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
-        aria-disabled={disabled || undefined}
+        aria-disabled={off || undefined}
         data-testid={dataTestId}
         style={style}
         onMouseDown={(event) => {
@@ -573,7 +579,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         }}
         onFocus={onGroupFocus}
         onBlur={onGroupBlur}
-        className={cx(styles.root, sizeClass[size], invalid && styles.error, disabled && styles.disabled, className)}
+        className={cx(styles.root, sizeClass[size], invalid && styles.error, off && styles.disabled, className)}
       >
         <div className={styles.segments}>
           {segments.map((segment, index) => {

@@ -30,6 +30,7 @@ import { reasonOf } from "./datePickerReason";
 import { useDatePickerValue } from "./useDatePickerValue";
 import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { isHeldEscape, useHoldEscape } from "../../internal/useHoldEscape";
 
 const defaultLabels: DatePickerLabels = {
   day: "Day",
@@ -224,7 +225,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const { value, draft, draftValue, pending, setPending, commit, flush, typeText, reset, toDraft } = useDatePickerValue({
+    const { value, draft, draftValue, pending, setPending, commit, flush, typeText, reset, revert, unsaved, toDraft } = useDatePickerValue({
       value: valueProp,
       defaultValue,
       onValueChange,
@@ -236,6 +237,14 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     });
 
     const segmentRefs = useRef<Partial<Record<DateSegment, HTMLInputElement | null>>>({});
+    // Ahead of a surrounding dialog. An open calendar (this field's, or the range's beside it) takes the key first.
+    useHoldEscape(
+      (target) =>
+        !open &&
+        unsaved &&
+        Object.values(segmentRefs.current).includes(target as HTMLInputElement) &&
+        !group.current?.parentElement?.querySelector(':scope > [aria-expanded="true"]'),
+    );
     const focusSegment = (segment: DateSegment | undefined) => {
       if (segment) segmentRefs.current[segment]?.focus();
     };
@@ -322,7 +331,13 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           flush();
           return;
         case "Tab":
+          return;
         case "Escape":
+          // Only a part-typed or held date: the key is then this field's, and puts the date back.
+          if (isHeldEscape(event.nativeEvent)) {
+            event.stopPropagation();
+            revert();
+          }
           return;
       }
       if (!editable) {

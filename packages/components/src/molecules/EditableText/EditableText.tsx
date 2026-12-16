@@ -13,6 +13,7 @@ import { Textarea } from "../../atoms/Textarea";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import styles from "./EditableText.module.css";
 import type { EditableTextLabels, EditableTextProps } from "./EditableText.types";
+import { useHoldEscape } from "../../internal/useHoldEscape";
 
 const defaultLabels: EditableTextLabels = {
   edit: "Edit",
@@ -217,6 +218,9 @@ export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
     };
 
     // What an asynchronous leave (below) needs to read after the render it was scheduled in.
+    // While editing, `Escape` in the field ends the edit and goes no further, ahead of a surrounding dialog.
+    useHoldEscape((target) => editing && target === fieldRef.current);
+
     const latest = useRef({ editing, commit, cancel, isLoading });
     useLayoutEffect(() => {
       latest.current = { editing, commit, cancel, isLoading };

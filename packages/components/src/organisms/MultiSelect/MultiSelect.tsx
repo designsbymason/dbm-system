@@ -53,6 +53,8 @@ import { useMultiSelectWarnings } from "./useMultiSelectWarnings";
 import { useTypedValues } from "./useTypedValues";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useFormReset } from "../../internal/useFormReset";
+import { isHeldEscape, useHoldEscape } from "../../internal/useHoldEscape";
+import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 
 // How far the Page Up and Page Down keys move the highlight.
 const PAGE_STEP = 10;
@@ -382,6 +384,8 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
       },
       [canEdit, isOpenControlled, open, onOpenChange],
     );
+    // A surrounding `fieldset` disables the field without the `disabled` prop saying so; the list is outside it.
+    useCloseWhenDisabled(() => entryRef.current, open, () => setOpen(false));
 
     const { fullWidth, panelSide, contentStyle } = useOptionListLayout({
       rootRef,
@@ -547,6 +551,15 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
       collapseMode: overflow === "collapse",
       maxVisible,
       onItemKeyDown: chipKeyDown,
+    });
+
+    // `Escape` is this field's, ahead of a surrounding dialog, while the list is shut and there is something to put back:
+    // typed text, a picked-up chip, or focus on a chip.
+    useHoldEscape((target) => {
+      if (open || !rootRef.current?.contains(target)) return false;
+      if (liftedChip !== null) return true;
+      if (target === entryRef.current) return text !== "";
+      return target instanceof Element && target.closest("li[role=listitem]") !== null;
     });
 
     // What every choice from the list leaves behind: the text that narrowed it is cleared, the highlight stays on
@@ -804,7 +817,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if ((event.defaultPrevented && !isHeldEscape(event.nativeEvent)) || event.nativeEvent.isComposing || event.keyCode === 229) return;
       const key = event.key;
       const plain = !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
 

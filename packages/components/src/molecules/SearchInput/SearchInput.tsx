@@ -1,4 +1,5 @@
 import { MagnifyingGlassIcon } from "@dbm-system/icons";
+import { mergeRefs } from "@dbm-system/utils";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import { Icon } from "../../atoms/Icon";
@@ -6,6 +7,7 @@ import { Input } from "../../atoms/Input";
 import type { InputSize } from "../../atoms/Input";
 import { Spinner } from "../../atoms/Spinner";
 import type { SearchInputProps } from "./SearchInput.types";
+import { useHoldEscape } from "../../internal/useHoldEscape";
 
 // Shared with Input's own trailing clear-icon convention
 // (`clearIconSizeForInputSize`, Input.tsx) — the leading slot here plays the
@@ -110,6 +112,10 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     // reasoning as NumberInput's own `handleClear` (see that component for
     // the full explanation of why Input's own pass-through alone isn't
     // enough).
+    const inputRef = useRef<HTMLInputElement>(null);
+    // With something to clear, `Escape` clears it and goes no further, ahead of a surrounding dialog.
+    useHoldEscape((target) => target === inputRef.current && Boolean(onClear) && effectiveValue !== "");
+
     const handleClear = () => {
       if (!isControlled) setUncontrolledValue("");
       onClear?.();
@@ -154,7 +160,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 
     return (
       <Input
-        ref={ref}
+        ref={mergeRefs(ref, inputRef)}
         {...props}
         type="search"
         size={size}

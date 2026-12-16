@@ -223,3 +223,9 @@ the detail on each.
 As of this review pass, every checklist item this file has ever flagged as outstanding is now closed.
 
 **Declared Finalized by the user, 2026-09-29.**
+
+## Batch 8 scoped check (2026-12-16), fixed after approval
+
+A long unbroken term widens the page at 320px and squeezes the details to one letter a line (the term has no `overflow-wrap`).
+
+Fixed: the term wraps inside a long word (`overflow-wrap: anywhere`), and the aligned column's cap is `max(40%, 8rem)` so ordinary words stay whole.

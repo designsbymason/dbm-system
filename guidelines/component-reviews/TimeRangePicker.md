@@ -105,3 +105,9 @@ molecules, in the types, stories and Docs page; each end also takes `TimePicker`
   `Error, disabled and read-only` stories added; the Playground remounts for `defaultValue`.
 
 Checked in Chromium. Not checked: a real phone, Safari, Firefox, a screen reader. JS is 11.84KB of its 12KB budget.
+
+## Batch 8 scoped check (2026-12-16), fixed after approval
+
+At 844×390 the panel runs off the top (up to 105px, shared picker) with no scrolling. Under a disabled `fieldset` the fields do not look disabled, and an open panel stays and still changes the value.
+
+Fixed: the panel stays on a short screen and scrolls (with about 165px of room a wheel column is taller than the panel, so its ring is cut at the bottom); a disabled `fieldset` closes it. Not changed: Escape in a field still closes a surrounding `Dialog`.

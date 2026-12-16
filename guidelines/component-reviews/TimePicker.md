@@ -291,3 +291,9 @@ At explicit direction, following `Input`'s own change (see [Input](Input.md)): t
 
 Checked in Chromium (stories and screenshots). Not checked: a real phone, Safari, Firefox, a screen reader.
 `TimeRangePicker`'s own picker button (`picker="shared"`) has the same read-only look and was not changed.
+
+## Batch 8 scoped check (2026-12-16), fixed after approval
+
+At 844×390 the wheel panel runs off the top (up to 49px) with no scrolling. Under a disabled `fieldset` the field does not look disabled, and an open panel stays and still changes the value.
+
+Fixed: the panel stays on a short screen and scrolls (with about 165px of room a wheel column is taller than the panel, so its ring is cut at the bottom); a disabled `fieldset` closes it and gives the disabled look. Not changed: Escape in the field still closes a surrounding `Dialog`.

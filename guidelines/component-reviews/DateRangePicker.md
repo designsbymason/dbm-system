@@ -80,3 +80,9 @@ A full `/review-component` with real clicks, keys and paste, then every finding 
 - The Playground remounts for `granularity`, and the translated story is Persian.
 
 Every new test fails on the old code. `tsc`, lint, the whole unit suite (14468), the story tests of the seven files that use either picker, the build, the bundle budgets (all within), `check-manifest`, `check-changeset` and `check-guidelines` (1 older warning) pass. Checked with real clicks, keys and paste in Chromium. Not checked: screen reader, real phone, Safari, Firefox, Windows high contrast. Not drawn in Figma.
+
+## Batch 8 scoped check (2026-12-16), fixed after approval
+
+In a `Dialog`, Escape on a part-typed date closes the dialog.
+
+Fixed: in a `Dialog`, the first Escape puts a part-typed date back and the dialog stays open.

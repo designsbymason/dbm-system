@@ -45,10 +45,23 @@
      `avoidCollisions`), so no extra prop or JS is needed here — just
      consuming it as the other half of the `min()`. */
   max-width: min(var(--dbm-popover-max-width), var(--radix-popper-available-width));
+  /* No taller than the room on its side of the trigger. */
+  box-sizing: border-box;
+  max-block-size: var(--radix-popper-available-height);
   padding: var(--dbm-space-4);
   position: relative;
   will-change: transform, opacity;
   z-index: var(--dbm-z-index-popover);
+}
+
+/* Content taller than that room scrolls inside (`useMarkScrolls`). Only then: a scrolling panel clips what is drawn outside
+   its box, which is where the pointer arrow is, so the arrow goes too. */
+.content[data-scrolls] {
+  overflow-y: auto;
+}
+
+.content[data-scrolls] > span:has(> [data-panel-arrow]) {
+  display: none;
 }
 
 [data-theme$="-dark"] .content {

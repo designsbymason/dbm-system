@@ -22,6 +22,7 @@ import type { Period, Segment, TimeParts } from "../../internal/time/timeValue";
 import { useFormReset } from "../../internal/useFormReset";
 import styles from "./TimeRangePicker.module.css";
 import type { TimeRangePickerLabels, TimeRangePickerProps, TimeRangeValue } from "./TimeRangePicker.types";
+import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 
 const defaultLabels: TimeRangePickerLabels = {
   start: "Start time",
@@ -234,6 +235,13 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
       // Only a change of state closes it; `changeOpen` reads refs and this render's values.
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [disabled, readOnly]);
+
+    // A surrounding `fieldset` disables the fields without the `disabled` prop saying so; the popover is outside it.
+    useCloseWhenDisabled(
+      () => rootElement.current?.querySelector('input[type="time"]'),
+      shared && open,
+      () => changeOpen(false),
+    );
 
     // A form's reset puts an uncontrolled range back to its `defaultValue`; each end puts its own segments right.
     const initialPair = useRef(defaultValue);

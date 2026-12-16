@@ -8,6 +8,7 @@ import styles from "./Select.module.css";
 import type { SelectLabels, SelectOptionProps, SelectProps, SelectSize } from "./Select.types";
 import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 
 const defaultLabels: SelectLabels = { clear: "Clear" };
 
@@ -168,6 +169,15 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
       },
     );
 
+    // Held here so that a `fieldset` turned disabled under an open list can close it: the list is outside the `fieldset`.
+    const [uncontrolledOpen, setUncontrolledOpen] = useState(() => defaultOpen ?? false);
+    const isOpen = open ?? uncontrolledOpen;
+    const setOpen = (next: boolean) => {
+      if (open === undefined) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    };
+    useCloseWhenDisabled(() => triggerRef.current, isOpen, () => setOpen(false));
+
     const handleValueChange = (newValue: string) => {
       if (resettingRef.current) return;
       if (!isControlled) setUncontrolledValue(newValue);
@@ -284,9 +294,8 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
         disabled={disabled}
         name={name}
         required={required}
-        open={open}
-        defaultOpen={defaultOpen}
-        onOpenChange={onOpenChange}
+        open={isOpen}
+        onOpenChange={setOpen}
         dir={dir}
         form={form}
         autoComplete={autoComplete}
