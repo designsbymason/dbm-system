@@ -1,6 +1,6 @@
 import { cx } from "@dbm-system/utils";
 import { useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { Text } from "../../atoms/Text";
 import type { TextSize } from "../../atoms/Text";
 import styles from "./Slider.module.css";
@@ -355,4 +355,39 @@ export function SliderLayout({
   }
 
   return result;
+}
+
+/**
+ * Radix calls `onValueCommit` before `onValueChange` on a key step, so a commit that follows a key is held until the
+ * change has been reported. A pointer's commit comes on release, after its changes, and goes straight through.
+ */
+export function useCommitAfterChange<T>(
+  onValueCommit: ((value: T) => void) | undefined,
+  { onKeyDownCapture, onPointerDownCapture }: Pick<HTMLAttributes<HTMLElement>, "onKeyDownCapture" | "onPointerDownCapture">,
+) {
+  const fromKey = useRef(false);
+  const held = useRef<{ value: T }>(undefined);
+  return {
+    rootProps: {
+      onKeyDownCapture: (event: KeyboardEvent<HTMLElement>) => {
+        fromKey.current = true;
+        onKeyDownCapture?.(event);
+      },
+      onPointerDownCapture: (event: PointerEvent<HTMLElement>) => {
+        fromKey.current = false;
+        onPointerDownCapture?.(event);
+      },
+    },
+    commit: (value: T) => {
+      if (fromKey.current) held.current = { value };
+      else onValueCommit?.(value);
+    },
+    /** Call after `onValueChange`. */
+    changed: () => {
+      fromKey.current = false;
+      const waiting = held.current;
+      held.current = undefined;
+      if (waiting) onValueCommit?.(waiting.value);
+    },
+  };
 }

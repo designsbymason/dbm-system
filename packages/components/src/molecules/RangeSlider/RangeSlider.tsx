@@ -13,6 +13,7 @@ import {
   useThumbTooltip,
   visibleTickValues,
   widestValueCandidates,
+  useCommitAfterChange,
 } from "../Slider/sliderShared";
 import type {
   RangeSliderLabels,
@@ -159,16 +160,19 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
       if (autoFocus) minimumThumbRef.current?.focus();
     }, [autoFocus]);
 
+    const commitOrder = useCommitAfterChange(onValueCommit, props);
+
     const handleValueChange = ([nextLow, nextHigh]: number[]) => {
       if (nextLow === undefined || nextHigh === undefined) return;
       const next: RangeSliderValue = [nextLow, nextHigh];
       if (!isControlled) setUncontrolledValue(next);
       onValueChange?.(next);
+      commitOrder.changed();
     };
 
     const handleValueCommit = ([nextLow, nextHigh]: number[]) => {
       if (nextLow === undefined || nextHigh === undefined) return;
-      onValueCommit?.([nextLow, nextHigh]);
+      commitOrder.commit([nextLow, nextHigh]);
     };
 
     // Radix moves the *first* thumb on Home and the *last* on End whichever
@@ -273,6 +277,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
       <SliderPrimitive.Root
         ref={ref}
         {...props}
+        {...commitOrder.rootProps}
         min={min}
         max={max}
         step={step}

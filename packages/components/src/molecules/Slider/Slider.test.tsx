@@ -665,3 +665,38 @@ describe("Slider", () => {
     });
   });
 });
+
+describe("Slider: the change is reported before the commit", () => {
+  const log: string[] = [];
+  const handlers = {
+    onValueChange: (value: number) => log.push(`change ${value}`),
+    onValueCommit: (value: number) => log.push(`commit ${value}`),
+  };
+
+  it.each(["{ArrowRight}", "{PageUp}", "{End}", "{Home}"])("on %s, controlled and uncontrolled", async (key) => {
+    const user = userEvent.setup();
+    function Controlled() {
+      const [value, setValue] = useState(50);
+      return <Slider aria-label="Field" value={value} onValueChange={(next) => (handlers.onValueChange(next), setValue(next))} onValueCommit={handlers.onValueCommit} />;
+    }
+    for (const field of [<Slider key="u" aria-label="Field" defaultValue={50} {...handlers} />, <Controlled key="c" />]) {
+      log.length = 0;
+      const { unmount } = render(field);
+      screen.getByRole("slider").focus();
+      await user.keyboard(key);
+      expect(log.map((entry) => entry.split(" ")[0])).toEqual(["change", "commit"]);
+      unmount();
+    }
+  });
+
+  it("still calls the caller's own capture handlers", async () => {
+    const user = userEvent.setup();
+    const onKeyDownCapture = vi.fn();
+    const onPointerDownCapture = vi.fn();
+    render(<Slider aria-label="Field" onKeyDownCapture={onKeyDownCapture} onPointerDownCapture={onPointerDownCapture} />);
+    await user.click(screen.getByRole("slider"));
+    await user.keyboard("{ArrowRight}");
+    expect(onKeyDownCapture).toHaveBeenCalled();
+    expect(onPointerDownCapture).toHaveBeenCalled();
+  });
+});

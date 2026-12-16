@@ -628,3 +628,14 @@ describe("RangeSlider labels that are undefined", () => {
     expect(screen.getByRole("slider", { name: "Price Maximum" })).toBeInTheDocument();
   });
 });
+
+describe("RangeSlider: the change is reported before the commit", () => {
+  it.each(["{ArrowRight}", "{PageUp}", "{End}"])("on %s", async (key) => {
+    const user = userEvent.setup();
+    const log: string[] = [];
+    render(<RangeSlider aria-label="Field" defaultValue={[20, 60]} onValueChange={() => log.push("change")} onValueCommit={() => log.push("commit")} />);
+    screen.getAllByRole("slider")[0]!.focus();
+    await user.keyboard(key);
+    expect(log).toEqual(["change", "commit"]);
+  });
+});

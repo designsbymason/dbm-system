@@ -9,6 +9,7 @@ import {
   needsVerticalWrapper,
   SliderLayout,
   sliderSizeClass,
+  useCommitAfterChange,
   SliderTicks,
   useThumbTooltip,
   visibleTickValues,
@@ -117,15 +118,18 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
       if (autoFocus) thumbRef.current?.focus();
     }, [autoFocus]);
 
+    const commitOrder = useCommitAfterChange(onValueCommit, props);
+
     const handleValueChange = ([next]: number[]) => {
       if (next === undefined) return;
       if (!isControlled) setUncontrolledValue(next);
       onValueChange?.(next);
+      commitOrder.changed();
     };
 
     const handleValueCommit = ([next]: number[]) => {
       if (next === undefined) return;
-      onValueCommit?.(next);
+      commitOrder.commit(next);
     };
 
     const visibleTicks = visibleTickValues(showTicks, min, max, tickInterval);
@@ -193,6 +197,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
       <SliderPrimitive.Root
         ref={ref}
         {...props}
+        {...commitOrder.rootProps}
         min={min}
         max={max}
         step={step}
