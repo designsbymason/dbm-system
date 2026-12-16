@@ -49,6 +49,13 @@ const meta: Meta<typeof PasswordInput> = {
       description:
         "Shows a clear (×) button after the show/hide toggle whenever the input has a value, calling this when it's clicked. See the \"With a clear button\" story for a live demo.",
     },
+    labels: {
+      control: false,
+      description:
+        "The words the component writes itself: the show and hide toggle's names, and the clear button's. By default “Show password”, “Hide password” and “Clear”.",
+      // An object default is stated above: in the Default column it is one unbreakable pill that widens the table (07 §4.1).
+      table: { defaultValue: { summary: "" } },
+    },
     disabled: {
       control: "boolean",
       description: "Disables the input (and its show/hide toggle) natively.",
@@ -93,8 +100,8 @@ const meta: Meta<typeof PasswordInput> = {
     formatNumber: {
       control: false,
       description:
-        "How the numbers in the showCount counter are written — both the current length and maxLength — for a language or region whose numerals or digit grouping differ from the plain 5 and 1234: given a number, returns the text to show. For example new Intl.NumberFormat(\"ar-EG\").format shows ٥/١٠. Only used while the counter is shown (showCount with maxLength); the native maxLength limit and the value itself are unaffected. Passed straight through to Input.",
-      table: { defaultValue: { summary: "(count) => String(count)" } },
+        "How the numbers in the showCount counter are written — both the current length and maxLength — for a language or region whose numerals or digit grouping differ from the plain 5 and 1234: given a number, returns the text to show. For example new Intl.NumberFormat(\"ar-EG\").format shows ٥/١٠. Only used while the counter is shown (showCount with maxLength); the native maxLength limit and the value itself are unaffected. Passed straight through to Input. By default the plain number.",
+      table: { defaultValue: { summary: "" } },
     },
     minLength: {
       control: false,

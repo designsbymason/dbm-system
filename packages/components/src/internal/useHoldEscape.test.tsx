@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { EditableText } from "../molecules/EditableText";
 import { SearchInput } from "../molecules/SearchInput";
 import { TagsInput } from "../molecules/TagsInput";
+import { TimePicker } from "../molecules/TimePicker";
+import { TimeRangePicker } from "../molecules/TimeRangePicker";
 import { DatePicker } from "../organisms/DatePicker";
 import { Dialog } from "../organisms/Dialog";
 import { MultiSelect } from "../organisms/MultiSelect";
@@ -62,6 +64,48 @@ describe("Escape on typed text in a Dialog", () => {
     expect(month!.value).toBe("");
     expect(onOpenChange).not.toHaveBeenCalled();
     await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalled();
+  });
+
+  // A part-typed time is one not yet reported: a held edit, or an empty field still missing a segment.
+  it.each([
+    ["TimePicker, held edit", <TimePicker key="t" aria-label="Time" commitOn="blur" defaultValue="09:30" />, "09"],
+    ["TimePicker, empty field", <TimePicker key="e" aria-label="Time" />, ""],
+    ["TimeRangePicker, held edit", <TimeRangePicker key="r" aria-label="Time" commitOn="blur" defaultValue={["09:30", "17:00"]} />, "09"],
+  ])("%s: puts the time back and keeps the dialog", async (_name, field, before) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    inDialog(field, onOpenChange);
+    const hour = screen.getByRole("group", { name: "Time" }).querySelector("input")!;
+    await user.click(hour);
+    await user.keyboard("1");
+    expect(hour.value).toBe("01");
+    await user.keyboard("{Escape}");
+    expect(hour.value).toBe(before);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalled();
+  });
+
+  it("TimePicker lets Escape close the dialog when the time is already saved", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    inDialog(<TimePicker aria-label="Time" defaultValue="09:30" />, onOpenChange);
+    await user.click(screen.getByRole("group", { name: "Time" }).querySelector("input")!);
+    await user.keyboard("1{Escape}");
+    expect(onOpenChange).toHaveBeenCalled();
+  });
+
+  it("a read-only SearchInput keeps its text and lets Escape close the dialog", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onClear = vi.fn();
+    inDialog(<SearchInput aria-label="Field" readOnly defaultValue="kept" onClear={onClear} />, onOpenChange);
+    const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Field" });
+    await user.click(input);
+    await user.keyboard("{Escape}");
+    expect(input.value).toBe("kept");
+    expect(onClear).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenCalled();
   });
 });

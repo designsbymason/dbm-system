@@ -149,3 +149,18 @@ describe("PasswordInput", () => {
     });
   });
 });
+
+describe("PasswordInput labels", () => {
+  it("names the toggle with the given words, in both states", async () => {
+    const user = userEvent.setup();
+    render(<PasswordInput aria-label="Field" labels={{ show: "نمایش گذرواژه", hide: "پنهان کردن گذرواژه" }} />);
+    await user.click(screen.getByRole("button", { name: "نمایش گذرواژه" }));
+    expect(screen.getByRole("button", { name: "پنهان کردن گذرواژه" })).toBeDefined();
+  });
+
+  it("keeps the English words for what is not given, and passes `clear` to the clear button", () => {
+    render(<PasswordInput aria-label="Field" defaultValue="x" onClear={() => {}} labels={{ clear: "Empty" }} />);
+    expect(screen.getByRole("button", { name: "Show password" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Empty" })).toBeDefined();
+  });
+});

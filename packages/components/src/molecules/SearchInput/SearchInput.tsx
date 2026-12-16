@@ -114,7 +114,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     // enough).
     const inputRef = useRef<HTMLInputElement>(null);
     // With something to clear, `Escape` clears it and goes no further, ahead of a surrounding dialog.
-    useHoldEscape((target) => target === inputRef.current && Boolean(onClear) && effectiveValue !== "");
+    useHoldEscape((target) => target === inputRef.current && Boolean(onClear) && !readOnly && effectiveValue !== "");
 
     const handleClear = () => {
       if (!isControlled) setUncontrolledValue("");
@@ -142,7 +142,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         // its own `name`/`form` props.
         event.preventDefault();
         fireSearchNow(effectiveValue);
-      } else if (event.key === "Escape" && onClear && effectiveValue !== "") {
+      } else if (event.key === "Escape" && onClear && !readOnly && effectiveValue !== "") {
         // Stops here rather than also bubbling to, say, a parent Dialog's
         // own Escape-to-close handler — clearing an active query takes
         // priority over dismissing the surrounding surface, matching the

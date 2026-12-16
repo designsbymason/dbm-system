@@ -297,3 +297,7 @@ Checked in Chromium (stories and screenshots). Not checked: a real phone, Safari
 At 844×390 the wheel panel runs off the top (up to 49px) with no scrolling. Under a disabled `fieldset` the field does not look disabled, and an open panel stays and still changes the value.
 
 Fixed: the panel stays on a short screen and scrolls (with about 165px of room a wheel column is taller than the panel, so its ring is cut at the bottom); a disabled `fieldset` closes it and gives the disabled look. Not changed: Escape in the field still closes a surrounding `Dialog`.
+
+## Accessibility follow-up, phase 1 (2026-12-16), approved
+
+In a `Dialog`, the first `Escape` on a time not yet reported puts it back. With the default `commitOn` a digit over a complete time is reported at once, so the dialog closes.

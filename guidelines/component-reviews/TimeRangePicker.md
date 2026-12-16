@@ -111,3 +111,7 @@ Checked in Chromium. Not checked: a real phone, Safari, Firefox, a screen reader
 At 844×390 the panel runs off the top (up to 105px, shared picker) with no scrolling. Under a disabled `fieldset` the fields do not look disabled, and an open panel stays and still changes the value.
 
 Fixed: the panel stays on a short screen and scrolls (with about 165px of room a wheel column is taller than the panel, so its ring is cut at the bottom); a disabled `fieldset` closes it. Not changed: Escape in a field still closes a surrounding `Dialog`.
+
+## Accessibility follow-up, phase 1 (2026-12-16), approved
+
+As `TimePicker`: the first `Escape` on a time not yet reported puts it back and keeps the `Dialog` open.

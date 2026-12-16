@@ -198,3 +198,7 @@ Same review as `Card`'s and `Table`'s (standard: `07-storybook-and-documentation
 ## Icons at the input's own step, 2026-10-19 (visual change; stays Finalized)
 
 At explicit direction, following `Input`'s own change (see [Input](Input.md)): the icons this component draws in the field (the leading and trailing icons, the clear and loading ones) are the same step as the field's `size` (`xs` 12px … `xl` 32px) instead of one step below it. The compensating margin and, at `lg` and `xl`, the smaller padding of its button are recomputed as `Input`'s clear button's are. A real-browser check in `Input.checks.stories.tsx` measures the icons and the field's height at every size.
+
+## Accessibility follow-up, phase 1 (2026-12-16), approved
+
+New `labels` (`show`, `hide`, `clear`): the toggle's names can be translated.

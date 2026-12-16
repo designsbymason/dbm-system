@@ -224,6 +224,8 @@ and the `id` goes on the first segment (the hour), which is what a `FieldLabel`'
 - With `openOnFocus` the picker opens beside the focused segment without taking focus, so a keyboard user types
   as usual; moving among the segments leaves it open, `Escape` closes it with focus where it was, and leaving the
   field closes it.
+- `Escape` on a time typed but not yet reported (a part-filled field, or an edit held by `commitOn`) puts the value
+  back, and a surrounding `Dialog` stays open; the next press closes it.
 - For a form, the value lives on a hidden `<input type="time">` that carries `required` and the validation messages
   (`labels.incomplete`, `labels.unavailable`); the browser's message points at the field, and focus goes to the
   first empty segment.

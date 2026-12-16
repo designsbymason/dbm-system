@@ -4,6 +4,7 @@ import { Fragment, forwardRef, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, CSSProperties, FocusEvent, KeyboardEvent, MouseEvent } from "react";
 import { Icon } from "../../atoms/Icon";
 import { Popover } from "../Popover";
+import { isHeldEscape, useHoldEscape } from "../../internal/useHoldEscape";
 import styles from "./TimePicker.module.css";
 import type { TimePickerLabels, TimePickerProps, TimePickerSize } from "./TimePicker.types";
 import { TimePickerColumns } from "./TimePickerColumns";
@@ -295,6 +296,25 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       if (!isControlled) report(next);
     });
 
+    // Escape on a time typed but not yet reported puts the value back, and only that: a surrounding `Dialog` stays open.
+    // With the picker open (this field's, or a range's shared one) the press is the picker's.
+    const shown = valueToDraft(value, cycle, showSeconds);
+    const unsaved = draft.hour !== shown.hour || draft.minute !== shown.minute || draft.second !== shown.second || draft.period !== shown.period;
+    const revert = () => {
+      const restored = valueToDraft(latest.current.value, cycle, showSeconds);
+      setPending(null);
+      latest.current.draft = restored;
+      setDraft(restored);
+      setHeld(false);
+    };
+    useHoldEscape(
+      (target) =>
+        !open &&
+        unsaved &&
+        Object.values(segmentRefs.current).includes(target as HTMLInputElement) &&
+        !group.current?.parentElement?.querySelector(':scope > [aria-expanded="true"]'),
+    );
+
     const format = (n: number) => (n < 10 ? formatNumber(0) : "") + formatNumber(n);
 
     const parts = draftToParts(draft, cycle, showSeconds);
@@ -403,7 +423,12 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
           flush();
           return;
         case "Tab":
+          return;
         case "Escape":
+          if (isHeldEscape(event.nativeEvent)) {
+            event.stopPropagation();
+            revert();
+          }
           return;
       }
       if (!editable) {

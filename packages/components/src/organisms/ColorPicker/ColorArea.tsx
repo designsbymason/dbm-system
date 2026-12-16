@@ -117,7 +117,7 @@ export const ColorArea = forwardRef<HTMLInputElement, ColorAreaProps>(({ hsva, l
   return (
     <div
       ref={surface}
-      className={cx(styles.area, inert && styles.areaInert)}
+      className={cx(styles.area, inert && styles.areaInert, disabled && styles.areaDisabled)}
       style={{ "--color-picker-x": x, "--color-picker-y": y } as React.CSSProperties}
       onPointerDown={onPointerDown}
       onPointerMove={(event) => {

@@ -6069,6 +6069,7 @@
         "formatNumber",
         "id",
         "inputMode",
+        "labels",
         "maxLength",
         "minLength",
         "name",

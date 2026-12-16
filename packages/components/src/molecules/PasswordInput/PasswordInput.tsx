@@ -1,11 +1,13 @@
 import { EyeIcon, EyeSlashIcon } from "@dbm-system/icons";
-import { cx, mergeRefs } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
 import { forwardRef, useRef, useState } from "react";
 import { Icon } from "../../atoms/Icon";
 import { Input } from "../../atoms/Input";
 import type { InputSize } from "../../atoms/Input";
 import styles from "./PasswordInput.module.css";
-import type { PasswordInputProps } from "./PasswordInput.types";
+import type { PasswordInputLabels, PasswordInputProps } from "./PasswordInput.types";
+
+const defaultToggleLabels: Pick<PasswordInputLabels, "show" | "hide"> = { show: "Show password", hide: "Hide password" };
 
 const toggleIconSizeForInputSize: Record<InputSize, "xs" | "sm" | "md" | "lg" | "xl"> = {
   xs: "xs",
@@ -38,7 +40,8 @@ const toggleSizeClass: Record<InputSize, string | undefined> = {
  * ```
  */
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ size = "md", disabled, ...props }, ref) => {
+  ({ size = "md", disabled, labels: labelOverrides, ...props }, ref) => {
+    const { show, hide, clear } = mergeDefined<Partial<PasswordInputLabels> & typeof defaultToggleLabels>(defaultToggleLabels, labelOverrides);
     const [visible, setVisible] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -46,13 +49,14 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       <Input
         ref={mergeRefs(ref, inputRef)}
         {...props}
+        labels={{ clear }}
         size={size}
         disabled={disabled}
         type={visible ? "text" : "password"}
         suffix={
           <button
             type="button"
-            aria-label={visible ? "Hide password" : "Show password"}
+            aria-label={visible ? hide : show}
             disabled={disabled}
             className={cx(styles.toggle, toggleSizeClass[size])}
             onClick={() => {

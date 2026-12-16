@@ -337,6 +337,11 @@
   cursor: default;
 }
 
+/* Dimmed as the sliders under it are. Only when disabled: a read-only area shows its color as it is. */
+.areaDisabled {
+  opacity: var(--dbm-opacity-40);
+}
+
 /* Two real range inputs for the keyboard and for screen readers, not drawn: the thumb below is the picture of both. */
 .areaInput {
   block-size: 1px;

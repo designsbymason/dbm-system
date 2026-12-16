@@ -173,7 +173,7 @@ import { SearchInput } from "@dbm-system/components";
 - The clear button is a real, independently-focusable `<button aria-label="Clear">`. It is disabled
   natively (not just visually) with a `disabled` field, and not drawn while the field is `readOnly`.
 - Escape clears the field — matching the common platform convention (macOS Spotlight, browser
-  omnibars) — but only when there's a value to clear and `onClear` is set; the key event stops
+  omnibars) — but only when there's a value to clear, `onClear` is set and the field is not `readOnly`; the key event stops
   there instead of also bubbling to, say, a parent Dialog's own Escape-to-close handler.
 - Enter correctly ignores the keystroke that confirms an IME composition (Japanese/Chinese/Korean
   input methods), so `onSearch` never fires against an incomplete or wrong in-progress composition.

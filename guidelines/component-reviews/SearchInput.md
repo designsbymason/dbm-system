@@ -195,3 +195,7 @@ At explicit direction: the icons that only decorate a field are `icon.secondary`
 In a `Dialog`, Escape on typed text closes the dialog.
 
 Fixed: in a `Dialog`, the first Escape clears the text and the dialog stays open.
+
+## Accessibility follow-up, phase 1 (2026-12-16), approved
+
+`Escape` no longer clears a read-only field, so in a `Dialog` it closes the dialog.

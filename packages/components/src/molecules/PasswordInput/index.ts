@@ -1,2 +1,2 @@
 export { PasswordInput } from "./PasswordInput";
-export type { PasswordInputProps } from "./PasswordInput.types";
+export type { PasswordInputProps, PasswordInputLabels } from "./PasswordInput.types";

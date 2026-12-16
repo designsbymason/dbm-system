@@ -1,5 +1,12 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
-import type { InputSize } from "../../atoms/Input";
+import type { InputLabels, InputSize } from "../../atoms/Input";
+
+export interface PasswordInputLabels extends InputLabels {
+  /** The toggle's accessible name while the password is hidden. @default "Show password" */
+  show: string;
+  /** The toggle's accessible name while the password is shown. @default "Hide password" */
+  hide: string;
+}
 
 export interface PasswordInputProps
   extends Omit<
@@ -14,15 +21,15 @@ export interface PasswordInputProps
    */
   prefix?: ReactNode;
   /**
-   * Marks the input as invalid, visually and via `aria-invalid`.
-   * @default false
-   */
-  hasError?: boolean;
-  /**
    * The field's size: one step on the shared size scale (`xs` to `xl`), which sets its height, padding and text size together.
    * @default 'md'
    */
   size?: InputSize;
+  /**
+   * Marks the input as invalid, visually and via `aria-invalid`.
+   * @default false
+   */
+  hasError?: boolean;
   /**
    * The controlled value. Passing this — even as an empty string, since
    * that's still not `undefined` — switches this input into controlled
@@ -43,6 +50,11 @@ export interface PasswordInputProps
    * uncontrolled DOM value — is the caller's responsibility.
    */
   onClear?: () => void;
+  /**
+   * The words the component writes itself: the show and hide toggle's names, and the clear button's.
+   * @default { show: "Show password", hide: "Hide password", clear: "Clear" }
+   */
+  labels?: Partial<PasswordInputLabels>;
   /**
    * Disables the input (and its show/hide toggle) natively. Redeclared
    * explicitly (native `<input>` already has this) so it's positioned
