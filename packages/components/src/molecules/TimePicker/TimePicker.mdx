@@ -236,7 +236,8 @@ and the `id` goes on the first segment (the hour), which is what a `FieldLabel`'
   row chooses it and scrolls it to the middle. A reduced-motion preference turns the scrolling animation off.
 - `hasError` and an out-of-range or off-grid time set `aria-invalid`, and `required` sets `aria-required`, on
   each segment (a group can't carry either); `disabled` sets `aria-disabled` and removes the segments from the
-  tab order.
+  tab order. A surrounding disabled `fieldset` does the same: the field is dimmed, an open picker closes, and it
+  stays closed when the `fieldset` is enabled again.
 - Each segment and button is a target of at least 24 × 24 pixels, and a press on the box's padding or a colon goes
   to the nearest segment, as in a native time field.
 - Where the field is too narrow for them, as at the largest size on a phone, the buttons move under the segments.

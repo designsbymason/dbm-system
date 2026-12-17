@@ -301,3 +301,11 @@ Fixed: the panel stays on a short screen and scrolls (with about 165px of room a
 ## Accessibility follow-up, phase 1 (2026-12-16), approved
 
 In a `Dialog`, the first `Escape` on a time not yet reported puts it back. With the default `commitOn` a digit over a complete time is reported at once, so the dialog closes.
+
+## Full review (2026-12-17), batch 9b
+
+Full §9 pass, read-only except the change below. Lint, unit (208), Storybook tests (47), check-guidelines and check-figma-map pass. Checked in Chromium with real keys: Escape in a `Dialog` reverts a part-typed time and the second press closes the dialog; a disabled `fieldset` dims the field and disables the segments and the picker button; three wheel rows at 320×300; dark Emerald at all sizes; the Docs page and a Playground control. Shared tests (`useHoldEscape.test.tsx`, `disabledFieldsetPanels.test.tsx`) already cover the Escape revert and the fieldset.
+
+Fixed (approved): the Accessibility section of the Docs page now says a surrounding disabled `fieldset` dims the field and closes the picker. Docs only, stays Finalized.
+Nits, not changed: `TimePicker.tsx:503` guards the field press with `disabled` where `off` would match the rest; the actions `<span>` children (lines 652-716) are mis-indented.
+Not run: `/figma-drift TimePicker` (needs Figma; no prop added since the map was matched), Firefox, WebKit, a real phone, a screen reader, `/verify`.
