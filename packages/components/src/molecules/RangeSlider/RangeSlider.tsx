@@ -1,4 +1,4 @@
-import { cx, mergeDefined } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement } from "react";
@@ -14,6 +14,7 @@ import {
   visibleTickValues,
   widestValueCandidates,
   useCommitAfterChange,
+  useDisabledByAncestorFieldset,
 } from "../Slider/sliderShared";
 import type {
   RangeSliderLabels,
@@ -88,7 +89,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
       formatNumber,
       showTicks = false,
       tickInterval = step,
-      disabled,
+      disabled: disabledProp,
       dir: dirProp,
       autoFocus,
       name,
@@ -106,6 +107,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
     ref,
   ) => {
     const dir = useDirection(dirProp);
+    const { rootRef, disabled } = useDisabledByAncestorFieldset(disabledProp);
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] =
       useState<RangeSliderValue>(() => defaultValue ?? [min, max]);
@@ -275,7 +277,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
 
     const control = (
       <SliderPrimitive.Root
-        ref={ref}
+        ref={mergeRefs(ref, rootRef)}
         {...props}
         {...commitOrder.rootProps}
         min={min}

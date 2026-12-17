@@ -226,6 +226,8 @@ announces, unless you pass an `aria-valuetext` of your own, which wins everywher
   slider with no accessible name is invisible to screen reader users.
 - A `disabled` slider is skipped by `Tab` entirely and ignores both pointer drag and keyboard
   input — not just visually dimmed while remaining reachable.
+- A surrounding disabled `fieldset` does the same, and enabling it again restores the slider: a thumb is a `span`, which the browser would otherwise leave focusable and working.
+- In forced colours (Windows high contrast) the track has an edge in the text colour and the fill is drawn in the selection colour, so the value can still be read from where the fill ends; a disabled slider is drawn in the disabled colour.
 - `name` renders a hidden native input for real form submission when the slider sits inside an
   actual `<form>` (or `form` is set) — the same mechanism `Switch`'s own `name` documents, though
   Slider's hidden input carries no `type="range"` semantics of its own; it exists purely for
@@ -280,6 +282,7 @@ announces, unless you pass an `aria-valuetext` of your own, which wins everywher
 <TokenRow token="border.danger" usage="thumb border while hasError" />
 <TokenRow token="border.focus" usage="thumb focus-visible outline" />
 <TokenRow token="border-width.2" usage="thumb border width; focus-visible outline width" />
+<TokenRow token="border-width.1" usage="the track's edge in forced colours" />
 <TokenRow token="radius.full" usage="track, range, and thumb corner radius (fully round)" />
 <TokenRow token="icon-size.xs–icon-size.xl" usage="per-size thumb diameter" />
 <TokenRow token="space.1–space.4" usage="per-size track thickness, matching ProgressBar's own height scale" />

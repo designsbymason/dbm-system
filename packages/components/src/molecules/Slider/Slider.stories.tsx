@@ -192,7 +192,12 @@ const meta: Meta<typeof Slider> = {
           : { maxWidth: "16rem" }
       }
     >
-      <Slider {...args} style={args.orientation === "vertical" ? { height: "100%" } : undefined} />
+      {/* An uncontrolled slider reads `defaultValue` (and its range) only on mount, so a changed control needs a fresh instance. */}
+      <Slider
+        key={`${args.defaultValue}-${args.min}-${args.max}`}
+        {...args}
+        style={args.orientation === "vertical" ? { height: "100%" } : undefined}
+      />
     </div>
   ),
 };

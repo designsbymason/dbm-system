@@ -1,4 +1,4 @@
-import { cx } from "@dbm-system/utils";
+import { cx, mergeRefs } from "@dbm-system/utils";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { Tooltip } from "../../atoms/Tooltip";
@@ -10,6 +10,7 @@ import {
   SliderLayout,
   sliderSizeClass,
   useCommitAfterChange,
+  useDisabledByAncestorFieldset,
   SliderTicks,
   useThumbTooltip,
   visibleTickValues,
@@ -66,7 +67,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
       formatNumber,
       showTicks = false,
       tickInterval = step,
-      disabled,
+      disabled: disabledProp,
       dir: dirProp,
       name,
       form,
@@ -84,6 +85,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
     ref,
   ) => {
     const dir = useDirection(dirProp);
+    const { rootRef, disabled } = useDisabledByAncestorFieldset(disabledProp);
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = useState(
       () => defaultValue ?? min,
@@ -195,7 +197,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
 
     const control = (
       <SliderPrimitive.Root
-        ref={ref}
+        ref={mergeRefs(ref, rootRef)}
         {...props}
         {...commitOrder.rootProps}
         min={min}

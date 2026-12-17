@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { createRef, useState } from "react";
+import { createRef, StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import textStyles from "../../atoms/Text/Text.module.css";
 import { Slider } from "./Slider";
@@ -14,6 +14,18 @@ describe("Slider", () => {
     expect(slider).toHaveAttribute("aria-valuenow", "0");
     expect(slider).toHaveAttribute("aria-valuemin", "0");
     expect(slider).toHaveAttribute("aria-valuemax", "100");
+  });
+
+  it("survives React StrictMode", async () => {
+    const user = userEvent.setup();
+    render(
+      <StrictMode>
+        <Slider aria-label="Volume" defaultValue={50} showValue />
+      </StrictMode>,
+    );
+    screen.getByRole("slider").focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "51");
   });
 
   it("starts at defaultValue when uncontrolled", () => {
@@ -698,5 +710,48 @@ describe("Slider: the change is reported before the commit", () => {
     await user.keyboard("{ArrowRight}");
     expect(onKeyDownCapture).toHaveBeenCalled();
     expect(onPointerDownCapture).toHaveBeenCalled();
+  });
+});
+
+describe("Slider: a surrounding fieldset", () => {
+  it("disables it: out of the tab order, dimmed, and a key does not move it", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <fieldset disabled>
+        <Slider aria-label="Volume" defaultValue={50} onValueChange={onValueChange} />
+      </fieldset>,
+    );
+    const slider = screen.getByRole("slider");
+    await waitFor(() => expect(slider).toHaveAttribute("data-disabled"));
+    expect(slider.tabIndex).toBe(-1);
+    slider.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(slider).toHaveAttribute("aria-valuenow", "50");
+  });
+
+  it("follows the fieldset as it is disabled and enabled again", async () => {
+    const field = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <Slider aria-label="Volume" defaultValue={50} />
+      </fieldset>
+    );
+    const { rerender } = render(field(false));
+    const slider = screen.getByRole("slider");
+    expect(slider).not.toHaveAttribute("data-disabled");
+    rerender(field(true));
+    await waitFor(() => expect(slider).toHaveAttribute("data-disabled"));
+    rerender(field(false));
+    await waitFor(() => expect(slider).not.toHaveAttribute("data-disabled"));
+  });
+
+  it("is not disabled by an enabled fieldset", () => {
+    render(
+      <fieldset>
+        <Slider aria-label="Volume" defaultValue={50} />
+      </fieldset>,
+    );
+    expect(screen.getByRole("slider")).not.toHaveAttribute("data-disabled");
   });
 });

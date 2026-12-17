@@ -639,3 +639,21 @@ describe("RangeSlider: the change is reported before the commit", () => {
     expect(log).toEqual(["change", "commit"]);
   });
 });
+
+describe("RangeSlider: a surrounding fieldset", () => {
+  it("disables both thumbs, and enables them again", async () => {
+    const field = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <RangeSlider aria-label="Price" defaultValue={[20, 80]} />
+      </fieldset>
+    );
+    const { rerender } = render(field(true));
+    await waitFor(() => {
+      for (const thumb of screen.getAllByRole("slider")) expect(thumb).toHaveAttribute("data-disabled");
+    });
+    rerender(field(false));
+    await waitFor(() => {
+      for (const thumb of screen.getAllByRole("slider")) expect(thumb).not.toHaveAttribute("data-disabled");
+    });
+  });
+});

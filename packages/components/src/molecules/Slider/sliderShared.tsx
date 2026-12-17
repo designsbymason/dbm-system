@@ -1,5 +1,5 @@
 import { cx } from "@dbm-system/utils";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { Text } from "../../atoms/Text";
 import type { TextSize } from "../../atoms/Text";
@@ -355,6 +355,29 @@ export function SliderLayout({
   }
 
   return result;
+}
+
+/**
+ * Whether a surrounding `fieldset` has switched the slider off, which no prop says. The browser stops only native
+ * controls inside a disabled `fieldset`, and a thumb is a `span`, so it would stay focusable, move on a key and look
+ * enabled. `rootRef` goes on the Radix `Root`; the result is OR-ed with the `disabled` prop. (`useDisabledByFieldset`
+ * asks the element itself whether it matches `:disabled`, which a `span` never does, so this asks the ancestors.)
+ */
+export function useDisabledByAncestorFieldset(disabled: boolean | undefined) {
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const [byFieldset, setByFieldset] = useState(false);
+  useEffect(() => {
+    const element = rootRef.current;
+    if (!element || disabled) return undefined;
+    const check = () => setByFieldset(element.closest("fieldset:disabled") !== null);
+    check();
+    const observer = new MutationObserver(check);
+    for (let node = element.closest("fieldset"); node; node = node.parentElement?.closest("fieldset") ?? null) {
+      observer.observe(node, { attributes: true, attributeFilter: ["disabled"] });
+    }
+    return () => observer.disconnect();
+  }, [disabled]);
+  return { rootRef, disabled: Boolean(disabled) || byFieldset };
 }
 
 /**

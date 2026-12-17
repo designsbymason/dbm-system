@@ -245,6 +245,8 @@ reader hears "Price From" and "Price To" here. `labels` renames those two words.
 - With `formatNumber`, each thumb's `aria-valuetext` becomes its formatted number, so what a sighted
   user reads and what a screen reader announces agree; `aria-valuenow` stays the plain number.
 - A `disabled` slider is skipped by `Tab` entirely and ignores pointer and keyboard input.
+- A surrounding disabled `fieldset` does the same, and enabling it again restores the slider: a thumb is a `span`, which the browser would otherwise leave focusable and working.
+- In forced colours (Windows high contrast) the track has an edge in the text colour and the fill is drawn in the selection colour, so the value can still be read from where the fill ends; a disabled slider is drawn in the disabled colour.
 - `id` is applied to the lower thumb, the first focusable part, and the upper thumb gets the same id
   with `-maximum` added. `autoFocus` focuses the lower thumb on mount.
 - Each thumb's pointer and touch target is at least 24 × 24px at every size (an invisible area around the smaller thumbs), meeting WCAG 2.5.8. Where two thumbs sit close together the areas overlap and the upper one is on top.
@@ -293,6 +295,7 @@ reader hears "Price From" and "Price To" here. `labels` renames those two words.
 <TokenRow token="border.danger" usage="thumb border while hasError" />
 <TokenRow token="border.focus" usage="thumb focus-visible outline" />
 <TokenRow token="border-width.2" usage="thumb border width; focus-visible outline width" />
+<TokenRow token="border-width.1" usage="the track's edge in forced colours" />
 <TokenRow token="radius.full" usage="track, range, and thumb corner radius (fully round)" />
 <TokenRow token="icon-size.xs–icon-size.xl" usage="per-size thumb diameter" />
 <TokenRow token="space.1–space.4" usage="per-size track thickness, matching ProgressBar's own height scale" />

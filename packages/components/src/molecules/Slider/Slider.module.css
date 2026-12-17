@@ -384,3 +384,48 @@
 .minMaxLabelBottom:dir(rtl) {
   transform: translateX(50%);
 }
+
+/* Forced colours replace every background, so a track and a fill drawn from `background-color` alone vanish and the
+   thumb floats over nothing. The track gets an edge in the text colour, the fill is the selection colour (a system
+   colour is kept), and a disabled slider is greyed with the disabled colour instead of by opacity. The thumb already has
+   a border, which forced colours keep. */
+@media (forced-colors: active) {
+  .track {
+    border: var(--dbm-border-width-1) solid CanvasText;
+    box-sizing: border-box;
+  }
+
+  .range {
+    background-color: Highlight;
+  }
+
+  .error .range {
+    background-color: Highlight;
+  }
+
+  .thumb {
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
+
+  .error .thumb {
+    border-color: CanvasText;
+  }
+
+  .tick {
+    background-color: CanvasText;
+  }
+
+  .root[data-disabled] {
+    opacity: 1;
+  }
+
+  .root[data-disabled] .track,
+  .root[data-disabled] .thumb {
+    border-color: GrayText;
+  }
+
+  .root[data-disabled] .range {
+    background-color: GrayText;
+  }
+}
