@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { ToggleGroup } from "./ToggleGroup";
 
 // Hidden, real-browser checks (`!dev`): where words wrap in a narrow group.
@@ -46,5 +46,35 @@ export const NarrowGroupsKeepWordsWhole: Story = {
     for (const group of canvasElement.querySelectorAll('[role="group"], [role="radiogroup"]')) {
       expect(group.scrollWidth).toBeLessThanOrEqual(group.clientWidth);
     }
+  },
+};
+
+export const AutoOrientationFollowsTheRoom: Story = {
+  name: 'orientation="auto" is a column where the items do not fit in a row, and a row where they do',
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-4)" }}>
+      <div id="roomy" style={{ inlineSize: "40rem" }}>
+        <ToggleGroup aria-label="Roomy" orientation="auto">
+          {items}
+        </ToggleGroup>
+      </div>
+      <div id="tight" style={{ inlineSize: "12rem" }}>
+        <ToggleGroup aria-label="Tight" orientation="auto">
+          {items}
+        </ToggleGroup>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const roomy = canvasElement.querySelector('#roomy [role="radiogroup"]') as HTMLElement;
+    const tight = canvasElement.querySelector('#tight [role="radiogroup"]') as HTMLElement;
+    await waitFor(() => expect(tight).toHaveAttribute("data-orientation", "vertical"));
+    await expect(roomy).toHaveAttribute("data-orientation", "horizontal");
+    // Neither runs past its parent, and no label is cut.
+    await expect(tight.scrollWidth).toBeLessThanOrEqual((tight.parentElement as HTMLElement).clientWidth);
+    await expect(roomy.scrollWidth).toBeLessThanOrEqual((roomy.parentElement as HTMLElement).clientWidth);
+    // Given room, the column goes back to a row.
+    (tight.parentElement as HTMLElement).style.inlineSize = "40rem";
+    await waitFor(() => expect(tight).toHaveAttribute("data-orientation", "horizontal"));
   },
 };

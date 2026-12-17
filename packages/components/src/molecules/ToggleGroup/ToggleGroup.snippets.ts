@@ -81,6 +81,14 @@ export const toggleGroupSnippets = {
   <ToggleGroup.Item value="month">Month</ToggleGroup.Item>
 </ToggleGroup>`,
 
+  auto: `{/* orientation="auto": a row while the items fit in the width the parent gives the group, a column when they do not */}
+<ToggleGroup aria-label="Report period" orientation="auto" defaultValue="week">
+  <ToggleGroup.Item value="day">Day</ToggleGroup.Item>
+  <ToggleGroup.Item value="week">Week</ToggleGroup.Item>
+  <ToggleGroup.Item value="month">Month</ToggleGroup.Item>
+  <ToggleGroup.Item value="quarter">Quarter</ToggleGroup.Item>
+</ToggleGroup>`,
+
   deselectable: `{/* A single group keeps one item chosen once it has one. deselectable lets a click on the chosen item clear it;
     onValueChange is then given "" for nothing chosen. */}
 <ToggleGroup aria-label="Filter" deselectable defaultValue="open">
@@ -156,7 +164,7 @@ export interface ToggleGroupPlaygroundSnippetArgs {
   rounded?: boolean;
   disabled?: boolean;
   attached?: boolean;
-  orientation?: "horizontal" | "vertical";
+  orientation?: "horizontal" | "vertical" | "auto";
   fullWidth?: boolean;
   deselectable?: boolean;
   loop?: boolean;
@@ -195,7 +203,7 @@ export function toggleGroupPlaygroundSnippet(args: ToggleGroupPlaygroundSnippetA
   if (args.rounded === true) attributes.push("rounded");
   if (args.disabled) attributes.push("disabled");
   if (args.attached === false) attributes.push("attached={false}");
-  if (args.orientation === "vertical") attributes.push('orientation="vertical"');
+  if (args.orientation === "vertical" || args.orientation === "auto") attributes.push(`orientation="${args.orientation}"`);
   if (args.fullWidth) attributes.push("fullWidth");
   if (args.deselectable && !multiple) attributes.push("deselectable");
   if (args.loop === false) attributes.push("loop={false}");

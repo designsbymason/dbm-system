@@ -3,6 +3,7 @@ export type {
   ToggleGroupItemProps,
   ToggleGroupMultipleProps,
   ToggleGroupOrientation,
+  ToggleGroupOrientationSetting,
   ToggleGroupProps,
   ToggleGroupSingleProps,
   ToggleGroupSize,

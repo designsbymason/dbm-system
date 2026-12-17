@@ -715,3 +715,15 @@ describe("ToggleGroup: a disabled link item", () => {
     expect(fireEvent.click(screen.getByRole("radio"))).toBe(!cancelled);
   });
 });
+
+describe('ToggleGroup: orientation="auto"', () => {
+  it("is a row where nothing can be measured (a server, or a document with no layout)", () => {
+    render(
+      <ToggleGroup aria-label="View" orientation="auto">
+        <ToggleGroup.Item value="a">A</ToggleGroup.Item>
+        <ToggleGroup.Item value="b">B</ToggleGroup.Item>
+      </ToggleGroup>,
+    );
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("data-orientation", "horizontal");
+  });
+});

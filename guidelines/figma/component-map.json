@@ -7941,6 +7941,14 @@
               },
               "note": "a column whose items all fill its width"
             }
+          },
+          "undrawn": {
+            "auto": {
+              "props": {
+                "orientation": "auto"
+              },
+              "recipe": "Measured in the browser: a row while the items fit the width the parent gives the group, a column when they do not. Draw the one that fits the frame and name the instance ToggleGroup (orientation=horizontal) or ToggleGroup (orientation=vertical)."
+            }
           }
         },
         "items": {

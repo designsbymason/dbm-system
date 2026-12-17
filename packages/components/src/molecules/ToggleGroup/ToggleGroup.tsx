@@ -1,4 +1,4 @@
-import { cx, useResolvedResponsiveValue } from "@dbm-system/utils";
+import { cx, mergeRefs, useResolvedResponsiveValue } from "@dbm-system/utils";
 import { Slottable } from "@radix-ui/react-slot";
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
 import { createContext, forwardRef, isValidElement, useContext, useRef, useState } from "react";
@@ -6,10 +6,12 @@ import type { FocusEvent, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { Icon } from "../../atoms/Icon";
 import type { IconSize } from "../../atoms/Icon";
 import styles from "./ToggleGroup.module.css";
+import { useFitOrientation } from "./useFitOrientation";
 import { useDirection } from "../../atoms/DirectionProvider";
 import type {
   ToggleGroupItemProps,
   ToggleGroupOrientation,
+  ToggleGroupOrientationSetting,
   ToggleGroupProps,
   ToggleGroupSize,
   ToggleGroupVariant,
@@ -103,7 +105,10 @@ const ToggleGroupRoot = forwardRef<HTMLDivElement, ToggleGroupProps>((props, ref
   } = props;
   const dir = useDirection(dirProp);
 
-  const resolvedOrientation = useResolvedResponsiveValue<ToggleGroupOrientation>(orientation, "horizontal");
+  const chosenOrientation = useResolvedResponsiveValue<ToggleGroupOrientationSetting>(orientation, "horizontal");
+  const rootElement = useRef<HTMLDivElement | null>(null);
+  const fittedOrientation = useFitOrientation(rootElement, chosenOrientation === "auto");
+  const resolvedOrientation: ToggleGroupOrientation = chosenOrientation === "auto" ? fittedOrientation : chosenOrientation;
 
   const hasWarnedNoAccessibleNameRef = useRef(false);
   if (process.env.NODE_ENV !== "production") {
@@ -142,7 +147,7 @@ const ToggleGroupRoot = forwardRef<HTMLDivElement, ToggleGroupProps>((props, ref
 
   const shared = {
     ...rest,
-    ref,
+    ref: mergeRefs(ref, rootElement),
     dir,
     loop,
     rovingFocus,

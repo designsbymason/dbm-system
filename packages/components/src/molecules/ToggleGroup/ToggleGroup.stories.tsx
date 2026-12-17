@@ -24,7 +24,7 @@ interface PlaygroundArgs {
   size: ToggleGroupSize;
   rounded: boolean;
   attached: boolean;
-  orientation: "horizontal" | "vertical";
+  orientation: "horizontal" | "vertical" | "auto";
   fullWidth: boolean;
   disabled: boolean;
   loop: boolean;
@@ -148,9 +148,9 @@ const meta: Meta<PlaygroundArgs> = {
     },
     orientation: {
       control: "select",
-      options: ["horizontal", "vertical"],
+      options: ["horizontal", "vertical", "auto"],
       description:
-        "Lays the items out in a row or a column, which is also which arrow-key pair moves between them. Also takes a mobile-first map keyed by breakpoint ({ base: \"vertical\", md: \"horizontal\" }).",
+        "Lays the items out in a row or a column, which is also which arrow-key pair moves between them. Also takes a mobile-first map keyed by breakpoint ({ base: \"vertical\", md: \"horizontal\" }). auto measures: a row while the items fit the width the parent gives the group, a column when they do not.",
       table: { defaultValue: { summary: "horizontal" } },
     },
     fullWidth: {
@@ -357,6 +357,33 @@ export const ResponsiveOrientation: Story = {
       <ToggleGroup.Item value="week">Week</ToggleGroup.Item>
       <ToggleGroup.Item value="month">Month</ToggleGroup.Item>
     </ToggleGroup>
+  ),
+};
+
+export const AutoOrientation: Story = {
+  name: "A row that becomes a column when it does not fit",
+  parameters: { docs: { source: { code: toggleGroupSnippets.auto } } },
+  args: {},
+  argTypes: { orientation: noControls, count: noControls, chosen: noControls, type: noControls, deselectable: noControls, "aria-label": noControls },
+  render: ({ count: _count, chosen: _chosen, type: _type, deselectable: _deselectable, orientation: _orientation, "aria-label": _label, ...args }) => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-4)" }}>
+      <div style={{ inlineSize: "100%", maxInlineSize: "28rem" }}>
+        <ToggleGroup {...args} orientation="auto" aria-label="Report period, roomy" defaultValue="week">
+          <ToggleGroup.Item value="day">Day</ToggleGroup.Item>
+          <ToggleGroup.Item value="week">Week</ToggleGroup.Item>
+          <ToggleGroup.Item value="month">Month</ToggleGroup.Item>
+          <ToggleGroup.Item value="quarter">Quarter</ToggleGroup.Item>
+        </ToggleGroup>
+      </div>
+      <div style={{ inlineSize: "11rem" }}>
+        <ToggleGroup {...args} orientation="auto" aria-label="Report period, narrow" defaultValue="week">
+          <ToggleGroup.Item value="day">Day</ToggleGroup.Item>
+          <ToggleGroup.Item value="week">Week</ToggleGroup.Item>
+          <ToggleGroup.Item value="month">Month</ToggleGroup.Item>
+          <ToggleGroup.Item value="quarter">Quarter</ToggleGroup.Item>
+        </ToggleGroup>
+      </div>
+    </div>
   ),
 };
 

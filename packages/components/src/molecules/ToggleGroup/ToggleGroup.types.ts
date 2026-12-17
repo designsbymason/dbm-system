@@ -20,6 +20,12 @@ export type ToggleGroupSize = "xs" | "sm" | "md" | "lg" | "xl";
 /** Whether the items run in a row or a column; also which arrow-key pair moves between them. */
 export type ToggleGroupOrientation = "horizontal" | "vertical";
 
+/**
+ * What `orientation` takes: a row, a column, or `"auto"`, which measures and is a row while the items fit the width the group's parent
+ * gives it and a column when they do not.
+ */
+export type ToggleGroupOrientationSetting = "horizontal" | "vertical" | "auto";
+
 /** `"single"`: at most one item is chosen, as in a segmented control. `"multiple"`: any number are, as in text-style toggles. */
 export type ToggleGroupType = "single" | "multiple";
 
@@ -55,9 +61,13 @@ interface ToggleGroupBaseProps
   /**
    * Lays the items out in a row or a column, which is also which arrow-key pair moves between them (`Left`/`Right`, or
    * `Up`/`Down`). Also takes a mobile-first map keyed by breakpoint, so a row can stack on a phone.
+   *
+   * `auto` measures instead: a row while the items fit in the width the group's parent gives it, a column when they do not, and a row
+   * again when they do. The parent needs a width of its own (a block, a grid cell), not one that shrinks to fit the group. It is
+   * measured in the browser, so a server draws a row.
    * @default 'horizontal'
    */
-  orientation?: Responsive<ToggleGroupOrientation>;
+  orientation?: Responsive<ToggleGroupOrientationSetting>;
   /**
    * Stretches the group to the width of its container. A horizontal group shares that width equally between its items.
    * @default false

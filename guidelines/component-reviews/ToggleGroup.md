@@ -113,3 +113,7 @@ A full `06-engineering-standards.md` §9 pass, probed with real clicks and keys 
 Full-width and vertical rows break single words when narrow ("Comf/ortabl/e" for three items in 240px). This is the behaviour recorded on 2026-12-14; asked whether to keep it.
 
 Partly fixed: a spaced row takes more lines before a word breaks, and full-width items have `space.2` side padding (a column now keeps its words). An attached full-width row too narrow for its words still breaks them; use a responsive `orientation`.
+
+### `orientation="auto"` (2026-12-16)
+
+New opt-in value: a row while the items, drawn as a row as wide as they want, fit the width the group's parent gives it, a column when they do not, a row again when they do. Measured before paint on the parent's size and on changes to the items; a server draws a row. The parent needs a width of its own: a parent that shrinks to fit the group stays a column once it is one. The default is unchanged. In the Figma map `auto` is an undrawn value (draw the one that fits).

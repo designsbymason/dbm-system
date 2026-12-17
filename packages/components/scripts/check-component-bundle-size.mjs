@@ -164,7 +164,9 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // 5.55KB (5.48KB).
 // `TimePicker` holds `Escape` on a time not yet reported and puts it back, so a surrounding `Dialog` stays open
 // (2026-12-16). Raised: TimeRangePicker 12.5KB to 12.75KB of JS (12.57KB measured).
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 15.5, CommandPalette: 18, DataTable: 43.5, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22.4, Sidebar: 23, TimeRangePicker: 12.75, Toolbar: 14, TableOfContents: 17, Tour: 16 };
+// ToggleGroup `orientation="auto"` (2026-12-16, approved): the hook that measures the row adds about 0.2KB of JS to every bundle that draws a ToggleGroup.
+//   Raised by 0.5KB each: DataTable 43.5KB to 44KB (43.63KB), TableToolbar 26KB to 26.5KB (26.16KB), ColorPicker 15.5KB to 16KB (15.68KB), Toolbar 14KB to 14.5KB (14.11KB).
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.5, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16, CommandPalette: 18, DataTable: 44, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22.4, Sidebar: 23, TimeRangePicker: 12.75, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,
