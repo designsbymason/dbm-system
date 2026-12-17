@@ -2042,3 +2042,71 @@ describe("MultiSelect, field review fixes", () => {
     expect(field().validationMessage).toBe("Not this one");
   });
 });
+
+describe("MultiSelect — the words that are left over, from labels", () => {
+  const words = {
+    typeToSearch: "x-typeToSearch",
+    deselectAll: "x-deselectAll",
+    deselectGroup: (group: string) => `x-deselectGroup ${group}`,
+    cleared: "x-cleared",
+    chipsHint: "x-chipsHint",
+    liftedChip: (label: string, position: number, total: number) => `x-liftedChip ${label} ${position}/${total}`,
+    liftedChipTap: (label: string, position: number, total: number) => `x-liftedChipTap ${label} ${position}/${total}`,
+    movedChip: (label: string, position: number, total: number) => `x-movedChip ${label} ${position}/${total}`,
+    droppedChip: (label: string, position: number, total: number) => `x-droppedChip ${label} ${position}/${total}`,
+    cancelledChip: (label: string, position: number, total: number) => `x-cancelledChip ${label} ${position}/${total}`,
+  };
+  const status = () => screen.getAllByRole("status").map((node) => node.textContent).join(" ");
+
+  it("writes the empty list's prompt, the deselect-all row and the clear announcement", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<MultiSelect aria-label="Countries" options={countries} selectAll labels={words} />);
+    await user.click(field());
+    await user.click(screen.getByRole("option", { name: "Select all" }));
+    expect(screen.getByRole("option", { name: "x-deselectAll" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    await waitFor(() => expect(status()).toContain("x-cleared"));
+    rerender(<MultiSelect aria-label="Countries" options={[]} labels={words} />);
+    await user.click(field());
+    expect(await screen.findByRole("option", { name: "x-typeToSearch" })).toBeInTheDocument();
+  });
+
+  it("writes the deselect row of a group", async () => {
+    const user = userEvent.setup();
+    const grouped: MultiSelectOption[] = [
+      { value: "a1", label: "Apple", group: "Fruit" },
+      { value: "c1", label: "Carrot", group: "Veg" },
+    ];
+    render(<MultiSelect aria-label="Food" options={grouped} selectGroups labels={words} />);
+    await user.click(field());
+    await user.click(screen.getByRole("option", { name: "Select all in Fruit" }));
+    expect(screen.getByRole("option", { name: "x-deselectGroup Fruit" })).toBeInTheDocument();
+  });
+
+  it("writes the hint that names the way to the chips", () => {
+    render(<MultiSelect aria-label="Countries" options={countries} value={["ca"]} aria-describedby="help" labels={words} />);
+    const describedBy = field().getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(describedBy.split(" ").at(-1) ?? "")).toHaveTextContent("x-chipsHint");
+  });
+
+  it("writes what is said as a chip is picked up with keys, moved, dropped and put back", async () => {
+    const user = userEvent.setup();
+    render(<MultiSelect aria-label="Countries" options={countries} reorderable defaultValue={["ca", "us", "uy"]} labels={words} />);
+    field().focus();
+    await user.keyboard("{ArrowLeft} ");
+    await waitFor(() => expect(status()).toContain("x-liftedChip Uruguay 3/3"));
+    await user.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(status()).toContain("x-movedChip Uruguay 2/3"));
+    await user.keyboard(" ");
+    await waitFor(() => expect(status()).toContain("x-droppedChip Uruguay 2/3"));
+    await user.keyboard(" {ArrowLeft}{Escape}");
+    await waitFor(() => expect(status()).toContain("x-cancelledChip Uruguay 2/3"));
+  });
+
+  it("writes what is said as a chip is picked up with a tap", async () => {
+    const user = userEvent.setup();
+    render(<MultiSelect aria-label="Countries" options={countries} reorderable defaultValue={["ca", "us", "uy"]} labels={words} />);
+    await user.click(screen.getByText("Canada"));
+    await waitFor(() => expect(status()).toContain("x-liftedChipTap Canada 1/3"));
+  });
+});

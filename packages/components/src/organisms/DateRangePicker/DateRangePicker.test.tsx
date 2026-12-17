@@ -1119,3 +1119,45 @@ describe("DateRangePicker held picks, reading-only, fieldsets and focus", () => 
     expect(screen.getByRole("button", { name: "Reset" })).toHaveFocus();
   });
 });
+
+describe("DateRangePicker — the words of the picker and the form messages, from labels", () => {
+  const words = {
+    openPicker: "x-openPicker",
+    pickerName: "x-pickerName",
+    incomplete: "x-incomplete",
+    beforeMin: (earliest: string) => `x-beforeMin ${earliest}`,
+    afterMax: (latest: string) => `x-afterMax ${latest}`,
+  };
+
+  it("writes the open button and the calendar's name", async () => {
+    render(<DateRangePicker aria-label="Stay" labels={words} />);
+    await userEvent.click(screen.getByRole("button", { name: "x-openPicker" }));
+    expect(await screen.findByRole("dialog", { name: "x-pickerName" })).toBeInTheDocument();
+  });
+
+  it("writes the message for an end before the start and one past the latest date", () => {
+    const { container } = render(
+      <form>
+        <DateRangePicker aria-label="Stay" name="stay" labels={words} defaultValue={["2026-10-10", "2026-10-05"]} />
+      </form>,
+    );
+    expect(hiddenInputs(container)[1]!.validationMessage).toBe("x-beforeMin 10/10/2026");
+    const late = render(
+      <form>
+        <DateRangePicker aria-label="Late" name="late" labels={words} max="2026-10-25" defaultValue={["2026-10-20", "2026-10-30"]} />
+      </form>,
+    );
+    expect(hiddenInputs(late.container)[1]!.validationMessage).toBe("x-afterMax 10/25/2026");
+  });
+
+  it("writes the message for a date that is only part typed", async () => {
+    const { container } = render(
+      <form>
+        <DateRangePicker aria-label="Stay" name="stay" labels={words} />
+      </form>,
+    );
+    await userEvent.click(screen.getAllByRole("spinbutton", { name: /month/i })[0] as HTMLElement);
+    await userEvent.keyboard("10");
+    expect(hiddenInputs(container)[0]!.validationMessage).toBe("x-incomplete");
+  });
+});

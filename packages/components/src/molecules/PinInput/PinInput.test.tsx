@@ -730,6 +730,11 @@ describe("PinInput, field review fixes", () => {
     await tabIn(user, 3);
   });
 
+  it("writes the message for an unfinished code from labels", () => {
+    render(<PinInput aria-label="Code" required value="12" labels={{ incomplete: "x-incomplete" }} />);
+    expect(field().validationMessage).toBe("x-incomplete");
+  });
+
   it("refuses a short code that no one typed, and leaves the app's own validity message", () => {
     const { rerender } = render(<PinInput aria-label="Code" required value="12" />);
     expect(field().validationMessage).toBe("Enter the whole code");

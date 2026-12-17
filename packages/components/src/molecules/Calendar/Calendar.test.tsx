@@ -2439,3 +2439,71 @@ describe("Calendar", () => {
     });
   });
 });
+
+describe("Calendar — labels the other tests leave out", () => {
+  const marks = {
+    nextMonth: "x-nextMonth",
+    rangeStart: "x-rangeStart",
+    rangeEnd: "x-rangeEnd",
+    nextYear: "x-nextYear",
+    previousYears: "x-previousYears",
+    nextYears: "x-nextYears",
+    yearsRange: (from: string, to: string) => `x-yearsRange ${from}-${to}`,
+    weekChosen: (start: string, end: string) => `x-weekChosen ${start}|${end}`,
+    monthRange: (first: string, last: string) => `x-monthRange ${first}|${last}`,
+    datesChosen: (count: number) => `x-datesChosen ${count}`,
+    legendRange: "x-legendRange",
+    legendUnavailable: "x-legendUnavailable",
+  } satisfies NonNullable<CalendarProps["labels"]>;
+
+  it("writes the next-month button, the ends of a range and the key's range and unavailable entries from labels", () => {
+    render(
+      <Calendar
+        mode="range"
+        month="2026-10"
+        today="2026-10-14"
+        showLegend
+        defaultValue={["2026-10-06", "2026-10-09"]}
+        isDateDisabled={(date) => date === "2026-10-20"}
+        labels={marks}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "x-nextMonth" })).toBeInTheDocument();
+    expect(day("2026-10-06").getAttribute("aria-label") ?? day("2026-10-06").textContent).toContain("x-rangeStart");
+    expect(day("2026-10-09").getAttribute("aria-label") ?? day("2026-10-09").textContent).toContain("x-rangeEnd");
+    const items = within(screen.getByRole("list")).getAllByRole("listitem").map((item) => item.textContent);
+    expect(items).toContain("x-legendRange");
+    expect(items).toContain("x-legendUnavailable");
+  });
+
+  it("writes the year buttons and the years grid's name from labels", async () => {
+    render(<Calendar defaultMonth="2026-10" today="2026-10-14" captionLayout="views" labels={marks} />);
+    await userEvent.click(screen.getByRole("button", { name: /October 2026/ }));
+    expect(screen.getByRole("button", { name: "x-nextYear" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^2026/ }));
+    expect(screen.getByRole("grid", { name: "x-yearsRange 2017-2028" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-previousYears" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-nextYears" })).toBeInTheDocument();
+  });
+
+  it("writes what is said after a week, a set of dates and a change of two months from labels", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const settle = () => act(async () => void vi.advanceTimersByTime(200));
+    const status = () => screen.getByRole("status");
+    const week = render(<Calendar mode="week" month="2026-10" today="2026-10-14" labels={marks} />);
+    await userEvent.click(day("2026-10-14"), { advanceTimers: vi.advanceTimersByTime } as never);
+    await settle();
+    expect(status()).toHaveTextContent(/x-weekChosen .+\|.+/);
+    week.unmount();
+    const many = render(<Calendar mode="multiple" month="2026-10" today="2026-10-14" labels={marks} />);
+    await userEvent.click(day("2026-10-06"));
+    await userEvent.click(day("2026-10-07"));
+    await settle();
+    expect(status()).toHaveTextContent("x-datesChosen 2");
+    many.unmount();
+    render(<Calendar defaultMonth="2026-10" today="2026-10-14" numberOfMonths={2} labels={marks} />);
+    await userEvent.click(screen.getByRole("button", { name: "x-nextMonth" }));
+    await settle();
+    expect(status()).toHaveTextContent("x-monthRange November 2026|December 2026");
+  });
+});

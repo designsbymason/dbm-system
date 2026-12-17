@@ -507,6 +507,26 @@ describe("ConfirmDialog", () => {
       await act(async () => pending.resolve());
     });
 
+    it("writes the failure and the ready sentences from labels", async () => {
+      const pending = deferred();
+      const user = userEvent.setup();
+      render(
+        <Basic
+          confirmDelay={700}
+          onConfirm={() => pending.promise}
+          onConfirmError={() => undefined}
+          labels={{ confirm: "Delete", cancel: "Keep it", failed: "x-failed", confirmReady: "x-confirmReady" }}
+          defaultOpen
+        />,
+      );
+      const confirm = await screen.findByRole("button", { name: "Delete" });
+      await waitFor(() => expect(confirm).toBeEnabled(), { timeout: 2500 });
+      expect(screen.getByText("x-confirmReady")).toBeInTheDocument();
+      await user.click(confirm);
+      await act(async () => pending.reject(new Error("no")));
+      await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("x-failed"));
+    });
+
     it("announces a failure while the dialog stays open", async () => {
       const pending = deferred();
       const user = userEvent.setup();

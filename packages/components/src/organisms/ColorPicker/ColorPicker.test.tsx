@@ -1315,3 +1315,32 @@ describe("ColorPicker full review, 2026-12-14", () => {
     expect(brightness()).toHaveAttribute("aria-readonly", "true");
   });
 });
+
+describe("ColorPicker — the words that are left over, from labels", () => {
+  it("writes the open button, the panel's name and the area's percentages", async () => {
+    const user = userEvent.setup();
+    render(
+      <ColorPicker
+        aria-label="c"
+        defaultValue="#ff0000"
+        labels={{ openPicker: "x-openPicker", pickerName: "x-pickerName", percentText: (percent: string) => `x-percent ${percent}` }}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "x-openPicker" }));
+    expect(await screen.findByRole("dialog", { name: "x-pickerName" })).toBeInTheDocument();
+    expect(saturation()).toHaveAttribute("aria-valuetext", "x-percent 100");
+    expect(brightness()).toHaveAttribute("aria-valuetext", "x-percent 100");
+  });
+
+  it("writes the copy failure from labels", async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) }, configurable: true });
+    try {
+      render(<ColorPicker aria-label="c" inline copyButton defaultValue="#5548a4" labels={{ copyFailed: "x-copyFailed" }} />);
+      await user.click(screen.getByRole("button", { name: "Copy color" }));
+      expect(await screen.findByText("x-copyFailed")).toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+});

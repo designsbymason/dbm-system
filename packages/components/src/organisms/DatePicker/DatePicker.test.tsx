@@ -1489,3 +1489,11 @@ describe("DatePicker choosing by month", () => {
     await waitFor(() => expect(said()).toContain("2027"));
   });
 });
+
+describe("DatePicker — the words of the picker, from labels", () => {
+  it("writes the open button and the calendar's name", async () => {
+    render(<DatePicker aria-label="d" labels={{ openPicker: "x-openPicker", pickerName: "x-pickerName" }} />);
+    await userEvent.click(screen.getByRole("button", { name: "x-openPicker" }));
+    expect(await screen.findByRole("dialog", { name: "x-pickerName" })).toBeInTheDocument();
+  });
+});

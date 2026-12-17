@@ -336,6 +336,14 @@ describe("Tour — focus and announcements", () => {
     await waitFor(() => expect(region).toHaveTextContent("Step 2 of 3: Second"));
   });
 
+  it("writes the step sentence and its announcement from labels", async () => {
+    const user = userEvent.setup();
+    render(<Harness labels={{ stepOf: (current, total) => `x-stepOf ${current}/${total}`, announcement: (current, total, title) => `x-announcement ${current}/${total} ${title}` }} />);
+    expect(await card()).toHaveTextContent("x-stepOf 1/3");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("x-announcement 2/3 Second"));
+  });
+
   it("announces under StrictMode too", async () => {
     const user = userEvent.setup();
     render(

@@ -31,6 +31,12 @@ describe("TimeRangePicker", () => {
     expect(texts("End time")).toEqual(["05", "30", "PM"]);
   });
 
+  it("writes the digits of both ends through formatNumber", () => {
+    render(<TimeRangePicker aria-label="r" defaultValue={["09:00", "17:30"]} formatNumber={(n) => `<${n}>`} />);
+    expect(texts("Start time")).toEqual(["<0><9>", "<0><0>", "AM"]);
+    expect(texts("End time")).toEqual(["<0><5>", "<30>", "PM"]);
+  });
+
   it("reports the pair as either end changes, with an empty string for an end not yet complete", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

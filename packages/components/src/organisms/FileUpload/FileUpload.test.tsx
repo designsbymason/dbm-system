@@ -1177,3 +1177,134 @@ describe("FileUpload", () => {
     });
   });
 });
+
+describe("FileUpload labels", () => {
+  const every = {
+    prompt: (multiple: boolean) => `x-prompt ${multiple}`,
+    dropToAdd: "x-dropToAdd",
+    choose: (multiple: boolean) => `x-choose ${multiple}`,
+    listLabel: "x-listLabel",
+    remove: (name: string) => `x-remove ${name}`,
+    cancel: (name: string) => `x-cancel ${name}`,
+    retry: (name: string) => `x-retry ${name}`,
+    uploading: (name: string) => `x-uploading ${name}`,
+    uploadingStatus: (percent: number | undefined) => `x-uploadingStatus ${percent}`,
+    uploaded: (size: string) => `x-uploaded ${size}`,
+    failed: "x-failed",
+    joinHint: (parts: string[]) => parts.join(" / "),
+    acceptedTypes: (types: string) => `x-acceptedTypes ${types}`,
+    maxSizeHint: (size: string) => `x-maxSizeHint ${size}`,
+    maxFilesHint: (max: number) => `x-maxFilesHint ${max}`,
+    fileType: (name: string, types: string) => `x-fileType ${name} ${types}`,
+    tooLarge: (name: string, max: string) => `x-tooLarge ${name} ${max}`,
+    tooSmall: (name: string, min: string) => `x-tooSmall ${name} ${min}`,
+    tooMany: (name: string, max: number) => `x-tooMany ${name} ${max}`,
+    folder: (name: string) => `x-folder ${name}`,
+    summary: (uploaded: number, total: number, failed: number) => `x-summary ${uploaded} ${total} ${failed}`,
+    duplicate: (name: string) => `x-duplicate ${name}`,
+    invalid: (name: string, message: string) => `x-invalid ${name} ${message}`,
+    couldNotCheck: "x-couldNotCheck",
+    added: (count: number, first: string) => `x-added ${count} ${first}`,
+    removed: (name: string) => `x-removed ${name}`,
+    uploadedAnnouncement: (name: string) => `x-uploadedAnnouncement ${name}`,
+    failedAnnouncement: (name: string, reason: string | undefined) => `x-failedAnnouncement ${name} ${reason}`,
+    required: "x-required",
+  } satisfies NonNullable<FileUploadProps["labels"]>;
+
+  const dropHere = (files: File[]) => fireEvent.drop(screen.getByRole("button", { name: /^x-choose/ }).parentElement as HTMLElement, filesDrag(files));
+  const alertsText = () => screen.getAllByRole("alert").map((alert) => alert.textContent).join(" | ");
+
+  it("writes the idle drop area, the hint and the refusals through labels", async () => {
+    render(<FileUpload aria-label="A" multiple accept=".pdf" maxSize={2048} minSize={100} maxFiles={2} labels={every} />);
+    expect(screen.getByText("x-prompt true")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-choose true" })).toBeInTheDocument();
+    expect(screen.getByText("x-acceptedTypes PDF / x-maxSizeHint 2 KB / x-maxFilesHint 2")).toBeInTheDocument();
+    dropHere([makeFile("a.exe"), makeFile("big.pdf", 5000, "application/pdf"), makeFile("tiny.pdf", 10, "application/pdf")]);
+    const text = alertsText();
+    expect(text).toContain("x-fileType a.exe PDF");
+    expect(text).toContain("x-tooLarge big.pdf 2 KB");
+    expect(text).toContain("x-tooSmall tiny.pdf 100 B");
+  });
+
+  it("writes the refusal for a file past the limit, a duplicate and a rule's own message through labels", async () => {
+    render(<FileUpload aria-label="A" multiple maxFiles={1} labels={every} validate={(file) => (file.name === "bad.txt" ? "no" : undefined)} />);
+    dropHere([makeFile("one.txt"), makeFile("two.txt"), makeFile("bad.txt")]);
+    expect(alertsText()).toContain("x-tooMany two.txt 1");
+  });
+
+  it("writes a duplicate, a rule's message and a rule that could not answer through labels", async () => {
+    render(
+      <FileUpload
+        aria-label="A"
+        multiple
+        labels={every}
+        validate={(file) => {
+          if (file.name === "throws.txt") throw new Error("boom");
+          return file.name === "bad.txt" ? "no" : undefined;
+        }}
+      />,
+    );
+    dropHere([makeFile("a.txt"), makeFile("a.txt"), makeFile("bad.txt"), makeFile("throws.txt")]);
+    const text = alertsText();
+    expect(text).toContain("x-duplicate a.txt");
+    expect(text).toContain("x-invalid bad.txt no");
+    expect(text).toContain("x-invalid throws.txt x-couldNotCheck");
+  });
+
+  it("writes the list name, the entries' status lines and their buttons through labels", () => {
+    const sent = makeFile("sent.txt", 1536);
+    const going = makeFile("going.txt");
+    const unknown = makeFile("unknown.txt");
+    const broke = makeFile("broke.txt");
+    render(
+      <FileUpload
+        aria-label="A"
+        multiple
+        labels={every}
+        onCancel={() => undefined}
+        onRetry={() => undefined}
+        value={[
+          entryOf(sent, { status: "done" }),
+          entryOf(going, { status: "uploading", progress: 40 }),
+          entryOf(unknown, { status: "uploading" }),
+          entryOf(broke, { status: "error" }),
+        ]}
+      />,
+    );
+    expect(screen.getByRole("list", { name: "x-listLabel" })).toBeInTheDocument();
+    expect(screen.getByText("x-uploaded 1.5 KB")).toBeInTheDocument();
+    expect(screen.getByText("x-uploadingStatus 40")).toBeInTheDocument();
+    expect(screen.getByText("x-uploadingStatus undefined")).toBeInTheDocument();
+    expect(screen.getByText("x-failed")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "x-uploading going.txt" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-remove sent.txt" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-cancel going.txt" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-retry broke.txt" })).toBeInTheDocument();
+    expect(screen.getByText(/x-summary 1 4 1/)).toBeInTheDocument();
+  });
+
+  it("writes the counts in its sentences through formatNumber", () => {
+    render(
+      <FileUpload
+        aria-label="A"
+        multiple
+        maxFiles={12}
+        formatNumber={(value) => `<${value}>`}
+        value={[entryOf(makeFile("a.txt"), { status: "uploading", progress: 40 }), entryOf(makeFile("b.txt"), { status: "done" })]}
+      />,
+    );
+    expect(screen.getByText("Uploading… <40>%")).toBeInTheDocument();
+    expect(screen.getByText("Up to <12> files")).toBeInTheDocument();
+    expect(screen.getByText(/<1> of <2> uploaded/)).toBeInTheDocument();
+  });
+
+  it("writes the upload and failure announcements through labels", async () => {
+    const file = makeFile("a.txt");
+    const { rerender } = render(<FileUpload aria-label="A" labels={every} value={[entryOf(file, { status: "uploading" })]} />);
+    rerender(<FileUpload aria-label="A" labels={every} value={[entryOf(file, { status: "done" })]} />);
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("x-uploadedAnnouncement a.txt"));
+    rerender(<FileUpload aria-label="A" labels={every} value={[entryOf(file, { status: "uploading" })]} />);
+    rerender(<FileUpload aria-label="A" labels={every} value={[entryOf(file, { status: "error", error: "offline" })]} />);
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("x-failedAnnouncement a.txt offline"));
+  });
+});

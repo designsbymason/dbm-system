@@ -1513,3 +1513,121 @@ describe("DataTable accessibility and missing data", () => {
     expect(onRowClick).not.toHaveBeenCalled();
   });
 });
+
+describe("DataTable labels", () => {
+  afterEach(() => vi.useRealTimers());
+  const every = {
+    sorted: (column: string, direction: string) => `x-sorted ${column} ${direction}`,
+    sortedMultiple: (items: Array<{ column: string; direction: string }>) => `x-sortedMultiple ${items.length}`,
+    sortOrder: (position: number) => `x-sortOrder ${position}`,
+    sortCleared: "x-sortCleared",
+    selectAll: "x-selectAll",
+    selectRow: (row: string) => `x-selectRow ${row}`,
+    row: (position: number) => `x-row ${position}`,
+    selectColumn: "x-selectColumn",
+    actionsColumn: "x-actionsColumn",
+    rowMenu: (row: string) => `x-rowMenu ${row}`,
+    expandRow: (row: string) => `x-expandRow ${row}`,
+    collapseRow: (row: string) => `x-collapseRow ${row}`,
+    expandColumn: "x-expandColumn",
+    resizeColumn: (column: string) => `x-resizeColumn ${column}`,
+    resizeValue: (width: number) => `x-resizeValue ${width}`,
+    resizeHint: "x-resizeHint",
+    resizePicked: "x-resizePicked",
+    resizePlaced: "x-resizePlaced",
+    resizeCancelled: "x-resizeCancelled",
+    resizeReset: "x-resizeReset",
+    empty: "x-empty",
+    loading: "x-loading",
+    rowsShown: (count: number, total: number) => `x-rowsShown ${count} ${total}`,
+  } satisfies NonNullable<DataTableProps<Person>["labels"]>;
+
+  const settle = () => act(async () => void vi.advanceTimersByTime(150));
+  const statuses = () => screen.getAllByRole("status").map((region) => region.textContent).join(" | ");
+
+  const cells = (width: number) =>
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return { width: this.tagName === "TH" ? width : 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) };
+    });
+
+  it("writes every word of a populated table through labels, with no English left", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    cells(200);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <DataTable<Person>
+        columns={columns.map((column) => ({ ...column, width: "10rem", minWidth: 80, maxWidth: 400 }))}
+        data={people}
+        aria-label="People"
+        labels={every}
+        selectionMode="multiple"
+        renderExpandedRow={(row) => <p>Detail of {row.name}</p>}
+        rowActions={() => <button type="button">More</button>}
+        rowContextMenu={() => <ContextMenu.Item>Edit</ContextMenu.Item>}
+        resizable
+        defaultPageSize={2}
+      >
+        <DataTable.Pagination compact="never" />
+      </DataTable>,
+    );
+    // Without getRowLabel the row's name is the position, written by `row`.
+    expect(screen.getByRole("checkbox", { name: "x-selectRow x-row 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-expandRow x-row 1" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "x-selectAll" })).toBeInTheDocument();
+    for (const heading of ["x-expandColumn", "x-actionsColumn"]) {
+      expect(screen.getByRole("columnheader", { name: heading })).toBeInTheDocument();
+    }
+    const handle = screen.getByRole("separator", { name: "x-resizeColumn Name" });
+    expect(handle).toHaveAttribute("aria-valuetext", "x-resizeValue 200");
+    expect(handle).toHaveAccessibleDescription("x-resizeHint");
+    await user.click(screen.getByRole("button", { name: "x-expandRow x-row 1" }));
+    expect(screen.getByRole("button", { name: "x-collapseRow x-row 1" })).toBeInTheDocument();
+    // Sorting: one column, then two, then none; the order badge is spoken too.
+    await user.click(screen.getByRole("button", { name: /Name/ }));
+    await settle();
+    expect(statuses()).toContain("x-sorted Name ascending");
+    await user.keyboard("{Shift>}");
+    await user.click(screen.getByRole("button", { name: /Age/ }));
+    await user.keyboard("{/Shift}");
+    await settle();
+    expect(statuses()).toContain("x-sortedMultiple 2");
+    expect(document.body).toHaveTextContent("x-sortOrder 1");
+    expect(document.body).toHaveTextContent("x-sortOrder 2");
+    // Resize announcements: pick up, place, cancel, reset.
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: 10 });
+    fireEvent.pointerUp(window, { pointerId: 1, button: 0, clientX: 10 });
+    expect(await screen.findByText("x-resizePicked")).toBeInTheDocument();
+    fireEvent.doubleClick(handle);
+    expect(await screen.findByText("x-resizeReset")).toBeInTheDocument();
+    // Row menu name, and no English default anywhere.
+    fireEvent.contextMenu(screen.getAllByRole("row")[1] as HTMLElement);
+    expect(await screen.findByRole("menu", { name: "x-rowMenu x-row 1" })).toBeInTheDocument();
+  });
+
+  it("writes the select column's heading through labels when there is no select-all", () => {
+    render(<DataTable<Person> columns={columns} data={people} aria-label="People" labels={every} selectionMode="single" />);
+    expect(screen.getByRole("columnheader", { name: "x-selectColumn" })).toBeInTheDocument();
+  });
+
+  it("writes the sort-cleared, rows-shown, loading and empty words through labels", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(
+      <DataTable<Person> columns={columns} data={people} aria-label="People" labels={every} defaultSort={[{ columnId: "name", direction: "ascending" }]} defaultPageSize={2} pageSizeOptions={[2, 4]}>
+        <DataTable.Pagination compact="never" />
+      </DataTable>,
+    );
+    await user.click(screen.getByRole("button", { name: /Name/ }));
+    await user.click(screen.getByRole("button", { name: /Name/ }));
+    await settle();
+    expect(statuses()).toContain("x-sortCleared");
+    await user.click(screen.getByRole("combobox", { name: "Rows per page" }));
+    await user.click(await screen.findByRole("option", { name: "4" }));
+    await settle();
+    expect(statuses()).toContain("x-rowsShown 4 4");
+    rerender(<DataTable<Person> columns={columns} data={[]} aria-label="People" labels={every} />);
+    expect(screen.getByText("x-empty")).toBeInTheDocument();
+    rerender(<DataTable<Person> columns={columns} data={[]} aria-label="People" labels={every} loading />);
+    expect(screen.getByText("x-loading")).toBeInTheDocument();
+  });
+});

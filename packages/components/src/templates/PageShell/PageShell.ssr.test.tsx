@@ -41,10 +41,9 @@ describe("PageShell on the server", () => {
     expect(html).not.toContain('role="dialog"');
   });
 
-  it("renders a right-to-left shell in Persian without a DOM", () => {
+  it("renders a right-to-left shell without a DOM", () => {
     const html = onTheServer(() => renderToString(<DemoPageShell dir="rtl" />));
     expect(html).toContain('dir="rtl"');
-    expect(html).toContain('lang="fa"');
   });
 
   it("draws the live regions only when they are asked for", () => {

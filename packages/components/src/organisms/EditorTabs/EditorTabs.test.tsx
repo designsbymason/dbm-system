@@ -1121,3 +1121,124 @@ describe("EditorTabs — a long strip redraws only the tabs that changed", () =>
     expect(screen.getByRole("tab", { name: "b (unsaved changes)" })).toBeInTheDocument();
   });
 });
+
+describe("EditorTabs — labels", () => {
+  const every = {
+    tabList: "x-tabList",
+    closeTab: (name: string) => `x-closeTab ${name}`,
+    addTab: "x-addTab",
+    allTabs: "x-allTabs",
+    dirty: "x-dirty",
+    pinned: "x-pinned",
+    tabMenu: (name: string) => `x-tabMenu ${name}`,
+    closed: (name: string) => `x-closed ${name}`,
+    closedMany: (count: number) => `x-closedMany ${count}`,
+    statusBusy: "x-statusBusy",
+    statusError: "x-statusError",
+    statusWarning: "x-statusWarning",
+    menuClose: "x-menuClose",
+    menuCloseOthers: "x-menuCloseOthers",
+    menuCloseAfter: "x-menuCloseAfter",
+    menuCloseAll: "x-menuCloseAll",
+    menuMoveToStart: "x-menuMoveToStart",
+    menuMoveEarlier: "x-menuMoveEarlier",
+    menuMoveLater: "x-menuMoveLater",
+    menuMoveToEnd: "x-menuMoveToEnd",
+    pickedUp: (name: string, position: number, total: number) => `x-pickedUp ${name} ${position}/${total}`,
+    moved: (name: string, position: number, total: number) => `x-moved ${name} ${position}/${total}`,
+    dropped: (name: string, position: number, total: number) => `x-dropped ${name} ${position}/${total}`,
+    cancelled: (name: string, position: number, total: number) => `x-cancelled ${name} ${position}/${total}`,
+  } satisfies NonNullable<EditorTabsProps<EditorTab>["labels"]>;
+
+  const TABS: EditorTab[] = [
+    { id: "a", label: "index.ts", dirty: true },
+    { id: "b", label: "app.ts", pinned: true },
+    { id: "c", label: "busy.ts", status: "busy" },
+    { id: "d", label: "bad.ts", status: "error" },
+    { id: "e", label: "warn.ts", status: "warning" },
+    { id: "f", label: "util.ts" },
+  ];
+
+  it("writes the strip's names, the status words and the menu of every tab through labels", async () => {
+    render(<Harness labels={every} initial={TABS} overflow="menu" onAdd={() => undefined} />);
+    expect(screen.getByRole("tablist", { name: "x-tabList" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-addTab" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /index\.ts.*x-dirty/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /app\.ts.*x-pinned/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /busy\.ts.*x-statusBusy/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /bad\.ts.*x-statusError/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /warn\.ts.*x-statusWarning/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-closeTab index.ts", hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "x-allTabs" })).toBeInTheDocument();
+  });
+
+  it("writes the tab menu's name and items through labels", async () => {
+    render(<Harness labels={every} initial={TABS} tabMenu onCloseMany={() => undefined} />);
+    fireEvent.contextMenu(screen.getByRole("tab", { name: /busy\.ts/ }));
+    const menu = await screen.findByRole("menu", { name: "x-tabMenu busy.ts" });
+    for (const item of ["menuClose", "menuCloseOthers", "menuCloseAfter", "menuCloseAll", "menuMoveToStart", "menuMoveEarlier", "menuMoveLater", "menuMoveToEnd"]) {
+      expect(within(menu).getByRole("menuitem", { name: new RegExp(`^x-${item}( Delete)?$`) })).toBeInTheDocument();
+    }
+  });
+
+  it("writes what is said while a tab is closed and while one is moved through labels", async () => {
+    let first: ReturnType<typeof render> | undefined;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      first = render(<Harness labels={every} initial={TABS} />);
+      const status = () => screen.getByRole("status");
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "x-closeTab util.ts", hidden: true }));
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(status()).toHaveTextContent("x-closed util.ts");
+    } finally {
+      vi.useRealTimers();
+    }
+    // Moving a tab, with real keys and real time: the announcements follow the keys.
+    first?.unmount();
+    const user = userEvent.setup();
+    render(<Harness labels={every} initial={FILES} />);
+    const said = () => screen.getAllByRole("status").map((region) => region.textContent).join(" ");
+    await user.tab();
+    await user.keyboard(" ");
+    await waitFor(() => expect(said()).toContain("x-pickedUp index.ts 1/4"));
+    await user.keyboard("{ArrowRight}");
+    await waitFor(() => expect(said()).toContain("x-moved index.ts 2/4"));
+    await user.keyboard(" ");
+    await waitFor(() => expect(said()).toContain("x-dropped index.ts 2/4"));
+    await user.keyboard(" {ArrowRight}{Escape}");
+    await waitFor(() => expect(said()).toMatch(/x-cancelled \S+\.ts \d\/4/));
+  });
+
+  it("writes the count when several tabs are closed at once through labels", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      function App() {
+        const [tabs, setTabs] = useState(TABS);
+        return (
+          <EditorTabs
+            tabs={tabs}
+            value="a"
+            labels={every}
+            onClose={() => undefined}
+            onCloseMany={(closing) => setTabs((all) => all.filter((tab) => !closing.some((gone) => gone.id === tab.id)))}
+            tabMenu
+          />
+        );
+      }
+      render(<App />);
+      fireEvent.contextMenu(screen.getByRole("tab", { name: /index\.ts/ }));
+      const menu = await screen.findByRole("menu");
+      await act(async () => {
+        fireEvent.click(within(menu).getByRole("menuitem", { name: /^x-menuCloseOthers/ }));
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.getByRole("status")).toHaveTextContent(/x-closedMany \d/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

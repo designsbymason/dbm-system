@@ -548,6 +548,15 @@ describe("Combobox", () => {
       await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("3 results available"));
     });
 
+    it("writes the empty row, its announcement and the unchosen-text message from labels", async () => {
+      const user = userEvent.setup();
+      setup({ labels: { noResults: "x-noResults", pickAnOption: "x-pickAnOption" } });
+      await user.type(field(), "zzz");
+      expect(screen.getByRole("option", { name: "x-noResults" })).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("x-noResults"));
+      expect(hidden()?.validationMessage).toBe("x-pickAnOption");
+    });
+
     it("announces 'No results' and writes numbers with formatNumber", async () => {
       const user = userEvent.setup();
       setup({ formatNumber: (value) => `#${value}` });

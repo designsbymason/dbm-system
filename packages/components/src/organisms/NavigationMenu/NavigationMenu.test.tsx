@@ -93,6 +93,11 @@ describe("NavigationMenu", () => {
     await waitFor(() => expect(products).toHaveAttribute("aria-expanded", "true"));
   });
 
+  it("writes the external-link cue from labels", () => {
+    render(<Basic labels={{ externalLink: "x-externalLink" }} />);
+    expect(screen.getByRole("link", { name: /Docs/ }).textContent).toBe("Docs x-externalLink");
+  });
+
   it("includes a link's description and external cue in its name, with the icon hidden", async () => {
     const user = userEvent.setup();
     render(<Basic />);

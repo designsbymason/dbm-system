@@ -178,6 +178,17 @@ describe("Sidebar", () => {
       expect(screen.getByRole("button", { name: "Action" })).toHaveAttribute("type", "button");
     });
 
+    it("writes the external-link cue from labels", () => {
+      render(
+        <Sidebar collapseBelow="never" labels={{ externalLink: "x-externalLink" }}>
+          <Sidebar.Nav>
+            <Sidebar.Item href="https://example.com">Docs</Sidebar.Item>
+          </Sidebar.Nav>
+        </Sidebar>,
+      );
+      expect(screen.getByRole("link", { name: /Docs/ })).toHaveTextContent("Docs x-externalLink");
+    });
+
     it("opens an external link in a new tab with a hidden cue", () => {
       render(
         <Sidebar collapseBelow="never">

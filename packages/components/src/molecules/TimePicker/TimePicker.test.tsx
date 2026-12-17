@@ -1563,3 +1563,11 @@ describe("TimePicker deleting, resetting and unavailable rows", () => {
     for (const row of rows) expect(row).toHaveAttribute("data-disabled");
   });
 });
+
+describe("TimePicker — the words of the picker, from labels", () => {
+  it("writes the open button and the wheels' name", async () => {
+    render(<TimePicker aria-label="t" labels={{ openPicker: "x-openPicker", pickerName: "x-pickerName" }} />);
+    await userEvent.click(screen.getByRole("button", { name: "x-openPicker" }));
+    expect(await screen.findByRole("dialog", { name: "x-pickerName" })).toBeInTheDocument();
+  });
+});

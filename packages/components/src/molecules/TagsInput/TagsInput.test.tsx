@@ -1100,3 +1100,39 @@ describe("TagsInput, field review fixes", () => {
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("All tags removed"));
   });
 });
+
+describe("TagsInput — the refusals and the hint, from labels", () => {
+  const words = {
+    duplicate: (tag: string) => `x-duplicate ${tag}`,
+    tooLong: (tag: string, max: number) => `x-tooLong ${tag} ${max}`,
+    maxReached: (max: number) => `x-maxReached ${max}`,
+    chipsHint: "x-chipsHint",
+  };
+
+  it("writes the hint that names the way to the tags", () => {
+    render(<TagsInput aria-label="Labels" defaultValue={["design"]} labels={words} />);
+    expect(entry()).toHaveAccessibleDescription("x-chipsHint");
+  });
+
+  it("writes the refusal for a repeat and for a tag past the limit", async () => {
+    const user = userEvent.setup();
+    render(<TagsInput aria-label="Labels" maxTags={1} defaultValue={["design"]} labels={words} />);
+    await user.type(entry(), "design{Enter}");
+    expect(screen.getByRole("alert")).toHaveTextContent("x-maxReached 1");
+  });
+
+  it("writes the refusal for a repeat", async () => {
+    const user = userEvent.setup();
+    render(<TagsInput aria-label="Labels" defaultValue={["design"]} labels={words} />);
+    await user.type(entry(), "design{Enter}");
+    expect(screen.getByRole("alert")).toHaveTextContent("x-duplicate design");
+  });
+
+  it("writes the refusal for a pasted tag that is too long", async () => {
+    const user = userEvent.setup();
+    render(<TagsInput aria-label="Labels" maxTagLength={3} labels={words} />);
+    await user.click(entry());
+    await user.paste("abcdef,");
+    expect(screen.getByRole("alert")).toHaveTextContent("x-tooLong abcdef 3");
+  });
+});

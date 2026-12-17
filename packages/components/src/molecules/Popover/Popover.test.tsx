@@ -275,6 +275,27 @@ describe("Popover", () => {
     await waitFor(() => expect(screen.queryByText("Content")).not.toBeInTheDocument());
   });
 
+  it("names the close button from `labels.close`, keeping the English default for a part left undefined", () => {
+    const { rerender } = render(
+      <Popover defaultOpen>
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Content showCloseButton labels={{ close: "بستن" }}>
+          Content
+        </Popover.Content>
+      </Popover>,
+    );
+    expect(screen.getByRole("button", { name: "بستن" })).toBeInTheDocument();
+    rerender(
+      <Popover defaultOpen>
+        <Popover.Trigger>Open</Popover.Trigger>
+        <Popover.Content showCloseButton labels={{ close: undefined }}>
+          Content
+        </Popover.Content>
+      </Popover>,
+    );
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+
   it("forwards ref to the close element", () => {
     const ref = createRef<HTMLButtonElement>();
     render(

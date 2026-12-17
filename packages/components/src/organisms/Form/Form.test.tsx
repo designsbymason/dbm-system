@@ -854,6 +854,29 @@ describe("Form.Error", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("We couldn't reach the server");
   });
 
+  it("writes the submit-failed and could-not-check sentences from the labels it is given", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { unmount } = render(
+      <Form aria-label="F" onSubmit={vi.fn().mockRejectedValue(new Error("nope"))} labels={{ submitFailed: "x-submitFailed" }}>
+        <Form.Error />
+        <Form.Submit>Go</Form.Submit>
+      </Form>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Go" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("x-submitFailed"));
+    unmount();
+    render(
+      <Form aria-label="F" onSubmit={vi.fn()} labels={{ validationFailed: "x-validationFailed" }}>
+        <FormField label="Name" name="name" validate={() => Promise.reject(new Error("network"))}>
+          {(field) => <Input {...field} defaultValue="ada" />}
+        </FormField>
+        <Form.Submit>Go</Form.Submit>
+      </Form>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Go" }));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription("x-validationFailed"));
+  });
+
   it("shows the fallback after a rejected onSubmit, hands the rejection on, and clears on the next submit", async () => {
     const failure = new Error("nope");
     const onSubmit = vi.fn().mockRejectedValueOnce(failure).mockResolvedValueOnce(undefined);

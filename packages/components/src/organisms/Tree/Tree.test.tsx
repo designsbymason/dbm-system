@@ -645,6 +645,21 @@ describe("Tree — more keys and a count", () => {
     vi.useRealTimers();
   });
 
+  it("writes the loaded and selected counts through formatNumber", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const format = (value: number) => `<${value}>`;
+    render(<Tree aria-label="Many" nodes={many} selectionMode="multiple" defaultValue={["n0"]} formatNumber={format} />);
+    item("Row 0").focus();
+    await user.keyboard(" ");
+    await user.keyboard("{ArrowDown} ");
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("<1> selected");
+    vi.useRealTimers();
+  });
+
   it("says None selected when the last row is cleared, and says it in labels.selectedCount's words", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

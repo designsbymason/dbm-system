@@ -1356,3 +1356,43 @@ describe("ImageViewer failure, retry and the full screen button", () => {
     Reflect.deleteProperty(document, "fullscreenEnabled");
   });
 });
+
+describe("ImageViewer — the toolbar's words and the announcement, from labels", () => {
+  const words = {
+    zoomIn: "x-zoomIn",
+    zoomOut: "x-zoomOut",
+    rotateCounterclockwise: "x-rotateCounterclockwise",
+    flipHorizontal: "x-flipHorizontal",
+    enterFullscreen: "x-enterFullscreen",
+    exitFullscreen: "x-exitFullscreen",
+    announcement: (position: number, total: number, alt: string) => `x-announcement ${position}/${total} ${alt}`,
+  };
+
+  it("writes the zoom, rotate and flip buttons and the sentence said when the image changes", async () => {
+    render(<Viewer rotatable flippable labels={words} />);
+    const { user, dialog } = await open();
+    loadImage("First picture");
+    for (const name of ["x-zoomIn", "x-zoomOut", "x-rotateCounterclockwise", "x-flipHorizontal"]) {
+      expect(await screen.findByRole("button", { name })).toBeInTheDocument();
+    }
+    await user.keyboard("{ArrowRight}");
+    await waitFor(() => expect(within(dialog).getByText("x-announcement 2/3 Second picture")).toBeInTheDocument());
+  });
+
+  it("writes the full-screen button in both states", async () => {
+    Object.defineProperty(document, "fullscreenEnabled", { value: true, configurable: true });
+    Object.defineProperty(HTMLElement.prototype, "requestFullscreen", { value: vi.fn().mockResolvedValue(undefined), configurable: true });
+    try {
+      render(<Viewer labels={words} />);
+      const { dialog } = await open();
+      expect(screen.getByRole("button", { name: "x-enterFullscreen" })).toBeInTheDocument();
+      Object.defineProperty(document, "fullscreenElement", { value: dialog, configurable: true });
+      act(() => void document.dispatchEvent(new Event("fullscreenchange")));
+      expect(await screen.findByRole("button", { name: "x-exitFullscreen" })).toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(document, "fullscreenElement");
+      Reflect.deleteProperty(document, "fullscreenEnabled");
+      Reflect.deleteProperty(HTMLElement.prototype, "requestFullscreen");
+    }
+  });
+});

@@ -1447,3 +1447,38 @@ describe("AppShell with a router's link", () => {
     await waitFor(() => expect(screen.getByTestId("main")).toHaveFocus());
   });
 });
+
+describe("AppShell — what is said while the sidebar is resized, from labels", () => {
+  const labels = { resizePicked: "x-resizePicked", resizePlaced: "x-resizePlaced", resizeCancelled: "x-resizeCancelled", resizeReset: "x-resizeReset" };
+  const grip = () => screen.getByRole("separator", { name: "Resize sidebar" });
+
+  // jsdom lays nothing out, so the column is given a width.
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const width = this.dataset.testid === "slot" ? 256 : 0;
+      return { width, height: 0, top: 0, left: 0, right: width, bottom: 0, x: 0, y: 0, toJSON: () => ({}) };
+    });
+  });
+  afterEach(() => {
+    window.localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("writes the reset after a double press", async () => {
+    const user = userEvent.setup();
+    render(<Railed sidebarProps={{ resizable: true, labels }} />);
+    grip().focus();
+    await user.keyboard("{End}");
+    fireEvent.doubleClick(grip());
+    await waitFor(() => expect(screen.getByText("x-resizeReset")).toBeInTheDocument());
+  });
+
+  it("writes the pick up, the place and the cancel of a tapped handle", async () => {
+    render(<Railed sidebarProps={{ resizable: true, labels }} />);
+    fireEvent.pointerDown(grip(), { pointerId: 1, button: 0, clientX: 10 });
+    fireEvent.pointerUp(window, { pointerId: 1, button: 0, clientX: 10 });
+    expect(await screen.findByText("x-resizePicked")).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(await screen.findByText("x-resizeCancelled")).toBeInTheDocument();
+  });
+});

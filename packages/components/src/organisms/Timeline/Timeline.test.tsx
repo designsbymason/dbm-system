@@ -924,3 +924,37 @@ describe("Timeline — the review's fixes", () => {
     expect(screen.getByText("A")).toBeInTheDocument();
   });
 });
+
+describe("Timeline — the words of the cap and of loading, from labels", () => {
+  it("writes the collapse button, the loading text and what is said when events are shown", async () => {
+    const user = userEvent.setup();
+    const labels = {
+      showMore: (count: number) => `x-showMore ${count}`,
+      showLess: "x-showLess",
+      revealed: (count: number) => `x-revealed ${count}`,
+      loadMore: "x-loadMore",
+      loadingMore: "x-loadingMore",
+    };
+    const { rerender } = render(<Basic maxVisible={2} labels={labels} onLoadMore={() => {}} />);
+    await user.click(screen.getByRole("button", { name: "x-showMore 3" }));
+    expect(screen.getByRole("button", { name: "x-showLess" })).toBeInTheDocument();
+    rerender(<Basic maxVisible={2} labels={labels} onLoadMore={() => {}} loading />);
+    expect(screen.getByRole("button", { name: "x-loadingMore" })).toBeInTheDocument();
+  });
+
+  it("writes the count said when the rest of the events are shown", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const labels = { revealed: (count: number) => `x-revealed ${count}` };
+    const { rerender } = render(<Basic maxVisible={2} expanded={false} labels={labels} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    rerender(<Basic maxVisible={2} expanded labels={labels} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("x-revealed 3");
+    vi.useRealTimers();
+  });
+});

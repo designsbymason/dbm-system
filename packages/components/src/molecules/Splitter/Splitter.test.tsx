@@ -1521,3 +1521,59 @@ describe("Splitter", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });
+
+describe("Splitter — what is said while a handle is used, from labels", () => {
+  const words = {
+    valueText: (percent: number) => `x-valueText ${percent}`,
+    resizePicked: "x-resizePicked",
+    resizePlaced: "x-resizePlaced",
+    resizeCancelled: "x-resizeCancelled",
+    paneCollapsed: "x-paneCollapsed",
+    paneExpanded: "x-paneExpanded",
+    sizesReset: "x-sizesReset",
+  };
+  // What a real double click does: two presses on the handle (pick up, put back), then the double click itself.
+  const doubleClick = () => {
+    for (let press = 0; press < 2; press += 1) {
+      fireEvent.pointerDown(first(), { pointerId: 1, button: 0, clientX: 10 });
+      fireEvent.pointerUp(window, { pointerId: 1, button: 0, clientX: 10 });
+    }
+    fireEvent.doubleClick(first());
+  };
+
+  it("writes the handle's value", () => {
+    render(two({ defaultLayout: [30, 70], labels: words }));
+    expect(first()).toHaveAttribute("aria-valuetext", "x-valueText 30");
+  });
+
+  it("writes the pick up and the place of a handle moved by clicks", async () => {
+    render(two({ labels: words }));
+    fireEvent.pointerDown(first(), { pointerId: 1, button: 0, clientX: 10 });
+    fireEvent.pointerUp(window, { pointerId: 1, button: 0, clientX: 10 });
+    expect(await screen.findByText("x-resizePicked")).toBeInTheDocument();
+    fireEvent.pointerDown(document.body, { pointerId: 2, button: 0, clientX: 80 });
+    fireEvent.pointerUp(document.body, { pointerId: 2, button: 0, clientX: 80 });
+    expect(await screen.findByText("x-resizePlaced")).toBeInTheDocument();
+  });
+
+  it("writes the cancel of a picked-up handle", async () => {
+    render(two({ labels: words }));
+    fireEvent.pointerDown(first(), { pointerId: 1, button: 0, clientX: 10 });
+    fireEvent.pointerUp(window, { pointerId: 1, button: 0, clientX: 10 });
+    await screen.findByText("x-resizePicked");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(await screen.findByText("x-resizeCancelled")).toBeInTheDocument();
+  });
+
+  it("writes what a double click did to a collapsible pane, and to panes that only reset", async () => {
+    const collapsible = render(two({ defaultLayout: [40, 60], labels: words }, { collapsible: true }));
+    doubleClick();
+    expect(await screen.findByText("x-paneCollapsed")).toBeInTheDocument();
+    doubleClick();
+    expect(await screen.findByText("x-paneExpanded")).toBeInTheDocument();
+    collapsible.unmount();
+    render(two({ labels: words }));
+    doubleClick();
+    expect(await screen.findByText("x-sizesReset")).toBeInTheDocument();
+  });
+});

@@ -1391,3 +1391,20 @@ describe("CommandPalette", () => {
     });
   });
 });
+
+describe("CommandPalette — the key hints and the failure sentence, from labels", () => {
+  it("writes the three key hints", async () => {
+    render(<CommandPalette defaultOpen commands={commands} showHints labels={{ hintNavigate: "x-hintNavigate", hintSelect: "x-hintSelect", hintClose: "x-hintClose" }} />);
+    await screen.findByRole("dialog");
+    for (const hint of ["x-hintNavigate", "x-hintSelect", "x-hintClose"]) expect(screen.getByText(hint)).toBeInTheDocument();
+  });
+
+  it("writes what is said when a command fails", async () => {
+    const user = userEvent.setup();
+    const item: CommandItem = { value: "bad", label: "Bad one", onSelect: () => Promise.reject(new Error("nope")) };
+    setup({ commands: [item], onSelectError: () => undefined, labels: { failed: "x-failed" } });
+    await screen.findByRole("dialog");
+    await user.click(screen.getByRole("option", { name: /Bad one/ }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("x-failed"), { timeout: 2000 });
+  });
+});
