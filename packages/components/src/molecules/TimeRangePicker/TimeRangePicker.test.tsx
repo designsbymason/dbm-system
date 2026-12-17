@@ -611,3 +611,65 @@ describe("TimeRangePicker read-only, steps and form reset", () => {
     expect(calls).toEqual(["10:00-17:00", "blur"]);
   });
 });
+
+describe("TimeRangePicker — every word, from labels", () => {
+  const keys = [
+    "start",
+    "end",
+    "hour",
+    "minute",
+    "second",
+    "period",
+    "am",
+    "pm",
+    "empty",
+    "openPicker",
+    "pickerName",
+    "clear",
+    "incomplete",
+    "unavailable",
+  ] as const;
+  const labels = Object.fromEntries(keys.map((key) => [key, `x-${key}`])) as Record<(typeof keys)[number], string>;
+
+  it("writes the end names, segment names, AM and PM and the buttons of both fields", () => {
+    render(<TimeRangePicker aria-label="r" showSeconds clearable labels={labels} defaultValue={["09:00:00", "17:30:00"]} />);
+    for (const end of ["x-start", "x-end"]) {
+      const group = within(field(end));
+      for (const segment of ["x-hour", "x-minute", "x-second", "x-period"]) {
+        expect(group.getByRole("spinbutton", { name: segment })).toBeInTheDocument();
+      }
+      expect(group.getByRole("button", { name: "x-clear" })).toBeInTheDocument();
+      expect(group.getByRole("button", { name: "x-openPicker" })).toBeInTheDocument();
+    }
+    expect(within(field("x-start")).getByRole("spinbutton", { name: "x-period" })).toHaveValue("x-am");
+    expect(within(field("x-end")).getByRole("spinbutton", { name: "x-period" })).toHaveValue("x-pm");
+  });
+
+  it("writes what an empty segment says, and the two messages a form shows", async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(<TimeRangePicker aria-label="r" labels={labels} />);
+    expect(within(field("x-start")).getByRole("spinbutton", { name: "x-hour" })).toHaveAttribute("aria-valuetext", "x-empty");
+    await user.click(within(field("x-end")).getByRole("spinbutton", { name: "x-hour" }));
+    await user.keyboard("1");
+    const proxies = () => [...container.querySelectorAll<HTMLInputElement>('input[type="time"]')];
+    await waitFor(() => expect(proxies()[1]!.validationMessage).toBe("x-incomplete"));
+    rerender(<TimeRangePicker aria-label="r" labels={labels} max="10:00" value={["09:00", "17:30"]} onValueChange={() => {}} />);
+    await waitFor(() => expect(proxies()[1]!.validationMessage).toBe("x-unavailable"));
+  });
+
+  it("writes the shared popover's name, its two sections and every wheel", async () => {
+    const user = userEvent.setup();
+    render(<TimeRangePicker aria-label="r" showSeconds sharedPicker labels={labels} defaultValue={["09:00:00", "17:30:00"]} />);
+    await user.click(screen.getByRole("button", { name: "x-openPicker" }));
+    const dialog = await screen.findByRole("dialog", { name: "x-pickerName" });
+    for (const end of ["x-start", "x-end"]) {
+      const section = within(within(dialog).getByRole("group", { name: end }));
+      for (const wheel of ["x-hour", "x-minute", "x-second", "x-period"]) {
+        expect(section.getByRole("listbox", { name: wheel })).toBeInTheDocument();
+      }
+    }
+    const period = within(within(dialog).getByRole("group", { name: "x-start" })).getByRole("listbox", { name: "x-period" });
+    expect(within(period).getByRole("option", { name: "x-am" })).toBeInTheDocument();
+    expect(within(period).getByRole("option", { name: "x-pm" })).toBeInTheDocument();
+  });
+});

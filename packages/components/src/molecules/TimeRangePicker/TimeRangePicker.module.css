@@ -7,11 +7,26 @@
   gap: var(--dbm-space-2);
 }
 
+/* The dash and the end field, one item of the row: where the row wraps, the dash leads the second line. The field takes
+   the width the dash leaves, so it never pushes past the row. */
+.end {
+  align-items: center;
+  column-gap: var(--dbm-space-2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  max-inline-size: 100%;
+}
+
 .separator {
   color: var(--dbm-text-tertiary);
-  flex-shrink: 0;
   font-family: var(--dbm-font-family-primary);
   user-select: none;
+}
+
+/* A disabled range (the prop, or a disabled `fieldset` round it) dims the dash with the fields: the start field is
+   drawn first, and says it is disabled. */
+.root > [aria-disabled="true"] ~ .end .separator {
+  opacity: var(--dbm-opacity-40);
 }
 
 /* The shared popover: the start's wheels and the end's side by side, each under its name. The pair wraps on a phone. */

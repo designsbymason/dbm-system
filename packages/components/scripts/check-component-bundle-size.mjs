@@ -164,6 +164,7 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // 5.55KB (5.48KB).
 // `TimePicker` holds `Escape` on a time not yet reported and puts it back, so a surrounding `Dialog` stays open
 // (2026-12-16). Raised: TimeRangePicker 12.5KB to 12.75KB of JS (12.57KB measured).
+// DataTable CSS (2026-12-17, approved): 15.54KB against 15.5KB after the recent accessibility and short-screen fixes; raised to 15.6KB.
 // ToggleGroup `orientation="auto"` (2026-12-16, approved): the hook that measures the row adds about 0.2KB of JS to every bundle that draws a ToggleGroup.
 //   Raised by 0.5KB each: DataTable 43.5KB to 44KB (43.63KB), TableToolbar 26KB to 26.5KB (26.16KB), ColorPicker 15.5KB to 16KB (15.68KB), Toolbar 14KB to 14.5KB (14.11KB).
 const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.5, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16, CommandPalette: 18, DataTable: 44, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22.4, Sidebar: 23, TimeRangePicker: 12.75, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
@@ -203,7 +204,7 @@ const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.5, AppShell: 29.5, Calendar: 1
 // and disabled options. `Toolbar`'s CSS went to 5.39KB (raised to 5.45KB) and `DataTable`'s to 15.21KB (raised to 15.3KB).
 // The Input review fixes (2026-12-14, at the user's direction): the slot text's ellipsis, the disabled-`fieldset` look and the clear button's
 // 24px hit area, which `PageShell` carries through `Navbar`'s `SearchInput`: 7.02KB against 7KB of CSS. Raised to 7.1KB.
-const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.5, EditorTabs: 5.1, TableToolbar: 11.65, Navbar: 11, PageShell: 7.1, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.55, DateRangePicker: 5.3 };
+const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.6, EditorTabs: 5.1, TableToolbar: 11.65, Navbar: 11, PageShell: 7.1, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.55, DateRangePicker: 5.3 };
 
 // Words only an opt-in extra's code contains, and the component whose bundle must not contain them: `CodeBlock`
 // ships Python, Go and Java as separate exports an app registers (ADR-0027). If a change makes the component

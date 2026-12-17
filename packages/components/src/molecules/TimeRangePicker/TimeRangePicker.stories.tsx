@@ -171,11 +171,12 @@ const meta: Meta<typeof TimeRangePicker> = {
     labels: {
       control: false,
       description:
-        "Every piece of text the fields write themselves, and the two end names (Start time, End time), for translation. Pass only the keys you want to change.",
+        "Every piece of text the fields write themselves, and the two end names, for translation. Pass only the keys you want to change. Defaults: Start time, End time, Hour, Minute, Second, AM/PM, AM, PM, Empty, Choose time, Choose a time, Clear time, Enter a complete time, This time isn't available.",
     },
     formatNumber: {
       control: false,
       description: "Writes a number in the digits you want shown; see TimePicker. Never defaulted to a locale.",
+      table: { defaultValue: { summary: "String" } },
     },
     "aria-label": { control: "text", description: "The range's accessible name when there is no visible label to point aria-labelledby at." },
     "aria-labelledby": { control: false, description: "Points at the visible label that names the range. A FormField passes this." },

@@ -180,6 +180,12 @@ the `id` goes on the start field's first segment.
   picker's dialog and listboxes.
 - The end earlier than the start sets `aria-invalid` on the end field's segments only.
 - The dash between the fields is decorative and hidden from assistive technology.
+- With `sharedPicker` one button, named by `labels.openPicker`, opens a `role="dialog"` named by `labels.pickerName`. It
+  holds the start's wheels and the end's side by side, each set in a group named "Start time" or "End time", with the
+  same listboxes and keys as `TimePicker`'s picker. Focus goes to the start's hours wheel, `Escape` closes it and
+  returns focus to the button, and a pick in either set is reported as the pair.
+- A surrounding disabled `fieldset` disables both ends, dims the dash, and closes an open shared picker, which stays
+  closed when the `fieldset` is enabled again.
 - A dev-mode console warning fires once if the group has no accessible name.
 
 </Callout>
@@ -219,6 +225,7 @@ function Example() {
 <TokenRow token="space.2" usage="gap between the two fields and the dash; the shared popover's padding and the gap under each wheel set's name" />
 <TokenRow token="space.4" usage="gap between the start's wheels and the end's in the shared popover" />
 <TokenRow token="text.tertiary" usage="the dash between the fields" />
+<TokenRow token="opacity.40" usage="the dash while the fields are disabled" />
 <TokenRow token="font-family.primary" usage="the dash's typography" />
 
 ## Related components

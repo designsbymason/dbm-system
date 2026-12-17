@@ -323,21 +323,24 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
           onClear={onClear ? () => onClear("start") : undefined}
           onValueChange={(next) => change([next, end])}
         />
-        <span aria-hidden="true" className={styles.separator}>
-          –
-        </span>
-        <TimePicker
-          {...common}
-          aria-label={labels.end}
-          value={end}
-          min={endMin}
-          max={max}
-          isTimeDisabled={endBlocked}
-          name={name ? `${name}[]` : undefined}
-          form={form}
-          onClear={onClear ? () => onClear("end") : undefined}
-          onValueChange={(next) => change([start, next])}
-        />
+        {/* The dash goes with the end, so a row that wraps starts its second line with it rather than leaving it alone. */}
+        <div className={styles.end}>
+          <span aria-hidden="true" className={styles.separator}>
+            –
+          </span>
+          <TimePicker
+            {...common}
+            aria-label={labels.end}
+            value={end}
+            min={endMin}
+            max={max}
+            isTimeDisabled={endBlocked}
+            name={name ? `${name}[]` : undefined}
+            form={form}
+            onClear={onClear ? () => onClear("end") : undefined}
+            onValueChange={(next) => change([start, next])}
+          />
+        </div>
         {shared && !readOnly && (
           <Popover open={open && !disabled} onOpenChange={changeOpen}>
             <Popover.Trigger asChild>

@@ -115,3 +115,15 @@ Fixed: the panel stays on a short screen and scrolls (with about 165px of room a
 ## Accessibility follow-up, phase 1 (2026-12-16), approved
 
 As `TimePicker`: the first `Escape` on a time not yet reported puts it back and keeps the `Dialog` open.
+
+## Full review (2026-12-17), batch 9b
+
+Full §9 pass; findings 1 to 5 approved and fixed (stays Finalized). Lint, tsc, unit (66), Storybook tests (14), check-guidelines, check-manifest and check-changeset pass; JS 12.61KB of its 12.75KB budget. Checked in Chromium with real clicks and keys: nothing overflows at 320px (xl with seconds and clear buttons, shared picker, xs); the shared popover fits at 320 in dark Emerald, focus starts on the start's hours, a key step reaches the start field, Escape returns focus to the trigger; the Docs page. Not drawn in Figma (ADR-0250), so no drift.
+
+Fixed:
+- **Labels had no marker test.** Every `labels` key now has one: both fields, the empty segment text, the two form messages and the open shared popover (sections and wheels). Broken on purpose (the wheels given the default labels) and it failed.
+- **Docs:** `formatNumber`'s Default shows `String` (the single-line `@default` was not read); the `labels` description lists its defaults; the Accessibility section describes the shared picker and a disabled `fieldset`.
+- **A wrapped row left the dash alone.** The dash now goes with the end field (one grid item, so a second line starts with it), and it dims when the range is disabled, by the prop or a `fieldset` (the start field's `aria-disabled`). One row is unchanged (8px either side, same line). Changeset `time-range-dash-wraps-with-end.md`; docs token table gains `opacity.40`.
+
+Not changed, for the maintainer: the shared trigger is a brand-tinted `IconButton` tile where the in-field buttons are neutral and transparent (ADR-0031 chose the `IconButton`); `sharedPicker` has no `open`/`defaultOpen`/`onOpenChange`.
+Not run: Firefox, WebKit, a real phone, a screen reader, `/verify`. `check-component-bundle-size` reports DataTable CSS at 15.54KB over its 15.50KB budget; TimeRangePicker passes.
