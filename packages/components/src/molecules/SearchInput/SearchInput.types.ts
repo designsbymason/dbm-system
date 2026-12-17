@@ -4,7 +4,7 @@ import type {
   CSSProperties,
   ReactNode,
 } from "react";
-import type { InputSize } from "../../atoms/Input";
+import type { InputLabels, InputSize } from "../../atoms/Input";
 
 export interface SearchInputProps
   extends Omit<ComponentPropsWithoutRef<"input">, "prefix" | "size" | "type"> {
@@ -18,15 +18,15 @@ export interface SearchInputProps
    */
   suffix?: ReactNode;
   /**
-   * Marks the input as invalid, visually and via `aria-invalid`.
-   * @default false
-   */
-  hasError?: boolean;
-  /**
    * The field's size: one step on the shared size scale (`xs` to `xl`), which sets its height, padding and text size together.
    * @default 'md'
    */
   size?: InputSize;
+  /**
+   * Marks the input as invalid, visually and via `aria-invalid`.
+   * @default false
+   */
+  hasError?: boolean;
   /**
    * Swaps the leading search icon for a spinner — set while an async
    * search triggered by `onSearch` is still in flight. Purely visual; does
@@ -92,6 +92,11 @@ export interface SearchInputProps
    * contract exactly.
    */
   onClear?: () => void;
+  /**
+   * The words the component writes itself: the clear button's name.
+   * @default { clear: "Clear" }
+   */
+  labels?: Partial<InputLabels>;
   /**
    * Disables the input and its clear button natively. Redeclared
    * explicitly (native `<input>` already has this) so it's positioned

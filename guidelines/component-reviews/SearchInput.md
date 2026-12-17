@@ -199,3 +199,5 @@ Fixed: in a `Dialog`, the first Escape clears the text and the dialog stays open
 ## Accessibility follow-up, phase 1 (2026-12-16), approved
 
 `Escape` no longer clears a read-only field, so in a `Dialog` it closes the dialog.
+
+New `labels` (`clear`): the clear button's name can be translated. It worked at run time already, through the props passed on to `Input`, but was not in the type.

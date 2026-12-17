@@ -67,6 +67,12 @@ const meta: Meta<typeof SearchInput> = {
       description:
         "Shows a clear (×) button after suffix whenever the input has a value, calling this when it's clicked or Escape is pressed. The value itself already resets — this is a supplementary notification. See the \"With a clear button\" story for a live demo.",
     },
+    labels: {
+      control: false,
+      description: "The words the component writes itself: the clear button's name. By default “Clear”.",
+      // An object default is stated above: in the Default column it is one unbreakable pill that widens the table (07 §4.1).
+      table: { defaultValue: { summary: "" } },
+    },
     disabled: {
       control: "boolean",
       description: "Disables the input and its clear button natively.",

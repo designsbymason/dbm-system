@@ -21,6 +21,7 @@ export const propOrder = [
   "onSearch",
   "debounceMs",
   "onClear",
+  "labels",
   "disabled",
   "required",
   "readOnly",
@@ -75,6 +76,7 @@ import { SearchInput } from "@dbm-system/components";
     "onChange",
     "onSearch",
     "onClear",
+    "labels",
     "autoFocus",
     "autoComplete",
     "minLength",
@@ -171,7 +173,7 @@ import { SearchInput } from "@dbm-system/components";
 - Renders a real native `<input type="search">`, exposed to assistive tech with the `searchbox`
   role rather than the generic `textbox` role a plain `Input` gets.
 - The clear button is a real, independently-focusable `<button aria-label="Clear">`. It is disabled
-  natively (not just visually) with a `disabled` field, and not drawn while the field is `readOnly`.
+  natively (not just visually) with a `disabled` field, and not drawn while the field is `readOnly`. Translate its name with `labels` (`clear`).
 - Escape clears the field — matching the common platform convention (macOS Spotlight, browser
   omnibars) — but only when there's a value to clear, `onClear` is set and the field is not `readOnly`; the key event stops
   there instead of also bubbling to, say, a parent Dialog's own Escape-to-close handler.

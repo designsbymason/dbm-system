@@ -327,3 +327,16 @@ describe("SearchInput", () => {
     expect((await axe(disabledContainer)).violations).toHaveLength(0);
   });
 });
+
+describe("SearchInput labels", () => {
+  it("names the clear button with the given words", () => {
+    render(<SearchInput aria-label="Search" defaultValue="x" onClear={() => {}} labels={{ clear: "پاک کردن" }} />);
+    expect(screen.getByRole("button", { name: "پاک کردن" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+  });
+
+  it("names it Clear by default", () => {
+    render(<SearchInput aria-label="Search" defaultValue="x" onClear={() => {}} />);
+    expect(screen.getByRole("button", { name: "Clear" })).toBeDefined();
+  });
+});
