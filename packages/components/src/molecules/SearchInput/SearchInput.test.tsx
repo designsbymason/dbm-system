@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { createRef, useState } from "react";
+import { createRef, StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SearchInput } from "./SearchInput";
 
@@ -330,13 +330,93 @@ describe("SearchInput", () => {
 
 describe("SearchInput labels", () => {
   it("names the clear button with the given words", () => {
-    render(<SearchInput aria-label="Search" defaultValue="x" onClear={() => {}} labels={{ clear: "پاک کردن" }} />);
-    expect(screen.getByRole("button", { name: "پاک کردن" })).toBeDefined();
+    render(<SearchInput aria-label="Search" defaultValue="x" onClear={() => {}} labels={{ clear: "x-clear" }} />);
+    expect(screen.getByRole("button", { name: "x-clear" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
   });
 
   it("names it Clear by default", () => {
     render(<SearchInput aria-label="Search" defaultValue="x" onClear={() => {}} />);
     expect(screen.getByRole("button", { name: "Clear" })).toBeDefined();
+  });
+
+  it("keeps Clear when a label is passed as undefined", () => {
+    render(<SearchInput aria-label="Search" defaultValue="x" onClear={() => {}} labels={{ clear: undefined }} />);
+    expect(screen.getByRole("button", { name: "Clear" })).toBeDefined();
+  });
+});
+
+describe("SearchInput keys, callbacks and context", () => {
+  it("leaves the text alone when Escape arrives during an IME composition", () => {
+    const onClear = vi.fn();
+    render(<SearchInput aria-label="Search" defaultValue="日本" onClear={onClear} />);
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape", isComposing: true });
+    expect(screen.getByRole("searchbox")).toHaveValue("日本");
+    expect(onClear).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+  });
+
+  it("runs the onSearch of the latest render when the debounce fires", () => {
+    vi.useFakeTimers();
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(<SearchInput aria-label="Search" onSearch={first} />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "x" } });
+    rerender(<SearchInput aria-label="Search" onSearch={second} />);
+    vi.advanceTimersByTime(400);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledWith("x");
+    vi.useRealTimers();
+  });
+
+  it("runs a passed onKeyDown first, and an Enter it cancels does not search", () => {
+    const onSearch = vi.fn();
+    render(
+      <SearchInput
+        aria-label="Search"
+        defaultValue="a"
+        onSearch={onSearch}
+        onKeyDown={(event) => event.preventDefault()}
+      />,
+    );
+    const input = screen.getByRole("searchbox");
+    fireEvent.keyDown(input, { key: "Enter", cancelable: true });
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(input).toHaveValue("a");
+  });
+
+  it("still calls a passed onKeyDown for a key it does not cancel", () => {
+    const onKeyDown = vi.fn();
+    const onSearch = vi.fn();
+    render(<SearchInput aria-label="Search" defaultValue="a" onSearch={onSearch} onKeyDown={onKeyDown} />);
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Enter" });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith("a");
+  });
+
+  it("is disabled, with its clear button, by a surrounding disabled fieldset", () => {
+    render(
+      <fieldset disabled>
+        <SearchInput aria-label="Search" defaultValue="a" onClear={() => {}} />
+      </fieldset>,
+    );
+    expect(screen.getByRole("searchbox")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Clear" })).toBeDisabled();
+  });
+
+  it("debounces once inside StrictMode", () => {
+    vi.useFakeTimers();
+    const onSearch = vi.fn();
+    render(
+      <StrictMode>
+        <SearchInput aria-label="Search" onSearch={onSearch} />
+      </StrictMode>,
+    );
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "x" } });
+    vi.advanceTimersByTime(400);
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith("x");
+    vi.useRealTimers();
   });
 });

@@ -191,7 +191,8 @@ const meta: Meta<typeof SearchInput> = {
   },
   render: (args) => (
     <div style={{ maxWidth: "16rem" }}>
-      <SearchInput {...args} />
+      {/* `defaultValue` only sets where an uncontrolled field starts, so a new one remounts it. */}
+      <SearchInput key={String(args.defaultValue)} {...args} />
     </div>
   ),
 };
@@ -218,7 +219,7 @@ export const AllSizes: Story = {
   // `size` is the whole point of this grid — each instance intentionally
   // varies it, so no single control value could represent them.
   // `hasError`/`disabled` still stay live and shared via `{...args}`.
-  argTypes: { size: { control: false } },
+  argTypes: { size: { control: false }, "aria-label": { control: false } },
   render: (args) => (
     <div
       style={{
@@ -229,7 +230,7 @@ export const AllSizes: Story = {
       }}
     >
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <SearchInput key={size} {...args} size={size} aria-label={`Size ${size}`} />
+        <SearchInput key={`${size}-${String(args.defaultValue)}`} {...args} size={size} aria-label={`Size ${size}`} />
       ))}
     </div>
   ),

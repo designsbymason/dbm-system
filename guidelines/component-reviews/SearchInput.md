@@ -201,3 +201,7 @@ Fixed: in a `Dialog`, the first Escape clears the text and the dialog stays open
 `Escape` no longer clears a read-only field, so in a `Dialog` it closes the dialog.
 
 New `labels` (`clear`): the clear button's name can be translated. It worked at run time already, through the props passed on to `Input`, but was not in the type.
+
+## Batch 9d full review (2026-12-17), findings 1 to 7 fixed
+
+Escape no longer clears the field while an input method is composing text. A debounced search calls the `onSearch` of the latest render (it kept the one from the keystroke). A `keydown` handler you pass runs first and can cancel Enter (an Escape that clears is held by `useHoldEscape` before it runs, so the caller cannot claim it). `defaultValue` remounts the Playground and the stories that start with text, and the `aria-label` control is off in All sizes, where each size sets its own. Docs: a native-prop example (`autoComplete`, `maxLength`), a disabled fieldset line, the composition and `onKeyDown` lines; the `debounceMs` JSDoc no longer claims a skip it does not make. Tests: IME Escape, latest `onSearch`, `onKeyDown` first, a disabled fieldset, StrictMode, and `labels` as a marker with an `undefined` case (the Persian text is gone). Checked live with real keys: Enter, Escape, pasted text and Escape in a `Dialog`. Not changed: `maxLength={200}` in every Show code snippet, and the disabled icon and border in forced colours (in `Input`). No Figma change; the set (72 variants), its properties and "21 of 29" line, its link and Code Connect match.

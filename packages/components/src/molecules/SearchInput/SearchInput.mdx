@@ -175,10 +175,12 @@ import { SearchInput } from "@dbm-system/components";
 - The clear button is a real, independently-focusable `<button aria-label="Clear">`. It is disabled
   natively (not just visually) with a `disabled` field, and not drawn while the field is `readOnly`. Translate its name with `labels` (`clear`).
 - Escape clears the field — matching the common platform convention (macOS Spotlight, browser
-  omnibars) — but only when there's a value to clear, `onClear` is set and the field is not `readOnly`; the key event stops
+  omnibars) — but only when there's a value to clear, `onClear` is set, the field is not `readOnly` and no IME composition is in progress (Escape then cancels the composition and leaves the text); the key event stops
   there instead of also bubbling to, say, a parent Dialog's own Escape-to-close handler.
 - Enter correctly ignores the keystroke that confirms an IME composition (Japanese/Chinese/Korean
   input methods), so `onSearch` never fires against an incomplete or wrong in-progress composition.
+- A surrounding `<fieldset disabled>` disables the field and its clear button, and the box dims.
+- A `keydown` handler you pass runs first; if it cancels Enter, the search does not run.
 - Clicking the clear button returns focus to the input immediately afterward, so keyboard users can
   keep refining their query without an extra `Tab` back — same pattern as `Input`'s own clear
   button.
@@ -195,6 +197,9 @@ import { SearchInput } from "@dbm-system/components";
 
 {/* Cheap, local filtering — no need to wait out a debounce */}
 <SearchInput aria-label="Search" debounceMs={0} onSearch={filterLocalList} />
+
+{/* A live search field: native props pass through to the <input> */}
+<SearchInput aria-label="Search" autoComplete="off" maxLength={100} onSearch={runSearch} />
 
 {/* Reflects a real in-flight async search */}
 <SearchInput aria-label="Search" isLoading={isFetching} onSearch={runSearch} />

@@ -85,18 +85,24 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       };
     }, []);
 
+    // The debounce timer calls whichever `onSearch` is current when it fires, not the one from the keystroke.
+    const onSearchRef = useRef(onSearch);
+    useEffect(() => {
+      onSearchRef.current = onSearch;
+    });
+
     const fireSearchNow = (next: string) => {
       if (timeoutRef.current !== undefined) clearTimeout(timeoutRef.current);
-      onSearch?.(next);
+      onSearchRef.current?.(next);
     };
 
     const scheduleSearch = (next: string) => {
       if (timeoutRef.current !== undefined) clearTimeout(timeoutRef.current);
       if (debounceMs <= 0) {
-        onSearch?.(next);
+        onSearchRef.current?.(next);
         return;
       }
-      timeoutRef.current = setTimeout(() => onSearch?.(next), debounceMs);
+      timeoutRef.current = setTimeout(() => onSearchRef.current?.(next), debounceMs);
     };
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -123,6 +129,12 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      // The caller's handler goes first, and a key it cancelled is theirs (05 §3). An Escape that `useHoldEscape`
+      // already cancelled, to keep a surrounding dialog open, was cancelled before the caller's handler ran, so it
+      // is still ours: only Enter can be claimed by the caller.
+      const cancelledBefore = event.defaultPrevented;
+      onKeyDown?.(event);
+      if (event.defaultPrevented && !cancelledBefore) return;
       // Guards against firing mid-IME-composition (found in this final
       // review pass) — the first component in this system to intercept
       // Enter on a live free-text field. Pressing Enter to *confirm* a
@@ -142,7 +154,13 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         // its own `name`/`form` props.
         event.preventDefault();
         fireSearchNow(effectiveValue);
-      } else if (event.key === "Escape" && onClear && !readOnly && effectiveValue !== "") {
+      } else if (
+        event.key === "Escape" &&
+        !event.nativeEvent.isComposing &&
+        onClear &&
+        !readOnly &&
+        effectiveValue !== ""
+      ) {
         // Stops here rather than also bubbling to, say, a parent Dialog's
         // own Escape-to-close handler — clearing an active query takes
         // priority over dismissing the surrounding surface, matching the
@@ -155,7 +173,6 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         event.stopPropagation();
         handleClear();
       }
-      onKeyDown?.(event);
     };
 
     return (

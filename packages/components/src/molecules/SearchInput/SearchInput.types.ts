@@ -73,8 +73,8 @@ export interface SearchInputProps
   /**
    * Milliseconds to wait after the last keystroke before calling
    * `onSearch`. Set to `0` to call `onSearch` on every keystroke instead
-   * (no debounce) — still distinct from `onChange` in that it's skipped
-   * entirely when there's no real change to report.
+   * (no debounce). The callback that runs is the one passed at the time the
+   * timer fires, so a new `onSearch` from a later render is used.
    * @default 300
    */
   debounceMs?: number;
