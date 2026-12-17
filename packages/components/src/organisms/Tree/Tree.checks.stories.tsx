@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { Tree } from "./Tree";
 import type { TreeNode } from "./Tree.types";
@@ -248,6 +248,33 @@ export const LabelsAreCutWithAnEllipsis: Story = {
     await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
     await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
     await expect(box(row).height).toBeCloseTo(tokenPx("--dbm-tree-row-height-md"), 0);
+  },
+};
+
+export const CutLabelShowsItsFullNameInATooltip: Story = {
+  name: "A label cut with an ellipsis shows its whole name in a tooltip, and a label that fits shows none",
+  render: () => (
+    <div style={{ inlineSize: "10rem" }}>
+      <Tree
+        aria-label="Names"
+        nodes={[
+          { id: "a", label: "A very long name that cannot possibly fit in ten rem of width" },
+          { id: "b", label: "Short" },
+        ]}
+      />
+    </div>
+  ),
+  play: async () => {
+    const long = body.getByRole("treeitem", { name: /A very long/ });
+    long.focus();
+    const tip = await screen.findByRole("tooltip");
+    await expect(tip).toHaveTextContent("A very long name that cannot possibly fit in ten rem of width");
+    // Escape closes it, as for every tooltip.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    rowOf("Short").focus();
+    await settle(700);
+    await expect(screen.queryByRole("tooltip")).toBeNull();
   },
 };
 

@@ -391,6 +391,32 @@ export const PickerFitsAPhone: Story = {
   },
 };
 
+export const ThreeRowsOnAShortScreen: Story = {
+  name: "On a screen under 20rem high the wheels show three rows, the chosen one still on the band",
+  render: () => <TimePicker aria-label="Start time" hourCycle="24" defaultValue="10:30" defaultOpen />,
+  play: async () => {
+    // The story is drawn in a frame, so a short screen is a short frame.
+    const frame = window.frameElement as HTMLElement | null;
+    const before = frame?.style.height ?? "";
+    if (frame) frame.style.height = "300px";
+    try {
+      const dialog = await screen.findByRole("dialog");
+      await waitFor(() => expect(window.innerHeight).toBeLessThanOrEqual(320));
+      await settle(500);
+      const hours = wheelOf("Hour");
+      const row = rowHeightOf(hours);
+      await expect(hours.clientHeight).toBe(3 * row);
+      // The panel is no taller than the room, so nothing scrolls around the wheel.
+      await expect(dialog.scrollHeight).toBeLessThanOrEqual(dialog.clientHeight + 1);
+      const chosen = chosenOf("Hour").getBoundingClientRect();
+      const band = document.querySelector("[aria-hidden='true'][class*='band']")!.getBoundingClientRect();
+      await expect(Math.abs((chosen.top + chosen.bottom) / 2 - (band.top + band.bottom) / 2)).toBeLessThan(1);
+    } finally {
+      if (frame) frame.style.height = before;
+    }
+  },
+};
+
 export const WheelFocusRingIsInside: Story = {
   name: "A wheel's focus ring is drawn inside it, not clipped",
   render: () => <TimePicker aria-label="Start time" hourCycle="24" defaultValue="09:30" defaultOpen />,

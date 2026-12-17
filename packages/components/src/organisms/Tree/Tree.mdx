@@ -286,7 +286,7 @@ there was anything to do. The object is the same for the tree's life.
 - `checkedIds` holds leaves only. To know which folders are fully checked, work them out from the leaves in your own code, or read each row's state in `renderLabel`.
 - Hold `expandedIds` yourself when other parts of the page need to know (a breadcrumb, a saved layout), and leave it to the tree when they do not.
 - For a very large tree, fetch a folder's children when it is opened (`hasChildren`) instead of sending everything, and keep the row's id the same when its children arrive.
-- A label is one line and is cut with an ellipsis; put a long path in `description`, which is cut too, or give the tree room.
+- A label is one line and is cut with an ellipsis, and a row whose label is cut shows the whole name in a tooltip on hover or focus; put a long path in `description`, which is cut too, or give the tree room.
 - Use `selectable: false` for a row that only holds others, so a picker offers files and not folders; add `expandOnClick` so a click opens it.
 - A row's `renderLabel` replaces only the text. It is told the row's level and state so it can draw a count or a badge, but it must not hold a control.
 - Use `loading` for the first fetch of the rows themselves, and `loadingIds` for one folder's children.

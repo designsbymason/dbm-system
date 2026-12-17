@@ -15,6 +15,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import { Highlight } from "../../atoms/Highlight";
 import { Icon } from "../../atoms/Icon";
 import { Skeleton } from "../../atoms/Skeleton";
+import { Tooltip, TooltipProvider } from "../../atoms/Tooltip";
 import { Spinner } from "../../atoms/Spinner";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import styles from "./Tree.module.css";
@@ -745,6 +746,7 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
             )}
           </div>
         ) : (
+          <TooltipProvider disableHoverableContent>
           <div
             ref={ref}
             {...props}
@@ -767,6 +769,7 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
             {body}
             {placeholderRows}
           </div>
+          </TooltipProvider>
         )}
         <VisuallyHidden role="status">{message}</VisuallyHidden>
       </div>
@@ -827,11 +830,21 @@ function TreeRowView({
   const hasChildren = canExpand(node);
   const state: TreeRowState = { level, expanded: hasChildren && expanded, selected, checked, disabled: Boolean(node.disabled), hasChildren };
   const setElement = useCallback(
-    (element: HTMLDivElement | null) => register(node.id, element),
+    (element: HTMLDivElement | null) => {
+      rowElement.current = element;
+      register(node.id, element);
+    },
     [register, node.id],
   );
   const query = highlightQuery?.trim();
   const placeholder = row.placeholder !== undefined;
+  // The full name shows in a tooltip, but only while the label is cut short with an ellipsis: a name that fits never gets one.
+  const rowElement = useRef<HTMLDivElement | null>(null);
+  const [nameOpen, setNameOpen] = useState(false);
+  const onNameOpenChange = (next: boolean) => {
+    const label = rowElement.current?.querySelector<HTMLElement>('[data-tree-part="label"]');
+    setNameOpen(next && !editing && label !== null && label !== undefined && label.scrollWidth > label.clientWidth);
+  };
 
   // The row that stands in for what an empty, open row did not have: a disabled, unselectable line saying so.
   if (placeholder) {
@@ -857,8 +870,9 @@ function TreeRowView({
   }
 
   return (
-    // The tree owns the keyboard (one handler for every row, since the arrow keys move between them), so a row has none of its own.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+    <Tooltip content={node.label} open={nameOpen} onOpenChange={onNameOpenChange} side="bottom" align="start">
+    {/* The tree owns the keyboard (one handler for every row, since the arrow keys move between them), so a row has none of its own. */}
+    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
     <div
       ref={setElement}
       role="treeitem"
@@ -914,6 +928,7 @@ function TreeRowView({
       {error ? <span className={styles.failure}>{labels.loadFailed}</span> : node.description ? <span className={styles.description}>{node.description}</span> : null}
       {node.trailing ? <span className={styles.trailing}>{node.trailing}</span> : null}
     </div>
+    </Tooltip>
   );
 }
 

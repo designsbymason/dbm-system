@@ -243,6 +243,14 @@
   position: relative;
 }
 
+/* On a screen too short for five rows, with the chosen one in the middle, the wheels show three, so the panel fits without scrolling
+   around a wheel that scrolls itself. The band, the wheel's height and its padding all follow the token. */
+@media (max-height: 20rem) {
+  .wheels {
+    --dbm-time-picker-wheel-visible-rows: 3;
+  }
+}
+
 /* The chosen row: a subtle brand-tinted band across every wheel, as tall as a row and placed after the rows above the middle. It
    doesn't scroll (the numbers move behind it) and takes no pointer events. The count of rows is a token; the middle
    row has `(rows - 1) / 2` rows above it. */
