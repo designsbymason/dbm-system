@@ -487,20 +487,6 @@ export const Overflowing: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  argTypes: onlyControls(...barControls),
-  args: { dir: "rtl" },
-  parameters: { docs: { source: { code: menubarSnippets.rightToLeft } } },
-  render: (args) => (
-    <Menubar {...barPropsOf(args)}>
-      <DemoMenus>
-        <ViewMenu />
-      </DemoMenus>
-    </Menubar>
-  ),
-};
-
 export const Actions: Story = {
   name: "Actions beside the menus",
   argTypes: onlyControls(...barControls),

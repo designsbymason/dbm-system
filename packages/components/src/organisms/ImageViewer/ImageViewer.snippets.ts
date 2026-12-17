@@ -136,16 +136,6 @@ ${images}
   ]}
 />`,
 
-  rightToLeft: `{/* dir mirrors the arrows and the arrow keys; left out it follows the nearest DirectionProvider; it is never read from the page. */}
-${viewer('  dir="rtl"')}`,
-
-  labels: `{/* Every word the viewer supplies is a label. A label that takes numbers is a function of plain numbers. */}
-${viewer(`  labels={{
-    close: "Fermer",
-    previous: "Image précédente",
-    next: "Image suivante",
-    position: (n, total) => \`\${n} sur \${total}\`,
-  }}`)}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

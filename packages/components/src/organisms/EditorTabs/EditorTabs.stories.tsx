@@ -358,10 +358,3 @@ export const WithPanels: Story = {
   ),
   parameters: { docs: { source: { code: editorTabsSnippets.panels } } },
 };
-
-export const RightToLeft: Story = {
-  name: "Right to left",
-  argTypes: { ...except("variant") },
-  render: (args) => <Demo variant={args.variant} dir="rtl" />,
-  parameters: { docs: { source: { code: editorTabsSnippets.rightToLeft } } },
-};

@@ -178,23 +178,6 @@ ${timeline('connector="dashed"')}`,
   <Timeline.Item title="Packed" time="Yesterday" />
 </Timeline>`,
 
-  translated: `{/* labels: the "show more" button's words, in your language; formatNumber writes its digits */}
-<Timeline
-  aria-label="Historique"
-  maxVisible={2}
-  labels={{
-    showMore: (hidden) => \`Afficher \${hidden} événements de plus\`,
-    showLess: "Afficher moins",
-    revealed: (count) => \`\${count} événements affichés\`,
-  }}
->
-  <Timeline.Item title="Livré" time="Aujourd'hui" />
-  <Timeline.Item title="Expédié" time="Hier" />
-  <Timeline.Item title="Commandé" time="12 mars" />
-</Timeline>`,
-
-  rightToLeft: `{/* dir="rtl" puts the marker and the line on the right */}
-${timeline('dir="rtl"')}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

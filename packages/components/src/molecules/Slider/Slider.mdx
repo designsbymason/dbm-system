@@ -111,8 +111,6 @@ thumb and tick marks run from there, the arrow keys move the other way (`ArrowLe
 value and the min/max labels swap sides with them. It is passed through to the underlying Radix slider. It is not read from the page: with `dir` left out the slider
 follows the nearest `DirectionProvider`, else left-to-right, so its parts always agree.
 
-<Canvas of={SliderStories.RightToLeft} />
-
 ### With the live value shown
 
 <Canvas of={SliderStories.WithValue} />
@@ -241,7 +239,7 @@ announces, unless you pass an `aria-valuetext` of your own, which wins everywher
   purely visual — ticks are `aria-hidden`, and none of the three change what's announced to
   assistive tech, which already gets the real state via `aria-valuenow`/`aria-valuemin`/
   `aria-valuemax`/`aria-valuetext` regardless of what's visible on screen.
-- With `formatNumber`, `aria-valuetext` becomes the formatted number (`٥٠`, `50%`), so what a sighted user reads
+- With `formatNumber`, `aria-valuetext` becomes the formatted number (for example `50 %`), so what a sighted user reads
   and what a screen reader announces agree; `aria-valuenow` stays the plain number. An `aria-valuetext` you pass
   yourself takes precedence over the formatter in the value label, the tooltip and the announcement, and the min and
   max labels still use the formatter.

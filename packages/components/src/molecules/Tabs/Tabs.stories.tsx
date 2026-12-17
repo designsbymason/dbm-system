@@ -652,17 +652,6 @@ export const AsLink: Story = {
   },
 };
 
-export const RightToLeft: Story = {
-  name: "Right-to-left",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: tabsSnippets.rightToLeft } } },
-  render: () => (
-    <div style={demoContainerStyle}>
-      <DemoTabs dir="rtl" />
-    </div>
-  ),
-};
-
 export const OnAPhone: Story = {
   name: "On a phone",
   argTypes: noControls,
@@ -795,7 +784,7 @@ export const ManualActivationInteraction: Story = {
 };
 
 export const RightToLeftInteraction: Story = {
-  ...RightToLeft,
+  argTypes: noControls,
   name: "Right-to-left — order and arrow keys",
   tags: ["!dev"],
   render: () => (

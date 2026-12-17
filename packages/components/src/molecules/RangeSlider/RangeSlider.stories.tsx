@@ -377,19 +377,6 @@ export const WithVisibleLabel: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: playgroundSource,
-  args: { dir: "rtl", showValue: true, showMinMaxLabels: true, showTicks: true, tickInterval: 25 },
-  argTypes: {
-    dir: noControls,
-    showValue: noControls,
-    showMinMaxLabels: noControls,
-    showTicks: noControls,
-    tickInterval: noControls,
-  },
-};
-
 export const ErrorState: Story = {
   name: "Error state",
   parameters: playgroundSource,

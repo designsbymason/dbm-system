@@ -435,18 +435,6 @@ export const WithActions: Story = {
   ),
 };
 
-/** `dir="rtl"` mirrors the arrows and the arrow keys. */
-export const RightToLeft: Story = {
-  name: "Right to left",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: imageViewerSnippets.rightToLeft } } },
-  render: () => (
-    <ViewerStage>
-      {(container) => <ImageViewer container={container} trigger={openButton} images={sampleImages} dir="rtl" thumbnails />}
-    </ViewerStage>
-  ),
-};
-
 /** An image that cannot be loaded shows a message in its place; the others still open. */
 export const LoadFailure: Story = {
   name: "An image that fails to load",
@@ -551,31 +539,6 @@ export const ManyImages: Story = {
     <div style={{ blockSize: "28rem" }}>
       <ImageViewer inline aria-label="Five hundred photos" images={getManyImages()} thumbnails defaultValue={250} />
     </div>
-  ),
-};
-
-/** Every word the viewer supplies is a label, and a label with numbers is a function of plain numbers. */
-export const Translated: Story = {
-  name: "Translated labels",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: imageViewerSnippets.labels } } },
-  render: () => (
-    <ViewerStage>
-      {(container) => (
-        <ImageViewer
-          container={container}
-          trigger={<Button>Voir les photos</Button>}
-          images={sampleImages}
-          labels={{
-            viewer: "Visionneuse d’images",
-            close: "Fermer",
-            previous: "Image précédente",
-            next: "Image suivante",
-            position: (n, total) => `${n} sur ${total}`,
-          }}
-        />
-      )}
-    </ViewerStage>
   ),
 };
 

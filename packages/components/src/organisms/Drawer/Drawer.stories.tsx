@@ -449,19 +449,6 @@ export const WithAConfirmation: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "In right-to-left text",
-  parameters: { docs: { source: { code: drawerSnippets.rightToLeft } } },
-  argTypes: { ...noControls },
-  render: () => (
-    <DrawerStage>
-      {(container) => (
-        <FiltersDrawer container={container} content={{ side: "start", dir: "rtl" }} triggerLabel="القائمة" />
-      )}
-    </DrawerStage>
-  ),
-};
-
 // A hidden twin of the Playground: opening and closing changes the page's state, so a shown story must not do it
 // on its own.
 export const OpenAndEscapeInteraction: Story = {

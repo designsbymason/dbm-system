@@ -583,36 +583,6 @@ export const Footer: Story = {
   ),
 };
 
-/** Read right to left. */
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: commandPaletteSnippets.rightToLeft } } },
-  argTypes: { ...noControls },
-  render: () => (
-    <PaletteStage>
-      {(container) => (
-        <CommandPalette
-          container={container}
-          hotkey={false}
-          dir="rtl"
-          trigger={<Button variant="secondary">بحث…</Button>}
-          commands={sampleCommands}
-          labels={{
-            title: "لوحة الأوامر",
-            search: "ابحث في الأوامر",
-            placeholder: "اكتب أمرًا أو ابحث…",
-            noResults: "لا توجد نتائج",
-            back: "رجوع",
-            hintNavigate: "تنقل",
-            hintSelect: "اختيار",
-            hintClose: "إغلاق",
-          }}
-        />
-      )}
-    </PaletteStage>
-  ),
-};
-
 /** The whole screen, with a close button of its own. Here "the screen" is the box the demo sits in. */
 export const FullScreen: Story = {
   name: "Full screen",

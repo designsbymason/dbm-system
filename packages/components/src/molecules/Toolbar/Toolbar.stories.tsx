@@ -577,20 +577,6 @@ export const Wrapped: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: toolbarSnippets.rtl } } },
-  args: { dir: "rtl", surface: "outlined" },
-  argTypes: { dir: noControls },
-  render: (args) => (
-    <div dir="rtl">
-      <Toolbar {...args}>
-        <DemoItems />
-      </Toolbar>
-    </div>
-  ),
-};
-
 export const LabelledBy: Story = {
   name: "Named by a visible label",
   parameters: { docs: { source: { code: toolbarSnippets.labelled } } },

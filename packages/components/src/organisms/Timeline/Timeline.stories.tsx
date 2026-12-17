@@ -571,31 +571,3 @@ export const Controlled: Story = {
   },
   parameters: { docs: { source: { code: timelineSnippets.controlled } } },
 };
-
-export const Translated: Story = {
-  name: "Translated text",
-  argTypes: { ...noControls },
-  render: () => (
-    <Timeline
-      aria-label="Historique"
-      maxVisible={2}
-      labels={{
-        showMore: (hidden) => `Afficher ${hidden} événements de plus`,
-        showLess: "Afficher moins",
-        revealed: (count) => `${count} événements affichés`,
-      }}
-    >
-      <Timeline.Item title="Livré" time="Aujourd'hui" />
-      <Timeline.Item title="Expédié" time="Hier" />
-      <Timeline.Item title="Commandé" time="12 mars" />
-    </Timeline>
-  ),
-  parameters: { docs: { source: { code: timelineSnippets.translated } } },
-};
-
-export const RightToLeft: Story = {
-  name: "Right-to-left",
-  argTypes: { ...noControls },
-  render: () => <Demo dir="rtl" timePlacement="side" />,
-  parameters: { docs: { source: { code: timelineSnippets.rightToLeft } } },
-};

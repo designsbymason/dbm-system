@@ -494,32 +494,3 @@ export const PlacedParts: Story = {
   ),
   parameters: { docs: { source: { code: carouselSnippets.placedParts } } },
 };
-
-export const TranslatedText: Story = {
-  name: "Translated text",
-  argTypes: { ...except() },
-  render: () => (
-    <Demo
-      aria-label="Destacados"
-      labels={{
-        roleDescription: "carrusel",
-        slideRoleDescription: "diapositiva",
-        track: "Diapositivas",
-        slide: (n, total) => `Diapositiva ${n} de ${total}`,
-        previous: "Anterior",
-        next: "Siguiente",
-        indicators: "Navegación",
-        indicator: (n) => `Ir a la diapositiva ${n}`,
-        announcement: (first, _last, total) => `Diapositiva ${first} de ${total}`,
-      }}
-    />
-  ),
-  parameters: { docs: { source: { code: carouselSnippets.labels } } },
-};
-
-export const RightToLeft: Story = {
-  name: "Right-to-left",
-  argTypes: { ...except() },
-  render: () => <Demo dir="rtl" aria-label="Right-to-left" />,
-  parameters: { docs: { source: { code: carouselSnippets.rtl } } },
-};

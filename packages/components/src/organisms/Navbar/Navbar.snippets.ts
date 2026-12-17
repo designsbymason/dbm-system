@@ -519,9 +519,6 @@ ${brand}
 ${links}
 </Navbar>`,
 
-  rightToLeft: `{/* dir="rtl": the brand sits at the right, and menuSide="start" is the right edge. This demo collapses below the widest step
-    ("3xl") so the panel shows on any window narrower than 1920px. */}
-${navbar('dir="rtl" collapseBelow="3xl" labels={{ menu: "القائمة", navigation: "الرئيسية", close: "إغلاق" }}')}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

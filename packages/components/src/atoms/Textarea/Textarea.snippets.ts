@@ -57,18 +57,6 @@ export const textareaSnippets = {
   placeholder="Tell us about yourself"
 />`,
 
-  characterCountLocale: `{/* formatNumber writes the counter's numbers the way a language or region does — here Persian digits.
-    The native maxLength limit and the value itself are unaffected. */}
-<div dir="rtl" lang="fa">
-  <Textarea
-    aria-label="زندگی‌نامه"
-    defaultValue="سلام دنیا"
-    maxLength={140}
-    showCount
-    formatNumber={new Intl.NumberFormat("fa-IR").format}
-  />
-</div>`,
-
   readOnly: `{/* readOnly keeps the value focusable, selectable and submitted, but not editable */}
 <Textarea aria-label="Reference" readOnly defaultValue="DBM-2041" />`,
 

@@ -255,22 +255,6 @@ export const SeenOnce: Story = {
   render: () => <SeenOnceDemo />,
 };
 
-export const Translated: Story = {
-  argTypes: noControls,
-  parameters: { docs: { source: { code: tourSnippets.translated } } },
-  render: () => (
-    <Demo
-      labels={{ next: "Weiter", back: "Zurück", skip: "Tour überspringen", finish: "Fertig", stepOf: (n, total) => `Schritt ${n} von ${total}` }}
-    />
-  ),
-};
-
-export const RightToLeft: Story = {
-  argTypes: noControls,
-  parameters: { docs: { source: { code: tourSnippets.rightToLeft } } },
-  render: () => <Demo dir="rtl" />,
-};
-
 // The interaction test runs hidden: a shown story must not end in a different state from the one it starts in.
 export const BasicInteraction: Story = {
   name: "Basic — interaction test",

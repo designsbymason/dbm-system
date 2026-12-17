@@ -192,8 +192,6 @@ ${provider('placement={{ base: "bottom", md: "top-end" }}', button("Save", 'toas
   </Toast>
 </Toast.Provider>`,
 
-  rightToLeft: `{/* dir="rtl": placement="bottom-start" is the bottom-right corner, and a swipe toward it closes a toast. */}
-${provider('dir="rtl" placement="bottom-start"', button("حفظ", 'toast({ tone: "success", title: "تم الحفظ", description: "التغييرات منشورة الآن." })'))}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

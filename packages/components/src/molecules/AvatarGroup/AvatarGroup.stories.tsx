@@ -291,39 +291,6 @@ export const OwnPropsWin: Story = {
   ),
 };
 
-export const Translated: Story = {
-  name: "Translated words and digits",
-  parameters: { docs: { source: { code: avatarGroupSnippets.translated } } },
-  args: { count: 5, max: 2 },
-  argTypes: { count: noControls, max: noControls, total: noControls, overflowButton: noControls, "aria-label": noControls },
-  render: ({ count: _count, overflowButton: _overflowButton, total: _total, ...args }) => (
-    <div dir="rtl">
-      <AvatarGroup
-        {...args}
-        aria-label="أعضاء المشروع"
-        labels={{ overflow: (count) => `${count} آخرين` }}
-        formatNumber={(count) => new Intl.NumberFormat("ar-EG").format(count)}
-      >
-        {["جين", "جون", "أليكس", "ماريا", "سام"].map((name) => (
-          <Avatar key={name} name={name} />
-        ))}
-      </AvatarGroup>
-    </div>
-  ),
-};
-
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: avatarGroupSnippets.rtl } } },
-  args: { count: 4, max: 3 },
-  argTypes: { count: noControls, max: noControls, "aria-label": noControls },
-  render: (args) => (
-    <div dir="rtl">
-      <DemoGroup {...args} aria-label="Project members" />
-    </div>
-  ),
-};
-
 export const LabelledBy: Story = {
   name: "Named by a visible label",
   parameters: { docs: { source: { code: avatarGroupSnippets.labelled } } },

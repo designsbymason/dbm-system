@@ -101,15 +101,6 @@ export const buttonGroupSnippets = {
   </Button>
 </ButtonGroup>`,
 
-  rtl: `{/* The group follows the page's text direction: wrap it (or the page) in dir="rtl" */}
-<div dir="rtl">
-  <ButtonGroup aria-label="Text alignment" variant="secondary">
-    <Button>Left</Button>
-    <Button>Centre</Button>
-    <Button>Right</Button>
-  </ButtonGroup>
-</div>`,
-
   labelled: `{/* A visible label names the group */}
 <span id="align-label">Alignment</span>
 <ButtonGroup aria-labelledby="align-label" variant="secondary">

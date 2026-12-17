@@ -68,7 +68,7 @@ export function useDemoCurrent(initial: string) {
   };
 }
 
-/** The words a demo sidebar draws, in English and in Persian (every right-to-left story uses Persian). */
+/** The words a demo sidebar draws. */
 export const demoSidebarCopy = {
   en: {
     home: "Home",
@@ -88,25 +88,6 @@ export const demoSidebarCopy = {
     workspace: "Workspace",
     admin: "Admin",
     account: "John Doe",
-  },
-  fa: {
-    home: "خانه",
-    inbox: "صندوق ورودی",
-    unread: "۱۲",
-    projects: "پروژه‌ها",
-    active: "فعال",
-    archived: "بایگانی‌شده",
-    reports: "گزارش‌ها",
-    sales: "فروش",
-    regional: "منطقه‌ای",
-    emea: "اروپا و خاورمیانه",
-    apac: "آسیا و اقیانوسیه",
-    team: "تیم",
-    settings: "تنظیمات",
-    docs: "مستندات",
-    workspace: "فضای کار",
-    admin: "مدیریت",
-    account: "علی رضایی",
   },
 } as const;
 
@@ -143,7 +124,6 @@ export function DemoSidebar({
   header = true,
   sections = true,
   navLabel,
-  language = "en",
   ...props
 }: SidebarProps & {
   /** The id of the item that starts as the current page. */
@@ -158,11 +138,9 @@ export function DemoSidebar({
   sections?: boolean;
   /** The navigation's name. */
   navLabel?: string;
-  /** The language of the words in the sidebar: English, or Persian for a right-to-left story. */
-  language?: "en" | "fa";
 }) {
   const demo = useDemoCurrent(initial);
-  const copy = demoSidebarCopy[language];
+  const copy = demoSidebarCopy.en;
   const workspace = (
     <>
       <Sidebar.Item icon={HouseIcon} {...demo.item("home")}>

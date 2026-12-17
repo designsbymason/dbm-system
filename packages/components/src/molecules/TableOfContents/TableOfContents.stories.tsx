@@ -619,43 +619,6 @@ export const Controlled: Story = {
   },
 };
 
-export const Translated: Story = {
-  argTypes: noControls,
-  parameters: { docs: { source: { code: tableOfContentsSnippets.translated } } },
-  render: () => (
-    <Static>
-    <TableOfContents
-      labels={{ title: "Sur cette page", navigation: "Table des matières" }}
-      defaultActiveId="fr-b"
-      items={[
-        { id: "fr-a", label: "Présentation" },
-        { id: "fr-b", label: "Utilisation" },
-      ]}
-    />
-    </Static>
-  ),
-};
-
-export const RightToLeft: Story = {
-  name: "Right-to-left",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: tableOfContentsSnippets.rightToLeft } } },
-  render: () => (
-    // Fills the demo box, so the outline sits against its right edge.
-    <Static>
-      <TableOfContents
-        dir="rtl"
-        defaultActiveId="rtl-b"
-        items={[
-          { id: "rtl-a", label: "نظرة عامة" },
-          { id: "rtl-b", label: "الاستخدام" },
-          { id: "rtl-c", label: "الخيارات", level: 2 },
-        ]}
-      />
-    </Static>
-  ),
-};
-
 const leveledItems: TableOfContentsItem[] = [
   { id: "lv-installation", label: "Installation" },
   { id: "lv-requirements", label: "Requirements", level: 2 },
@@ -1098,7 +1061,7 @@ export const RightToLeftInteraction: Story = {
   argTypes: noControls,
   render: () => (
     <div style={{ maxInlineSize: "16rem" }}>
-      <TableOfContents dir="rtl" defaultActiveId="r-a" items={[{ id: "r-a", label: "الأول" }, { id: "r-b", label: "الثاني", level: 2 }]} />
+      <TableOfContents dir="rtl" defaultActiveId="r-a" items={[{ id: "r-a", label: "First" }, { id: "r-b", label: "Second", level: 2 }]} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -1524,8 +1487,8 @@ export const RightToLeftFeaturesInteraction: Story = {
   render: () => (
     <Static>
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-6)", maxInlineSize: "20rem" }}>
-        <TableOfContents dir="rtl" aria-label="marker" movingMarker collapsibleGroups defaultActiveId="rf-b" items={[{ id: "rf-a", label: "أ" }, { id: "rf-b", label: "ب", level: 2 }, { id: "rf-c", label: "ج" }]} />
-        <TableOfContents dir="rtl" aria-label="dropdown" collapse="always" foldedStyle="dropdown" defaultActiveId="rf-b" items={[{ id: "rf-a", label: "أ" }, { id: "rf-b", label: "ب" }]} />
+        <TableOfContents dir="rtl" aria-label="marker" movingMarker collapsibleGroups defaultActiveId="rf-b" items={[{ id: "rf-a", label: "A" }, { id: "rf-b", label: "B", level: 2 }, { id: "rf-c", label: "ج" }]} />
+        <TableOfContents dir="rtl" aria-label="dropdown" collapse="always" foldedStyle="dropdown" defaultActiveId="rf-b" items={[{ id: "rf-a", label: "A" }, { id: "rf-b", label: "B" }]} />
       </div>
     </Static>
   ),
@@ -1534,11 +1497,11 @@ export const RightToLeftFeaturesInteraction: Story = {
     const nav = canvas.getByRole("navigation", { name: "marker" });
     const marker = nav.querySelector('[aria-hidden="true"][data-visible]') as HTMLElement;
     await waitFor(() => expect(marker.dataset.visible).toBe("true"));
-    const row = within(nav).getByRole("link", { name: "ب" }).closest("li") as HTMLElement;
+    const row = within(nav).getByRole("link", { name: "B" }).closest("li") as HTMLElement;
     // The bar sits on the right edge of the row, where the track is, and the group's button at the left end.
     await expect(Math.abs(marker.getBoundingClientRect().right - row.getBoundingClientRect().right)).toBeLessThan(2.5);
     const toggle = within(nav).getByRole("button", { name: /./ });
-    const first = within(nav).getByRole("link", { name: "أ" }).closest("li") as HTMLElement;
+    const first = within(nav).getByRole("link", { name: "A" }).closest("li") as HTMLElement;
     await expect(toggle.getBoundingClientRect().left - first.getBoundingClientRect().left).toBeLessThan(12);
     // The dropdown's button: caret at the left end, text from the right.
     const trigger = within(canvas.getByRole("navigation", { name: "dropdown" })).getByRole("button");

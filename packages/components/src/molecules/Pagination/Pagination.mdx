@@ -121,7 +121,7 @@ they translate.
 
 ### Numbers in your own locale
 
-`formatNumber` writes each page number the way a language or region does — Arabic-Indic digits, or `1.234` with its
+`formatNumber` writes each page number the way a language or region does — for example `1.234` with its
 digit grouping — usually through the browser's own `Intl.NumberFormat`. The default "Page 5" names and the
 "Page 3 of 20" summary use it too, so what a button shows is always inside its accessible name. If you write your own
 `labels.page` or `labels.summary`, they are given the plain numbers, so write them with the same function.
@@ -398,7 +398,7 @@ const [page, setPage] = useState(1);
 <Pagination pageCount={20} value={page} onValueChange={setPage} showLabel />
 
 // Page numbers in a locale's own numerals or grouping (the default names and summary follow it)
-<Pagination pageCount={20} value={page} onValueChange={setPage} formatNumber={new Intl.NumberFormat("ar-EG").format} />
+<Pagination pageCount={20} value={page} onValueChange={setPage} formatNumber={new Intl.NumberFormat("de-DE").format} />
 
 // A native <nav> attribute, passed straight through
 <Pagination pageCount={20} value={page} onValueChange={setPage} title="Result pages" lang="en" />

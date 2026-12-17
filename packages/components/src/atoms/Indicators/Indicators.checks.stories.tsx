@@ -56,12 +56,8 @@ export const ForcedColors: Story = {
 export const RightToLeft: Story = {
   name: "Right to left the row runs from the right and ArrowLeft goes to the dot on the left — keyboard test",
   render: () => (
-    <div lang="fa">
-      <Demo
-        dir="rtl"
-        aria-label="اسلایدها"
-        getLabel={(index) => `رفتن به اسلاید ${(index + 1).toLocaleString("fa")}`}
-      />
+    <div>
+      <Demo dir="rtl" aria-label="Slides" getLabel={(index) => `Go to slide ${index + 1}`} />
     </div>
   ),
   play: async ({ canvasElement }) => {

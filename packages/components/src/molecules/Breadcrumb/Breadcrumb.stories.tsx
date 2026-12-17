@@ -646,32 +646,6 @@ export const NamedNav: Story = {
   ),
 };
 
-export const Translated: Story = {
-  name: "Translated text",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: breadcrumbSnippets.translated } } },
-  render: () => (
-    <div style={demoContainerStyle}>
-      <DemoTrail
-        count={6}
-        maxItems={4}
-        labels={{ navigation: "Fil d'Ariane", expand: (count) => `Afficher ${count} pages masquées` }}
-      />
-    </div>
-  ),
-};
-
-export const RightToLeft: Story = {
-  name: "Right-to-left",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: breadcrumbSnippets.rightToLeft } } },
-  render: () => (
-    <div style={demoContainerStyle}>
-      <DemoTrail dir="rtl" data-testid="rtl-trail" />
-    </div>
-  ),
-};
-
 // --- Real-browser tests: what jsdom can't evaluate. Hidden from the sidebar and
 // the Docs page (`!dev`); each renders what it needs itself. ---
 

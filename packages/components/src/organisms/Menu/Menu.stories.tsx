@@ -491,27 +491,6 @@ export const InsideDialog: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: menuSnippets.rightToLeft } } },
-  args: { dir: "rtl" },
-  render: (args) => (
-    <div dir={args.dir}>
-      <MenuStage args={args}>
-        <Menu.Item>Edit</Menu.Item>
-        <Menu.Sub>
-          <Menu.SubTrigger>Share</Menu.SubTrigger>
-          <Menu.SubContent>
-            <Menu.Item>Copy link</Menu.Item>
-            <Menu.Item>Email</Menu.Item>
-          </Menu.SubContent>
-        </Menu.Sub>
-        <Menu.Item>Archive</Menu.Item>
-      </MenuStage>
-    </div>
-  ),
-};
-
 export const Sheet: Story = {
   name: "As a sheet",
   parameters: { docs: { source: { code: menuSnippets.sheet } } },

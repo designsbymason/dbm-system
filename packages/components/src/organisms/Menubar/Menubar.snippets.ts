@@ -222,10 +222,6 @@ ${menubar("value={open} onValueChange={setOpen}", `${fileMenu}\n${editMenu}`)}`,
 ${menubar("", `${fileMenu}\n${editMenu}\n  {/* …more menus */}`)}
 </div>`,
 
-  rightToLeft: `{/* dir is the bar's direction and its menus': the triggers are laid out from the right, the arrow keys swap and
-    submenus open on the start side. */}
-${menubar('dir="rtl"', `${fileMenu}
-${editMenu}`)}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

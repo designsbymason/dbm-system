@@ -4,20 +4,19 @@
 // with your own navigation and page. Each snippet here is the smallest real usage of what its story shows, using only exports of the package;
 // `storySnippets.test.ts` checks that stays true. See `07-storybook-and-documentation-standards.md` §4.2.
 
-// What the snippets' shell says, in English and in Persian (a right-to-left snippet is in Persian, as the check that measures it is).
+// What the snippets' shell says.
 const words = {
   en: { title: "Projects", projects: "Projects", reports: "Reports" },
-  fa: { title: "پروژه‌ها", projects: "پروژه‌ها", reports: "گزارش‌ها" },
 };
 
 /** The header: a `Navbar` direct in the shell (the shell wraps no header, so the bar sticks itself), with an optional second row of links. */
-const header = (extra = "", language: "en" | "fa" = "en", attributes = "sticky") => `  <Navbar${attributes ? ` ${attributes}` : ""}>
+const header = (extra = "", attributes = "sticky") => `  <Navbar${attributes ? ` ${attributes}` : ""}>
     {/* On a phone the row is three columns: the menu button at the start, the brand in the centre, the actions at the end */}
     <Navbar.Row columns="balanced">
       <Navbar.Brand href="/">dbM</Navbar.Brand>
       <Navbar.Links aria-label="Main">
-        <Navbar.Link href="/projects" current>${words[language].projects}</Navbar.Link>
-        <Navbar.Link href="/reports">${words[language].reports}</Navbar.Link>
+        <Navbar.Link href="/projects" current>${words.en.projects}</Navbar.Link>
+        <Navbar.Link href="/reports">${words.en.reports}</Navbar.Link>
       </Navbar.Links>
       <Navbar.MenuButton variant="tertiary" tone="neutral" size="sm" />
     </Navbar.Row>${extra}
@@ -32,9 +31,9 @@ const subNav = `
       </Navbar.Links>
     </Navbar.Row>`;
 
-const main = (inner = "", language: "en" | "fa" = "en") => `  <PageShell.Main>
+const main = (inner = "") => `  <PageShell.Main>
     <PageShell.Content>
-      <h1>${words[language].title}</h1>${inner}
+      <h1>${words.en.title}</h1>${inner}
     </PageShell.Content>
   </PageShell.Main>`;
 
@@ -54,7 +53,7 @@ ${shell("", [skipLink, header(subNav), main(), footer])}`,
 
   autoHide: `{/* The shell wraps no header, so hiding on scroll is the Navbar's own: hideOnScroll slides a sticky bar out of view while the reader scrolls
     down and brings it back on the first scroll up. It stays while focus or an open menu is inside it. */}
-${shell("", [skipLink, header(subNav, "en", "sticky hideOnScroll"), main(), footer])}`,
+${shell("", [skipLink, header(subNav, "sticky hideOnScroll"), main(), footer])}`,
 
   customHeader: `{/* The shell does not wrap your header, so any header works, and it sticks by its own means: a Navbar with sticky, or a header of your own
     made sticky by Affix, with a shadow once it is stuck. The shell publishes the device's top inset as --page-shell-safe-top, so a sticky header can
@@ -131,7 +130,7 @@ ${footer}
     publishes a header height of zero and a sticky aside eases up to the top of the window, and back down when the bar returns. Nothing to pass. */}
 ${shell("", [
   skipLink,
-  header("", "en", "sticky hideOnScroll"),
+  header("", "sticky hideOnScroll"),
   `  <PageShell.Body>
     <PageShell.Main>
       <h1>Projects</h1>
@@ -193,7 +192,7 @@ ${shell("", [
   pageChangeHeading: `{/* const { pathname } = useLocation(); // your router's */}
 {/* focusTarget="heading" moves focus to the page's own h1 (the main area when there is none), and scrollToTopOnChange scrolls the window to its top,
     for a router that does neither. The title is announced either way. */}
-${shell('pageKey={pathname} pageTitle="Reports" focusTarget="heading" scrollToTopOnChange', [skipLink, header(), main("", "en"), footer])}`,
+${shell('pageKey={pathname} pageTitle="Reports" focusTarget="heading" scrollToTopOnChange', [skipLink, header(), main(""), footer])}`,
 
   navigating: `{/* const navigating = useIsNavigating(); // your router's: true between the press of a link and the next page's arrival */}
 {/* navigating draws a loading bar along the top of the window, above the header, and announces "Loading". busy on PageShell.Main is for a
@@ -328,7 +327,7 @@ ${shell("", [
 ])}`,
 
   staticHeader: `{/* A Navbar without sticky scrolls away with the page, and so does a header of your own with no Affix. */}
-${shell("", [skipLink, header("", "en", ""), main(), footer])}`,
+${shell("", [skipLink, header("", ""), main(), footer])}`,
 
   pageChange: `{/* const { pathname } = useLocation(); // your router's: the key changes when the reader goes to another page */}
 {/* On a change, focus moves to Main, so the keyboard starts at the new page's top, and the title is announced politely. Nothing happens on the
@@ -345,15 +344,6 @@ ${shell("", [
       <h1>Projects</h1>
     </PageShell.Content>
   </PageShell.Main>`,
-  footer,
-])}`,
-
-  rightToLeft: `{/* dir sets the shell's reading direction and provides it to the Navbar inside, so it needs none of its own. lang names the language
-    (fonts, shaping, how a screen reader speaks it), so set it with dir. */}
-${shell('dir="rtl" lang="fa"', [
-  `  <PageShell.SkipLink labels={{ skipToContent: "رفتن به محتوا" }} />`,
-  header("", "fa"),
-  main("", "fa"),
   footer,
 ])}`,
 };
@@ -377,12 +367,11 @@ export interface PageShellPlaygroundSnippetArgs {
 export function pageShellPlaygroundSnippet(args: PageShellPlaygroundSnippetArgs): string {
   const attributes: string[] = [];
   if (args.navigating) attributes.push("navigating");
-  if (args.dir === "rtl") attributes.push('dir="rtl"', 'lang="fa"');
-  const language = args.dir === "rtl" ? "fa" : "en";
+  if (args.dir === "rtl") attributes.push('dir="rtl"');
   const banner = args.banner
     ? `  <PageShell.Banner>
     <Alert banner tone="info">
-      <Alert.Description>${language === "fa" ? "نگهداری برنامه‌ریزی‌شده امشب" : "Scheduled maintenance tonight at 22:00 UTC."}</Alert.Description>
+      <Alert.Description>Scheduled maintenance tonight at 22:00 UTC.</Alert.Description>
     </Alert>
   </PageShell.Banner>`
     : undefined;
@@ -391,8 +380,8 @@ export function pageShellPlaygroundSnippet(args: PageShellPlaygroundSnippetArgs)
     ? `  <Affix asChild>
     <header style={{ background: "var(--dbm-bg-surface)" }}>Your header</header>
   </Affix>`
-    : header(args.subNav ? subNav : "", language, navbarAttributes);
-  let body = main("", language);
+    : header(args.subNav ? subNav : "", navbarAttributes);
+  let body = main("");
   if (args.aside) {
     const asideAttributes = ['aria-label="On this page"'];
     if (args.asideSticky) asideAttributes.push("sticky");
@@ -402,7 +391,7 @@ export function pageShellPlaygroundSnippet(args: PageShellPlaygroundSnippetArgs)
       <nav aria-label="On this page">…</nav>
     </PageShell.Aside>`;
     const mainElement = `    <PageShell.Main>
-      <h1>${words[language].title}</h1>${args.asideCollapse === "drawer" ? "\n      <PageShell.AsideToggle />" : ""}
+      <h1>${words.en.title}</h1>${args.asideCollapse === "drawer" ? "\n      <PageShell.AsideToggle />" : ""}
     </PageShell.Main>`;
     body = `  <PageShell.Body>\n${args.asideSide === "start" ? `${asideElement}\n${mainElement}` : `${mainElement}\n${asideElement}`}\n  </PageShell.Body>`;
   }

@@ -177,9 +177,6 @@ ${tree('selectionMode="single"\n  defaultExpandAll\n  renderLabel={(node, { sele
 <Button onClick={() => tree.current?.collapseAll()}>Collapse all</Button>
 ${tree("controllerRef={tree}")}`,
 
-  rtl: `{/* dir="rtl" mirrors the indent, the arrows and the Left and Right keys */}
-${tree('dir="rtl"\n  defaultExpandAll')}`,
-
   empty: `{/* An empty list draws labels.empty, or whatever empty holds; empty={false} draws nothing */}
 <Tree aria-label="Search results" nodes={[]} empty={<Text color="secondary">Nothing matched your search.</Text>} />`,
 };

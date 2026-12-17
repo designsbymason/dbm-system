@@ -261,8 +261,6 @@ ${menu('presentation="sheet"', "", basicBody)}`,
     sets the Back row's text in a submenu's sheet. */}
 ${menu('presentation={{ base: "sheet", md: "menu" }}', "", basicBody)}`,
 
-  rightToLeft: `{/* dir is passed to the menu and its submenus: they open on the start side and the keys swap. */}
-${menu("dir=\"rtl\"", "", basicBody)}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

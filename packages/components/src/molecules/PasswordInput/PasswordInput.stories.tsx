@@ -100,7 +100,7 @@ const meta: Meta<typeof PasswordInput> = {
     formatNumber: {
       control: false,
       description:
-        "How the numbers in the showCount counter are written — both the current length and maxLength — for a language or region whose numerals or digit grouping differ from the plain 5 and 1234: given a number, returns the text to show. For example new Intl.NumberFormat(\"ar-EG\").format shows ٥/١٠. Only used while the counter is shown (showCount with maxLength); the native maxLength limit and the value itself are unaffected. Passed straight through to Input. By default the plain number.",
+        "How the numbers in the showCount counter are written — both the current length and maxLength — for a language or region whose numerals or digit grouping differ from the plain 5 and 1234: given a number, returns the text to show. For example new Intl.NumberFormat(\"de-DE\").format shows 1.234/10.000. Only used while the counter is shown (showCount with maxLength); the native maxLength limit and the value itself are unaffected. Passed straight through to Input. By default the plain number.",
       table: { defaultValue: { summary: "" } },
     },
     minLength: {

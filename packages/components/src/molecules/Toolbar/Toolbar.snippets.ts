@@ -242,13 +242,6 @@ ${demo()}
   </Toolbar.Item>
 </Toolbar>`,
 
-  rtl: `{/* Pass dir="rtl" so the arrow keys follow the page's direction; the layout mirrors on its own */}
-<div dir="rtl">
-  <Toolbar aria-label="Text formatting" surface="outlined" dir="rtl">
-${demo("    ")}
-  </Toolbar>
-</div>`,
-
   labelled: `{/* A visible label names the toolbar */}
 <span id="toolbar-demo-label">Formatting</span>
 <Toolbar aria-labelledby="toolbar-demo-label" surface="outlined">

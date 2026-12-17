@@ -657,52 +657,6 @@ export const InFormField: Story = {
   ),
 };
 
-export const Translated: Story = {
-  name: "Translated, with its own digits",
-  parameters: { docs: { source: { code: datePickerSnippets.translated } } },
-  argTypes: { ...noControls },
-  render: () => (
-    <div dir="rtl" lang="fa">
-      <DatePicker
-        aria-label="تاریخ شروع"
-        dir="rtl"
-        format="dmy"
-        weekStartsOn={6}
-        defaultValue="2026-10-03"
-        labels={{
-          day: "روز",
-          month: "ماه",
-          year: "سال",
-          empty: "خالی",
-          incomplete: "تاریخ را کامل وارد کنید",
-          invalid: "این تاریخ وجود ندارد",
-          unavailable: "این تاریخ در دسترس نیست",
-          beforeMin: (earliest) => `${earliest} یا بعد از آن را انتخاب کنید`,
-          afterMax: (latest) => `${latest} یا پیش از آن را انتخاب کنید`,
-          presets: "انتخاب‌های سریع",
-          openPicker: "انتخاب تاریخ",
-          pickerName: "یک تاریخ انتخاب کنید",
-          clear: "پاک کردن تاریخ",
-          chosen: (date) => `تاریخ انتخاب شد: ${date}`,
-        }}
-        calendarProps={{
-          labels: {
-            calendar: "تقویم",
-            previousMonth: "ماه قبل",
-            nextMonth: "ماه بعد",
-            months: ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"],
-            weekdays: ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"],
-            weekdaysShort: ["ی", "د", "س", "چ", "پ", "ج", "ش"],
-            today: "امروز",
-          },
-        }}
-        formatNumber={(n) => n.toLocaleString("fa-IR", { useGrouping: false })}
-        clearable
-      />
-    </div>
-  ),
-};
-
 // The stories below are hidden from the sidebar and the Docs page (`!dev`): they change the field's state (typing,
 // opening the calendar), so shown they would animate and settle somewhere unexpected — but they still run as tests.
 

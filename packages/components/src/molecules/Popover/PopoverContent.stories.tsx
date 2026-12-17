@@ -76,6 +76,12 @@ const meta: Meta<typeof Popover.Content> = {
         "Shows a CloseButton in the content's own top-end corner, in addition to the default outside-click/Escape dismissal.",
       table: { defaultValue: { summary: "false" } },
     },
+    labels: {
+      control: false,
+      description:
+        "The text the component supplies itself, each part replaceable: { close } for the close button's accessible name. A part left undefined keeps its English default.",
+      table: { defaultValue: { summary: "—" } },
+    },
     container: {
       control: false,
       description:

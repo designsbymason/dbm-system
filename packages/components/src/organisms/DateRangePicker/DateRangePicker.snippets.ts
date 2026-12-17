@@ -114,51 +114,6 @@ export const dateRangePickerSnippets = {
   {(field) => <DateRangePicker {...field} />}
 </FormField>`,
 
-  translated: `{/* labels: every word the pair writes. formatNumber: the digits shown, picked and announced.
-    The month and weekday names are the calendar's own, through calendarProps.labels. Put lang on an element around it. */}
-<DateRangePicker
-  aria-label="اقامت"
-  dir="rtl"
-  format="dmy"
-  weekStartsOn={6}
-  defaultValue={["2026-10-05", "2026-10-09"]}
-  labels={{
-    day: "روز",
-    month: "ماه",
-    year: "سال",
-    empty: "خالی",
-    incomplete: "تاریخ را کامل وارد کنید",
-    invalid: "این تاریخ وجود ندارد",
-    unavailable: "این تاریخ در دسترس نیست",
-    beforeMin: (earliest) => \`\${earliest} یا بعد از آن را انتخاب کنید\`,
-    afterMax: (latest) => \`\${latest} یا پیش از آن را انتخاب کنید\`,
-    presets: "انتخاب‌های سریع",
-    start: "تاریخ آغاز",
-    end: "تاریخ پایان",
-    openPicker: "انتخاب تاریخ‌ها",
-    pickerName: "یک بازه انتخاب کنید",
-    clear: "پاک کردن تاریخ‌ها",
-    tooShort: (days) => \`بازه‌ای دست‌کم \${days.toLocaleString("fa-IR")} روزه انتخاب کنید\`,
-    tooLong: (days) => \`بازه‌ای حداکثر \${days.toLocaleString("fa-IR")} روزه انتخاب کنید\`,
-    spansUnavailable: "این بازه روزهای غیرقابل انتخاب دارد",
-    chosen: (start, end) => \`تاریخ‌ها انتخاب شد: \${start} تا \${end}\`,
-  }}
-  calendarProps={{
-    labels: {
-      calendar: "تقویم",
-      previousMonth: "ماه قبل",
-      nextMonth: "ماه بعد",
-      months: ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"],
-      weekdays: ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"],
-      weekdaysShort: ["ی", "د", "س", "چ", "پ", "ج", "ش"],
-      today: "امروز",
-      rangeStart: "آغاز بازه",
-      rangeEnd: "پایان بازه",
-    },
-  }}
-  formatNumber={(n) => n.toLocaleString("fa-IR", { useGrouping: false })}
-  clearable
-/>`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

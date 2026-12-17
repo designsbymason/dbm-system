@@ -140,14 +140,6 @@ export const toggleGroupSnippets = {
   </ToggleGroup.Item>
 </ToggleGroup>`,
 
-  rtl: `{/* dir="rtl" mirrors the group: the first item at the right, and the arrow keys the other way round.
-    Left out, it follows the nearest DirectionProvider, else left-to-right; it is not read from the page. */}
-<ToggleGroup aria-label="Text alignment" dir="rtl" defaultValue="left">
-  <ToggleGroup.Item value="left">Left</ToggleGroup.Item>
-  <ToggleGroup.Item value="center">Centre</ToggleGroup.Item>
-  <ToggleGroup.Item value="right">Right</ToggleGroup.Item>
-</ToggleGroup>`,
-
   labelled: `{/* A visible label names the group */}
 <span id="view-label">View</span>
 <ToggleGroup aria-labelledby="view-label" defaultValue="week">

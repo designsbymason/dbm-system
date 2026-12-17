@@ -492,20 +492,6 @@ export const AsChildInteraction: Story = {
   },
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: toggleGroupSnippets.rtl } } },
-  args: { dir: "rtl" },
-  argTypes: { dir: noControls, type: noControls, count: noControls, chosen: noControls, deselectable: noControls, "aria-label": noControls },
-  render: ({ count: _count, chosen: _chosen, type: _type, deselectable: _deselectable, "aria-label": _label, ...args }) => (
-    <ToggleGroup {...args} aria-label="Text alignment" defaultValue="left">
-      <ToggleGroup.Item value="left">Left</ToggleGroup.Item>
-      <ToggleGroup.Item value="center">Centre</ToggleGroup.Item>
-      <ToggleGroup.Item value="right">Right</ToggleGroup.Item>
-    </ToggleGroup>
-  ),
-};
-
 export const LabelledBy: Story = {
   name: "Named by a visible label",
   parameters: { docs: { source: { code: toggleGroupSnippets.labelled } } },

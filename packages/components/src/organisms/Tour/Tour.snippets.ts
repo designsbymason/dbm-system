@@ -86,7 +86,6 @@ ${tour(['dismissals={["later", "never"]}', 'dismissalsOn="first"'])}`,
     Set it for the whole tour, or on one step. */}
 ${tour(['missingTarget="skip"'])}`,
 
-
   basic: tour(),
 
   docked: `{/* presentation: "anchored" (default) — beside the element
@@ -137,13 +136,6 @@ ${tour(["controllerRef={controller}"])}`,
 ${steps}
 />`,
 
-  rightToLeft: `{/* dir sets the card's direction and what side="start" and "end" mean */}
-${tour(['dir="rtl"'])}`,
-
-  translated: `{/* labels: next, back, skip, finish, stepOf, announcement. formatNumber writes the digits. */}
-${tour([
-  "labels={{ next: \"Weiter\", back: \"Zurück\", skip: \"Tour überspringen\", finish: \"Fertig\", stepOf: (n, total) => `Schritt ${n} von ${total}` }}",
-])}`,
 };
 
 export interface TourPlaygroundSnippetArgs {

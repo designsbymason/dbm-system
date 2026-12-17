@@ -75,7 +75,7 @@ const meta: Meta<typeof Slider> = {
     formatNumber: {
       control: false,
       description:
-        "How a number is written where the slider shows one — the current value (showValue, showValueTooltip) and the min and max labels (showMinMaxLabels) — for a language or region whose numerals or digit grouping differ from the plain 5 and 1234, or to add a unit (50%, $50): given a number, returns the text to show. It also becomes what assistive tech announces (aria-valuetext) unless you pass an aria-valuetext of your own, which wins everywhere, so what is shown and what is announced always agree. For example new Intl.NumberFormat(\"ar-EG\").format shows ٥٠. onValueChange, onValueCommit and the form value still get the plain number.",
+        "How a number is written where the slider shows one — the current value (showValue, showValueTooltip) and the min and max labels (showMinMaxLabels) — for a language or region whose numerals or digit grouping differ from the plain 5 and 1234, or to add a unit (50%, $50): given a number, returns the text to show. It also becomes what assistive tech announces (aria-valuetext) unless you pass an aria-valuetext of your own, which wins everywhere, so what is shown and what is announced always agree. For example new Intl.NumberFormat(\"de-DE\", { style: \"percent\" }).format shows 50 %. onValueChange, onValueCommit and the form value still get the plain number.",
       table: { defaultValue: { summary: "(value) => String(value)" } },
     },
     showTicks: {
@@ -440,26 +440,6 @@ export const Disabled: Story = {
     },
   },
   args: { disabled: true, defaultValue: 50 },
-};
-
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: {
-    docs: {
-      source: {
-        type: "dynamic",
-        transform: (_code: string, context: StoryContext) => sliderPlaygroundSnippet(context.args),
-      },
-    },
-  },
-  args: { dir: "rtl", defaultValue: 20, showValue: true, showMinMaxLabels: true, showTicks: true, tickInterval: 25 },
-  argTypes: {
-    dir: { control: false },
-    showValue: { control: false },
-    showMinMaxLabels: { control: false },
-    showTicks: { control: false },
-    tickInterval: { control: false },
-  },
 };
 
 export const Controlled: Story = {

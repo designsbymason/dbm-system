@@ -263,14 +263,6 @@ the prop decides; while `activeId` is set, scrolling no longer changes the mark 
 
 <Canvas of={TableOfContentsStories.Controlled} />
 
-### Translated text
-
-<Canvas of={TableOfContentsStories.Translated} />
-
-### Right-to-left
-
-<Canvas of={TableOfContentsStories.RightToLeft} />
-
 ## Usage guidelines
 
 <div className="dbm-do-dont-grid">
@@ -284,7 +276,6 @@ the prop decides; while `activeId` is set, scrolling no longer changes the mark 
 - Pass `items` for a server-rendered page, or one whose outline must be there before scripts run.
 - Name each outline with `aria-label` when a page holds more than one.
 - Where a column has no room (a phone or tablet), use `layout="row"` at the top of the page, with `sticky` so it stays under the header; sections inside a section are in a panel from the pill.
-
 
 </Callout>
 <Callout tone="danger" title="Don't">

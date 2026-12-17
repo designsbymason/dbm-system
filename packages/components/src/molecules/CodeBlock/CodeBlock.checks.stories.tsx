@@ -381,7 +381,7 @@ export const DirectionInteraction: Story = {
   name: "Interaction: code stays left to right in a right-to-left page, and the header mirrors",
   render: () => (
     <div dir="rtl" data-testid="rtl">
-      <CodeBlock code={samples.ts} language="ts" title="مثال.ts" showLineNumbers aria-label="rtl" />
+      <CodeBlock code={samples.ts} language="ts" title="example.ts" showLineNumbers aria-label="rtl" />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -394,7 +394,7 @@ export const DirectionInteraction: Story = {
     // The code's first character is at the left of the block, the number before it.
     await expect(range.getBoundingClientRect().left - rect(frame).left).toBeLessThan(rect(frame).width / 2);
     // The header: the title at the right, the copy button at the left.
-    const title = within(block).getByText("مثال.ts");
+    const title = within(block).getByText("example.ts");
     const button = within(block).getByRole("button", { name: "Copy code" });
     await expect(rect(button).left).toBeLessThan(rect(title).left);
     // The header's start padding is on the right, and its end padding on the left: mirrored, not fixed to a side.

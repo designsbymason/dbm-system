@@ -639,13 +639,6 @@ export const Controller: Story = {
   parameters: { docs: { source: { code: treeSnippets.controller } } },
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  argTypes: { ...except("size") },
-  render: (args) => <Demo size={args.size} dir="rtl" defaultExpandAll />,
-  parameters: { docs: { source: { code: treeSnippets.rtl } } },
-};
-
 export const Empty: Story = {
   name: "No rows",
   argTypes: { ...except("size") },

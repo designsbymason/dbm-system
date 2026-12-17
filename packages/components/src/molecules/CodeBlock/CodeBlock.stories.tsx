@@ -429,37 +429,6 @@ export const PlainText: Story = {
   render: (args) => <DemoBlock {...args} aria-label="" />,
 };
 
-export const Translated: Story = {
-  name: "Translated words",
-  parameters: { docs: { source: { code: codeBlockSnippets.translated } } },
-  args: { code: samples.json, language: "json", collapsible: true, collapsedLines: 3 },
-  argTypes: { code: noControls, language: noControls, collapsible: noControls, collapsedLines: noControls, labels: noControls },
-  render: (args) => (
-    <DemoBlock
-      {...args}
-      labels={{
-        copy: "Copier le code",
-        copied: "Copié",
-        copyFailed: "Échec de la copie",
-        expand: (count) => `Afficher ${count} lignes de plus`,
-        collapse: "Réduire",
-      }}
-    />
-  ),
-};
-
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: codeBlockSnippets.rtl } } },
-  args: { code: samples.ts, language: "ts", title: "مثال.ts", showLineNumbers: true },
-  argTypes: { code: noControls, language: noControls, title: noControls, showLineNumbers: noControls, "aria-label": noControls },
-  render: (args) => (
-    <div dir="rtl">
-      <DemoBlock {...args} aria-label="" />
-    </div>
-  ),
-};
-
 export const LabelledBy: Story = {
   name: "Named by a visible label",
   parameters: { docs: { source: { code: codeBlockSnippets.labelled } } },

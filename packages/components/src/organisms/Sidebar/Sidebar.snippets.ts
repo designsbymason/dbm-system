@@ -412,10 +412,7 @@ ${sidebar("defaultCollapsed peek")}`,
 </Sidebar.Nav>`,
 
   side: `{/* side: "start" (default) | "end". The line moves to the inner edge and the phone panel slides in from that side. */}
-${sidebar('side="end"')}
-
-{/* dir="rtl": the sidebar sits at the right, indents and arrows mirror, and side="start" is the right edge. */}
-${sidebar('dir="rtl" labels={{ collapse: "طي الشريط الجانبي", expand: "توسيع الشريط الجانبي", menu: "القائمة", navigation: "الرئيسية", close: "إغلاق" }}')}`,
+${sidebar('side="end"')}`,
 
   panelWidth: `{/* width is the column on the page; panelWidth is the phone panel below collapseBelow. Left out, the panel is as wide as width.
     The panel is never wider than the window less a sliver of the page that stays showing. */}

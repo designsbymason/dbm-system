@@ -214,10 +214,6 @@ A command is an object in the `commands` array.
 
 <Canvas of={CommandPaletteStories.Footer} />
 
-### Right to left
-
-<Canvas of={CommandPaletteStories.RightToLeft} />
-
 ### Full screen
 
 <Canvas of={CommandPaletteStories.FullScreen} />
@@ -367,7 +363,7 @@ A command is an object in the `commands` array.
 <CommandPalette
   dir="rtl"
   formatNumber={new Intl.NumberFormat("ar-EG").format}
-  labels={{ noResults: "لا توجد نتائج", results: (count) => `${count} نتيجة` }}
+  labels={{ noResults: "Aucun résultat", results: (count) => `${count} résultats` }}
   commands={commands}
 />
 ```

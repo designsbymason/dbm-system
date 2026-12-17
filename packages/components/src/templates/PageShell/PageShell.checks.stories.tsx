@@ -269,20 +269,19 @@ export const BusyBarLiesAlongTheTopOfTheMain: Story = {
 };
 
 export const RightToLeftInteraction: Story = {
-  name: "Right to left, in Persian: the bar, the sub-navigation and the page mirror, and lang and dir are both set — direction test",
+  name: "Right to left: the bar, the sub-navigation and the page mirror, and dir is set — direction test",
   render: () => <DemoPageShell dir="rtl" subNav />,
   play: async ({ canvasElement }) => {
     await expect(window.innerWidth).toBeGreaterThanOrEqual(1024);
     const { canvas, shell, bar, main } = slots(canvasElement);
     await expect(shell).toHaveAttribute("dir", "rtl");
-    await expect(shell).toHaveAttribute("lang", "fa");
     // The brand is at the start (right) edge of the bar, with the links to its left and the account at the far left.
     const brand = within(bar).getAllByRole("link")[0] as HTMLElement;
-    const links = canvas.getByRole("navigation", { name: "پیمایش اصلی" });
+    const links = canvas.getByRole("navigation", { name: "Main" });
     await expect(brand.getBoundingClientRect().left).toBeGreaterThan(links.getBoundingClientRect().left);
     await expect(window.innerWidth - brand.getBoundingClientRect().right).toBeLessThan(window.innerWidth / 2);
     // The sub-navigation starts at the right edge too, and the page's heading is at the right of the content.
-    const sub = canvas.getByRole("navigation", { name: "بخش‌های پروژه" });
+    const sub = canvas.getByRole("navigation", { name: "Project sections" });
     const first = within(sub).getAllByRole("link")[0] as HTMLElement;
     await expect(first.getBoundingClientRect().right).toBeGreaterThan(window.innerWidth / 2);
     const heading = within(main).getByRole("heading", { level: 1 });
@@ -290,7 +289,7 @@ export const RightToLeftInteraction: Story = {
     const text = document.createRange();
     text.selectNodeContents(heading);
     await expect(text.getBoundingClientRect().left).toBeGreaterThan(window.innerWidth / 2);
-    await expect(heading).toHaveTextContent("پروژه‌ها");
+    await expect(heading).toHaveTextContent("Projects");
   },
 };
 

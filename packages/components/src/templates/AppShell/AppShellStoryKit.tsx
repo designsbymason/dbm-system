@@ -23,9 +23,6 @@ import type { AppShellProps } from "./AppShell.types";
 
 // Storybook-only: the page every AppShell story fills the slots with. Built from the library's own components, no hardcoded values.
 
-/** The language of a demo's words: every right-to-left story uses Persian, so a right-to-left demo is read, and not only mirrored. */
-type Language = "en" | "fa";
-
 const rowsEn = [
   ["INV-1042", "Northwind Traders", "Paid", "$2,400.00"],
   ["INV-1043", "Globex Corporation", "Pending", "$1,180.50"],
@@ -41,22 +38,7 @@ const rowsEn = [
   ["INV-1053", "Massive Dynamic", "Paid", "$2,075.00"],
 ];
 
-const rowsFa = [
-  ["INV-1042", "شرکت نوین‌تجارت", "پرداخت‌شده", "۲٬۴۰۰٫۰۰ دلار"],
-  ["INV-1043", "گروه صنعتی آرمان", "در انتظار", "۱٬۱۸۰٫۵۰ دلار"],
-  ["INV-1044", "فناوری پارسیان", "پرداخت‌شده", "۹۶۰٫۰۰ دلار"],
-  ["INV-1045", "مجتمع البرز", "معوق", "۳٬۷۲۵٫۲۵ دلار"],
-  ["INV-1046", "صنایع فولاد سپهر", "پرداخت‌شده", "۱۲٬۰۰۰٫۰۰ دلار"],
-  ["INV-1047", "سرمایه‌گذاری دماوند", "در انتظار", "۴٬۳۱۰٫۰۰ دلار"],
-  ["INV-1048", "نرم‌افزار آریا", "پرداخت‌شده", "۷۸۰٫۰۰ دلار"],
-  ["INV-1049", "شرکت پویش داده", "پرداخت‌شده", "۱٬۹۵۰٫۰۰ دلار"],
-  ["INV-1050", "بازرگانی خلیج فارس", "معوق", "۶۱۵٫۷۵ دلار"],
-  ["INV-1051", "آزمایشگاه نوآوران", "در انتظار", "۵٬۲۰۰٫۰۰ دلار"],
-  ["INV-1052", "سامانه‌های هوشمند تهران", "پرداخت‌شده", "۸٬۶۴۰٫۰۰ دلار"],
-  ["INV-1053", "پویایی بزرگ", "پرداخت‌شده", "۲٬۰۷۵٫۰۰ دلار"],
-];
-
-/** Every word the demo shells draw, by language. The brand ("dbM") is a name and stays as it is. */
+/** Every word the demo shells draw. The brand ("dbM") is a name and stays as it is. */
 export const demoCopy = {
   en: {
     home: "Home",
@@ -91,60 +73,11 @@ export const demoCopy = {
     emptyText: "Invoices appear here once a customer is billed. Create the first one to get started.",
     emptyAction: "Create an invoice",
   },
-  fa: {
-    home: "خانه",
-    billing: "صورتحساب",
-    intro: "صورتحساب‌ها و میزان مصرف دوره جاری.",
-    seats: "صندلی‌های فعال",
-    seatsValue: "۲۴۸",
-    open: "صورتحساب‌های باز",
-    openValue: "۱۴",
-    balance: "مانده بدهی",
-    balanceValue: "۹٬۸۵۱٫۵۰ دلار",
-    recent: "صورتحساب‌های اخیر",
-    invoice: "شماره",
-    customer: "مشتری",
-    status: "وضعیت",
-    amount: "مبلغ",
-    rows: rowsFa,
-    orderTitle: "سفارش ۱۰۴۲",
-    paid: "پرداخت‌شده",
-    orderCustomer: "شرکت نوین‌تجارت",
-    orderText: "دو صندلی از طرح تیم، ماهانه صورتحساب می‌شود و در روز اول ماه تمدید می‌گردد.",
-    updated: "آخرین به‌روزرسانی: علی رضایی",
-    orderDetails: "جزئیات سفارش",
-    banner: "نگهداری برنامه‌ریزی‌شده امشب ساعت ۲۲:۰۰ به وقت جهانی. ذخیره‌سازی ممکن است چند دقیقه در دسترس نباشد.",
-    footer: "© dbM",
-    cancel: "انصراف",
-    save: "ذخیره تغییرات",
-    errorTitle: "بارگذاری این صفحه ممکن نشد",
-    errorText: "مشکلی از سمت ما پیش آمد. تغییرات شما محفوظ است. لطفاً کمی بعد دوباره تلاش کنید.",
-    errorAction: "تلاش دوباره",
-    emptyTitle: "هنوز صورتحسابی نیست",
-    emptyText: "با صدور اولین صورتحساب برای یک مشتری، فهرست آن‌ها اینجا نمایش داده می‌شود. برای شروع، اولین صورتحساب را بسازید.",
-    emptyAction: "ایجاد صورتحساب",
-  },
-} as const;
-
-/** The labels the parts supply themselves, in Persian, for a right-to-left demo (English is each part's own default). */
-const faLabels = {
-  shell: { navigation: "پیمایش اصلی", collapse: "جمع کردن نوار کناری", expand: "باز کردن نوار کناری", menu: "منو", close: "بستن", loading: "در حال بارگذاری", externalLink: "پیوند خارجی" },
-  navbar: { menu: "منو", navigation: "پیمایش اصلی", close: "بستن", skipLink: "رفتن به محتوا", externalLink: "پیوند خارجی" },
-  sidebarSlot: {
-    resize: "تغییر اندازه نوار کناری",
-    resizePicked: "دستگیره تغییر اندازه برداشته شد. روی جای تازه بزنید یا برای لغو Escape را بزنید.",
-    resizePlaced: "دستگیره تغییر اندازه جا گرفت",
-    resizeCancelled: "تغییر اندازه لغو شد",
-    resizeReset: "پهنای نوار کناری به حالت اول برگشت",
-  },
-  main: { loading: "در حال بارگذاری" },
-  aside: { title: "جزئیات", close: "بستن" },
-  asideToggle: { open: "نمایش جزئیات" },
 } as const;
 
 /** The page a demo shell shows in its main area: a breadcrumb, a heading, three statistics and a table wide enough to scroll on a phone. */
-export function DemoPage({ padded = true, language = "en" }: { padded?: boolean; language?: Language }) {
-  const copy = demoCopy[language];
+export function DemoPage({ padded = true }: { padded?: boolean }) {
+  const copy = demoCopy.en;
   return (
     <div style={{ display: "grid", gap: "var(--dbm-space-6)", padding: padded ? "var(--dbm-space-6)" : undefined }}>
       <Breadcrumb>
@@ -268,12 +201,9 @@ export function DemoShell({
   state?: "empty" | "error";
 }) {
   const side = props.sidebarSide ?? "start";
-  // A right-to-left demo is in Persian (and its parts' own words too), so it is read and not only mirrored.
-  const language: Language = props.dir === "rtl" ? "fa" : "en";
-  const copy = demoCopy[language];
-  const fa = language === "fa";
+  const copy = demoCopy.en;
   const shell = (
-    <AppShell {...props} lang={props.lang ?? (fa ? "fa" : undefined)} labels={fa ? { ...faLabels.shell, ...props.labels } : props.labels} style={framed ? framedStyle(props.scroll) : undefined}>
+    <AppShell {...props} style={framed ? framedStyle(props.scroll) : undefined}>
       {banner && (
         <AppShell.Banner sticky={banner === "sticky"}>
           <Alert banner tone="info">
@@ -282,7 +212,7 @@ export function DemoShell({
         </AppShell.Banner>
       )}
       <AppShell.Header>
-        <Navbar labels={fa ? faLabels.navbar : undefined} sticky={navbarSticky} hideOnScroll={navbarSticky && navbarHideOnScroll}>
+        <Navbar sticky={navbarSticky} hideOnScroll={navbarSticky && navbarHideOnScroll}>
           {/* In an app a router handles the link; here the click moves focus to the main area itself and keeps the preview's address unchanged. */}
           <Navbar.SkipLink
             onClick={(event) => {
@@ -294,16 +224,16 @@ export function DemoShell({
             dbM
           </Navbar.Brand>
           <Navbar.Actions>
-            {aside && <AppShell.AsideToggle labels={fa ? faLabels.asideToggle : undefined} />}
+            {aside && <AppShell.AsideToggle />}
             <Sidebar.MenuButton />
           </Navbar.Actions>
         </Navbar>
       </AppShell.Header>
-      <AppShell.Sidebar resizable={resizable} labels={fa ? faLabels.sidebarSlot : undefined}>
+      <AppShell.Sidebar resizable={resizable}>
         {/* The phone drawer is wider than the column on the page (`panelWidth`); it is capped at the window less a sliver of the page. */}
-        <DemoSidebar side={side} toggle panelWidth="20rem" variant={sidebarVariant} language={language} initial={sidebarCurrent} />
+        <DemoSidebar side={side} toggle panelWidth="20rem" variant={sidebarVariant} initial={sidebarCurrent} />
       </AppShell.Sidebar>
-      <AppShell.Main busy={busy} labels={fa ? faLabels.main : undefined}>
+      <AppShell.Main busy={busy}>
         {state !== undefined ? (
           <AppShell.State
             kind={state}
@@ -315,16 +245,16 @@ export function DemoShell({
           (children ??
             (contentWrapper ? (
             <AppShell.Content size="xl">
-              <DemoPage padded={false} language={language} />
+              <DemoPage padded={false} />
             </AppShell.Content>
           ) : (
-            <DemoPage language={language} />
+            <DemoPage />
           )))
         )}
       </AppShell.Main>
       {aside && (
-        <AppShell.Aside aria-label={copy.orderDetails} labels={fa ? faLabels.aside : undefined}>
-          <DemoAside language={language} />
+        <AppShell.Aside aria-label={copy.orderDetails}>
+          <DemoAside />
         </AppShell.Aside>
       )}
       <AppShell.Footer sticky={stickyFooter}>
@@ -359,8 +289,8 @@ export function DemoShell({
 }
 
 /** What an `AppShell.Aside` holds in the demos: a small detail pane. */
-export function DemoAside({ language = "en" }: { language?: Language }) {
-  const copy = demoCopy[language];
+export function DemoAside() {
+  const copy = demoCopy.en;
   return (
     <div style={{ display: "grid", gap: "var(--dbm-space-3)", padding: "var(--dbm-space-6)" }}>
       <Heading level={2} size="lg">

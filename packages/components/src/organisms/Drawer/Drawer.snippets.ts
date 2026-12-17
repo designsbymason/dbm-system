@@ -113,8 +113,6 @@ ${drawer("onOpenChange={(open, { reason }) => console.log(open, reason)}", "", f
   </Drawer.Content>
 </Drawer>`,
 
-  rightToLeft: `{/* dir="rtl": side="start" is the right edge, and the panel slides in from it. */}
-${drawer("", 'side="start" dir="rtl"', full, "القائمة")}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

@@ -116,17 +116,12 @@ ${alert(
     a message that is already on the page when it loads. */}
 ${alert('tone="warning" role="none"')}`,
 
-  translated: `{/* labels holds every piece of text the component writes itself */}
-${alert('dismissible labels={{ dismiss: "Fermer" }}')}`,
-
   longContent: `{/* Long words and long messages wrap inside the alert */}
 ${alert(
   'tone="info"',
   body("A title that is long enough to run onto a second line in a narrow place", "A message with a very long unbroken address: https://example.com/a/very/long/path/that/has/no/break/points"),
 )}`,
 
-  rightToLeft: `{/* dir="rtl" mirrors the layout: the icon and the dismiss button swap sides */}
-${alert('dismissible dir="rtl"')}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

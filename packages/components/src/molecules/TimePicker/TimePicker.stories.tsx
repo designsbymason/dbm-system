@@ -512,36 +512,6 @@ export const InFormField: Story = {
   ),
 };
 
-export const Translated: Story = {
-  name: "Translated, with its own digits",
-  parameters: { docs: { source: { code: timePickerSnippets.translated } } },
-  argTypes: { ...noControls },
-  render: () => (
-    <div dir="rtl" lang="fa">
-      <TimePicker
-        aria-label="زمان شروع"
-        defaultValue="21:05"
-        labels={{
-          hour: "ساعت",
-          minute: "دقیقه",
-          second: "ثانیه",
-          period: "ق.ظ/ب.ظ",
-          am: "ق.ظ",
-          pm: "ب.ظ",
-          empty: "خالی",
-          openPicker: "انتخاب ساعت",
-          pickerName: "یک ساعت انتخاب کنید",
-          clear: "پاک کردن ساعت",
-          incomplete: "ساعت را کامل وارد کنید",
-          unavailable: "این ساعت در دسترس نیست",
-        }}
-        formatNumber={(n) => n.toLocaleString("fa-IR")}
-        clearable
-      />
-    </div>
-  ),
-};
-
 // The stories below are hidden from the sidebar and the Docs page (`!dev`): they change the field's state (typing,
 // opening the picker), so shown they would animate and settle somewhere unexpected — but they still run as tests.
 

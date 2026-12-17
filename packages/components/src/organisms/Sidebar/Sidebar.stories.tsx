@@ -946,13 +946,13 @@ export const FilterRecipe: Story = {
 };
 
 export const Sides: Story = {
-  name: "On the end side, and right to left",
+  name: "On the end side",
   parameters: { docs: { source: { code: sidebarSnippets.side } } },
   argTypes: { ...noControls },
   render: (args) => (
     <SidebarStage minBlockSize="30rem">
       {(menuContainer) => (
-        <Gallery columns={2}>
+        <Gallery columns={1}>
           <Labelled name='side="end"'>
             <SidebarFrame height="26rem" contentLabel="" reverse>
               <DemoSidebar
@@ -961,19 +961,6 @@ export const Sides: Story = {
                 width="13rem"
                 toggle={false}
                 navLabel="End side navigation"
-                menuContainer={menuContainer}
-                collapseBelow={args.collapseBelow}
-              />
-            </SidebarFrame>
-          </Labelled>
-          <Labelled name='dir="rtl"'>
-            <SidebarFrame height="26rem" contentLabel="" dir="rtl">
-              <DemoSidebar
-                dir="rtl"
-                size="sm"
-                width="13rem"
-                toggle={false}
-                navLabel="Right to left navigation"
                 menuContainer={menuContainer}
                 collapseBelow={args.collapseBelow}
               />

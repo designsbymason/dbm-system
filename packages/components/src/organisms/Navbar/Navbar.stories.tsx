@@ -854,26 +854,6 @@ export const ControlledMenu: Story = {
   },
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: navbarSnippets.rightToLeft } } },
-  argTypes: { ...noControls },
-  render: () => (
-    <NavbarStage minBlockSize="24rem">
-      {(menuContainer) => (
-        <Top>
-          <DemoNavbar
-            dir="rtl"
-            collapseBelow="3xl"
-            labels={{ menu: "القائمة", navigation: "الرئيسية", close: "إغلاق" }}
-            menuContainer={menuContainer}
-          />
-        </Top>
-      )}
-    </NavbarStage>
-  ),
-};
-
 export const OnAPhone: Story = {
   name: "On a phone",
   // Opened on its own, this story is shown at a phone's width (and it is in the test run); on the Docs page it sits in the

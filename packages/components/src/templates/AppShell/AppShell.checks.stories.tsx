@@ -125,7 +125,7 @@ export const RightToLeftInteraction: Story = {
   play: async ({ canvasElement }) => {
     const { shell, main, header } = slots(canvasElement);
     await expect(getComputedStyle(shell).direction).toBe("rtl");
-    const nav = within(canvasElement).getByRole("navigation", { name: "پیمایش اصلی" });
+    const nav = within(canvasElement).getByRole("navigation", { name: "Main" });
     await expect(nav.getBoundingClientRect().left).toBeGreaterThanOrEqual(main.getBoundingClientRect().right - 1);
     await expect(Math.round(header.getBoundingClientRect().right)).toBe(Math.round(main.getBoundingClientRect().right));
   },
@@ -396,8 +396,8 @@ export const AsideInRightToLeftInteraction: Story = {
   render: () => <DemoShell aside dir="rtl" />,
   play: async ({ canvasElement }) => {
     const { main } = slots(canvasElement);
-    const aside = asideOf(canvasElement, "جزئیات سفارش");
-    const nav = within(canvasElement).getByRole("navigation", { name: "پیمایش اصلی" });
+    const aside = asideOf(canvasElement, "Order details");
+    const nav = within(canvasElement).getByRole("navigation", { name: "Main" });
     await expect(Math.abs(aside.getBoundingClientRect().left)).toBeLessThan(1);
     await expect(aside.getBoundingClientRect().right).toBeLessThanOrEqual(
       main.getBoundingClientRect().left + 1,
@@ -859,8 +859,8 @@ export const ResizeHandleInRightToLeftInteraction: Story = {
   render: () => <DemoShell resizable dir="rtl" />,
   play: async ({ canvasElement }) => {
     window.localStorage.clear();
-    const column = sidebarColumn(canvasElement, "پیمایش اصلی");
-    const handle = within(canvasElement).getByRole("separator", { name: "تغییر اندازه نوار کناری" });
+    const column = sidebarColumn(canvasElement, "Main");
+    const handle = within(canvasElement).getByRole("separator", { name: "Resize sidebar" });
     const start = Math.round(column.getBoundingClientRect().width);
     await expect(Math.abs(handle.getBoundingClientRect().left + handle.getBoundingClientRect().width / 2 - column.getBoundingClientRect().left)).toBeLessThan(2);
     // toward the content is to the left here
@@ -1051,9 +1051,9 @@ export const PhonePanelIsRightToLeftFromTheShellAlone: Story = {
   render: () => <DemoShell dir="rtl" />,
   play: async ({ canvasElement }) => {
     await expect(window.innerWidth).toBeLessThan(768);
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "منو" }));
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));
     const panel = await within(document.body).findByRole("dialog");
-    const link = await within(panel).findByRole("link", { name: "خانه" });
+    const link = await within(panel).findByRole("link", { name: "Home" });
     await waitFor(() => expect(link).toBeVisible());
     // The panel itself, and the scrolling body that holds the links (a ScrollArea inside the Drawer), both read right to left.
     await expect(getComputedStyle(panel).direction).toBe("rtl");
@@ -1354,29 +1354,6 @@ export const ResizeHandleTargetIsAtLeast24Wide: Story = {
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: x + 60 * scale, y, button: "left", clickCount: 1 });
     await waitFor(() => expect(column.getBoundingClientRect().width).toBeGreaterThan(before + 30));
     window.localStorage.clear();
-  },
-};
-
-export const RightToLeftDemoNamesItsLanguage: Story = {
-  name: "A right-to-left demo is in Persian and says so: lang=\"fa\" and dir=\"rtl\" are on its frame, so the text is shaped and spoken as Persian — layout test",
-  render: () => <DemoShell dir="rtl" />,
-  play: async ({ canvasElement }) => {
-    const { shell } = slots(canvasElement);
-    await expect(shell).toHaveAttribute("lang", "fa");
-    await expect(shell).toHaveAttribute("dir", "rtl");
-    const heading = within(canvasElement).getByRole("heading", { level: 1 });
-    await expect(heading).toHaveTextContent("صورتحساب");
-    await expect(heading.closest("[lang]")).toHaveAttribute("lang", "fa");
-    // The left-to-right demo says nothing: the page's own language applies.
-  },
-};
-
-export const LeftToRightDemoLeavesLangAlone: Story = {
-  name: "A left-to-right demo sets no lang of its own — layout test",
-  render: () => <DemoShell />,
-  play: async ({ canvasElement }) => {
-    const { shell } = slots(canvasElement);
-    await expect(shell).not.toHaveAttribute("lang");
   },
 };
 

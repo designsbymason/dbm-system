@@ -585,14 +585,14 @@ export const SubmenuOpensOnTheStartSideInRtl: Story = {
     <div dir="rtl" style={{ minBlockSize: "100vh", padding: "var(--dbm-space-4)", paddingInlineStart: "40vw" }}>
       <Menu defaultOpen dir="rtl">
         <Menu.Trigger asChild>
-          <Button variant="secondary">פעולות</Button>
+          <Button variant="secondary">Actions</Button>
         </Menu.Trigger>
         <Menu.Content>
-          <Menu.Item>עריכה</Menu.Item>
+          <Menu.Item>Edit</Menu.Item>
           <Menu.Sub>
-            <Menu.SubTrigger>שיתוף</Menu.SubTrigger>
+            <Menu.SubTrigger>Share</Menu.SubTrigger>
             <Menu.SubContent>
-              <Menu.Item>דוא״ל</Menu.Item>
+              <Menu.Item>Email</Menu.Item>
             </Menu.SubContent>
           </Menu.Sub>
         </Menu.Content>
@@ -601,7 +601,7 @@ export const SubmenuOpensOnTheStartSideInRtl: Story = {
   ),
   play: async () => {
     const menu = await openMenu();
-    const subTrigger = within(menu).getByRole("menuitem", { name: "שיתוף" });
+    const subTrigger = within(menu).getByRole("menuitem", { name: "Share" });
     // the caret is drawn mirrored
     const caret = subTrigger.querySelector("svg") as SVGElement;
     await expect(new DOMMatrix(getComputedStyle(caret).transform).a).toBeLessThan(0);
@@ -609,7 +609,7 @@ export const SubmenuOpensOnTheStartSideInRtl: Story = {
     await userEvent.keyboard("{ArrowDown}{ArrowDown}");
     await waitFor(() => expect(subTrigger).toHaveFocus());
     await userEvent.keyboard("{ArrowLeft}");
-    const sub = await within(document.body).findByRole("menuitem", { name: "דוא״ל" });
+    const sub = await within(document.body).findByRole("menuitem", { name: "Email" });
     const subPanel = sub.closest('[role="menu"]') as HTMLElement;
     await settled(subPanel);
     await expect(subPanel.getBoundingClientRect().right).toBeLessThanOrEqual(menu.getBoundingClientRect().left + 8);

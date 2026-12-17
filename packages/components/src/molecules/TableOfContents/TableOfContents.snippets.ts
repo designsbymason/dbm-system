@@ -135,11 +135,6 @@ ${toc(["showTitle={false}"])}`,
 {/* While activeId is set, scrolling no longer changes the marked entry on its own. */}
 ${toc(["activeId={active}", "onActiveIdChange={setActive}"])}`,
 
-  translated: `{/* labels holds every piece of text the component writes itself */}
-${toc([`labels={{ title: "Sur cette page", navigation: "Table des matières" }}`])}`,
-
-  rightToLeft: `{/* dir="rtl" mirrors the outline: the marker moves to the right edge and levels indent from it */}
-${toc(['dir="rtl"'])}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

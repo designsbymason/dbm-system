@@ -116,25 +116,6 @@ ${slides()}
 ${slides()}
 </Carousel>`,
 
-  labels: `<Carousel
-  aria-label="Destacados"
-  labels={{
-    roleDescription: "carrusel",
-    slideRoleDescription: "diapositiva",
-    track: "Diapositivas",
-    slide: (n, total) => \`Diapositiva \${n} de \${total}\`,
-    previous: "Anterior",
-    next: "Siguiente",
-    indicators: "Navegación",
-    indicator: (n) => \`Ir a la diapositiva \${n}\`,
-    announcement: (first, last, total) => \`Diapositiva \${first} de \${total}\`,
-  }}
->
-${slides()}
-</Carousel>`,
-
-  rtl: `{/* dir: the arrows and the arrow keys follow the reading direction */}
-${carousel('dir="rtl"')}`,
 };
 
 export interface CarouselPlaygroundSnippetArgs {

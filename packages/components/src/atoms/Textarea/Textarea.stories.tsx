@@ -139,7 +139,7 @@ const meta: Meta<typeof Textarea> = {
     formatNumber: {
       control: false,
       description:
-        "How the numbers in the showCount counter are written — both the current length and maxLength — for a language or region whose numerals or digit grouping differ from the plain 5 and 1234: given a number, returns the text to show. For example new Intl.NumberFormat(\"ar-EG\").format shows ٥/١٠. Only used while the counter is shown (showCount with maxLength); the native maxLength limit and the value itself are unaffected.",
+        "How the numbers in the showCount counter are written — both the current length and maxLength — for a language or region whose numerals or digit grouping differ from the plain 5 and 1234: given a number, returns the text to show. For example new Intl.NumberFormat(\"de-DE\").format shows 1.234/10.000. Only used while the counter is shown (showCount with maxLength); the native maxLength limit and the value itself are unaffected.",
       table: { defaultValue: { summary: "(count) => String(count)" } },
     },
     minLength: {
@@ -420,26 +420,6 @@ export const CharacterCount: Story = {
       </div>
     );
   },
-};
-
-export const CharacterCountLocale: Story = {
-  name: "Character count in your locale",
-  parameters: { docs: { source: { code: textareaSnippets.characterCountLocale } } },
-  // `formatNumber` writes the counter's numbers the way a language or region does — here Persian digits, in a
-  // right-to-left container. Uncontrolled, so typing updates the count. `maxLength`/`showCount`/`formatNumber` and the
-  // starting text are pinned; `size`/`hasError`/`disabled` stay live via `{...args}`.
-  argTypes: {
-    maxLength: { control: false },
-    showCount: { control: false },
-    formatNumber: { control: false },
-    placeholder: { control: false },
-    defaultValue: { control: false },
-  },
-  render: (args) => (
-    <div dir="rtl" lang="fa" style={{ maxWidth: "24rem" }}>
-      <Textarea {...args} defaultValue="سلام دنیا" maxLength={140} showCount formatNumber={new Intl.NumberFormat("fa-IR").format} aria-label="زندگی‌نامه" />
-    </div>
-  ),
 };
 
 export const ErrorState: Story = {

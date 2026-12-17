@@ -131,14 +131,6 @@ ${trail(
   namedNav: `{/* Name each breadcrumb when a page holds more than one */}
 ${trail('aria-label="Product path"')}`,
 
-  translated: `{/* labels holds every piece of text the component writes itself */}
-${trail(
-  `labels={{ navigation: "Fil d'Ariane", expand: (count) => \`Afficher \${count} pages masquées\` }} maxItems={4}`,
-  longItems,
-)}`,
-
-  rightToLeft: `{/* dir="rtl" mirrors the trail, and the chevron flips to point the reading way */}
-${trail('dir="rtl"')}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

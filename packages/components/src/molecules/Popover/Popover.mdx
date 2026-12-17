@@ -25,6 +25,7 @@ export const contentPropOrder = [
   "hideWhenDetached",
   "hideArrow",
   "showCloseButton",
+  "labels",
   "container",
   "onOpenAutoFocus",
   "onCloseAutoFocus",
@@ -167,8 +168,11 @@ any other native `<button>` attribute beyond what's listed here.
 ## Best practices
 
 - Keep popover content focused — a single form, a short list of actions, one card's worth of
-  information. A popover that needs its own scrolling or multiple sections is usually a sign the
-  content belongs in a `Dialog` instead.
+  information. A popover that needs multiple sections is usually a sign the content belongs in a
+  `Dialog` instead. Content taller than the room beside the trigger scrolls inside the panel (the
+  pointer arrow is hidden while it does, and the close button stays in view), so a short screen never
+  cuts it off.
+- Translate the close button's name through `labels` on `Popover.Content` (`{ close: "Fermer" }`).
 - Set `aria-label` (or `aria-labelledby`) on `Popover.Content` when it has no visible heading of its
   own, so assistive tech announces something meaningful when it opens.
 - Match `side`/`align` to where the trigger actually sits in the layout — `avoidCollisions` (on by
@@ -181,8 +185,8 @@ any other native `<button>` attribute beyond what's listed here.
 
 - Renders `role="dialog"` on the content, with `aria-haspopup="dialog"`/`aria-expanded`/
   `aria-controls` kept in sync on the trigger automatically.
-- `Tab` moves focus into the content once open (auto-focus); `Escape` closes it and returns focus to
-  the trigger, in both modal and non-modal mode.
+- Focus moves into the content when it opens (auto-focus), with no key needed; `Escape` closes it and
+  returns focus to the trigger, in both modal and non-modal mode.
 - Clicking outside the content, a genuine loss of focus outside it, or `Escape` dismisses the popover
   the same way whether `modal` is set or not — Radix's `Popover` has no `Overlay`/scrim sub-part the
   way `Dialog` does, so there's nothing to swallow that dismissal click. What `modal` actually adds:

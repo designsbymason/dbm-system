@@ -268,29 +268,6 @@ export const tableToolbarSnippets = {
   </TableToolbar.Row>
 </TableToolbar>`,
 
-  rtl: `{/* The layout mirrors with the page's direction; pass dir="rtl" to each Toolbar so its arrow keys follow it too */}
-<div dir="rtl">
-  <TableToolbar aria-label="Orders table tools">
-    <TableToolbar.Row>
-      <TableToolbar.Search>
-        <SearchInput aria-label="Search orders" />
-      </TableToolbar.Search>
-      <Toolbar aria-label="Filters" variant="secondary" dir="rtl">
-        <Toolbar.Item>
-          <TableToolbar.Filter label="Status" count={2}>
-            <CheckboxGroup aria-label="Status">
-              <Checkbox value="open">Open</Checkbox>
-            </CheckboxGroup>
-          </TableToolbar.Filter>
-        </Toolbar.Item>
-      </Toolbar>
-    </TableToolbar.Row>
-    <TableToolbar.Row>
-      <TableToolbar.ActiveFilters items={[{ id: "status:open", group: "Status", label: "Open" }]} onRemove={removeFilter} />
-      <TableToolbar.Summary count={12} total={128} />
-    </TableToolbar.Row>
-  </TableToolbar>
-</div>`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

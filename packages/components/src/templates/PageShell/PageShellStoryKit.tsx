@@ -24,10 +24,7 @@ import { preventNavigation } from "../../organisms/Sidebar/SidebarStoryKit";
 import { PageShell } from "./PageShell";
 import type { PageShellContentWidth, PageShellProps } from "./PageShell.types";
 
-/** The language of a demo's words: a right-to-left demo is in Persian, so a right-to-left check measures real text and not mirrored English. */
-export type Language = "en" | "fa";
-
-/** Every word the demo draws, by language. The brand ("dbM") is a name and stays as it is. */
+/** Every word the demo draws. The brand ("dbM") is a name and stays as it is. */
 export const demoCopy = {
   en: {
     brand: "dbM",
@@ -71,55 +68,7 @@ export const demoCopy = {
     fullBleed: "Content with bleed: a band as wide as the window, its content lined up with the page.",
     fullBleedPlain: "Content with width full: its content runs edge to edge, outside the page's width.",
   },
-  fa: {
-    brand: "dbM",
-    navigation: "پیمایش اصلی",
-    projects: "پروژه‌ها",
-    reports: "گزارش‌ها",
-    team: "تیم",
-    settings: "تنظیمات",
-    sectionsName: "بخش‌های پروژه",
-    overview: "نمای کلی",
-    activity: "فعالیت",
-    members: "اعضا",
-    projectSettings: "تنظیمات پروژه",
-    notifications: "اعلان‌ها",
-    account: "علی رضایی",
-    banner: "نگهداری برنامه‌ریزی‌شده امشب ساعت ۲۲:۰۰ به وقت جهانی. ذخیره‌سازی ممکن است چند دقیقه در دسترس نباشد.",
-    title: "پروژه‌ها",
-    intro: "هر آنچه تیم شما روی آن کار می‌کند، در یک جا.",
-    card: (n: number) => `پروژه ${new Intl.NumberFormat("fa").format(n)}`,
-    cardText: "چند روز پیش به‌روزرسانی شد.",
-    open: "باز کردن",
-    newProject: "پروژه جدید",
-    asideTitle: "در این صفحه",
-    asideCaption: "بخش‌ها",
-    asideLinks: ["نمای کلی", "فعالیت اخیر", "اعضا", "صورت‌حساب", "منطقه خطر"],
-    footerNavigation: "پاورقی",
-    footerLinks: ["راهنما", "حریم خصوصی", "شرایط"],
-    footer: "© dbM",
-    emptyTitle: "هنوز پروژه‌ای نیست",
-    emptyText: "با ساختن اولین پروژه توسط تیم شما، فهرست آن‌ها اینجا نمایش داده می‌شود.",
-    emptyAction: "ایجاد پروژه",
-    errorTitle: "بارگذاری پروژه‌ها ممکن نشد",
-    errorText: "مشکلی از سمت ما پیش آمد. چیزی تغییر نکرده است. لطفاً کمی بعد دوباره تلاش کنید.",
-    errorAction: "تلاش دوباره",
-    notFoundTitle: "صفحه پیدا نشد",
-    notFoundText: "ممکن است صفحه جابه‌جا شده باشد یا نشانی اشتباه باشد. به پروژه‌ها برگردید.",
-    notFoundAction: "بازگشت به پروژه‌ها",
-    filtersTitle: "فیلترها",
-    filterLinks: ["همه پروژه‌ها", "مال من", "بایگانی‌شده"],
-    sectionText: "جزئیات این بخش، با تنظیمات و افرادی که به آن مربوط‌اند، اینجا نمایش داده می‌شود.",
-    fullBleed: "Content با bleed: نواری به پهنای پنجره، با محتوایی هم‌تراز با صفحه.",
-    fullBleedPlain: "Content با width برابر full: محتوایش از لبه تا لبه می‌رود، بیرون از عرض صفحه.",
-  },
 } as const;
-
-/** The words the `Navbar` supplies itself, in Persian, for a right-to-left demo (English is its own default). */
-const navbarLabelsFa = { menu: "منو", navigation: "پیمایش اصلی", close: "بستن", skipLink: "رفتن به محتوا", externalLink: "پیوند خارجی" } as const;
-/** The skip link's and the main area's own words, in Persian. */
-const skipLinkLabelsFa = { skipToContent: "رفتن به محتوا" } as const;
-const mainLabelsFa = { loading: "در حال بارگذاری" } as const;
 
 const frameHeight = "36rem";
 
@@ -127,8 +76,8 @@ const frameHeight = "36rem";
  * A header of the demo's own, to show that the shell does not need a `Navbar`: a `<header>` made sticky by `Affix`, with a shadow from the stuck state.
  * The top inset is the shell's published `--page-shell-safe-top`.
  */
-function DemoCustomHeader({ language, scrollContainerRef }: { language: Language; scrollContainerRef?: React.RefObject<HTMLElement | null> }) {
-  const copy = demoCopy[language];
+function DemoCustomHeader({ scrollContainerRef }: { scrollContainerRef?: React.RefObject<HTMLElement | null> }) {
+  const copy = demoCopy.en;
   const [stuck, setStuck] = useState(false);
   return (
     <Affix asChild scrollContainerRef={scrollContainerRef} onStickyChange={setStuck}>
@@ -160,15 +109,14 @@ function DemoCustomHeader({ language, scrollContainerRef }: { language: Language
 }
 
 /** What a demo's aside holds: "On this page", a table of contents of links. */
-function DemoAsideContent({ language, content = "links" }: { language: Language; content?: "links" | "contents" }) {
-  const copy = demoCopy[language];
+function DemoAsideContent({ content = "links" }: { content?: "links" | "contents" }) {
+  const copy = demoCopy.en;
   // The page's own `TableOfContents`: its entries are the article's sections, and the current one follows the scroll.
   if (content === "contents") {
     return (
       <TableOfContents
         items={copy.asideLinks.map((label, index) => ({ id: `section-${index}`, label }))}
         scrollOffset={80}
-        labels={language === "fa" ? { title: copy.asideTitle } : undefined}
       />
     );
   }
@@ -189,8 +137,8 @@ function DemoAsideContent({ language, content = "links" }: { language: Language;
 }
 
 /** A second aside's content: a short list of filters. */
-function DemoFilters({ language }: { language: Language }) {
-  const copy = demoCopy[language];
+function DemoFilters() {
+  const copy = demoCopy.en;
   return (
     <div style={{ display: "grid", gap: "var(--dbm-space-3)", padding: "var(--dbm-space-4)", border: "var(--dbm-border-width-1) solid var(--dbm-border-default)", borderRadius: "var(--dbm-radius-lg)" }}>
       <Text size="sm" color="secondary" aria-hidden="true">
@@ -208,8 +156,8 @@ function DemoFilters({ language }: { language: Language }) {
 }
 
 /** A page of sections, each with an id the aside's table of contents links to. */
-function DemoArticle({ language }: { language: Language }) {
-  const copy = demoCopy[language];
+function DemoArticle() {
+  const copy = demoCopy.en;
   return (
     <div style={{ display: "grid", gap: "var(--dbm-space-6)" }}>
       <PageHeader>
@@ -231,8 +179,8 @@ function DemoArticle({ language }: { language: Language }) {
 }
 
 /** A banner the reader can dismiss, and that stays dismissed for the rest of the session (`usePersistentDismiss`). */
-function DemoDismissibleBanner({ language }: { language: Language }) {
-  const copy = demoCopy[language];
+function DemoDismissibleBanner() {
+  const copy = demoCopy.en;
   const { ready, dismissed, dismiss, reset } = usePersistentDismiss("dbm-demo-page-shell-banner", { storage: "session" });
   // The demo only: once dismissed the notice stays gone for the session, so a way to see it again is drawn where it was.
   if (ready && dismissed) {
@@ -240,7 +188,7 @@ function DemoDismissibleBanner({ language }: { language: Language }) {
       <PageShell.Banner>
         <div style={{ display: "flex", justifyContent: "flex-end", padding: "var(--dbm-space-2) var(--dbm-space-4)" }}>
           <Button variant="tertiary" size="sm" onClick={reset}>
-            {language === "fa" ? "نمایش دوباره اعلان" : "Show the notice again"}
+            Show the notice again
           </Button>
         </div>
       </PageShell.Banner>
@@ -256,8 +204,8 @@ function DemoDismissibleBanner({ language }: { language: Language }) {
 }
 
 /** The page a demo shell shows in its main area: a heading, and `rows` cards in a grid (24 is longer than a window, 3 is shorter). */
-export function DemoPage({ language = "en", rows = 24, state, extraActions }: { language?: Language; rows?: number; state?: "empty" | "error" | "notFound"; extraActions?: ReactNode }) {
-  const copy = demoCopy[language];
+export function DemoPage({ rows = 24, state, extraActions }: { rows?: number; state?: "empty" | "error" | "notFound"; extraActions?: ReactNode }) {
+  const copy = demoCopy.en;
   if (state === "notFound") {
     return (
       <EmptyState size="lg">
@@ -368,7 +316,7 @@ export interface DemoPageShellProps extends PageShellProps {
 
 /**
  * A whole shell filled in: a skip link and a `Navbar` direct in the shell (the bar's own links go into a menu behind a button on a phone), an optional
- * banner and second row of links, the demo page and a footer of links. A right-to-left shell (`dir="rtl"`) is in Persian, with `lang="fa"`.
+ * banner and second row of links, the demo page and a footer of links.
  */
 export function DemoPageShell({
   framed = false,
@@ -396,9 +344,7 @@ export function DemoPageShell({
   children,
   ...props
 }: DemoPageShellProps) {
-  const language: Language = props.dir === "rtl" ? "fa" : "en";
-  const copy = demoCopy[language];
-  const fa = language === "fa";
+  const copy = demoCopy.en;
   const demoLinks = useDemoCurrent("projects");
   const sections = useDemoCurrent("overview");
   // In a framed demo the bar sticks within the frame, which is the box that scrolls, so the bar is told which box it is.
@@ -424,23 +370,21 @@ export function DemoPageShell({
       collapse={asideCollapse}
       collapseBelow={asideCollapseBelow}
       drawerContainer={framed ? frame : undefined}
-      labels={fa ? { title: copy.asideTitle, close: "بستن" } : undefined}
     >
-      <DemoAsideContent language={language} content={asideContent} />
+      <DemoAsideContent content={asideContent} />
     </PageShell.Aside>
   );
-  const asideToggle = <PageShell.AsideToggle variant="secondary" tone="neutral" labels={fa ? { open: "نمایش جزئیات" } : undefined} />;
+  const asideToggle = <PageShell.AsideToggle variant="secondary" tone="neutral" />;
   const shell = (
-    <PageShell {...props} lang={props.lang ?? (fa ? "fa" : undefined)} style={framed ? { minBlockSize: "100%", ...props.style } : props.style}>
+    <PageShell {...props} style={framed ? { minBlockSize: "100%", ...props.style } : props.style}>
       {/* In an app a router handles the link; here the click moves focus to the main area itself and keeps the preview's address unchanged. */}
       <PageShell.SkipLink
-        labels={fa ? skipLinkLabelsFa : undefined}
         onClick={(event) => {
           event.preventDefault();
           document.getElementById("main")?.focus();
         }}
       />
-      {dismissibleBanner && <DemoDismissibleBanner language={language} />}
+      {dismissibleBanner && <DemoDismissibleBanner />}
       {banner && !dismissibleBanner && (
         <PageShell.Banner>
           <Alert banner tone="info">
@@ -449,14 +393,14 @@ export function DemoPageShell({
         </PageShell.Banner>
       )}
       {customHeader ? (
-        <DemoCustomHeader language={language} scrollContainerRef={scrollContainerRef} />
+        <DemoCustomHeader scrollContainerRef={scrollContainerRef} />
       ) : (
         <Navbar
           contained
           sticky={sticky}
           hideOnScroll={sticky && hideOnScroll}
           scrollContainerRef={scrollContainerRef}
-          labels={fa ? navbarLabelsFa : undefined}
+         
           // A sticky bar keeps clear of a notch with the inset the shell publishes.
           style={{ paddingBlockStart: "var(--page-shell-safe-top)" }}
         >
@@ -495,22 +439,22 @@ export function DemoPageShell({
         <PageShell.Body width={contentWidth}>
           {secondAside && (
             <PageShell.Aside aria-label={copy.filtersTitle}>
-              <DemoFilters language={language} />
+              <DemoFilters />
             </PageShell.Aside>
           )}
           {asideSide === "start" && asideElement}
-          <PageShell.Main busy={busy} labels={fa ? mainLabelsFa : undefined}>
+          <PageShell.Main busy={busy}>
             {children ??
               (page === "article" ? (
-                <DemoArticle language={language} />
+                <DemoArticle />
               ) : (
-                <DemoPage language={language} rows={rows} state={state} extraActions={asideCollapse === "drawer" ? asideToggle : undefined} />
+                <DemoPage rows={rows} state={state} extraActions={asideCollapse === "drawer" ? asideToggle : undefined} />
               ))}
           </PageShell.Main>
           {asideSide !== "start" && asideElement}
         </PageShell.Body>
       ) : (
-        <PageShell.Main busy={busy} labels={fa ? mainLabelsFa : undefined}>
+        <PageShell.Main busy={busy}>
           {fullBleed && (
             <>
               {/* `Content width="full"`: as wide as the main area, and so is its content. */}
@@ -528,7 +472,7 @@ export function DemoPageShell({
               </PageShell.Content>
             </>
           )}
-          <PageShell.Content width={contentWidth}>{children ?? (page === "article" ? <DemoArticle language={language} /> : <DemoPage language={language} rows={rows} state={state} />)}</PageShell.Content>
+          <PageShell.Content width={contentWidth}>{children ?? (page === "article" ? <DemoArticle /> : <DemoPage rows={rows} state={state} />)}</PageShell.Content>
         </PageShell.Main>
       )}
       <PageShell.Footer>

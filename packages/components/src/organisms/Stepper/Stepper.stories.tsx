@@ -645,28 +645,3 @@ export const NamedNav: Story = {
   render: () => <Demo aria-label="Checkout progress" />,
   parameters: { docs: { source: { code: stepperSnippets.namedNav } } },
 };
-
-export const Translated: Story = {
-  name: "Translated text",
-  argTypes: { ...noControls },
-  render: () => (
-    <Demo
-      aria-label={undefined}
-      labels={{
-        navigation: "Progression",
-        stepOf: (n, total) => `Étape ${n} sur ${total}`,
-        complete: "terminée",
-        current: "en cours",
-        upcoming: "à venir",
-      }}
-    />
-  ),
-  parameters: { docs: { source: { code: stepperSnippets.translated } } },
-};
-
-export const RightToLeft: Story = {
-  name: "Right-to-left",
-  argTypes: { ...noControls },
-  render: () => <Demo dir="rtl" aria-label="Right to left" />,
-  parameters: { docs: { source: { code: stepperSnippets.rightToLeft } } },
-};

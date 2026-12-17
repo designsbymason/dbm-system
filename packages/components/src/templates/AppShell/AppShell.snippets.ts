@@ -6,19 +6,18 @@
 
 import type { AppShellDirection, AppShellHeaderSpan, AppShellScroll, AppShellSidebarSide } from "./AppShell.types";
 
-// What the snippets' shell says, in English and in Persian (a right-to-left snippet is in Persian, as its story is).
+// What the snippets' shell says.
 const words = {
   en: { home: "Home", billing: "Billing" },
-  fa: { home: "خانه", billing: "صورتحساب" },
 };
 
-const sidebar = (attributes = "", { toggle = false, language = "en" as "en" | "fa" } = {}) => `  <AppShell.Sidebar>
+const sidebar = (attributes = "", { toggle = false } = {}) => `  <AppShell.Sidebar>
     <Sidebar${attributes ? ` ${attributes}` : ""}>
       <Sidebar.Header>dbM</Sidebar.Header>
       <Sidebar.Content>
         <Sidebar.Nav>
-          <Sidebar.Item href="/" current>${words[language].home}</Sidebar.Item>
-          <Sidebar.Item href="/billing">${words[language].billing}</Sidebar.Item>
+          <Sidebar.Item href="/" current>${words.en.home}</Sidebar.Item>
+          <Sidebar.Item href="/billing">${words.en.billing}</Sidebar.Item>
         </Sidebar.Nav>
       </Sidebar.Content>${
         toggle
@@ -41,8 +40,8 @@ const header = `  <AppShell.Header>
     </Navbar>
   </AppShell.Header>`;
 
-const mainIn = (language: "en" | "fa" = "en") => `  <AppShell.Main>
-    <h1>${words[language].billing}</h1>
+const mainIn = () => `  <AppShell.Main>
+    <h1>${words.en.billing}</h1>
   </AppShell.Main>`;
 const main = mainIn();
 
@@ -326,16 +325,14 @@ export function appShellPlaygroundSnippet(args: AppShellPlaygroundSnippetArgs): 
     if (args.asideCollapseTo && args.asideCollapseTo !== "drawer") attributes.push(`asideCollapseTo="${args.asideCollapseTo}"`);
   }
   if (args.dir && args.dir !== "ltr") attributes.push(`dir="${args.dir}"`);
-  if (args.dir === "rtl") attributes.push('lang="fa"');
   if (args.collapseBelow && args.collapseBelow !== "md") attributes.push(`collapseBelow="${args.collapseBelow}"`);
   if (args.defaultCollapsed) attributes.push("defaultCollapsed");
   // The shell provides its `dir` to the Sidebar, so only its side is repeated on it.
   const sidebarAttributes = [args.sidebarSide === "end" ? 'side="end"' : ""].filter(Boolean);
-  const language = args.dir === "rtl" ? "fa" : "en";
   const aside = args.showAside
-    ? `  <AppShell.Aside aria-label="${language === "fa" ? "جزئیات سفارش" : "Order details"}">
-    <h2>${language === "fa" ? "سفارش ۱۰۴۲" : "Order #1042"}</h2>
+    ? `  <AppShell.Aside aria-label="Order details">
+    <h2>Order #1042</h2>
   </AppShell.Aside>`
     : undefined;
-  return shell(attributes.join(" "), [header, sidebar(sidebarAttributes.join(" "), { toggle: true, language }), mainIn(language), ...(aside ? [aside] : [])]);
+  return shell(attributes.join(" "), [header, sidebar(sidebarAttributes.join(" "), { toggle: true }), mainIn(), ...(aside ? [aside] : [])]);
 }

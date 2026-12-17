@@ -7,7 +7,7 @@ import { TableToolbar } from "../../molecules/TableToolbar";
 import { DataTable } from "./DataTable";
 import { dataTablePlaygroundSnippet, dataTableSnippets } from "./DataTable.snippets";
 import type { DataTableProps } from "./DataTable.types";
-import { EmployeeDetail, employeeColumns, employees, makeEmployees, DensityDemo, PersianDemo, RowMenu, SavedViewsDemo, ServerDemo, TeamDemo, type Employee } from "./DataTableStoryKit";
+import { EmployeeDetail, employeeColumns, employees, makeEmployees, DensityDemo, RowMenu, SavedViewsDemo, ServerDemo, TeamDemo, type Employee } from "./DataTableStoryKit";
 
 type Args = DataTableProps<Employee>;
 
@@ -465,13 +465,4 @@ export const Tones: Story = {
       ))}
     </div>
   ),
-};
-
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: dataTableSnippets.rightToLeft } } },
-  args: { selectionMode: "multiple" },
-  // The demo writes its own name and words, in Persian.
-  argTypes: { "aria-label": noControls },
-  render: ({ maxHeight, ...args }) => <PersianDemo {...args} maxHeight={maxHeight || undefined} />,
 };

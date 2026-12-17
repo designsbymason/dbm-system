@@ -285,36 +285,6 @@ export const FilterWithAValue: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: tableToolbarSnippets.rtl } } },
-  argTypes: { "aria-label": noControls },
-  render: (args) => (
-    <div dir="rtl">
-      <TableToolbar {...args} aria-label="Orders table tools">
-        <TableToolbar.Row>
-          <TableToolbar.Search>
-            <SearchInput aria-label="Search orders" size={args.size} />
-          </TableToolbar.Search>
-          <Toolbar aria-label="Filters" variant="secondary" size={args.size} dir="rtl">
-            <Toolbar.Item>
-              <TableToolbar.Filter label="Status" count={2}>
-                <CheckboxGroup aria-label="Status">
-                  <Checkbox value="open">Open</Checkbox>
-                </CheckboxGroup>
-              </TableToolbar.Filter>
-            </Toolbar.Item>
-          </Toolbar>
-        </TableToolbar.Row>
-        <TableToolbar.Row>
-          <TableToolbar.ActiveFilters items={[{ id: "status:open", group: "Status", label: "Open" }]} onRemove={() => {}} />
-          <TableToolbar.Summary count={12} total={128} />
-        </TableToolbar.Row>
-      </TableToolbar>
-    </div>
-  ),
-};
-
 // ---- Hidden real-browser checks (07-storybook-and-documentation-standards.md §5): what jsdom can't evaluate. ----
 // `tags: ["!dev"]` is written out on each story and not shared through a spread: Storybook's indexer reads `tags` only from
 // a literal property (found on Toolbar, 2026-10-03).

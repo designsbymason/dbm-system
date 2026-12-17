@@ -433,10 +433,6 @@ A story's menus are closed until you open one.
 
 <Canvas of={MenubarStories.Overflowing} />
 
-### Right to left
-
-<Canvas of={MenubarStories.RightToLeft} />
-
 ### Recipe: a menubar on a desktop, a Menu on a phone
 
 A menubar expects a keyboard and a pointer, and it has no sheet presentation. On a touch screen show a `Menu` from a button
@@ -609,7 +605,7 @@ const [open, setOpen] = useState("");
 
 ```tsx
 // A right-to-left bar: the triggers are laid out from the right, and the keys and submenus follow
-<Menubar aria-label="القائمة" dir="rtl">…</Menubar>
+<Menubar aria-label="Menu" dir="rtl">…</Menubar>
 ```
 
 ```tsx

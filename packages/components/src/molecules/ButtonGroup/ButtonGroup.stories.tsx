@@ -330,22 +330,6 @@ export const Wrapped: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: buttonGroupSnippets.rtl } } },
-  args: { variant: "secondary" },
-  argTypes: { variant: noControls, count: noControls, "aria-label": noControls },
-  render: ({ count: _count, ...args }) => (
-    <div dir="rtl">
-      <ButtonGroup {...args} aria-label="Text alignment">
-        <Button>Left</Button>
-        <Button>Centre</Button>
-        <Button>Right</Button>
-      </ButtonGroup>
-    </div>
-  ),
-};
-
 // ---------------------------------------------------------------------------------------------------------
 // The stories below are hidden from the sidebar and the Docs page (`!dev`) but still run as tests. Everything
 // they check is layout — corner shape, separators, where one button ends and the next begins, what is on top —

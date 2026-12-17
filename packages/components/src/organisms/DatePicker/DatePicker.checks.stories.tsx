@@ -29,7 +29,7 @@ const body = () => within(document.body);
 const segment = (name: string) => body().getByRole("spinbutton", { name }) as HTMLInputElement;
 const dayButton = (date: string) => document.querySelector<HTMLButtonElement>(`button[data-date="${date}"]`);
 // The field's own group (the calendar inside a panel is a group too).
-const field = () => body().getByRole("group", { name: /^(Start date|Card expires|Delivery date|تاريخ)/ }) as HTMLElement;
+const field = () => body().getByRole("group", { name: /^(Start date|Card expires|Delivery date|Date)/ }) as HTMLElement;
 
 // A measurement taken while the panel is still fading in is wrong by the easing's distance.
 const settled = async (panel: HTMLElement) => {
@@ -237,7 +237,7 @@ export const RightToLeft: Story = {
   name: "Right to left: the segments still read in their format's order, and the buttons follow the page",
   render: () => (
     <div dir="rtl" style={{ padding: "var(--dbm-space-6)", maxWidth: "26rem" }}>
-      <DatePicker aria-label="تاريخ" dir="rtl" format="dmy" defaultValue="2026-10-03" today={TODAY} clearable />
+      <DatePicker aria-label="Date" dir="rtl" format="dmy" defaultValue="2026-10-03" today={TODAY} clearable />
     </div>
   ),
   play: async () => {

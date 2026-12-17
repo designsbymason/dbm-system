@@ -1005,30 +1005,6 @@ export const Locale: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: calendarSnippets.rightToLeft } } },
-  render: () => (
-    <Calendar
-      dir="rtl"
-      mode="range"
-      weekStartsOn={6}
-      defaultMonth={MONTH}
-     
-      defaultValue={[inMonth(8), inMonth(12)]}
-      labels={{
-        calendar: "التقويم",
-        previousMonth: "الشهر السابق",
-        nextMonth: "الشهر التالي",
-        months: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
-        weekdays: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
-        weekdaysShort: ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"],
-      }}
-    />
-  ),
-};
-
 // Runs the choosing and the keyboard in a real browser without making the visible stories animate: Storybook plays a
 // story's `play` whenever it is opened, so a play that changes what a story shows would leave the demo on a different
 // state from the one it starts in. Hidden from the sidebar and Docs (`!dev`), still run as a test.

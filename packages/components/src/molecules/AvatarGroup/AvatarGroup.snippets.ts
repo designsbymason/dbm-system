@@ -99,30 +99,6 @@ export const avatarGroupSnippets = {
   <Avatar name="Design" shape="square" size="sm" />
 </AvatarGroup>`,
 
-  translated: `{/* labels and formatNumber translate the tile: its accessible name and the digits it draws */}
-<AvatarGroup
-  aria-label="أعضاء المشروع"
-  max={2}
-  labels={{ overflow: (count) => \`\${count} آخرين\` }}
-  formatNumber={(count) => new Intl.NumberFormat("ar-EG").format(count)}
->
-  <Avatar name="جين" />
-  <Avatar name="جون" />
-  <Avatar name="أليكس" />
-  <Avatar name="ماريا" />
-  <Avatar name="سام" />
-</AvatarGroup>`,
-
-  rtl: `{/* The group follows the page's text direction: wrap it (or the page) in dir="rtl" */}
-<div dir="rtl">
-  <AvatarGroup aria-label="Project members" max={3}>
-    <Avatar name="Jane Doe" />
-    <Avatar name="John Smith" />
-    <Avatar name="Alex Kim" />
-    <Avatar name="Maria Garcia" />
-  </AvatarGroup>
-</div>`,
-
   labelled: `{/* A visible label names the group */}
 <span id="members-label">Members</span>
 <AvatarGroup aria-labelledby="members-label">

@@ -189,7 +189,7 @@ export const RightToLeft: Story = {
   name: "In a right-to-left page the chips start at the right and the entry follows the last of them",
   render: () => (
     <div dir="rtl" style={{ width: "20rem" }}>
-      <TagsInput aria-label="Labels" defaultValue={["واحد", "اثنان"]} />
+      <TagsInput aria-label="Labels" defaultValue={["one", "two"]} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -201,9 +201,9 @@ export const RightToLeft: Story = {
     // Toward the chips is the right arrow here.
     await userEvent.click(entry);
     await userEvent.keyboard("{ArrowRight}");
-    await expect(canvas.getByRole("button", { name: "Remove اثنان" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Remove two" })).toHaveFocus();
     await userEvent.keyboard("{ArrowRight}");
-    await expect(canvas.getByRole("button", { name: "Remove واحد" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Remove one" })).toHaveFocus();
   },
 };
 

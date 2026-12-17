@@ -182,14 +182,6 @@ ${stepper('compact="always"')}`,
   namedNav: `{/* Name each stepper when a page holds more than one */}
 ${stepper('aria-label="Checkout progress"')}`,
 
-  translated: `{/* labels holds every piece of text the component writes itself; formatNumber writes the digits.
-    The summary, announcement and statusText sentences build on stepOf unless you give them too. */}
-${stepper(
-  `labels={{ navigation: "Progression", stepOf: (n, total) => \`Étape \${n} sur \${total}\`, complete: "terminée", current: "en cours", upcoming: "à venir" }}`,
-)}`,
-
-  rightToLeft: `{/* dir="rtl" runs the steps right to left and the line fills from the right */}
-${stepper('dir="rtl"')}`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

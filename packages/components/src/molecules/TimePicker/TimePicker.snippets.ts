@@ -74,14 +74,6 @@ export const timePickerSnippets = {
   {(field) => <TimePicker {...field} />}
 </FormField>`,
 
-  translated: `{/* labels: every word the field writes. formatNumber: the digits shown, picked and announced. */}
-<TimePicker
-  aria-label="زمان شروع"
-  defaultValue="21:05"
-  labels={{ hour: "ساعت", minute: "دقیقه", period: "ق.ظ/ب.ظ", am: "ق.ظ", pm: "ب.ظ", openPicker: "انتخاب ساعت", pickerName: "یک ساعت انتخاب کنید", clear: "پاک کردن ساعت" }}
-  formatNumber={(n) => n.toLocaleString("fa-IR")}
-  clearable
-/>`,
 } as const;
 
 /** The Playground's live controls, as far as the snippet cares. */

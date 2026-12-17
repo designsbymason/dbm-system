@@ -28,7 +28,7 @@ const startGroup = () => body().getByRole("group", { name: "Start date" }) as HT
 const endGroup = () => body().getByRole("group", { name: "End date" }) as HTMLElement;
 const segment = (group: HTMLElement, name: string) => within(group).getByRole("spinbutton", { name }) as HTMLInputElement;
 const dayButton = (date: string) => document.querySelector<HTMLButtonElement>(`button[data-date="${date}"]`);
-const pair = () => body().getByRole("group", { name: /^(Stay|الإقامة)/ }) as HTMLElement;
+const pair = () => body().getByRole("group", { name: /^(Stay|Trip)/ }) as HTMLElement;
 const openButton = () => body().getByRole("button", { name: "Choose dates" });
 
 // A measurement taken while the panel is still fading in is wrong by the easing's distance.
@@ -336,7 +336,7 @@ export const RightToLeft: Story = {
   render: () => (
     <div dir="rtl" style={{ padding: "var(--dbm-space-6)", maxWidth: "60rem" }}>
       <DateRangePicker
-        aria-label="الإقامة"
+        aria-label="Trip"
         dir="rtl"
         format="dmy"
         defaultValue={["2026-10-05", "2026-10-09"]}

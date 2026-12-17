@@ -147,8 +147,6 @@ ${strip('overflow="menu"')}`,
     .closeMany(ids), .add(), .move(id, to) and .focus(id), each returning whether there was something to do */}
 ${strip("controllerRef={controller}")}`,
 
-  rightToLeft: `{/* dir="rtl" flips the arrow keys, the side a dragged tab lands on and the strip's scroll */}
-${strip('dir="rtl"')}`,
 };
 
 interface PlaygroundSnippetArgs {

@@ -505,17 +505,6 @@ export const InNavbar: Story = {
   parameters: { docs: { source: { code: navigationMenuSnippets.inNavbar } } },
 };
 
-export const RightToLeft: Story = {
-  name: "In right-to-left text",
-  argTypes: pinned("dir", "presentation", "orientation", "indicator"),
-  render: (args) => (
-    <MenuStage>
-      <DemoMenu {...menuArgs(args)} dir="rtl" />
-    </MenuStage>
-  ),
-  parameters: { docs: { source: { code: navigationMenuSnippets.rightToLeft } } },
-};
-
 export const OpensByKeyboard: Story = {
   name: "Opens by keyboard — interaction test",
   tags: ["!dev"],

@@ -421,25 +421,6 @@ export const InsideDialog: Story = {
   ),
 };
 
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: contextMenuSnippets.rightToLeft } } },
-  args: { dir: "rtl" },
-  render: (args) => (
-    <div dir="rtl">
-      <ContextMenuStage args={args} label="انقر بزر الفأرة الأيمن هنا">
-        <ContextMenu.Item>إعادة تسمية</ContextMenu.Item>
-        <ContextMenu.Sub>
-          <ContextMenu.SubTrigger>مشاركة</ContextMenu.SubTrigger>
-          <ContextMenu.SubContent>
-            <ContextMenu.Item>نسخ الرابط</ContextMenu.Item>
-          </ContextMenu.SubContent>
-        </ContextMenu.Sub>
-      </ContextMenuStage>
-    </div>
-  ),
-};
-
 export const Sheet: Story = {
   name: "As a sheet",
   parameters: { docs: { source: { code: contextMenuSnippets.sheet } } },

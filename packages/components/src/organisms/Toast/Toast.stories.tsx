@@ -784,18 +784,3 @@ export const Declared: Story = {
   argTypes: { ...noControls },
   render: () => <ToastStage>{(container) => <DeclaredExample container={container} />}</ToastStage>,
 };
-
-export const RightToLeft: Story = {
-  name: "Right to left",
-  parameters: { docs: { source: { code: toastSnippets.rightToLeft } } },
-  argTypes: { ...noControls },
-  render: () => (
-    <ToastStage>
-      {(container) => (
-        <Toast.Provider container={container} dir="rtl" placement="bottom-start">
-          <RaiseButton label="حفظ" options={{ tone: "success", title: "تم الحفظ", description: "التغييرات منشورة الآن." }} />
-        </Toast.Provider>
-      )}
-    </ToastStage>
-  ),
-};

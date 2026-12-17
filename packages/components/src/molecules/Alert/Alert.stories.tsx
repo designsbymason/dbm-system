@@ -731,31 +731,6 @@ export const LongContent: Story = {
   ),
 };
 
-export const Translated: Story = {
-  name: "Translated text",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: alertSnippets.translated } } },
-  render: () => (
-    <div style={demoContainerStyle}>
-      <Alert dismissible labels={{ dismiss: "Fermer" }}>
-        <Alert.Title>Conseil</Alert.Title>
-        <Alert.Description>Appuyez sur ? pour voir les raccourcis clavier.</Alert.Description>
-      </Alert>
-    </div>
-  ),
-};
-
-export const RightToLeft: Story = {
-  name: "Right-to-left",
-  argTypes: noControls,
-  parameters: { docs: { source: { code: alertSnippets.rightToLeft } } },
-  render: () => (
-    <div style={demoContainerStyle}>
-      <DemoAlert dismissible dir="rtl" role="none" data-testid="rtl-alert" />
-    </div>
-  ),
-};
-
 // --- Real-browser tests: what jsdom can't evaluate. Hidden from the sidebar and the Docs page (`!dev`); each
 // renders what it needs itself. ---
 

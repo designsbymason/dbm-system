@@ -39,11 +39,11 @@ export const RightToLeft: Story = {
       <HoverCard open>
         <HoverCard.Trigger asChild>
           <Link href="#a" data-testid="trigger-start">
-            رابط
+            Link
           </Link>
         </HoverCard.Trigger>
         <HoverCard.Content align="start" data-testid="card-start">
-          <Text>معاينة طويلة بما يكفي لتكون أعرض من الرابط الذي يفتحها</Text>
+          <Text>A preview long enough to be wider than the link that opens it</Text>
         </HoverCard.Content>
       </HoverCard>
     </div>
@@ -78,11 +78,11 @@ export const RightToLeftEnd: Story = {
       <HoverCard open>
         <HoverCard.Trigger asChild>
           <Link href="#a" data-testid="trigger-end">
-            رابط
+            Link
           </Link>
         </HoverCard.Trigger>
         <HoverCard.Content align="end" data-testid="card-end">
-          <Text>معاينة طويلة بما يكفي لتكون أعرض من الرابط الذي يفتحها</Text>
+          <Text>A preview long enough to be wider than the link that opens it</Text>
         </HoverCard.Content>
       </HoverCard>
     </div>

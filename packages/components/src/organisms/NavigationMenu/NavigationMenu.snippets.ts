@@ -189,8 +189,6 @@ ${menu('presentation="stacked" exclusive={false} currentPath="/analytics"', `${p
   </NavigationMenu.List>
 </NavigationMenu>`,
 
-  rightToLeft: `{/* dir is passed to the primitive and every part around it, not read from the page */}
-${menu('dir="rtl"')}`,
 };
 
 /** The Playground's snippet: only the props that differ from their defaults, around a small real example. */

@@ -132,30 +132,9 @@ export const codeBlockSnippets = {
     output: the log or output to show, as a string */}
 <CodeBlock title="output.log" code={output} />`,
 
-  translated: `{/* labels: the words the block writes itself, one at a time; expand is a function of the count
-    config: the JSON text to show, as a string */}
-<CodeBlock
-  language="json"
-  collapsible
-  collapsedLines={3}
-  labels={{
-    copy: "Copier le code",
-    copied: "Copié",
-    copyFailed: "Échec de la copie",
-    expand: (count) => \`Afficher \${count} lignes de plus\`,
-    collapse: "Réduire",
-  }}
-  code={config}
-/>`,
-
   prompt: `{/* stripPrompt (on by default, for shell code): a leading "$ " is drawn but not copied, so the command pastes
     and runs. Pass stripPrompt={false} to copy the code exactly as written. */}
 <CodeBlock language="bash" code={"$ pnpm add @dbm-system/components\\n$ pnpm test"} />`,
-
-  rtl: `{/* The code stays left to right in a right-to-left page; the header mirrors */}
-<div dir="rtl">
-  <CodeBlock language="ts" title="مثال.ts" code={"const total = 1 + 2;"} />
-</div>`,
 
   labelled: `{/* A visible label names the block */}
 <span id="install-label">Install</span>
@@ -184,7 +163,6 @@ export interface CodeBlockPlaygroundSnippetArgs {
 }
 
 const sourceComment = "{/* source: the code to show, as a string */}";
-
 
 /** Turns what a reader types (`"2, 4-6"`) into the `highlightLines` array literal, or `undefined` for none. */
 export function highlightLinesLiteral(typed: string | undefined): string | undefined {

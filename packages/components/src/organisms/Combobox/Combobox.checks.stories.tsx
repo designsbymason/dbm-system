@@ -238,6 +238,68 @@ export const KeyboardEndToEnd: Story = {
   },
 };
 
+export const EveryKeyTheDocsName: Story = {
+  name: "Page Down and Page Up, Alt with the arrows, Escape and Tab do what the Docs say",
+  render: () => (
+    <Page>
+      <Combobox aria-label="Country" options={countries} defaultValue="ca" />
+      <Button variant="secondary" data-testid="after">
+        After
+      </Button>
+    </Page>
+  ),
+  play: async () => {
+    const activeLabel = () => {
+      const id = field().getAttribute("aria-activedescendant");
+      return id ? (document.getElementById(id)?.textContent ?? "") : "";
+    };
+    const labelAt = (index: number) => countries[index]?.label ?? "";
+    body().getByTestId("aside").focus();
+    await userEvent.tab();
+    await expect(field()).toHaveFocus();
+
+    // Alt+ArrowDown opens on the chosen option; Alt+ArrowUp closes without a choice.
+    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await body().findByRole("listbox");
+    await waitFor(() => expect(activeLabel()).toBe("Canada"));
+    await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
+    await waitFor(() => expect(field()).toHaveAttribute("aria-expanded", "false"));
+    await expect(field()).toHaveValue("Canada");
+
+    // Page Down moves ten options and stops at the last; Page Up moves ten back and stops at the first.
+    await userEvent.keyboard("{ArrowDown}");
+    await body().findByRole("listbox");
+    await waitFor(() => expect(activeLabel()).toBe("Canada"));
+    await userEvent.keyboard("{PageDown}");
+    await waitFor(() => expect(activeLabel()).toBe(labelAt(3 + 10)));
+    await userEvent.keyboard("{PageDown}");
+    await waitFor(() => expect(activeLabel()).toBe(labelAt(countries.length - 1)));
+    await userEvent.keyboard("{PageUp}");
+    await waitFor(() => expect(activeLabel()).toBe(labelAt(countries.length - 1 - 10)));
+    await userEvent.keyboard("{PageUp}");
+    await waitFor(() => expect(activeLabel()).toBe(labelAt(0)));
+
+    // Escape closes the list and puts back the chosen label, with the text edited and not.
+    await userEvent.keyboard("{Control>}a{/Control}zz");
+    await expect(field()).toHaveValue("zz");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(field()).toHaveAttribute("aria-expanded", "false"));
+    await expect(field()).toHaveValue("Canada");
+    await expect(field()).toHaveFocus();
+
+    // Tab leaves the field: text that names an option exactly chooses it, other text is put back.
+    await userEvent.keyboard("{Control>}a{/Control}chile");
+    await userEvent.tab();
+    await expect(body().getByTestId("after")).toHaveFocus();
+    await expect(field()).toHaveValue("Chile");
+    await userEvent.tab({ shift: true });
+    await userEvent.keyboard("{Control>}a{/Control}nowhere");
+    await userEvent.tab();
+    await expect(body().getByTestId("after")).toHaveFocus();
+    await expect(field()).toHaveValue("Chile");
+  },
+};
+
 export const LongListIsWindowed: Story = {
   name: "A list of two thousand options draws a window of rows, scrolls true, and keeps the highlighted option in view",
   render: () => (

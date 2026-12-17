@@ -174,9 +174,6 @@ ${tabs('value={value} onValueChange={setValue}')}`,
   <Tabs.Content value="activity">Recent changes to the project.</Tabs.Content>
 </Tabs>`,
 
-  rightToLeft: `{/* dir="rtl" mirrors the row, and Left and Right swap meaning for the arrow keys. */}
-${tabs('defaultValue="overview" dir="rtl"')}`,
-
   onAPhone: `{/* Below the sm breakpoint a long list scrolls sideways, and a breakpoint map on
     orientation can turn a vertical list horizontal. */}
 ${tabs('defaultValue="overview" orientation={{ base: "horizontal", md: "vertical" }}')}`,

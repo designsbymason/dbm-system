@@ -200,7 +200,7 @@ export const RightToLeft: Story = {
   name: "In a right-to-left page the text starts at the right and the pencil sits at the left",
   render: () => (
     <div dir="rtl" style={{ width: "20rem" }}>
-      <EditableText aria-label="Name" defaultValue="أبولو" />
+      <EditableText aria-label="Name" defaultValue="Apollo" />
     </div>
   ),
   play: async ({ canvasElement }) => {

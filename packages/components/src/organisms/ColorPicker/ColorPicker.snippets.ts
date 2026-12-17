@@ -110,55 +110,6 @@ export const colorPickerSnippets = {
   {(field) => <ColorPicker {...field} defaultValue="#5548a4" />}
 </FormField>`,
 
-  translated: `{/* labels: every name and message the picker writes. formatNumber writes the hue and the percentages. */}
-<div dir="rtl" lang="fa">
-  <ColorPicker
-    aria-label="رنگ برند"
-    dir="rtl"
-    defaultValue="#5548a4"
-    alpha
-    showFormatSwitch
-    showChannelInputs
-    showRecent
-    noneSwatch
-    copyButton
-    eyeDropper
-    clearable
-    swatches={[
-      { value: "#5548a4", label: "بنفش" },
-      { value: "#2e8a7d", label: "سبزآبی" },
-      { value: "#d92d20", label: "قرمز" },
-    ]}
-    labels={{
-      value: "مقدار رنگ",
-      openPicker: "انتخاب رنگ",
-      pickerName: "یک رنگ انتخاب کنید",
-      clear: "پاک کردن رنگ",
-      saturation: "اشباع",
-      brightness: "روشنایی",
-      hue: "فام",
-      alpha: "کدری",
-      swatches: "نمونه‌ها",
-      eyeDropper: "برداشتن رنگ از صفحه",
-      none: "بدون رنگ",
-      invalid: "یک رنگ وارد کنید، مانند ‎#5548a4",
-      hueText: (degrees) => \`\${degrees} درجه\`,
-      percentText: (percent) => \`\${percent}٪\`,
-      chosen: (color) => \`رنگ انتخاب شد: \${color}\`,
-      cleared: "رنگ پاک شد",
-      channelName: (channel) =>
-        ({ r: "قرمز", g: "سبز", b: "آبی", h: "فام", s: "اشباع", l: "روشنی", c: "خلوص", a: "کدری", hex: "کد Hex" })[channel],
-      channelLetter: (channel) => (channel === "hex" ? "Hex" : channel.toUpperCase()),
-      recent: "اخیر",
-      copy: "کپی رنگ",
-      copied: "رنگ کپی شد",
-      copyFailed: "کپی رنگ ممکن نشد",
-      formatSwitch: "قالب رنگ",
-      formatName: (format) => (format === "hex" ? "Hex" : format.toUpperCase()),
-    }}
-    formatNumber={(n) => n.toLocaleString("fa-IR", { useGrouping: false })}
-  />
-</div>`,
 } as const;
 
 export interface ColorPickerPlaygroundSnippetArgs {
