@@ -12,6 +12,7 @@ export const propOrder = [
   "size",
   "tone",
   "label",
+  "aria-label",
   "aria-labelledby",
   "aria-valuetext",
   "showValueLabel",
@@ -52,7 +53,7 @@ import { ProgressBar } from "@dbm-system/components";
 </div>
 <PlaygroundControls
   of={ProgressBarStories.Playground}
-  exclude={["aria-labelledby", "formatValueLabel", "id", "className", "style", "data-testid"]}
+  exclude={["aria-label", "aria-labelledby", "formatValueLabel", "id", "className", "style", "data-testid"]}
   order={propOrder}
 />
 
@@ -151,8 +152,11 @@ import { ProgressBar } from "@dbm-system/components";
 - **`aria-valuetext`** lets you pair the numeric value with a meaningful description for screen
   readers, independent of whatever `formatValueLabel` shows sighted users visually.
 - **Three development-mode warnings** (stripped in production, each fires once per instance): no
-  accessible name (neither `label` nor `aria-labelledby`), an invalid `max`, and `formatValueLabel`
+  accessible name (none of `label`, `aria-label` or `aria-labelledby`), an invalid `max`, and `formatValueLabel`
   provided without `showValueLabel`.
+- **The value label reserves room for `100%`**, so the bar doesn't resize as the value gains a digit; a longer custom `formatValueLabel` text is not reserved for.
+- **`aria-label` names the bar like `label` does** (`label` wins when both are given), and counts for the no-name warning.
+- **In forced colours** (Windows high contrast) the track has an edge in the text colour and the fill is drawn in the selection colour, in every tone, so the bar stays visible; the value label and `aria-valuetext` carry the state a tone would.
 - **Respects `prefers-reduced-motion`** — the indeterminate sliding-fill animation slows to 12x its
   normal duration rather than stopping outright, staying visible as an in-progress signal.
 - The track's own `bg.track` fill is a deliberate, documented exception to this system's usual 3:1
@@ -190,6 +194,7 @@ import { ProgressBar } from "@dbm-system/components";
 <TokenRow token="bg.danger" usage="danger tone's fill" />
 <TokenRow token="text.primary" usage="value label text color" />
 <TokenRow token="radius.full" usage="track and fill corner radius (pill shape)" />
+<TokenRow token="border-width.1" usage="the track's edge in forced colours" />
 <TokenRow token="space.1–space.4" usage="per-size track/fill height scale" />
 <TokenRow token="space.2" usage="gap between the track and the value label" />
 <TokenRow token="font-family.primary" usage="value label text" />

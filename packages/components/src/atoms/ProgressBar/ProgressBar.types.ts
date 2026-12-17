@@ -46,9 +46,13 @@ export interface ProgressBarProps
    * Accessible label (e.g. `"Uploading file.zip"`). The progress bar has
    * no visible text of its own, so this — or `aria-labelledby` — is
    * required for it to have an accessible name at all. Development mode
-   * warns once if neither is provided.
+   * warns once if none of `label`, `aria-label` and `aria-labelledby` is provided.
    */
   label?: string;
+  /**
+   * The same as `label`, under its standard attribute name; `label` wins when both are given.
+   */
+  "aria-label"?: string;
   /**
    * Points to the `id` of an existing, already-visible element to use as
    * the accessible name instead of `label`.

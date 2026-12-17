@@ -37,6 +37,11 @@ const meta: Meta<typeof ProgressBar> = {
       description:
         'Accessible label (e.g. "Uploading file.zip"). Required, along with `aria-labelledby`, for the bar to have an accessible name — development mode warns once if neither is set.',
     },
+    "aria-label": {
+      control: false,
+      description:
+        "The same as `label`, under its standard attribute name; `label` wins when both are given. Not a control here, since the Playground always sets `label`.",
+    },
     "aria-labelledby": {
       control: false,
       description:

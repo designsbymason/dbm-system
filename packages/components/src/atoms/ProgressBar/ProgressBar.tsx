@@ -54,6 +54,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       size = "md",
       tone = "brand",
       label,
+      "aria-label": ariaLabel,
       showValueLabel = false,
       formatValueLabel,
       className,
@@ -83,12 +84,13 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
     if (process.env.NODE_ENV !== "production") {
       if (
         !label &&
+        !ariaLabel &&
         !props["aria-labelledby"] &&
         !hasWarnedNoAccessibleNameRef.current
       ) {
         hasWarnedNoAccessibleNameRef.current = true;
         console.warn(
-          'ProgressBar: neither `label` nor `aria-labelledby` was provided — the progress bar has no visible text of its own, so it has no accessible name at all. Pass `label` (e.g. `label="Uploading file.zip"`) or `aria-labelledby`.',
+          'ProgressBar: none of `label`, `aria-label` or `aria-labelledby` was provided — the progress bar has no visible text of its own, so it has no accessible name at all. Pass `label` (e.g. `label="Uploading file.zip"`) or `aria-labelledby`.',
         );
       }
       if (!isMaxValid && !hasWarnedInvalidMaxRef.current) {
@@ -125,7 +127,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
           // assignable — so this ordering is the actual, load-bearing fix,
           // not the `Omit` alone).
           role="progressbar"
-          aria-label={label}
+          aria-label={label ?? ariaLabel}
           aria-valuenow={clampedValue}
           aria-valuemin={0}
           aria-valuemax={safeMax}

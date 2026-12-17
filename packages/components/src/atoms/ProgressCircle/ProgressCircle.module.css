@@ -154,3 +154,17 @@
 .sizeXl > .valueLabel {
   font-size: var(--dbm-font-size-base);
 }
+
+/* Forced colours leave an SVG stroke in its theme colour, so the ring would keep light-theme colours on a black page.
+   The track gets the text colour at reduced opacity and the arc the selection colour, whatever its tone (the value
+   label and `aria-valuetext` carry the state). */
+@media (forced-colors: active) {
+  .track {
+    opacity: var(--dbm-opacity-40);
+    stroke: CanvasText;
+  }
+
+  .fill {
+    stroke: Highlight;
+  }
+}

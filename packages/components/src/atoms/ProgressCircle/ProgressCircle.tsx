@@ -56,6 +56,7 @@ export const ProgressCircle = forwardRef<HTMLDivElement, ProgressCircleProps>(
       size = "md",
       tone = "brand",
       label,
+      "aria-label": ariaLabel,
       showValueLabel = false,
       formatValueLabel,
       className,
@@ -85,12 +86,13 @@ export const ProgressCircle = forwardRef<HTMLDivElement, ProgressCircleProps>(
     if (process.env.NODE_ENV !== "production") {
       if (
         !label &&
+        !ariaLabel &&
         !props["aria-labelledby"] &&
         !hasWarnedNoAccessibleNameRef.current
       ) {
         hasWarnedNoAccessibleNameRef.current = true;
         console.warn(
-          'ProgressCircle: neither `label` nor `aria-labelledby` was provided — the ring has no visible text of its own, so it has no accessible name at all. Pass `label` (e.g. `label="Uploading file.zip"`) or `aria-labelledby`.',
+          'ProgressCircle: none of `label`, `aria-label` or `aria-labelledby` was provided — the ring has no visible text of its own, so it has no accessible name at all. Pass `label` (e.g. `label="Uploading file.zip"`) or `aria-labelledby`.',
         );
       }
       if (!isMaxValid && !hasWarnedInvalidMaxRef.current) {
@@ -126,7 +128,7 @@ export const ProgressCircle = forwardRef<HTMLDivElement, ProgressCircleProps>(
         // actual, load-bearing fix, not the `Omit` alone; see
         // ProgressBar.tsx, where this was first found and fixed).
         role="progressbar"
-        aria-label={label}
+        aria-label={label ?? ariaLabel}
         aria-valuenow={clampedValue}
         aria-valuemin={0}
         aria-valuemax={safeMax}

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
-import { createRef } from "react";
+import { createRef, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ProgressCircle } from "./ProgressCircle";
 
@@ -67,6 +67,26 @@ describe("ProgressCircle", () => {
       expect.stringContaining("no accessible name"),
     );
     consoleWarnSpy.mockRestore();
+  });
+
+  it("names the ring from a plain aria-label, without warning, and lets label win when both are given", () => {
+    const consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { rerender } = render(<ProgressCircle value={40} aria-label="Uploading" />);
+    expect(screen.getByRole("progressbar", { name: "Uploading" })).toBeInTheDocument();
+    expect(consoleWarnSpy).not.toHaveBeenCalled();
+    rerender(<ProgressCircle value={40} aria-label="Uploading" label="Saving" />);
+    expect(screen.getByRole("progressbar", { name: "Saving" })).toBeInTheDocument();
+    consoleWarnSpy.mockRestore();
+  });
+
+  it("survives React StrictMode", () => {
+    render(
+      <StrictMode>
+        <ProgressCircle value={40} label="Uploading" showValueLabel />
+      </StrictMode>,
+    );
+    expect(screen.getByRole("progressbar", { name: "Uploading" })).toHaveAttribute("aria-valuenow", "40");
+    expect(screen.getByText("40%")).toBeInTheDocument();
   });
 
   it("does not warn when label is provided", () => {

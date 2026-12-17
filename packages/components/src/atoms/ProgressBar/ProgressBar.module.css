@@ -16,6 +16,9 @@
 .valueLabel {
   color: var(--dbm-text-primary);
   flex-shrink: 0;
+  /* Room for "100%" (tabular figures; the % sign is wider than a digit), so the track doesn't resize as the value gains a digit. */
+  min-inline-size: 5ch;
+  text-align: end;
   font-family: var(--dbm-font-family-primary);
   font-size: var(--dbm-font-size-xs);
   font-variant-numeric: tabular-nums;
@@ -100,4 +103,18 @@
 
 .sizeXl {
   height: var(--dbm-space-4);
+}
+
+/* Forced colours replace every background, so a track and a fill drawn from `background-color` alone vanish. The track
+   gets an edge in the text colour and the fill the selection colour, whatever its tone (the value label and
+   `aria-valuetext` carry the state). `border-box` keeps the drawn height; the edge takes 1px of it on each side. */
+@media (forced-colors: active) {
+  .track {
+    border: var(--dbm-border-width-1) solid CanvasText;
+    box-sizing: border-box;
+  }
+
+  .fill {
+    background-color: Highlight;
+  }
 }

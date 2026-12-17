@@ -12,6 +12,7 @@ export const propOrder = [
   "size",
   "tone",
   "label",
+  "aria-label",
   "aria-labelledby",
   "aria-valuetext",
   "showValueLabel",
@@ -52,7 +53,7 @@ import { ProgressCircle } from "@dbm-system/components";
 </div>
 <PlaygroundControls
   of={ProgressCircleStories.Playground}
-  exclude={["aria-labelledby", "formatValueLabel", "id", "className", "style", "data-testid"]}
+  exclude={["aria-label", "aria-labelledby", "formatValueLabel", "id", "className", "style", "data-testid"]}
   order={propOrder}
 />
 
@@ -155,8 +156,10 @@ import { ProgressCircle } from "@dbm-system/components";
 - **`aria-valuetext`** lets you pair the numeric value with a meaningful description for screen
   readers, independent of whatever `formatValueLabel` shows sighted users visually.
 - **Three development-mode warnings** (stripped in production, each fires once per instance): no
-  accessible name (neither `label` nor `aria-labelledby`), an invalid `max`, and `formatValueLabel`
+  accessible name (none of `label`, `aria-label` or `aria-labelledby`), an invalid `max`, and `formatValueLabel`
   provided without `showValueLabel`.
+- **`aria-label` names the ring like `label` does** (`label` wins when both are given), and counts for the no-name warning.
+- **In forced colours** (Windows high contrast) the track is drawn in the text colour at reduced opacity and the arc in the selection colour, in every tone, so the ring stays visible; the value label and `aria-valuetext` carry the state.
 - **Respects `prefers-reduced-motion`** — the indeterminate spin animation slows to 4x its normal
   duration rather than stopping outright, staying visible as an in-progress signal.
 - **The value label is sized and positioned to stay clear of the ring's own stroke.** Verify the
@@ -203,6 +206,7 @@ import { ProgressCircle } from "@dbm-system/components";
 <TokenRow token="font-size.sm" usage="value label text at size md" />
 <TokenRow token="font-size.base" usage="value label text at size lg/xl" />
 <TokenRow token="font-weight.semibold" usage="value label text" />
+<TokenRow token="opacity.40" usage="the track in forced colours" />
 <TokenRow token="motion.duration.base" usage="determinate fill stroke-dashoffset transition" />
 <TokenRow token="motion.easing.standard" usage="determinate fill stroke-dashoffset transition" />
 <TokenRow token="motion.duration.slower" usage="indeterminate spin animation duration (×4 under prefers-reduced-motion)" />

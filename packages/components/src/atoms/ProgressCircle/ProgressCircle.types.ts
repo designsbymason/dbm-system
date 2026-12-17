@@ -54,6 +54,10 @@ export interface ProgressCircleProps
    */
   label?: string;
   /**
+   * The same as `label`, under its standard attribute name; `label` wins when both are given.
+   */
+  "aria-label"?: string;
+  /**
    * Points to the `id` of an existing, already-visible element to use as
    * the accessible name instead of `label`.
    */

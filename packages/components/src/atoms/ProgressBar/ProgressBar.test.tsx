@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
-import { createRef } from "react";
+import { createRef, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ProgressBar } from "./ProgressBar";
 
@@ -48,6 +48,26 @@ describe("ProgressBar", () => {
 
     expect(consoleWarnSpy).not.toHaveBeenCalled();
     consoleWarnSpy.mockRestore();
+  });
+
+  it("names the bar from a plain aria-label, without warning, and lets label win when both are given", () => {
+    const consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { rerender } = render(<ProgressBar value={40} aria-label="Uploading" />);
+    expect(screen.getByRole("progressbar", { name: "Uploading" })).toBeInTheDocument();
+    expect(consoleWarnSpy).not.toHaveBeenCalled();
+    rerender(<ProgressBar value={40} aria-label="Uploading" label="Saving" />);
+    expect(screen.getByRole("progressbar", { name: "Saving" })).toBeInTheDocument();
+    consoleWarnSpy.mockRestore();
+  });
+
+  it("survives React StrictMode", () => {
+    render(
+      <StrictMode>
+        <ProgressBar value={40} label="Uploading" showValueLabel />
+      </StrictMode>,
+    );
+    expect(screen.getByRole("progressbar", { name: "Uploading" })).toHaveAttribute("aria-valuenow", "40");
+    expect(screen.getByText("40%")).toBeInTheDocument();
   });
 
   it("does not warn when aria-labelledby is provided instead of label", () => {

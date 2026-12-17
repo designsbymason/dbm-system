@@ -2661,6 +2661,7 @@
         }
       },
       "notModelled": [
+        "aria-label",
         "aria-labelledby",
         "aria-valuetext",
         "className",
@@ -2776,6 +2777,7 @@
         }
       },
       "notModelled": [
+        "aria-label",
         "aria-labelledby",
         "aria-valuetext",
         "className",
