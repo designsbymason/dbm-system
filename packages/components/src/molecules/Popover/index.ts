@@ -3,6 +3,7 @@ export type {
   PopoverAlign,
   PopoverCloseProps,
   PopoverContentProps,
+  PopoverLabels,
   PopoverProps,
   PopoverSide,
   PopoverTriggerProps,

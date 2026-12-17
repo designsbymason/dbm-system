@@ -5,10 +5,15 @@
    just keeps the fallback from looking like a raw, unstyled browser
    button when someone hasn't. */
 .trigger {
+  /* A target of at least 24 × 24 (WCAG 2.5.8): the bare text would be a few pixels short. */
+  align-items: center;
   background: none;
   border: none;
   cursor: pointer;
+  display: inline-flex;
   font: inherit;
+  min-block-size: var(--dbm-space-6);
+  min-inline-size: var(--dbm-space-6);
   padding: 0;
 }
 
@@ -91,10 +96,16 @@
     var(--dbm-motion-easing-standard);
 }
 
+/* Sticky, not absolute: in a panel that scrolls (`data-scrolls`) the button stays in view at the top end instead of
+   scrolling away. Floated and pulled into the padding with negative margins, it takes no room, so the content starts
+   where it always did; its inset (`space-2`) is the same as when it was absolute. A sticky inset is measured from the
+   scroll box's padding edge inward, so `space-2` from the border edge is `space-2` minus the padding (`space-4`). */
 .closeButton {
-  inset-block-start: var(--dbm-space-2);
-  inset-inline-end: var(--dbm-space-2);
-  position: absolute;
+  float: inline-end;
+  inset-block-start: calc(var(--dbm-space-2) - var(--dbm-space-4));
+  margin-block-start: calc(var(--dbm-space-2) - var(--dbm-space-4));
+  margin-inline-end: calc(var(--dbm-space-2) - var(--dbm-space-10));
+  position: sticky;
 }
 
 @keyframes fadeIn {

@@ -1,4 +1,4 @@
-import { cx, mergeRefs, useResolvedResponsiveValue } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs, useResolvedResponsiveValue } from "@dbm-system/utils";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { forwardRef, useEffect, useMemo, useState } from "react";
 import { CloseButton } from "../../atoms/CloseButton";
@@ -8,11 +8,14 @@ import styles from "./Popover.module.css";
 import type {
   PopoverCloseProps,
   PopoverContentProps,
+  PopoverLabels,
   PopoverProps,
   PopoverTriggerProps,
 } from "./Popover.types";
 import { useMarkScrolls } from "../../internal/useMarkScrolls";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+
+const defaultLabels: PopoverLabels = { close: "Close" };
 
 /**
  * A floating panel of arbitrary content anchored to a trigger, built on
@@ -114,6 +117,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       collisionPadding = 8,
       hideArrow = false,
       showCloseButton = false,
+      labels: labelOverrides,
       container,
       className,
       children,
@@ -124,6 +128,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     ref,
   ) => {
     const providedDir = useProvidedDirection();
+    const labels: PopoverLabels = mergeDefined(defaultLabels, labelOverrides);
     // Radix's own `side` needs one concrete value per render — it drives a
     // real positioning computation, not a CSS cascade, so a
     // `Responsive<PopoverSide>` map (side/left→top/bottom across a
@@ -172,7 +177,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
         >
           {showCloseButton && (
             <PopoverPrimitive.Close asChild className={styles.closeButton}>
-              <CloseButton size="xs" aria-label="Close" />
+              <CloseButton size="xs" aria-label={labels.close} />
             </PopoverPrimitive.Close>
           )}
           <ButtonGroupReset>{children}</ButtonGroupReset>

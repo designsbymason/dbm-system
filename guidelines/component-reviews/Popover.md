@@ -741,3 +741,15 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 Content taller than a short screen is not height limited: a 926px panel at 844×390 cannot be scrolled, and 20 of 24 Tab stops were off screen.
 
 Fixed: the panel is no taller than the room beside its trigger and scrolls; the arrow is hidden while it does.
+
+## Full review, batch 9a (2026-12-16), fixed after approval
+
+The first full §9 review since the batch 8 scoped check. Five findings, all fixed; Finalized status unchanged (only the maintainer changes it).
+
+- **The close button's name was fixed English.** `Popover.Content` takes `labels` (`{ close }`), merged with `mergeDefined`, as `Dialog` and `Drawer` do. A unit test covers `{ close: undefined }`; a Persian, right-to-left story and snippet show it.
+- **The close button scrolled away with tall content.** It is sticky now (floated into the padding, so the content starts where it did), at the same 8px inset in both directions; a real-browser check measures it before and after scrolling.
+- **The built-in trigger was 22px tall.** It has a 24px minimum (`space.6`) each way; a check measures it.
+- **The Docs said `Tab` moves focus into the panel.** It moves in on open; the sentence is fixed, and a real-browser check presses Enter and Escape on a plain and a modal popover and asserts where focus goes.
+- **The Docs did not mention the panel scrolling.** One line says so, and one points to `labels`.
+
+Seen and not changed: in a non-modal popover Tab loops inside the panel (recorded above, a Radix limit). `labels` is listed as undrawn in the Figma map; the Figma spec frame's "Not modelled here" line now reads 36 of 42 and names `labels` (edited with approval, 2026-12-16; the file is not yet published).

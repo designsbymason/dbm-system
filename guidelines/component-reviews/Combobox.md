@@ -77,3 +77,14 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 A list open when a `fieldset` is disabled stays usable and changes the value. A form reset keeps the changed value and submits it. An app's own `setCustomValidity` message is kept (from the code).
 
 Fixed: a disabled `fieldset` closes the list, and a form reset puts the uncontrolled field back. The custom validity point was not a fault.
+
+## Full review, batch 9a (2026-12-16), fixed after approval
+
+The first full §9 review since the batch 8 scoped check. No defect in behaviour; three findings, all fixed. Finalized status unchanged (only the maintainer changes it).
+
+- **Keys the Docs name, pressed for real.** A real-browser check presses Alt with each arrow, Page Down and Page Up (to the ends), Escape with edited text, and Tab with text that names an option and text that does not, and asserts the highlight, the text and where focus goes.
+- **A translated story.** "Translated (Persian, right to left)" sets every label, the digits of the count (`formatNumber` through the language's number format) and `dir`, with a snippet and a Docs section. Looked at live: the list lines up at the start edge and the count is announced in Persian digits.
+- **The Up arrow row in the Docs** said it opens on the last option; it opens on the chosen option when there is one (the unit test says so). The row now says both.
+- A stray indent in `Combobox.tsx` is fixed.
+
+No changeset: stories, checks, Docs and whitespace only.

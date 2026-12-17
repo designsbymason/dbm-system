@@ -8255,6 +8255,7 @@
         "Popover.Content.data-testid",
         "Popover.Content.hideWhenDetached",
         "Popover.Content.id",
+        "Popover.Content.labels",
         "Popover.Content.onCloseAutoFocus",
         "Popover.Content.onEscapeKeyDown",
         "Popover.Content.onFocusOutside",

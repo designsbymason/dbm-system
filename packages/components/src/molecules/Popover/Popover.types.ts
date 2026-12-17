@@ -7,6 +7,15 @@ type PopoverPrimitiveContentProps = ComponentPropsWithoutRef<typeof PopoverPrimi
 export type PopoverSide = "top" | "right" | "bottom" | "left";
 export type PopoverAlign = "start" | "center" | "end";
 
+/**
+ * The text `Popover` supplies itself, translatable through the `labels` prop on `Popover.Content`. Nothing here needs
+ * a number, so there is no `formatNumber`.
+ */
+export interface PopoverLabels {
+  /** The accessible name of the built-in close button (`showCloseButton`). @default 'Close' */
+  close: string;
+}
+
 export interface PopoverProps {
   /** `Popover.Trigger` and `Popover.Content`. */
   children?: ReactNode;
@@ -154,6 +163,11 @@ export interface PopoverContentProps
    * @default false
    */
   showCloseButton?: boolean;
+  /**
+   * The text the component supplies itself, each part replaceable — see {@link PopoverLabels}. A part left
+   * `undefined` keeps its English default.
+   */
+  labels?: Partial<PopoverLabels>;
   /**
    * Renders the content into a different DOM node than `document.body`
    * (Radix's own default) — for a specific stacking-context or shadow-DOM

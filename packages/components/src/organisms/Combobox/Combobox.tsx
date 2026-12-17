@@ -156,7 +156,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
     const reactId = useId();
     const inputId = id ?? `${reactId}-input`;
     const listId = `${reactId}-list`;
-        const labels = useMemo(
+    const labels = useMemo(
       () => mergeDefined(buildDefaultLabels(formatNumber), labelOverrides),
       [formatNumber, labelOverrides],
     );
