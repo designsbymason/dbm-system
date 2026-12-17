@@ -30,6 +30,10 @@
   border-radius: var(--dbm-radius-lg);
   box-sizing: border-box;
   color: var(--dbm-text-primary);
+  /* The stat is the container its value is sized against (`.value`, below), so a number steps down in a narrow tile instead of
+     overflowing it. A container's width cannot come from its content: in a row that gives its items no width of their own, a stat takes
+     the room of its padding alone, so a stat there needs a width (`flex: 1`, a grid column, `inline-size`). */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   font-family: var(--dbm-font-family-primary);
@@ -43,6 +47,7 @@
    props of the atoms they render, set in Stat.tsx.) --- */
 
 .sizeXs {
+  --stat-value-size: var(--dbm-font-size-2xl);
   --stat-pad: var(--dbm-space-3);
   --stat-gap: var(--dbm-space-1);
   --stat-icon-gap: var(--dbm-space-2);
@@ -50,6 +55,7 @@
 }
 
 .sizeSm {
+  --stat-value-size: var(--dbm-font-size-3xl);
   --stat-pad: var(--dbm-space-4);
   --stat-gap: var(--dbm-space-1);
   --stat-icon-gap: var(--dbm-space-2);
@@ -57,6 +63,7 @@
 }
 
 .sizeMd {
+  --stat-value-size: var(--dbm-font-size-4xl);
   --stat-pad: var(--dbm-space-5);
   --stat-gap: var(--dbm-space-2);
   --stat-icon-gap: var(--dbm-space-3);
@@ -64,6 +71,7 @@
 }
 
 .sizeLg {
+  --stat-value-size: var(--dbm-font-size-5xl);
   --stat-pad: var(--dbm-space-6);
   --stat-gap: var(--dbm-space-2);
   --stat-icon-gap: var(--dbm-space-4);
@@ -71,6 +79,7 @@
 }
 
 .sizeXl {
+  --stat-value-size: var(--dbm-font-size-6xl);
   --stat-pad: var(--dbm-space-8);
   --stat-gap: var(--dbm-space-3);
   --stat-icon-gap: var(--dbm-space-4);
@@ -286,6 +295,13 @@ p.label {
 /* `fitValue` shrinks the value until both fit on one line, so it does not wrap. */
 .valueFit {
   flex-wrap: nowrap;
+}
+
+/* The number keeps the size `size` gives it where the stat has room for about four times it (a six-character value is some three and
+   a half wide), and below that follows the stat's width, down to a floor that stays larger than the label. `.root .value` outranks the
+   size class `Text` puts on the same element; `fitValue`'s own inline size still wins over both. */
+.root .value {
+  font-size: max(var(--dbm-font-size-lg), min(var(--stat-value-size), 25cqi));
 }
 
 /* A trend too wide for the stat on its own can't be fitted by shrinking the number, so it wraps after all. */

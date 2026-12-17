@@ -53,7 +53,9 @@ surface on `filled`), and `orientation` puts the icon above the label or beside 
 `Stat.Trend` colours and points its icon from a plain signed number — an increase or a decrease, and whether
 that particular direction is an improvement or a regression for this metric. `announce` tells a screen reader
 about a value that changes after this stat is already on the page — a live dashboard. `fitValue` shrinks the value
-sooner than letting it overflow a stat that is too narrow for it.
+sooner than letting it overflow a stat that is too narrow for it. Without it, the number still steps down on its own
+as the stat's own width falls below about four times its size, to a floor, so a short number does not spill out of a
+narrow tile.
 
 ### Import
 
@@ -198,7 +200,8 @@ the very first value shown is never announced, only a later change. Click the bu
 - Set `fitValue` on a stat whose width you do not control (a grid cell, a card, a narrow column), or whose
   value can be long (a currency amount, a count in the millions): the value shrinks just enough to stay
   inside the border and grows back as there is room. Leave it off when the stat has room, so every stat in
-  a row keeps the same size.
+  a row keeps the same size. A stat is the container its number is sized against, so in a row that gives its
+  items no width of their own it needs one (`flex: 1`, a grid column or an `inline-size`).
 - Set `announce` on a stat whose value a live process updates in place, so a screen-reader user is told about a
   later change without needing to keep re-visiting it.
 - Use `Stat.Description` for what the number is being compared to ("vs. last month", "as of today") rather than
@@ -400,6 +403,7 @@ import { UsersIcon, CurrencyDollarIcon, TicketIcon } from "@dbm-system/icons";
 <TokenRow token="font-size.sm" usage="Stat.Label at size sm, Stat.Description at size sm/md, and Stat.Trend's number at size sm/md" />
 <TokenRow token="font-size.base" usage="Stat.Label at size md, Stat.Description at size lg/xl, and Stat.Trend's number at size lg" />
 <TokenRow token="font-size.md" usage="Stat.Label at size lg/xl, and Stat.Trend's number at size xl" />
+<TokenRow token="font-size.lg" usage="the smallest a number steps down to in a narrow stat" />
 <TokenRow token="font-size.2xl" usage="Stat.Value at size xs" />
 <TokenRow token="font-size.3xl" usage="Stat.Value at size sm" />
 <TokenRow token="font-size.4xl" usage="Stat.Value at size md" />

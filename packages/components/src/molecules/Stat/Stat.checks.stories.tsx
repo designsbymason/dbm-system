@@ -122,21 +122,52 @@ export const FitsEveryWidth: Story = {
   },
 };
 
+export const NumberFollowsANarrowStat: Story = {
+  name: "A short number steps down in a narrow stat instead of overflowing, and keeps its size where there is room — layout test",
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+      <Box width="9rem" id="narrow">
+        <Stat variant="outlined" size="xl">
+          <Stat.Label>Users</Stat.Label>
+          <Stat.Value>12,480</Stat.Value>
+        </Stat>
+      </Box>
+      <Box width="30rem" id="wide">
+        <Stat variant="outlined" size="xl">
+          <Stat.Label>Users</Stat.Label>
+          <Stat.Value>12,480</Stat.Value>
+        </Stat>
+      </Box>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [narrow, wide] = canvas.getAllByText("12,480") as [HTMLElement, HTMLElement];
+    const full = px(getComputedStyle(document.documentElement).getPropertyValue("--dbm-font-size-6xl")) || 0;
+    const narrowStat = canvas.getByTestId("narrow").firstElementChild as HTMLElement;
+    await expect(drawnRight(narrow)).toBeLessThanOrEqual(contentRight(narrowStat) + 1);
+    await expect(fontSize(narrow)).toBeLessThan(fontSize(wide));
+    // With room, the size is the one `size` gives.
+    await expect(fontSize(wide)).toBeGreaterThan(full > 0 ? full * 0.95 : 50);
+  },
+};
+
 export const OffOverflows: Story = {
   name: "Without fitValue a long value keeps its size and overflows a narrow stat — layout test",
   render: () => (
-    <Box width="9rem" id="off">
+    <Box width="6rem" id="off">
       <Stat variant="outlined">
         <Stat.Label>Balance due</Stat.Label>
-        <Stat.Value>$9,851.50</Stat.Value>
+        <Stat.Value>$9,851,234.50</Stat.Value>
       </Stat>
     </Box>
   ),
   play: async ({ canvasElement }) => {
-    const value = within(canvasElement).getByText("$9,851.50");
+    const value = within(canvasElement).getByText("$9,851,234.50");
     const stat = within(canvasElement).getByTestId("off")
       .firstElementChild as HTMLElement;
-    await expect(drawnRight(value)).toBeGreaterThan(contentRight(stat));
+    // The number steps down to its floor and, being long, is still wider than the room: its text runs past its own box.
+    await expect(value.scrollWidth).toBeGreaterThan(contentRight(stat) - value.getBoundingClientRect().left);
     await expect(value.style.fontSize).toBe("");
   },
 };

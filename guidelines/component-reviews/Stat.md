@@ -403,3 +403,7 @@ A review after the accessibility fixes, approved and fixed (additive, the look a
 - The trend-directions "Show code" shows all three directions.
 
 Left open: a large value without `fitValue` overflows a very narrow stat (`open-items.md`).
+
+### Number follows a narrow stat (2026-12-16)
+
+A stat is now a size container and its number steps down with the stat's own width, from the size `size` gives it (while there is room for about four times it) to a floor of `font-size.lg`; `fitValue` still wins. Checked on all 74 stories that draw a stat, at 1280 and 320px: no stat changed width, five changed number size (the `in-a-card` story no longer overflows at 320px). Still open: a stat about 82px wide cannot hold a six-character number at any readable size (`open-items.md`). A stat in a row that gives its items no width of their own now needs one.
