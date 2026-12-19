@@ -17678,7 +17678,8 @@
         "state=more is a state here, where the code's More row is a disclosure the viewer opens and closes; it is drawn at inline=false, controls=auto only",
         "platform=mobile at controls=hidden draws the actions slot in the bottom bar itself, where the code shows the actions behind a More chip",
         "the mobile arrows are centred vertically on the panel; the code moves them under the top bar when the viewer is short or the More row is open, which a 812 px frame does not need",
-        "the floating toolbar of a short viewer (a phone on its side) is a recipe, not a variant; tapToToggleControls stays a recipe"
+        "the floating toolbar of a short viewer (a phone on its side) is a recipe, not a variant; tapToToggleControls stays a recipe",
+        "under 360 wide the code tightens the bottom bar's gap and padding; on platform=mobile that is a recipe"
       ]
     },
     "EditorTabs": {
