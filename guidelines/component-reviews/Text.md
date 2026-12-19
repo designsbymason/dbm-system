@@ -145,3 +145,5 @@ Fixed (docs and tests only, no changeset): `Text.docs.test.ts` holds the design-
 Left as is: a long word beside a sibling in a 320px flex row can overflow by a few pixels (the Batch 8 trade-off, as `Heading`).
 
 Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a touch device.
+
+Added 2026-12-18 (docs only): an Accessibility line that a flex item beside a sibling needs `min-width: 0` for a long word to break at 320px.

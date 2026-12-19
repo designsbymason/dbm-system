@@ -169,6 +169,9 @@ by default a `<p>`, or whatever element `as` specifies (`span`, `div`, `label`, 
 - `wrap="nowrap"` keeps the text on one line at any width, so a long line runs past the edge of a
   320px screen and the page scrolls sideways (WCAG 1.4.10). Pair it with `truncate={1}` or only use it
   for short text.
+- Text that is a flex item beside a sibling keeps the item as wide as its longest unbroken word (a flex item's
+  default `min-width` is `auto`), so a long word can run a few pixels past a 320px screen (WCAG 1.4.10). Give
+  that item `min-width: 0` so the word breaks.
 
 </Callout>
 

@@ -507,3 +507,5 @@ Fixed:
 Left as is (decision): a long word beside a sibling in a 320px flex row can overflow by a few pixels; `min-inline-size: 0` would fix it but lets a short heading break mid-word (Batch 8 trade-off).
 
 Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a touch device.
+
+Added 2026-12-18 (docs only): an Accessibility line that a flex item beside a sibling needs `min-width: 0` for a long word to break at 320px.

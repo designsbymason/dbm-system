@@ -194,6 +194,9 @@ here — by default one of `<h1>`-`<h6>` (matching `level`), or whatever element
 - `wrap="nowrap"` keeps a heading on one line at any width, so a long one runs past the edge of a
   320px screen and the page scrolls sideways (WCAG 1.4.10). Pair it with `truncate={1}` or only use it
   for short headings.
+- A heading that is a flex item beside a sibling keeps the item as wide as its longest unbroken word (a flex
+  item's default `min-width` is `auto`), so a long word can run a few pixels past a 320px screen (WCAG 1.4.10).
+  Give that item `min-width: 0` so the word breaks.
 - A `role` or `aria-level` you pass to a native heading (no `as`) is kept, for example `aria-level={7}`
   for a level deeper than `h6`; with `as`, the heading role and `level` always win.
 - `trim` is purely visual (CSS spacing only) — it doesn't change the accessible name, role, or any
