@@ -4,19 +4,7 @@ Assumptions to confirm, questions not yet decided, and the settings the maintain
 
 ## 1. Settings changed outside the repository
 
-These are done on GitHub or at the domain's providers. Nothing here is a secret; the values and logins are in the private notes ([06-gitignore-and-private-notes.md](./06-gitignore-and-private-notes.md)).
-
-| Setting | Wanted state | Status |
-|---|---|---|
-| Pull-request creation | Limited to collaborators ([ADR-0172](../adr/0172-pull-requests-are-enabled-for-collaborators-only-and-issues-are-on-over-keeping-both-off-or-opening-contributions-to-everyone.md)) | Done (pull requests on, creation `collaborators_only`) |
-| Issues | On, with the templates | Done: setting on; templates (bug, feature, docs problem) written in `.github/ISSUE_TEMPLATE/` |
-| Private vulnerability reporting | On | Done |
-| Workflows from forks | Approval required, no secrets available to them | Checked: approval is required for all outside contributors |
-| Pages source | GitHub Actions | Done |
-| Pages custom domain | `dbm-system.com`, HTTPS enforced | Done: the certificate covers the apex and `www`, HTTPS is enforced, and `www` redirects to the apex. Checked live after the first deployment (2026-11-04): `http://` redirects to HTTPS on the apex and on `/storybook/`, `www` redirects to the apex, `/storybook/` and its `index.json` serve, unknown paths return 404 |
-| Domain verification | Verified on the GitHub account with a DNS TXT record | Done |
-| DNS records | The apex and `www` pointed at GitHub Pages as GitHub's current documentation says | Done: four A and four AAAA records on the apex, a `www` CNAME; the email forwarding records are untouched |
-| npm organisation | The `dbm-system` organisation exists, with two-factor authentication on its owner (`01` §13 Phase 8) | Done: the organisation exists, and two-factor is on for the account and required for the organisation |
+None waiting. The repository, Pages, domain and npm organisation settings are in place; the values and logins are in the private notes ([06-gitignore-and-private-notes.md](./06-gitignore-and-private-notes.md)). A setting that needs changing on GitHub or at the domain's providers is listed here until it is done.
 
 ## 2. Settled
 
@@ -58,6 +46,6 @@ None about the website. Open items about the design system and the published pac
 
 ## 4. Gaps this plan depends on
 
-- **Phase 8 outputs:** all built and shipped: the manifest and its split files, the publish pipeline (`0.1.x` is on npm with provenance) and the consumer stylesheet and token loading ([ADR-0175](../adr/0175-a-consumer-imports-an-explicit-stylesheet-and-one-bundled-theme-file-and-supplies-the-fonts-over-implicit-css-or-shipped-fonts.md)).
+- **Phase 8 outputs:** all built and shipped: the manifest and its split files, the publish pipeline (the packages are on npm with provenance) and the consumer stylesheet and token loading ([ADR-0175](../adr/0175-a-consumer-imports-an-explicit-stylesheet-and-one-bundled-theme-file-and-supplies-the-fonts-over-implicit-css-or-shipped-fonts.md)).
 - **Search engines and Storybook:** its pages render with JavaScript inside an iframe, so indexing is partial until the plain-text copies exist (S4).
 - **No analytics** means no reader numbers. A later change needs a new ADR.
