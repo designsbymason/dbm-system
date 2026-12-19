@@ -366,7 +366,8 @@ export const AutoOrientation: Story = {
   args: {},
   argTypes: { orientation: noControls, count: noControls, chosen: noControls, type: noControls, deselectable: noControls, "aria-label": noControls },
   render: ({ count: _count, chosen: _chosen, type: _type, deselectable: _deselectable, orientation: _orientation, "aria-label": _label, ...args }) => (
-    <div style={{ display: "grid", gap: "var(--dbm-space-4)" }}>
+    // `minmax(0, 1fr)`: an `auto` track would grow to the row's width, so the row would always fit and the page would scroll sideways.
+    <div style={{ display: "grid", gap: "var(--dbm-space-4)", gridTemplateColumns: "minmax(0, 1fr)" }}>
       <div style={{ inlineSize: "100%", maxInlineSize: "28rem" }}>
         <ToggleGroup {...args} orientation="auto" aria-label="Report period, roomy" defaultValue="week">
           <ToggleGroup.Item value="day">Day</ToggleGroup.Item>

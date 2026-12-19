@@ -9,7 +9,7 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
  * For `orientation="auto"`: `"vertical"` while the items, laid out in a row, are wider than the room their parent gives the group, and
  * `"horizontal"` otherwise. The row is measured, not guessed: the group is drawn as a row for a moment (before paint), as wide as its items
  * want, and put back, so the width a row needs is known even while the group is a column. Measured again when the parent's size changes
- * and when the items change. Not on the server, which draws a row; and not when `enabled` is off.
+ * when the items change, and when a font finishes loading. Not on the server, which draws a row; and not when `enabled` is off.
  */
 export function useFitOrientation(ref: RefObject<HTMLElement | null>, enabled: boolean): ToggleGroupOrientation {
   const [fitted, setFitted] = useState<ToggleGroupOrientation>("horizontal");
@@ -40,9 +40,20 @@ export function useFitOrientation(ref: RefObject<HTMLElement | null>, enabled: b
     // An item that changes (a label, a font arriving) changes what the row needs without changing the parent's width.
     const mutations = new MutationObserver(check);
     mutations.observe(root, { childList: true, subtree: true, characterData: true });
+    // A web font arriving changes the width of every label without touching the DOM or the parent's size, so neither observer
+    // above sees it.
+    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    let stopped = false;
+    const afterFonts = () => {
+      if (!stopped) check();
+    };
+    fonts?.addEventListener?.("loadingdone", afterFonts);
+    void fonts?.ready?.then(afterFonts);
     return () => {
+      stopped = true;
       resize?.disconnect();
       mutations.disconnect();
+      fonts?.removeEventListener?.("loadingdone", afterFonts);
     };
   }, [ref, enabled]);
   return fitted;

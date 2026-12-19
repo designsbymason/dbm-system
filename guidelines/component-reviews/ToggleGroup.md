@@ -117,3 +117,11 @@ Partly fixed: a spaced row takes more lines before a word breaks, and full-width
 ### `orientation="auto"` (2026-12-16)
 
 New opt-in value: a row while the items, drawn as a row as wide as they want, fit the width the group's parent gives it, a column when they do not, a row again when they do. Measured before paint on the parent's size and on changes to the items; a server draws a row. The parent needs a width of its own: a parent that shrinks to fit the group stays a column once it is one. The default is unchanged. In the Figma map `auto` is an undrawn value (draw the one that fits).
+
+## Batch 9g scoped re-check of `orientation="auto"` (2026-12-18), fixed after approval
+
+Lint, unit, storybook tests and `check-guidelines` passed before any change; Select, MultiSelect, TagsInput, DatePicker and ColorPicker had no findings.
+
+Fixed: (1) in a grid track or flex item that will not go below its content (an `auto` or `1fr` track, a flex item's default `min-width: auto`) the track grows with the row, so the row always "fits" and the page scrolls sideways at 320px (measured 347px; the story's own layout did it). The JSDoc and Docs now say the parent must be able to be narrower than the row (a block, `minmax(0, 1fr)`, `min-width: 0`), the story's grid uses `minmax(0, 1fr)`, and a real-browser check covers a grid track on a narrow page. (2) A font arriving changes every label's width without changing the DOM or the parent's size, so neither observer re-measured; `useFitOrientation` also listens for `document.fonts` `loadingdone` and `ready`. A unit test (fails without the listener) and a real-browser story cover it. Changeset `togglegroup-auto-grid-and-fonts.md`.
+
+Not run: Firefox, WebKit, a screen reader, a real web font swap on a slow connection.

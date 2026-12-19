@@ -166,9 +166,11 @@ narrow screen — or use `attached={false}`, which does wrap.
 
 `orientation="auto"` measures instead of asking for a breakpoint: the group is a row while its items fit in the width its
 parent gives it, a column when they do not, and a row again when they do. Use it where you do not know the width (a
-sidebar, a card, a translated label that runs long). The parent needs a width of its own (a block, a grid cell), not one that
-shrinks to fit the group. It is measured in the browser, so a server draws a row, and a narrow screen sees the change as the
-page loads.
+sidebar, a card, a translated label that runs long). The parent needs a width of its own that can be narrower than the row: a
+block, a grid track of `minmax(0, 1fr)`, or a flex item with `min-width: 0`. A parent that shrinks to fit the group, or a grid
+track or flex item that will not go below its content (an `auto` or `1fr` track, a flex item's default `min-width: auto`), grows
+with the row, so the row always "fits" and the page scrolls sideways on a narrow screen. It is measured in the browser (and
+again when a font finishes loading), so a server draws a row, and a narrow screen sees the change as the page loads.
 
 <Canvas of={ToggleGroupStories.AutoOrientation} />
 

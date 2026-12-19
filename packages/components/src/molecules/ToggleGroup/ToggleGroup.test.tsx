@@ -726,4 +726,32 @@ describe('ToggleGroup: orientation="auto"', () => {
     );
     expect(screen.getByRole("radiogroup")).toHaveAttribute("data-orientation", "horizontal");
   });
+
+  it("measures again when a font finishes loading", () => {
+    // jsdom has no layout: give the parent a width and the row a width that a test changes, the way a font arriving does.
+    let rowWidth = 300;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(500);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => ({ width: rowWidth }) as DOMRect);
+    const fonts = new EventTarget() as unknown as FontFaceSet;
+    Object.defineProperty(fonts, "ready", { value: new Promise(() => undefined) });
+    vi.stubGlobal("document", Object.assign(document, { fonts }));
+    Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
+    try {
+      render(
+        <ToggleGroup aria-label="View" orientation="auto">
+          <ToggleGroup.Item value="a">A</ToggleGroup.Item>
+          <ToggleGroup.Item value="b">B</ToggleGroup.Item>
+        </ToggleGroup>,
+      );
+      expect(screen.getByRole("radiogroup")).toHaveAttribute("data-orientation", "horizontal");
+      rowWidth = 800;
+      act(() => {
+        fonts.dispatchEvent(new Event("loadingdone"));
+      });
+      expect(screen.getByRole("radiogroup")).toHaveAttribute("data-orientation", "vertical");
+    } finally {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(document, "fonts");
+    }
+  });
 });

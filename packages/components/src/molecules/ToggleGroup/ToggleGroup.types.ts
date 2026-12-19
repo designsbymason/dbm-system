@@ -63,8 +63,10 @@ interface ToggleGroupBaseProps
    * `Up`/`Down`). Also takes a mobile-first map keyed by breakpoint, so a row can stack on a phone.
    *
    * `auto` measures instead: a row while the items fit in the width the group's parent gives it, a column when they do not, and a row
-   * again when they do. The parent needs a width of its own (a block, a grid cell), not one that shrinks to fit the group. It is
-   * measured in the browser, so a server draws a row.
+   * again when they do. The parent needs a width of its own that can be narrower than the row: a block, a grid track of
+   * `minmax(0, 1fr)`, or a flex item with `min-width: 0`. A parent that shrinks to fit the group, or a grid track or flex item
+   * that will not go below its content (an `auto` or `1fr` track, a flex item's default `min-width: auto`), grows with the row, so
+   * the row always "fits" and the page scrolls sideways on a narrow screen. It is measured in the browser, so a server draws a row.
    * @default 'horizontal'
    */
   orientation?: Responsive<ToggleGroupOrientationSetting>;

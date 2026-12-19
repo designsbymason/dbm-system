@@ -81,7 +81,8 @@ export const toggleGroupSnippets = {
   <ToggleGroup.Item value="month">Month</ToggleGroup.Item>
 </ToggleGroup>`,
 
-  auto: `{/* orientation="auto": a row while the items fit in the width the parent gives the group, a column when they do not */}
+  auto: `{/* orientation="auto": a row while the items fit in the width the parent gives the group, a column when they do not.
+    The parent must be able to be narrower than the row (a block, or a grid track of minmax(0, 1fr)). */}
 <ToggleGroup aria-label="Report period" orientation="auto" defaultValue="week">
   <ToggleGroup.Item value="day">Day</ToggleGroup.Item>
   <ToggleGroup.Item value="week">Week</ToggleGroup.Item>
