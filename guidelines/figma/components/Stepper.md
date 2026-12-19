@@ -50,4 +50,4 @@ Each has a recipe in the spec frame.
 
 Drawn and reviewed 2026-12-06; approved by the maintainer 2026-12-06. The review's two findings are fixed: every zero spacing on the step's connector, track and gap is bound to `space/0`, and each `Stepper` variant has a minimum width (4, 3 or 5 steps at 56 px each when horizontal, 160 px vertical, 200 px compact). The disabled step title is under 4.5:1 in all four modes, which is exempt for a disabled control. The last vertical step hugs its content so nothing follows it.
 
-**Code Connect.** `Stepper` and `Stepper.Step` are mapped to `packages/components/src/organisms/Stepper/Stepper.tsx` (names `Stepper` and `Stepper.Step`), read back with `get_code_connect_map`: 30 and 168 variants. 14 of 27 props in code are not modelled.
+**Code Connect.** `Stepper` and `Stepper.Step` are mapped to `packages/components/src/organisms/Stepper/Stepper.tsx` (names `Stepper` and `Stepper.Step`), read back with `get_code_connect_map`: 30 and 168 variants. 23 of 43 props in code (on Stepper and Stepper.Step) are not modelled.

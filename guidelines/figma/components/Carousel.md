@@ -40,4 +40,4 @@ Each has a recipe or a note in the spec frame.
 
 Drawn and reviewed 2026-12-06. The review's four findings are fixed: a cut-off first-column cell in the spec frame's Properties table, the Tokens used rows (they list only what the set binds), the anatomy line for the default slide, and the bar layout with the pause toggle. The spec frame's props link is one underlined link over the whole line. Approved by the maintainer 2026-12-06.
 
-**Code Connect.** `Carousel` is mapped to `packages/components/src/organisms/Carousel/Carousel.tsx` (name `Carousel`), read back with `get_code_connect_map` on all 43 variants. 26 of 33 props in code are not modelled; the parts' own are named in the spec frame.
+**Code Connect.** `Carousel` is mapped to `packages/components/src/organisms/Carousel/Carousel.tsx` (name `Carousel`), read back with `get_code_connect_map` on all 43 variants. 53 of 64 props in code (on `Carousel` and its five parts) are not modelled, and each part's are named in the spec frame.
