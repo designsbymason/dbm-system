@@ -135,3 +135,13 @@ Same review as the molecules' and the earlier atoms' (standard: `07-storybook-an
 A long word in a flex row widens the page at 320px (as `Heading`).
 
 Fixed: `max-inline-size: 100%` (with `box-sizing: border-box`), at zero specificity.
+
+## Batch 9f full review (2026-12-18)
+
+Lint, unit, storybook tests and `check-guidelines` passed; live: every Playground control drives the DOM, forced colours paints `CanvasText`, no overflow at 320px, a label click focuses its input, `truncate` does not clip descenders. Not drawn in Figma (ADR-0248).
+
+Fixed (docs and tests only, no changeset): `Text.docs.test.ts` holds the design-tokens table to the stylesheet; Accessibility lines on `truncate`, `wrap="nowrap"` at 320px (500px of scroll width measured) and `as="legend"`.
+
+Left as is: a long word beside a sibling in a 320px flex row can overflow by a few pixels (the Batch 8 trade-off, as `Heading`).
+
+Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a touch device.

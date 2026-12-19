@@ -162,6 +162,13 @@ by default a `<p>`, or whatever element `as` specifies (`span`, `div`, `label`, 
 - `as="label"` renders a real `<label>`; pair it with `htmlFor` pointing at the control it labels
   (see the Code examples below) so assistive technology associates the two correctly. `Text` itself
   has no way to verify that association exists.
+- `as="legend"` only works as the first child of a `<fieldset>`; anywhere else it names nothing.
+- `truncate` hides the overflow only for sighted users: the full text stays in the page, so a screen
+  reader still reads all of it. Use it where a hard cap is needed, and keep the full text reachable
+  where it matters.
+- `wrap="nowrap"` keeps the text on one line at any width, so a long line runs past the edge of a
+  320px screen and the page scrolls sideways (WCAG 1.4.10). Pair it with `truncate={1}` or only use it
+  for short text.
 
 </Callout>
 
