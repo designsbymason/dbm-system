@@ -186,11 +186,11 @@ describe("tokenize on input built to make a match repeat", () => {
 describe("tokenize: cost grows in proportion to length", () => {
   // A fixed budget at one size can't tell linear from quadratic (a quadratic input took 80ms here and 380ms on a slow
   // CI machine, and a 250ms budget passed it on the first and failed the second), so this measures how the cost
-  // scales: four times the text must cost about four times as much, not sixteen. Best of three, so a slow moment on
+  // scales: four times the text must cost about four times as much, not sixteen. Best of seven, so a slow moment on
   // the machine doesn't decide it; the floor keeps a cost too small to measure from producing a ratio.
   const best = (language: string, code: string) => {
     let fastest = Number.POSITIVE_INFINITY;
-    for (let run = 0; run < 3; run++) {
+    for (let run = 0; run < 7; run++) {
       const start = performance.now();
       tokenize(code, language);
       fastest = Math.min(fastest, performance.now() - start);
