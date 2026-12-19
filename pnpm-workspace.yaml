@@ -57,7 +57,7 @@ overrides:
   # shipped); both declare `^8`, so this stays within their range. An override rather than `pnpm update --depth Infinity`, which also
   # re-resolved the ESLint plugins' peers. Capped at `<9.0.0` as the other overrides are.
   ws: ">=8.23.0 <9.0.0"
-  # GHSA-p4f5-76q4-ffq7: regex denial of service in node-semver (moderate): vulnerable `>=6.0.0 <6.3.2` and `>=7.0.0 <7.8.6`, patched in 6.3.2 and
+  # GHSA-rfgr-cjwv-66j6: regex denial of service in node-semver (moderate): vulnerable `>=6.0.0 <6.3.2` and `>=7.0.0 <7.8.6`, patched in 6.3.2 and
   # 7.8.6; flagged by `pnpm audit` on 2026-12-18. Two majors are in the tree, so one key each: the 6.x copy is reached through
   # `@babel/core`, `eslint-plugin-react` and `node-exports-info`, the 7.x copy through `@arethetypeswrong`, `@changesets`,
   # typescript-estree, `sharp` and Storybook (all dev/build-only, never shipped). Both fixes are patch bumps inside what the consumers declare.
@@ -79,7 +79,7 @@ overrides:
   # Five advisories (one high) against vite `>=8.0.0 <=8.1.5`, patched in 8.1.6; flagged by `pnpm audit` in CI on 2026-10-21. Reached through
   # Storybook, `@vitejs/plugin-react` and `@vitest/mocker` (dev/test-only, never shipped). The lockfile kept 8.1.5 under a plain `pnpm update`, so
   # the floor is forced here; capped at `<9.0.0` as the other overrides are, since the plugins above declare the 8.x line.
-  # GHSA-rfgr-cjwv-66j6 (critical): the dev server is reachable from the network, vulnerable `>=8.3.0 <8.3.7`, patched in 8.3.7;
+  # GHSA-p4f5-76q4-ffq7 (critical): the dev server is reachable from the network, vulnerable `>=8.3.0 <8.3.7`, patched in 8.3.7;
   # flagged by `pnpm audit` on 2026-12-18 (the lockfile held 8.3.4). The same dev/test-only consumers (and Astro, in `apps/docs`),
   # so the floor moves to 8.3.7, with the same `<9.0.0` cap.
   vite: ">=8.3.7 <9.0.0"
