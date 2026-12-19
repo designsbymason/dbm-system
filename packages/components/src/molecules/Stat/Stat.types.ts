@@ -135,10 +135,16 @@ export interface StatProps
   role?: ComponentPropsWithoutRef<"div">["role"];
   /**
    * An accessible name for the stat, for when it acts as a labelled region
-   * and `Stat.Label` alone shouldn't be assumed to name it.
+   * and `Stat.Label` alone shouldn't be assumed to name it. A plain `<div>`
+   * has no role that takes a name, so also set `role` (for example
+   * `"region"`) for the name to apply.
    */
   "aria-label"?: string;
-  /** The id of an element that names this stat (e.g. its own `Stat.Label`). */
+  /**
+   * The id of an element that names this stat (e.g. its own `Stat.Label`).
+   * Set `role` too (for example `"region"`): a plain `<div>` has no role
+   * that takes a name.
+   */
   "aria-labelledby"?: string;
   /** The id of an element that describes this stat (e.g. its own `Stat.Description`). */
   "aria-describedby"?: string;

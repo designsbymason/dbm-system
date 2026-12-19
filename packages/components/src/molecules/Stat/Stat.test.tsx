@@ -387,6 +387,18 @@ describe("Stat", () => {
       expect(screen.getByTestId("trend")).toHaveAccessibleName("Up 12.5% (raw 12.5)");
     });
 
+    it("keeps the default words for a label passed as undefined", () => {
+      render(
+        <Stat>
+          <Stat.Value>
+            100
+            <Stat.Trend value={4} labels={{ increase: undefined }} data-testid="trend" />
+          </Stat.Value>
+        </Stat>,
+      );
+      expect(screen.getByTestId("trend")).toHaveAccessibleName("Increased by +4");
+    });
+
     it("keeps a labels override's other defaults when only one key is overridden", () => {
       render(
         <Stat>
@@ -680,11 +692,12 @@ describe("Stat", () => {
 
     it("has no violations as a labelled region", async () => {
       const { container } = render(
-        <Stat aria-label="Active users">
+        <Stat role="region" aria-label="Active users">
           <Stat.Label id="lbl">Active users</Stat.Label>
           <Stat.Value>12,480</Stat.Value>
         </Stat>,
       );
+      expect(screen.getByRole("region", { name: "Active users" })).toBeInTheDocument();
       expect(await axe(container)).toHaveNoViolations();
     });
 

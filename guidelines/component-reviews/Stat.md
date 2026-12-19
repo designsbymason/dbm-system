@@ -390,7 +390,7 @@ Authorized by the maintainer. A value is `white-space: nowrap` at a fixed size p
 
 No real screen reader (VoiceOver, NVDA, JAWS) was run against it; `Stat.Trend`'s `role="img"` announcement and `announce`'s own status region
 were checked through the accessibility tree and axe, and by reading the live DOM after a real click, not by listening to actual screen-reader
-output. Right-to-left rendering was not separately checked with a real-browser test — `Stat` uses only logical CSS properties throughout (no
+output. Right-to-left rendering was not separately checked with a real-browser test (checked in the 2026-12-18 review, below) — `Stat` uses only logical CSS properties throughout (no
 physical `left`/`right`), so it's expected to mirror correctly, but that expectation hasn't been confirmed the way `Tabs`' own RTL behaviour was.
 
 ## Review fixes, 2026-12-13
@@ -407,3 +407,12 @@ Left open: a large value without `fitValue` overflows a very narrow stat (`open-
 ### Number follows a narrow stat (2026-12-16)
 
 A stat is now a size container and its number steps down with the stat's own width, from the size `size` gives it (while there is room for about four times it) to a floor of `font-size.lg`; `fitValue` still wins. Checked on all 74 stories that draw a stat, at 1280 and 320px: no stat changed width, five changed number size (the `in-a-card` story no longer overflows at 320px). Still open: a stat about 82px wide cannot hold a six-character number at any readable size (`open-items.md`). A stat in a row that gives its items no width of their own now needs one.
+
+## Batch 9e full review (2026-12-18), findings 1 and 2 fixed
+
+A full review of a Finalized component; both findings were approved and fixed, and it stays Finalized (JSDoc and test fixes only).
+
+1. **Root name needs a role.** `aria-label` and `aria-labelledby` on the root now say to set `role` too (a plain `<div>` has no role that takes a name; the Docs page already said so). The test that blessed a bare `aria-label` now uses `role="region"` and asserts the name.
+2. **Test:** a `labels` override passed as `undefined` keeps the default words.
+
+Checked live, with no defect found: all four themes' contrast measured from computed colours (label at least 4.86:1, icon on badge or fill at least 4.86:1, trend and description at least 5.10:1), the `announce` status region after a real click ("Active users, 12,716, Increased by +1.9", then cleared), no horizontal overflow at 320px on six stories, right-to-left alignment, forced colours (a ghost stat draws no box; outlined and filled draw a system-colour border), and every Playground control. `/figma-drift Stat` found no drift (108 variants, "10 of 15 props"); neither fix changes the drawn surface. Not run: Firefox, WebKit, a screen reader, real Windows high contrast.
