@@ -159,7 +159,7 @@ so a right-click and a long press open it natively), build the items from the `i
 selected. Enter commits, Escape cancels, and leaving the field commits, unless the text is refused, when it is dropped. An empty name and anything
 `validateRename` returns a message for stay in the field with the message shown and `aria-invalid` set. The tree changes no label itself: `onRename(id, label)`
 asks with the trimmed text, and the new label appears when you change `nodes` (leave it alone and the old one stays). While the field is open the
-tree's keys (arrows, Space, letters) are the field's, and the row cannot be selected, opened or activated by a click in it.
+tree's keys (arrows, Space, letters) are the field's, and the row cannot be selected, opened or activated by a click in it. In a `Dialog`, Escape cancels the rename and the dialog stays open; a second Escape closes it.
 
 **A picker, and a navigation pane.** `selectable: false` on a node makes a row that only holds others, so a tree of files lets a person open
 folders but choose files. `expandOnClick` makes a plain click on a row with rows under it open or close it (a click with Ctrl, ⌘, Shift or Alt only

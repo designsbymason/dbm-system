@@ -10,6 +10,7 @@ import { TimeRangePicker } from "../molecules/TimeRangePicker";
 import { DatePicker } from "../organisms/DatePicker";
 import { Dialog } from "../organisms/Dialog";
 import { MultiSelect } from "../organisms/MultiSelect";
+import { Tree } from "../organisms/Tree";
 
 const inDialog = (field: ReactNode, onOpenChange: (open: boolean) => void) =>
   render(
@@ -50,6 +51,19 @@ describe("Escape on typed text in a Dialog", () => {
     await user.keyboard("zz{Escape}");
     expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("Tree's rename field cancels the rename and keeps the dialog", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    inDialog(<Tree aria-label="Files" renamable nodes={[{ id: "a", label: "Alpha" }]} />, onOpenChange);
+    screen.getByRole("treeitem", { name: /Alpha/ }).focus();
+    await user.keyboard("{F2}zz{Escape}");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByText("Alpha")).toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalled();
   });
 
   it("DatePicker puts a part-typed date back and keeps the dialog", async () => {

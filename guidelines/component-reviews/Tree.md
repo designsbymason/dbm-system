@@ -85,3 +85,13 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 At 320px, names in a deep tree shrink to nothing (from about level 9 of 12), with no other way to read them. The check box is hit on 15px (`xs`) and 23px (`sm`, `md`) of width, the arrow on 21px (`xs`).
 
 Fixed: the indent stops at 40% of the row, and the `xs` arrow and check box are 24px targets. Correction: `sm` and `md` were already 24px; only `xs` was short.
+
+## Batch 9e full review (2026-12-18), findings 1 and 2 fixed
+
+A full review of a Finalized component; both findings were approved and fixed, and it stays Finalized (defect fixes).
+
+1. **Escape in a row's rename field closed a surrounding `Dialog`.** The field stopped the key only for React handlers; a dialog hears it earlier, on the document. The rename field now holds Escape with `useHoldEscape`, as `EditableText` does: the first Escape cancels the rename, the second closes the dialog. A case in `useHoldEscape.test.tsx` covers it (reproduced first: `onOpenChange` was called by the cancelling Escape). The Docs page says so.
+2. **A disabled row in forced colours** was dimmed only by opacity, so its text computed to plain black. `.disabled` is `GrayText` in the forced-colours block, and the forced-colours check reads it.
+
+Checked live, no defect found: every Playground control, contrast in all four themes (labels at least 13.5:1, descriptions at least 6.88:1, check box outline at least 6.08:1), real keys (one tab stop, Right, End, Home, Space, Tab out), no horizontal overflow at 320px on six stories, the Docs page. `/figma-drift Tree` found no drift (12 variants, "30 of 41 props"); neither fix changes the drawn surface. Not run: Firefox, WebKit, a screen reader, a real touch device, real Windows high contrast.
+

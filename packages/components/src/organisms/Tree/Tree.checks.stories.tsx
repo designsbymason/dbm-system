@@ -226,6 +226,7 @@ export const SelectedRowIsMarkedBeyondItsFill: Story = {
       await expect(getComputedStyle(other).borderInlineStartColor).toBe(colour("Canvas"));
       const checked = part(rowOf("logo.png"), "check");
       await expect(getComputedStyle(checked).backgroundColor).toBe(colour("Highlight"));
+      await expect(getComputedStyle(rowOf(/Legacy/)).color).toBe(colour("GrayText"));
     } finally {
       await emulate("none");
     }

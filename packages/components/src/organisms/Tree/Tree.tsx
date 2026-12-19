@@ -34,6 +34,7 @@ import { ancestorsOf, canExpand, checkStates, indexTree, sanitizeNodes, toggleCh
 import type { TreeRow } from "./treeModel";
 import { useTreeList } from "./useTreeList";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useHoldEscape } from "../../internal/useHoldEscape";
 
 const sizeClass: Record<TreeSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -948,6 +949,8 @@ function TreeRenameField({ initial, name, check, onCommit, onCancel }: TreeRenam
   const errorId = useId();
   // An Enter or Escape ends it; the blur that follows the field going away is not a second ending.
   const ended = useRef(false);
+  // Escape cancels the rename and goes no further, ahead of a surrounding dialog.
+  useHoldEscape((target) => target === field.current);
 
   useEffect(() => {
     field.current?.focus();

@@ -307,6 +307,11 @@
     border-color: ButtonText;
   }
 
+  /* Opacity does not tell a disabled row apart in forced colours, so its text takes the system colour for disabled. */
+  .disabled {
+    color: GrayText;
+  }
+
   .check[data-state="checked"],
   .check[data-state="indeterminate"] {
     background-color: Highlight;
