@@ -202,6 +202,9 @@ the very first value shown is never announced, only a later change. Click the bu
   inside the border and grows back as there is room. Leave it off when the stat has room, so every stat in
   a row keeps the same size. A stat is the container its number is sized against, so in a row that gives its
   items no width of their own it needs one (`flex: 1`, a grid column or an `inline-size`).
+- A number steps down only as far as `font-size.lg`. In a stat narrower than about 90px, a number of six
+  or more characters is still wider than the stat and does not fit at any readable size, and `fitValue` does
+  not change that. Give such a stat more width, or a shorter value (`1.2M` for `1,200,000`).
 - Set `announce` on a stat whose value a live process updates in place, so a screen-reader user is told about a
   later change without needing to keep re-visiting it.
 - Use `Stat.Description` for what the number is being compared to ("vs. last month", "as of today") rather than
