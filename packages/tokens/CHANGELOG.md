@@ -1,5 +1,16 @@
 # @dbm-system/tokens
 
+## 0.5.0
+
+### Minor Changes
+
+- 19b7d28: Link, coloured and tertiary text in a hovered or selected `Table` row, or a hovered or pressed interactive `Card`, now takes a stronger colour, so it keeps a contrast of at least 4.5:1. Six new tokens, `text.link-strong`, `brand-strong`, `danger-strong`, `warning-strong`, `success-strong` and `info-strong`, are there for your own highlight styles.
+
+### Patch Changes
+
+- a6a5e3b: `bg.canvas` is now `gray.50` in the light themes (was `gray.100`) and `gray.800` in the dark themes (was `gray.700`), so text, icons, focus rings and control edges placed on it meet WCAG 2.2 AA contrast. The canvas is now closer to the surface colour, and matches `bg.neutral-subtle`. The notes that said to keep brand, link or tertiary text off the canvas are gone.
+- cdbb06e: An unchecked `Switch` and the inactive dots of `Indicators` (and `Carousel`) now meet WCAG 2.2 AA non-text contrast. `bg.track-strong` moves to gray.500 in light and gray.400 in dark, and the off `Switch` rests on it, with `bg.neutral` on hover.
+
 ## 0.4.1
 
 No changes in this release.
