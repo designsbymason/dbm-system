@@ -188,7 +188,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         />
         {suffix && <span className={styles.affix}>{affixContent(suffix, size)}</span>}
         {showCountText && (
-          <span id={countId} className={styles.count}>
+          <span id={countId} className={styles.count} data-widest={`${formatNumber(maxLength)}/${formatNumber(maxLength)}`}>
             {formatNumber(length)}/{formatNumber(maxLength)}
           </span>
         )}

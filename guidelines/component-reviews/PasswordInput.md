@@ -202,3 +202,18 @@ At explicit direction, following `Input`'s own change (see [Input](Input.md)): t
 ## Accessibility follow-up, phase 1 (2026-12-16), approved
 
 New `labels` (`show`, `hide`, `clear`): the toggle's names can be translated.
+
+## Batch 9d full review (2026-12-18), findings 1 to 8 fixed
+
+A full review of a Finalized component; the eight findings were approved and fixed, and it stays Finalized (defect and documentation fixes).
+
+1. **Toggle hit area.** The toggle was 20px at `xs`, under the 24px minimum (WCAG 2.5.8). It now has the same `::after` hit area as `Input`'s clear button, with no change to its look.
+2. **Character count moved the toggle.** Typing from 1 to 100 characters shifted the toggle 7px per added digit. `Input`'s `.count` now holds the width of its widest text (`max/max`, through a `data-widest` attribute and a hidden `::after`) and uses tabular figures; `NumberInput`, `SearchInput` and `Input` get it too. The JSDoc and story text said the count sits "before" the toggle; it sits after it.
+3. **Design tokens table** listed `space.1–space.3` and missed the font-size and line-height tokens; it now lists one row per token, and `PasswordInput.docs.test.ts` holds it to the stylesheet (as `CodeBlock`'s does; `icon.default` comes from the `Icon`'s `tone`).
+4. **Playground `aria-label`** is `"Password"`, not empty.
+5. **`defaultValue` control** now remounts the field (`key`), so it works in Error state, Disabled and All sizes.
+6. **Examples** (the `@example` and the Docs page's Code examples) carry an `aria-label`.
+7. **Tests:** the `labels` test uses markers instead of Persian text; added `{ show: undefined }`, a disabled fieldset, StrictMode and the focus behaviour below. The Docs page says a disabled fieldset disables the field.
+8. **Toggle focus.** A press with a pointer returns focus to the field; a key press (Enter or Space, `event.detail === 0`) keeps focus on the toggle, so its new name is read out and it can be pressed again. This replaces the earlier "always refocus the input" behaviour copied from the clear button, which needs it because it disappears.
+
+Checked live: toggle hit area at every size, the toggle's position steady while typing to 200 characters, the key and pointer focus behaviour with real input, and the controls. Not run: Firefox, WebKit, a screen reader, real Windows high contrast. `/figma-drift PasswordInput` found no drift; none of these changes the drawn surface.

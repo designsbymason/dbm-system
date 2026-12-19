@@ -100,8 +100,8 @@ export interface PasswordInputProps
   /** Maximum number of characters the input accepts. */
   maxLength?: number;
   /**
-   * Shows a live `current/max` character count inline, before the
-   * show/hide toggle. Only renders when `maxLength` is also set — matches
+   * Shows a live `current/max` character count inline, after the
+   * show/hide toggle (its width is held, so the toggle does not move as the digits grow). Only renders when `maxLength` is also set — matches
    * `Input`'s own `showCount`.
    * @default false
    */

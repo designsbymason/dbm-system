@@ -109,9 +109,21 @@
    line, since this component is a single-line row rather than a
    multi-line block. */
 .count {
+  align-items: flex-end;
   color: var(--dbm-text-tertiary);
+  display: inline-flex;
+  flex-direction: column;
   flex-shrink: 0;
   font-size: var(--dbm-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Holds the width of the widest text the count can show (`max/max`), so the controls after it don't move as the digits grow. Invisible, no height, and not read out. */
+.count::after {
+  content: attr(data-widest);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 /* Locally-implemented clear control (2026-08-29, review finding) — same

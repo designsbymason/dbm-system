@@ -34,9 +34,9 @@ const toggleSizeClass: Record<InputSize, string | undefined> = {
  *
  * @example
  * ```tsx
- * <PasswordInput placeholder="Enter your password" />
- * <PasswordInput hasError autoComplete="new-password" />
- * <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} onClear={() => setPassword("")} />
+ * <PasswordInput aria-label="Password" placeholder="Enter your password" />
+ * <PasswordInput aria-label="New password" hasError autoComplete="new-password" />
+ * <PasswordInput aria-label="Password" value={password} onChange={(e) => setPassword(e.target.value)} onClear={() => setPassword("")} />
  * ```
  */
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
@@ -59,9 +59,10 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             aria-label={visible ? hide : show}
             disabled={disabled}
             className={cx(styles.toggle, toggleSizeClass[size])}
-            onClick={() => {
+            onClick={(event) => {
               setVisible((current) => !current);
-              inputRef.current?.focus();
+              // A press returns focus to the field, so typing carries on; a key press keeps it on the toggle, so its new name is read out and it can be pressed again.
+              if (event.detail > 0) inputRef.current?.focus();
             }}
           >
             <Icon

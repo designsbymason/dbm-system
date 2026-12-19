@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { createRef } from "react";
+import { createRef, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import styles from "./PasswordInput.module.css";
 import { PasswordInput } from "./PasswordInput";
@@ -153,14 +153,64 @@ describe("PasswordInput", () => {
 describe("PasswordInput labels", () => {
   it("names the toggle with the given words, in both states", async () => {
     const user = userEvent.setup();
-    render(<PasswordInput aria-label="Field" labels={{ show: "نمایش گذرواژه", hide: "پنهان کردن گذرواژه" }} />);
-    await user.click(screen.getByRole("button", { name: "نمایش گذرواژه" }));
-    expect(screen.getByRole("button", { name: "پنهان کردن گذرواژه" })).toBeDefined();
+    render(<PasswordInput aria-label="Field" labels={{ show: "x-show", hide: "x-hide" }} />);
+    await user.click(screen.getByRole("button", { name: "x-show" }));
+    expect(screen.getByRole("button", { name: "x-hide" })).toBeDefined();
   });
 
   it("keeps the English words for what is not given, and passes `clear` to the clear button", () => {
     render(<PasswordInput aria-label="Field" defaultValue="x" onClear={() => {}} labels={{ clear: "Empty" }} />);
     expect(screen.getByRole("button", { name: "Show password" })).toBeDefined();
     expect(screen.getByRole("button", { name: "Empty" })).toBeDefined();
+  });
+
+  it("keeps the English words where a label is passed as undefined", () => {
+    render(<PasswordInput aria-label="Field" defaultValue="x" onClear={() => {}} labels={{ show: undefined, clear: undefined }} />);
+    expect(screen.getByRole("button", { name: "Show password" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Clear" })).toBeDefined();
+  });
+});
+
+describe("PasswordInput toggle focus, fieldset and StrictMode", () => {
+  it("keeps focus on the toggle after a key press, so its new name is read and it can be pressed again", async () => {
+    const user = userEvent.setup();
+    render(<PasswordInput aria-label="Password" defaultValue="hunter2" />);
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Show password" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
+    expect(screen.getByRole("button", { name: "Hide password" })).toHaveFocus();
+    await user.keyboard(" ");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
+    expect(screen.getByRole("button", { name: "Show password" })).toHaveFocus();
+  });
+
+  it("returns focus to the field after a pointer press", async () => {
+    const user = userEvent.setup();
+    render(<PasswordInput aria-label="Password" defaultValue="hunter2" />);
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByLabelText("Password")).toHaveFocus();
+  });
+
+  it("is disabled, toggle included, inside a disabled fieldset", () => {
+    render(
+      <fieldset disabled>
+        <PasswordInput aria-label="Password" defaultValue="x" />
+      </fieldset>,
+    );
+    expect(screen.getByLabelText("Password")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Show password" })).toBeDisabled();
+  });
+
+  it("toggles once per press under StrictMode", async () => {
+    const user = userEvent.setup();
+    render(
+      <StrictMode>
+        <PasswordInput aria-label="Password" />
+      </StrictMode>,
+    );
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
   });
 });

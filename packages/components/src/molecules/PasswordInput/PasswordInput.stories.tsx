@@ -94,7 +94,7 @@ const meta: Meta<typeof PasswordInput> = {
     showCount: {
       control: "boolean",
       description:
-        "Shows a live current/max character count inline, before the show/hide toggle. Only renders when maxLength is also set.",
+        "Shows a live current/max character count inline, after the show/hide toggle. Only renders when maxLength is also set.",
       table: { defaultValue: { summary: "false" } },
     },
     formatNumber: {
@@ -175,11 +175,11 @@ const meta: Meta<typeof PasswordInput> = {
     maxLength: 200,
     showCount: false,
     name: "",
-    "aria-label": "",
+    "aria-label": "Password",
   },
   render: (args) => (
     <div style={{ maxWidth: "20rem" }}>
-      <PasswordInput {...args} />
+      <PasswordInput key={String(args.defaultValue)} {...args} />
     </div>
   ),
 };
@@ -217,7 +217,7 @@ export const AllSizes: Story = {
       }}
     >
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <PasswordInput key={size} {...args} size={size} placeholder={`Size ${size}`} />
+        <PasswordInput key={`${size}-${String(args.defaultValue)}`} {...args} size={size} placeholder={`Size ${size}`} />
       ))}
     </div>
   ),
