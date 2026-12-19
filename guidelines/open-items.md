@@ -19,7 +19,6 @@ and passes on a rerun), *Maintenance* (due on a date or after an event).
 
 | Item | Kind | Affects | Detail | Waits on |
 |---|---|---|---|---|
-| `TimeRangePicker`'s `sharedPicker` has no `open`, `defaultOpen` or `onOpenChange`, so a caller cannot open or watch the shared popover | Decision | `TimeRangePicker` | [TimeRangePicker.md](./component-reviews/TimeRangePicker.md) | A decision on whether to add the three props (pre-1.0, no known consumer asking) |
 | An Escape pressed during IME composition in `TagsInput`, `MultiSelect` or `DatePicker` inside a `Dialog` leaves the field's text alone but still closes the Dialog (seen with a synthetic composing event) | Check | `Dialog`, `AlertDialog` | [useHoldEscape test](../packages/components/src/internal/useHoldEscape.test.tsx) | A real IME in a real browser, to confirm; if it reproduces, `Dialog` and `AlertDialog` ignore an Escape with `isComposing` |
 | The Figma 1.1.0 Changelog has no change list yet (it should include Popover `labels` and the `ProgressBar` and `ProgressCircle` spec-frame line); Figma 1.1.0 is not published | Maintenance | The Figma library | [figma/06-maintenance.md](./figma/06-maintenance.md) | The maintainer, before the Figma publish |
 

@@ -126,4 +126,6 @@ Fixed:
 - **A wrapped row left the dash alone.** The dash now goes with the end field (one grid item, so a second line starts with it), and it dims when the range is disabled, by the prop or a `fieldset` (the start field's `aria-disabled`). One row is unchanged (8px either side, same line). Changeset `time-range-dash-wraps-with-end.md`; docs token table gains `opacity.40`.
 
 Not changed, for the maintainer: the shared trigger is a brand-tinted `IconButton` tile where the in-field buttons are neutral and transparent (ADR-0031 chose the `IconButton`); `sharedPicker` has no `open`/`defaultOpen`/`onOpenChange`.
+
+Declined 2026-12-18 (maintainer): `sharedPicker` stays without `open`, `defaultOpen` and `onOpenChange`. No consumer asks for them; they would apply to one mode only, because the two-picker form has no range-level open props either; and adding them later is additive. Revisit if a consumer needs to open the popover from code or react to it opening, as range-level props covering both modes.
 Not run: Firefox, WebKit, a real phone, a screen reader, `/verify`. `check-component-bundle-size` reports DataTable CSS at 15.54KB over its 15.50KB budget; TimeRangePicker passes.
