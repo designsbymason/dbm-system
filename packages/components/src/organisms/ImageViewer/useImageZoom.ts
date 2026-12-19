@@ -16,6 +16,8 @@ const FLICK_VELOCITY = 0.5;
 const COAST_VELOCITY = 0.3;
 /** How long a coasting pan takes to lose most of its speed, in milliseconds. */
 const COAST_TIME_CONSTANT = 160;
+/** A finger or pointer that has not moved for this long before it lifts is at rest: the release is not a flick. */
+const RELEASE_WINDOW = 100;
 
 /** What the stage asks its owner for when a swipe or a tap ends. */
 export interface ZoomGestureHandlers {
@@ -467,6 +469,11 @@ export function useImageZoom(options: ImageZoomOptions): { fitted: Size; fit: nu
         return;
       }
       lastTap = null;
+      // The speed is the last move's, which says nothing once the pointer has been held still.
+      if (event.timeStamp - finished.lastTime > RELEASE_WINDOW) {
+        finished.velocityX = 0;
+        finished.velocityY = 0;
+      }
       if (view.current.scale > 1) {
         // Past an edge the image eases back; otherwise a quick release carries it on a little.
         const settled = constrained(view.current);

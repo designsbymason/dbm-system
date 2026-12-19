@@ -311,6 +311,37 @@ export const SwipeMovesAndDismisses: Story = {
   },
 };
 
+export const AHeldSwipeIsNotAFlick: Story = {
+  name: "A short swipe held still before it is let go neither steps nor closes, and the same swipe let go at once does",
+  render: () => <Harness />,
+  play: async () => {
+    const dialog = await openViewer();
+    // the moves come back to back, so the last of them is quick however slow the machine is
+    const short = async (dx: number, dy: number, held: number) => {
+      const image = boxOf(dialog).querySelector("img") as HTMLElement;
+      const rect = boxOf(dialog).getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      touch(image, "pointerdown", 1, x, y);
+      touch(image, "pointermove", 1, x + dx / 2, y + dy / 2);
+      touch(image, "pointermove", 1, x + dx, y + dy);
+      if (held) await sleep(held);
+      touch(image, "pointerup", 1, x + dx, y + dy);
+    };
+    await short(-40, 0, 300);
+    await short(0, 60, 300);
+    await sleep(300);
+    await expect(counterOf(dialog)).toHaveTextContent("1 / 6");
+    await expect(body.getByRole("dialog")).toBeVisible();
+    await short(-40, 0, 0);
+    await waitFor(() => expect(counterOf(dialog)).toHaveTextContent("2 / 6"));
+    await waitFor(() => expect(dialog.querySelector("[data-drawn]")).not.toBeNull());
+    await settled(dialog);
+    await short(0, 60, 0);
+    await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+  },
+};
+
 export const EveryControlIsReachableAndBigEnough: Story = {
   name: "Every control is at least 24px, on top at its own point, and keeps the viewer's tab order",
   render: () => <Harness thumbnails />,
@@ -637,13 +668,16 @@ export const AQuickReleaseCarriesOnThenStops: Story = {
     // from the middle of the stage: a zoomed image is far larger than the screen, so a point of it can be off it
     const area = stageOf(dialog).getBoundingClientRect();
     const start = { x: area.left + area.width * 0.7, y: area.top + area.height / 2 };
+    // The events carry their own times, a frame apart, so the drag is as quick on a slow machine as on a fast one.
+    const pressedAt = Date.now() / 1000;
+    const at = (step: number) => ({ timestamp: pressedAt + step * 0.016 });
     await realMouse("mouseMoved", start.x, start.y);
-    await realMouse("mousePressed", start.x, start.y, { button: "left", clickCount: 1 });
+    await realMouse("mousePressed", start.x, start.y, { button: "left", clickCount: 1, ...at(0) });
     for (let step = 1; step <= 5; step += 1) {
-      await realMouse("mouseMoved", start.x - step * 28, start.y, { button: "left", buttons: 1 });
+      await realMouse("mouseMoved", start.x - step * 28, start.y, { button: "left", buttons: 1, ...at(step) });
       await nextFrame();
     }
-    await realMouse("mouseReleased", start.x - 140, start.y, { button: "left", clickCount: 1 });
+    await realMouse("mouseReleased", start.x - 140, start.y, { button: "left", clickCount: 1, ...at(6) });
     const atRelease = translationOf(box).x;
     await sleep(900);
     const later = translationOf(box).x;
@@ -653,6 +687,32 @@ export const AQuickReleaseCarriesOnThenStops: Story = {
     // stopped
     await sleep(300);
     await expect(Math.abs(translationOf(box).x - later)).toBeLessThan(0.5);
+    await closeWithEscape();
+  },
+};
+
+export const AHeldPanDoesNotCoast: Story = {
+  name: "A pan held still before it is let go does not coast",
+  render: () => <Harness />,
+  play: async () => {
+    const dialog = await openViewer();
+    const box = boxOf(dialog);
+    await userEvent.keyboard("{+}{+}{+}");
+    await waitFor(() => expect(scaleOf(box)).toBeGreaterThan(3));
+    await settled(dialog);
+    const area = stageOf(dialog).getBoundingClientRect();
+    const start = { x: area.left + area.width * 0.7, y: area.top + area.height / 2 };
+    // a quick drag by its events' own times, then a second's hold before the release
+    const pressedAt = Date.now() / 1000;
+    const at = (step: number) => ({ timestamp: pressedAt + step * 0.016 });
+    await realMouse("mouseMoved", start.x, start.y);
+    await realMouse("mousePressed", start.x, start.y, { button: "left", clickCount: 1, ...at(0) });
+    for (let step = 1; step <= 5; step += 1) await realMouse("mouseMoved", start.x - step * 28, start.y, { button: "left", buttons: 1, ...at(step) });
+    await sleep(1000);
+    await realMouse("mouseReleased", start.x - 140, start.y, { button: "left", clickCount: 1, timestamp: pressedAt + 1.1 });
+    const atRelease = translationOf(box).x;
+    await sleep(900);
+    await expect(Math.abs(translationOf(box).x - atRelease)).toBeLessThan(2);
     await closeWithEscape();
   },
 };

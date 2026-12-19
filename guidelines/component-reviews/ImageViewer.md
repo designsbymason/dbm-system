@@ -92,3 +92,6 @@ Eight findings, all fixed with the maintainer's go-ahead:
 8. Stale Controls descriptions, a class that did not exist, and keys the Docs name pressed only by simulated events.
 
 Not checked: screen readers, Safari, Firefox, a real touch screen, a real full screen.
+
+## Post-Finalization: a held release is not a flick (2026-12-19)
+The release speed was the last move's, however long before the release it came, so a zoomed image dragged quickly, held and let go slid on, and a short swipe held still stepped or closed. A release more than 100ms after the last move now has no speed. Checks: `AHeldPanDoesNotCoast` and `AHeldSwipeIsNotAFlick`. Not tried on a real touch screen.
