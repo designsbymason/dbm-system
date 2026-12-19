@@ -500,7 +500,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
     const onFieldMouseDown = (event: MouseEvent<HTMLDivElement>) => {
       const target = event.target as HTMLElement;
       // The picker is portaled, but React still bubbles its events here: only a press inside the field's own box counts.
-      if (disabled || !event.currentTarget.contains(target) || target.closest("input, button")) return;
+      if (off || !event.currentTarget.contains(target) || target.closest("input, button")) return;
       event.preventDefault();
       let nearest: Segment = segments[0]!;
       for (const segment of segments) {
@@ -651,67 +651,67 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         </div>
         {(showClear || showPickerButton) && (
           <span className={styles.actions}>
-          {showClear && (
-            <button
-              type="button"
-              className={cx(styles.iconButton, buttonClass[size])}
-              aria-label={labels.clear}
-              onClick={clear}
-            >
-              <Icon icon={XIcon} size={iconSizeFor[size]} tone="default" />
-            </button>
-          )}
-          {showPickerButton && (
-            <Popover open={open} onOpenChange={setOpen}>
-              <Popover.Trigger asChild>
-                <button
-                  type="button"
-                  className={cx(styles.iconButton, buttonClass[size])}
-                  aria-label={labels.openPicker}
-                  disabled={disabled}
-                >
-                  <Icon icon={ClockIcon} size={iconSizeFor[size]} tone="default" />
-                </button>
-              </Popover.Trigger>
-              <Popover.Content
-                ref={picker}
-                align="end"
-                hideArrow
-                aria-label={labels.pickerName}
-                className={styles.picker}
-                onOpenAutoFocus={(event) => {
-                  event.preventDefault();
-                  // Opened by arriving in the field, focus stays on the segment being typed into; otherwise it goes to the
-                  // hours wheel (not the AM/PM one, even when that is drawn first), not the panel itself.
-                  if (openedByFocus.current) return;
-                  const wheels = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="listbox"]')];
-                  (wheels.find((wheel) => wheel.getAttribute("aria-label") === labels.hour) ?? wheels[0])?.focus();
-                }}
-                onCloseAutoFocus={(event) => {
-                  // Focus never left the segment, so there is nothing to give back to the button.
-                  if (openedByFocus.current) event.preventDefault();
-                  openedByFocus.current = false;
-                }}
-                onInteractOutside={(event) => {
-                  // With the picker opening on focus it sits open beside the segments: a click or Tab among them is not a
-                  // dismissal. Anything outside the field still is.
-                  if (openOnFocus && withinField(event.target)) event.preventDefault();
-                }}
+            {showClear && (
+              <button
+                type="button"
+                className={cx(styles.iconButton, buttonClass[size])}
+                aria-label={labels.clear}
+                onClick={clear}
               >
-                <TimePickerColumns
-                  draft={draft}
-                  cycle={cycle}
-                  showSeconds={showSeconds}
-                  rules={rules}
-                  periodFirst={periodFirst}
-                  labels={labels}
-                  format={format}
-                  onPick={pick}
-                  onDone={() => setOpen(false)}
-                />
-              </Popover.Content>
-            </Popover>
-          )}
+                <Icon icon={XIcon} size={iconSizeFor[size]} tone="default" />
+              </button>
+            )}
+            {showPickerButton && (
+              <Popover open={open} onOpenChange={setOpen}>
+                <Popover.Trigger asChild>
+                  <button
+                    type="button"
+                    className={cx(styles.iconButton, buttonClass[size])}
+                    aria-label={labels.openPicker}
+                    disabled={disabled}
+                  >
+                    <Icon icon={ClockIcon} size={iconSizeFor[size]} tone="default" />
+                  </button>
+                </Popover.Trigger>
+                <Popover.Content
+                  ref={picker}
+                  align="end"
+                  hideArrow
+                  aria-label={labels.pickerName}
+                  className={styles.picker}
+                  onOpenAutoFocus={(event) => {
+                    event.preventDefault();
+                    // Opened by arriving in the field, focus stays on the segment being typed into; otherwise it goes to the
+                    // hours wheel (not the AM/PM one, even when that is drawn first), not the panel itself.
+                    if (openedByFocus.current) return;
+                    const wheels = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="listbox"]')];
+                    (wheels.find((wheel) => wheel.getAttribute("aria-label") === labels.hour) ?? wheels[0])?.focus();
+                  }}
+                  onCloseAutoFocus={(event) => {
+                    // Focus never left the segment, so there is nothing to give back to the button.
+                    if (openedByFocus.current) event.preventDefault();
+                    openedByFocus.current = false;
+                  }}
+                  onInteractOutside={(event) => {
+                    // With the picker opening on focus it sits open beside the segments: a click or Tab among them is not a
+                    // dismissal. Anything outside the field still is.
+                    if (openOnFocus && withinField(event.target)) event.preventDefault();
+                  }}
+                >
+                  <TimePickerColumns
+                    draft={draft}
+                    cycle={cycle}
+                    showSeconds={showSeconds}
+                    rules={rules}
+                    periodFirst={periodFirst}
+                    labels={labels}
+                    format={format}
+                    onPick={pick}
+                    onDone={() => setOpen(false)}
+                  />
+                </Popover.Content>
+              </Popover>
+            )}
           </span>
         )}
         {/* The value a form submits and validates. A hidden input is never validated, so this is a time input that is only
