@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { Dialog } from "../../organisms/Dialog";
 import { TimeRangePicker } from "./TimeRangePicker";
 
 // Hidden, real-browser checks (`!dev`, ADR-0013): what jsdom can't measure — the shared popover's layout.
@@ -45,5 +46,33 @@ export const SharedPickerPicksFromBothEnds: Story = {
     endHours.focus();
     await userEvent.keyboard("{ArrowUp}");
     await waitFor(() => expect(within(canvas.getAllByRole("group", { name: "End time" })[0]!).getByRole("spinbutton", { name: "Hour" })).toHaveValue("16"));
+  },
+};
+
+export const EscapeHoldsEachEndInADialog: Story = {
+  name: "In a Dialog, Escape on a cleared start or end hour leaves the Dialog open; with nothing unsaved it closes",
+  render: () => (
+    <Dialog defaultOpen>
+      <Dialog.Content aria-label="With a range">
+        <Dialog.Body>
+          <TimeRangePicker aria-label="Opening hours" defaultValue={["09:00", "17:00"]} />
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog>
+  ),
+  play: async () => {
+    const body = within(document.body);
+    const dialog = await body.findByRole("dialog", { name: "With a range" });
+    for (const end of ["Start time", "End time"]) {
+      const hour = within(within(dialog).getByRole("group", { name: end })).getByRole("spinbutton", { name: "Hour" });
+      await userEvent.click(hour);
+      await userEvent.keyboard("{Backspace}");
+      await waitFor(() => expect(hour).toHaveValue(""));
+      await userEvent.keyboard("{Escape}");
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      await expect(body.getByRole("dialog", { name: "With a range" })).toBeInTheDocument();
+    }
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("dialog", { name: "With a range" })).toBeNull());
   },
 };

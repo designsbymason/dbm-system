@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../../atoms/Button";
 import { Input } from "../../atoms/Input";
+import { Dialog } from "../../organisms/Dialog";
 import { send } from "../CodeBlock/browserProtocol";
 import { TimePicker } from "./TimePicker";
 
@@ -744,5 +745,31 @@ export const PeriodFirstReadsLeftToRight: Story = {
     // The wheel for the period sits on the same row as the others, centred on the band.
     const band = document.querySelector('[class*="band"]')!.getBoundingClientRect();
     await expect(band.width).toBeGreaterThan(0);
+  },
+};
+
+export const EscapeRevertsATypedTimeInADialog: Story = {
+  name: "In a Dialog, Escape puts back a time that was cleared and leaves the Dialog open; a second Escape closes it",
+  render: () => (
+    <Dialog defaultOpen>
+      <Dialog.Content aria-label="With a time">
+        <Dialog.Body>
+          <TimePicker aria-label="Start time" defaultValue="09:30" />
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog>
+  ),
+  play: async () => {
+    const body = within(document.body);
+    const hour = await body.findByRole("spinbutton", { name: "Hour" });
+    await userEvent.click(hour);
+    await userEvent.keyboard("{Backspace}");
+    await waitFor(() => expect(hour).toHaveValue(""));
+    await userEvent.keyboard("{Escape}");
+    // The edit is put back (to the last reported value, here the cleared one) and the Dialog stays.
+    await settle();
+    await expect(body.getByRole("dialog", { name: "With a time" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("dialog", { name: "With a time" })).toBeNull());
   },
 };
