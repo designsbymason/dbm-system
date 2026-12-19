@@ -492,3 +492,18 @@ Same review as the molecules' and the earlier atoms' (standard: `07-storybook-an
 A long word in a flex row (`Stack direction="row"`) widens the page at 320px; `min-inline-size: 0` fixed it in a probe.
 
 Fixed: `max-inline-size: 100%` (with `box-sizing: border-box`), at zero specificity.
+
+## Batch 9f full review (2026-12-18)
+
+Lint, unit, storybook tests and `check-guidelines` passed before any change. Live: every Playground control drives the DOM (controls off on other stories are the deliberate pinned axes), four themes contrast at 4.5:1 or better except `color="disabled"`, forced colours paints `CanvasText`, no horizontal overflow at 320px, StrictMode warns once. Not drawn in Figma (ADR-0248), so no drift check.
+
+Fixed:
+- **`trim` with `truncate` clipped the last line** in browsers with native `text-box-trim` (the clamp's `overflow: hidden` cut the trimmed box through the letters). `trim` is now ignored while `truncate` is set; JSDoc, Docs "Don't" and a test say so. Changeset `heading-trim-truncate-and-native-role.md`.
+- **Docs** lacked the `color="disabled"` warning (2.3:1 light, 3.0:1 dark) that `Text` has; added it, plus Accessibility lines on `truncate`, `wrap="nowrap"` at 320px and role/aria-level passthrough.
+- **`Heading.docs.test.ts`** holds the design-tokens table to the stylesheet.
+- **A "Show code" snippet** now uses a native prop (`id`).
+- **A passed `role` or `aria-level` on a native heading** (no `as`) was dropped; it is now kept (with `as`, the heading role and `level` still win). Test added.
+
+Left as is (decision): a long word beside a sibling in a 320px flex row can overflow by a few pixels; `min-inline-size: 0` would fix it but lets a short heading break mid-word (Batch 8 trade-off).
+
+Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a touch device.

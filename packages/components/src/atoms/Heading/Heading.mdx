@@ -140,6 +140,11 @@ here — by default one of `<h1>`-`<h6>` (matching `level`), or whatever element
   choose which heading tag renders instead.
 - Don't combine `wrap="nowrap"` with a multi-line `truncate` — nowrap keeps the heading on one line,
   so there's never a second line for the clamp to act on (Heading warns about this in development).
+- Don't use `color="disabled"` to mean "less important" — it is the pairing for text that belongs to an
+  inactive control, and it is below 4.5:1 contrast (2.3:1 in light, 3.0:1 in dark). Use `tertiary` or
+  `secondary` for a quieter heading.
+- Don't combine `trim` with `truncate` — the clamp clips what the trim cuts off, so `trim` is ignored
+  while `truncate` is set.
 - Don't reach for `trim` by default on every heading — it's a fine-tuning tool for a specific tight
   layout, not a general typography improvement; most headings read fine without it.
 
@@ -183,6 +188,14 @@ here — by default one of `<h1>`-`<h6>` (matching `level`), or whatever element
   screen-reader navigation experience — this isn't enforced by the component itself, since a single
   heading has no way to know its position relative to the rest of the page.
 - No keyboard interaction — `Heading` is not an interactive element.
+- `truncate` hides the overflow only for sighted users: the full text stays in the page, so a screen
+  reader still reads the whole heading. Use it for headings of unpredictable length, and keep the full
+  text reachable (a title attribute does not count on touch) where it matters.
+- `wrap="nowrap"` keeps a heading on one line at any width, so a long one runs past the edge of a
+  320px screen and the page scrolls sideways (WCAG 1.4.10). Pair it with `truncate={1}` or only use it
+  for short headings.
+- A `role` or `aria-level` you pass to a native heading (no `as`) is kept, for example `aria-level={7}`
+  for a level deeper than `h6`; with `as`, the heading role and `level` always win.
 - `trim` is purely visual (CSS spacing only) — it doesn't change the accessible name, role, or any
   other assistive-technology-facing property.
 

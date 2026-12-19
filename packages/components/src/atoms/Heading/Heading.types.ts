@@ -42,7 +42,8 @@ export type HeadingWrap = "wrap" | "nowrap" | "balance" | "pretty";
  * own metrics live; falls back to a pre-calculated negative margin
  * (measured specifically for this system's own Nunito/Lora, per
  * `component/heading.json`) everywhere else, including Firefox. Unset by
- * default (no trim).
+ * default (no trim). Ignored while `truncate` is set: the clamp hides
+ * overflow, so a trimmed box would cut the last line's letters.
  */
 export type HeadingTrim = "start" | "end" | "both";
 
@@ -94,18 +95,21 @@ export type HeadingProps<E extends ElementType = "h1"> = {
   /**
    * Leading-trim — removes the extra space a font reserves above the
    * cap-height and/or below the baseline. Unset by default (no trim, the
-   * ordinary line-height space around the text).
+   * ordinary line-height space around the text). Has no effect while
+   * `truncate` is set (the clamp would clip the trimmed line).
    */
   trim?: HeadingTrim;
   /**
    * Truncates text after this many lines, with an ellipsis
-   * (`-webkit-line-clamp`, supported by all evergreen browsers).
+   * (`-webkit-line-clamp`, supported by all evergreen browsers). The full
+   * text stays in the page for assistive technology; sighted users only see
+   * the clamped part. Turns `trim` off.
    */
   truncate?: number;
   /**
    * The HTML element (or component) to render as, overriding the element
    * `level` would normally select. Renders `role="heading"` and
-   * `aria-level={level}` in this case, so the element is still discoverable
+   * `aria-level={level}` (these win over a `role` or `aria-level` you pass), so the element is still discoverable
    * as a heading of the correct level to assistive technology — use this to
    * decouple visual heading styling from document structure (e.g. a
    * repeated card title that shouldn't add another entry to the page's

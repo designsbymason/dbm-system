@@ -169,7 +169,7 @@ const HeadingImpl = forwardRef<HTMLElement, HeadingProps<ElementType>>(function 
         colorClass[color as TextColor],
         fontFamilyClass[fontFamily as TextFontFamily],
         wrap !== undefined && wrapClass[wrap as HeadingWrap],
-        trim !== undefined && trimClass[trim as HeadingTrim],
+        trim !== undefined && truncate === undefined && trimClass[trim as HeadingTrim],
         truncate !== undefined && styles.truncate,
         className,
       )}
@@ -178,8 +178,7 @@ const HeadingImpl = forwardRef<HTMLElement, HeadingProps<ElementType>>(function 
         ...style,
       }}
       {...props}
-      role={usesAriaFallback ? "heading" : undefined}
-      aria-level={usesAriaFallback ? level : undefined}
+      {...(usesAriaFallback ? { role: "heading", "aria-level": level } : {})}
     />
   );
 });
@@ -201,7 +200,8 @@ const HeadingImpl = forwardRef<HTMLElement, HeadingProps<ElementType>>(function 
  * `wrap="balance"` for a more evenly-broken multi-line heading); `trim`
  * removes the extra space a font reserves above/below the visible glyphs,
  * for pixel-tight alignment against a border or icon; `truncate` clamps to
- * a fixed number of lines with an ellipsis.
+ * a fixed number of lines with an ellipsis. `trim` has no effect while
+ * `truncate` is set, because the clamp clips what the trim cuts off.
  *
  * @example
  * ```tsx

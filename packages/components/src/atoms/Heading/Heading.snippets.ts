@@ -21,8 +21,9 @@ export const headingSnippets = {
 <Heading level={2}>Heading level 2</Heading>
 <Heading level={3}>Heading level 3</Heading>`,
 
-  sizeIndependentOfLevel: `{/* size changes how big a heading looks without changing its level — an h2 that's visually smaller */}
-<Heading level={2} size="xl">
+  sizeIndependentOfLevel: `{/* size changes how big a heading looks without changing its level — an h2 that's visually smaller. Native
+    attributes such as id (an anchor target) go straight to the element. */}
+<Heading level={2} size="xl" id="overview">
   Semantic h2, visually smaller
 </Heading>`,
 

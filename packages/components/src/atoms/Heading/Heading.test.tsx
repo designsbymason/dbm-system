@@ -121,6 +121,18 @@ describe("Heading", () => {
     expect(screen.getByRole("heading").className).toMatch(/trimBoth/);
   });
 
+  it("ignores trim while truncate is set (the clamp would clip the trimmed line)", () => {
+    const { rerender } = render(
+      <Heading trim="both" truncate={2}>
+        Title
+      </Heading>,
+    );
+    expect(screen.getByRole("heading").className).not.toMatch(/trim/);
+
+    rerender(<Heading trim="both">Title</Heading>);
+    expect(screen.getByRole("heading").className).toMatch(/trimBoth/);
+  });
+
   it("applies weight and color tokens", () => {
     render(
       <Heading weight="semibold" color="danger">
@@ -209,6 +221,18 @@ describe("Heading", () => {
     const el = screen.getByTestId("heading");
     expect(el).toHaveAttribute("role", "heading");
     expect(el).toHaveAttribute("aria-level", "3");
+  });
+
+  it("lets a passed role and aria-level through on a native heading (no as)", () => {
+    const passed = { role: "heading", "aria-level": 7 } as unknown as HeadingProps<"h2">;
+    render(
+      <Heading level={2} data-testid="heading" {...passed}>
+        Deep heading
+      </Heading>,
+    );
+    const el = screen.getByTestId("heading");
+    expect(el.tagName).toBe("H2");
+    expect(el).toHaveAttribute("aria-level", "7");
   });
 
   it("warns once in development when as is set to an actual heading tag", () => {
