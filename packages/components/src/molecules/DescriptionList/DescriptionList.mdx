@@ -168,6 +168,9 @@ accept any other native `<dt>`/`<dd>` attribute, in the same way.
   `<dt>`/`<dd>` join the list's own grid directly — this changes nothing in the accessibility tree
   (the term/details are still real `<dt>`/`<dd>` elements, just no longer boxed by their own `<div>`),
   confirmed live rather than assumed; see the hidden `AlignedTermsChecks` story.
+- Because that item draws no box, a background, padding or border set on `DescriptionList.Item` through
+  `className` or `style` has no visible effect while `alignedDetails` is on. Style the
+  `DescriptionList.Term`/`DescriptionList.Details` instead, or set `alignedDetails={false}`.
 
 </Callout>
 

@@ -229,3 +229,11 @@ As of this review pass, every checklist item this file has ever flagged as outst
 A long unbroken term widens the page at 320px and squeezes the details to one letter a line (the term has no `overflow-wrap`).
 
 Fixed: the term wraps inside a long word (`overflow-wrap: anywhere`), and the aligned column's cap is `max(40%, 8rem)` so ordinary words stay whole.
+
+## Batch 9f full review (2026-12-18)
+
+Lint, unit, storybook tests and `check-guidelines` passed; live: controls drive the DOM (`alignedDetails` only in a single-column horizontal list), contrast 6.9:1/10.5:1 (term) and 14.1/13.5 (details), forced colours keeps the border and dividers, no overflow at 320px or with text spacing, RTL flips. `/figma-drift`: none (2 variants, properties, "23 of 30" line, link).
+
+Fixed: Item `className`/`style` JSDoc and a Docs Accessibility line say a background, padding or border has no visible effect while `alignedDetails` is on (the item is `display: contents`); the docs test also checks that every listed token is used. Changeset `descriptionlist-item-style-docs.md`.
+
+Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a touch device.

@@ -125,9 +125,18 @@ export interface DescriptionListItemProps
    * @default 1
    */
   span?: number;
-  /** Additional CSS classes for customization. */
+  /**
+   * Additional CSS classes for customization. While `alignedDetails` is on
+   * (the default, single column, horizontal) the item is `display: contents`
+   * and draws no box, so a background, padding or border set here has no
+   * visible effect; style the `Term`/`Details`, or set `alignedDetails={false}`.
+   */
   className?: string;
-  /** Inline styles, merged onto the component's own internal styles. */
+  /**
+   * Inline styles, merged onto the component's own internal styles. Like
+   * `className`, a background, padding or border has no visible effect while
+   * `alignedDetails` is on (the item draws no box).
+   */
   style?: CSSProperties;
   /**
    * Standard DOM id. Rarely needed directly, but required when another

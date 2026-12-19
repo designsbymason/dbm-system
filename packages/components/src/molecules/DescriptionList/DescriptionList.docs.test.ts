@@ -23,4 +23,8 @@ describe("DescriptionList's Docs page", () => {
   it.each(usedTokens)("lists the token %s in its design-tokens table", (token) => {
     expect(listedTokens.has(token), `add a <TokenRow token="…"> for --dbm-${token}`).toBe(true);
   });
+
+  it.each([...listedTokens])("only lists the token %s if the component uses it", (token) => {
+    expect(usedTokens.includes(token), `--dbm-${token} is listed but not used`).toBe(true);
+  });
 });
