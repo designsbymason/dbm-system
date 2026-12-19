@@ -156,6 +156,17 @@ describe("EditableText", () => {
       expect(field()).toBeInTheDocument();
     });
 
+    it("does not cancel on an Escape that belongs to an IME composition", async () => {
+      const user = userEvent.setup();
+      render(<EditableText aria-label="Name" defaultValue="Ada" />);
+      await user.click(trigger());
+      await user.keyboard("x");
+      fireEvent.keyDown(field(), { key: "Escape", isComposing: true });
+      expect(field()).toHaveValue("x");
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    });
+
     it("stops Escape reaching an ancestor's handler while editing", async () => {
       const user = userEvent.setup();
       const onKeyDown = vi.fn();
@@ -527,8 +538,8 @@ describe("EditableText", () => {
     });
 
     it("uses labels.saving, keeping the default for undefined", () => {
-      render(<EditableText aria-label="Name" defaultValue="Ada" isLoading labels={{ saving: "Guardando" }} />);
-      expect(screen.getByRole("status")).toHaveTextContent("Guardando");
+      render(<EditableText aria-label="Name" defaultValue="Ada" isLoading labels={{ saving: "x-saving" }} />);
+      expect(screen.getByRole("status")).toHaveTextContent("x-saving");
     });
 
     it("carries a save from an uncontrolled commit: the field closes and the spinner shows", async () => {
@@ -1039,5 +1050,13 @@ describe("EditableText in a form: required is checked on the committed value", (
     (container.querySelector("input[name=person]") as HTMLInputElement).focus();
     expect(trigger()).toHaveFocus();
   });
-});
 
+  it("is disabled inside a disabled fieldset", () => {
+    render(
+      <fieldset disabled>
+        <EditableText aria-label="Name" defaultValue="Ada" />
+      </fieldset>,
+    );
+    expect(trigger()).toBeDisabled();
+  });
+});

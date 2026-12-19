@@ -296,6 +296,8 @@ export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
         return;
       }
       if (event.key === "Escape") {
+        // Escape that dismisses an IME candidate isn't a cancel.
+        if (event.nativeEvent.isComposing) return;
         // Only while editing: the key belongs to this field, not to whatever it sits in.
         event.preventDefault();
         event.stopPropagation();

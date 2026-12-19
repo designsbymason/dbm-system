@@ -27,7 +27,7 @@
 **Consumed-atom defect found and fixed (2026-10-10, authorized by the user):** `Textarea`'s inner `<textarea>` kept the browser's own default padding (2px on every side, no token), so a one-row `Textarea` was 4px taller than its padding tokens say and its text sat 2px further in. `EditableText multiline` would have changed height by 4px, and its text moved 2px, when it opened. Fixed in the atom (`padding: 0` on `.textarea`), recorded in [Textarea.md](Textarea.md); the molecule carries no workaround. The hidden story *At every size a multi-line text is exactly as tall as the textarea it becomes* guards it.
 
 **Known limits:**
-- A surrounding overlay that listens for Escape at the document level (Radix dialogs do, in the capture phase) sees the key before the field does, so Escape can close it with an edit open. The field stops the key for handlers on its ancestors; closing the overlay is the owner's call (the Docs page says so).
+- A surrounding overlay that listens for Escape at the document level no longer closes with an edit open: Escape cancels the edit first (Batch 8, below). The field still stops the key for handlers on its ancestors.
 - `required` refuses an empty commit but not a never-edited empty value submitted through `name`, because a hidden input can't take part in constraint validation.
 - Blur is judged by `relatedTarget` containment and, when that is null, by where focus is a microtask later (so the button-for-field swap and another window taking focus aren't a leave). A press on the confirm or cancel button is kept from blurring the field with `mousedown` `preventDefault`, since Safari doesn't focus a pressed button. Not run in Safari or on a device.
 - A single-line field truncates visually with an ellipsis, so a long value is only fully readable by opening it or using `multiline`.
@@ -91,3 +91,14 @@ At explicit direction: the icons that only decorate a field are `icon.secondary`
 In a `Dialog`, Escape while editing closes the dialog.
 
 Fixed: in a `Dialog`, Escape while editing cancels the edit and the dialog stays open.
+
+## Batch 9d full review (2026-12-18), findings 1 to 4 fixed
+
+A full review of a Finalized component; the four findings were approved and fixed, and it stays Finalized (defect and documentation fixes).
+
+1. **Escape during IME composition cancelled the edit.** The Enter branch already ignored a composing key; the Escape branch now does too (`isComposing`), so dismissing an input method's candidate keeps the draft. Unit test added.
+2. **Stale Docs and "Known limits".** Both said a surrounding overlay still sees Escape; since Batch 8 the first Escape cancels the edit and the overlay stays open. Reworded; the Docs page also says a disabled fieldset disables it.
+3. **Translated test text.** The `labels.saving` test uses a marker (`x-saving`).
+4. **Smaller gaps.** The `space.1` token row said "the focus ring's offset" (the ring is drawn inside the box) and now names the controls gap and the multi-line padding; a disabled-fieldset unit test.
+
+`/figma-drift EditableText` found no drift (54 variants, "35 of 48 props"); none of these changes the drawn surface. Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a real IME (composition was sent as a keydown with `isComposing`).

@@ -274,9 +274,10 @@ import { EditableText } from "@dbm-system/components";
   alert is announced only when its text does.
 - `readOnly` shows plain text, not a disabled control, so it can be read and selected; `disabled` removes the button
   from the tab order and dims it.
-- Escape is handled inside the field and does not reach handlers on its parents in the page. A surrounding overlay
-  that listens for Escape at the document level will still see it, so close that overlay only when no field inside
-  it is open.
+- Escape is handled inside the field: it cancels the edit and goes no further, so it does not reach handlers on
+  its parents in the page, and a surrounding `Dialog` stays open (a second Escape, with nothing being edited,
+  closes it). Escape that dismisses an input method's candidate does not cancel the edit.
+- A surrounding `<fieldset disabled>` disables it, as it does a native button.
 - The confirm and cancel buttons are at least 24 × 24 pixels at every size. On a screen with no hover the pencil is
   always visible, and in Windows high-contrast mode the box is drawn with a system colour when the text can be pressed
   or has focus.
@@ -370,7 +371,7 @@ itself is drawn as the same box.
 <TokenRow token="border-width.2" usage="the focus ring's width" />
 <TokenRow token="radius.md" usage="the box's corners" />
 <TokenRow token="radius.sm" usage="the box's corners while it has focus, the standard focus-ring radius" />
-<TokenRow token="space.1" usage="the focus ring's offset, and the padding of a multi-line value at `xs` and `sm`" />
+<TokenRow token="space.1" usage="the gap between the confirm and cancel buttons, and the padding of a multi-line value at `xs` and `sm`" />
 <TokenRow token="space.2" usage="the gap between the text and the pencil, and the padding at `xs`" />
 <TokenRow token="space.3" usage="the padding at `sm` and `md`" />
 <TokenRow token="space.4" usage="the padding at `lg` and `xl`" />
