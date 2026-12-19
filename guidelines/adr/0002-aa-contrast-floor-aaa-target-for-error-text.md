@@ -1,6 +1,6 @@
 # 0002 — WCAG AA is the enforced contrast floor everywhere; AAA is a target, not a requirement, for error/critical-alert text only
 
-**Status:** Accepted · **Date:** 2026-07-18 (pairings verified 2026-08-16) · **Amended 2026-11-04** — the measured figures below are out of date; see [0178](./0178-light-mode-error-text-stays-at-aa-on-red-600-over-splitting-the-text-token-to-reach-the-aaa-target.md); the decision itself is unchanged
+**Status:** Superseded by [0272](./0272-error-text-is-held-to-the-aa-floor-like-all-other-text-over-keeping-aaa-as-a-target.md) · **Date:** 2026-07-18 (pairings verified 2026-08-16) · **Amended 2026-11-04** — the measured figures below are out of date; see [0178](./0178-light-mode-error-text-stays-at-aa-on-red-600-over-splitting-the-text-token-to-reach-the-aaa-target.md); the decision itself is unchanged
 
 ## Context
 `CLAUDE.md` sets WCAG AA as the accessibility floor for every component. Whether to hold any content to the stricter AAA standard (7:1 text contrast, vs. AA's 4.5:1) needed a decision — particularly for error/validation text, the highest-stakes case where a user acting on misread text has the worst consequences.

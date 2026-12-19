@@ -51,7 +51,7 @@ Methodology, then the current state of every semantic token — not a replay of 
 
 ### Methodology
 
-- **AA is the enforced floor everywhere; AAA is a target, not a requirement, for error/critical-alert text only.** See `guidelines/adr/0002`.
+- **AA is the enforced floor everywhere, error and critical-alert text included; AAA is no target.** See `guidelines/adr/0272`.
 - **Text floor is 4.5:1** (WCAG 1.4.3, normal text). **Non-text/graphical floor is 3:1** (WCAG 1.4.11 — icons, borders that identify a component/state boundary, standalone status indicators). A purely decorative accent (e.g. `border.brand-subtle`) isn't bound by 1.4.11 and can sit well under 3:1 deliberately.
 - **Disabled-state UI is exempt** from 1.4.3/1.4.11 (WCAG 2.2 explicitly excludes inactive controls) — don't flag a disabled-state pairing as a failure without checking this first.
 - **`bg.surface` is the representative background** every token is checked against by default, unless it's specifically meant to sit on something else (e.g. a `-subtle` token pairs with its own family's text/icon token, not `bg.surface` directly).

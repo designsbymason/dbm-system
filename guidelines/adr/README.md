@@ -55,7 +55,7 @@ A superseded ADR's `Status` line becomes: `Status: Superseded by [NNNN](./NNNN-n
 | # | Title | Status |
 |---|---|---|
 | [0001](./0001-avatar-keeps-hand-rolled-image-state-machine.md) | Avatar keeps its own hand-rolled image-load state machine over `@radix-ui/react-avatar` | Accepted |
-| [0002](./0002-aa-contrast-floor-aaa-target-for-error-text.md) | WCAG AA is the enforced contrast floor everywhere; AAA is a target, not a requirement, for error/critical-alert text only | Accepted |
+| [0002](./0002-aa-contrast-floor-aaa-target-for-error-text.md) | WCAG AA is the enforced contrast floor everywhere; AAA is a target, not a requirement, for error/critical-alert text only | Superseded by [0272](./0272-error-text-is-held-to-the-aa-floor-like-all-other-text-over-keeping-aaa-as-a-target.md) |
 | [0003](./0003-a11y-panel-gated-behind-addon-vitest.md) | Storybook's Accessibility addon panel requires `@storybook/addon-vitest`, not just `@storybook/addon-a11y` | Accepted |
 | [0004](./0004-radix-ui-primitives-for-accessibility-logic.md) | Radix UI Primitives for accessibility/interaction logic, not hand-rolled | Accepted |
 | [0005](./0005-dark-mode-light-fill-dark-text-pattern.md) | Dark-mode solid fills use a light tone-appropriate fill paired with dark text, not a mid-tone fill paired with white text | Accepted |
@@ -331,3 +331,4 @@ Same rule as the rest of `guidelines/` (see its own `README.md`): the repo is pu
 | [0269](./0269-carousel-makes-the-copy-drawn-at-the-seam-the-usable-slide-over-keeping-every-copy-inert.md) | `Carousel` makes the copy drawn at the seam the usable slide, over keeping every copy `inert` | Accepted |
 | [0270](./0270-a-loading-switch-is-aria-disabled-and-ignores-presses-over-being-natively-disabled.md) | A loading `Switch` is `aria-disabled` and ignores presses, over being natively disabled | Accepted |
 | [0271](./0271-a-loading-button-and-iconbutton-are-aria-disabled-and-ignore-presses-over-being-natively-disabled.md) | A loading `Button` and `IconButton` are `aria-disabled` and ignore presses, over being natively disabled | Accepted |
+| [0272](./0272-error-text-is-held-to-the-aa-floor-like-all-other-text-over-keeping-aaa-as-a-target.md) | Error and critical-alert text is held to the AA floor like all other text, over keeping AAA as a target | Accepted |

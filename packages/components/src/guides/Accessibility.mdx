@@ -23,8 +23,7 @@ These come from the checklist a component passes before it is Finalized. They ho
 
 - **Contrast.** Text is designed to meet **4.5:1**, and non-text elements that identify a control or its
   state (icons, borders, focus rings) to meet **3:1**, in all four themes. Each pairing is measured, not
-  eyeballed, and the exceptions are listed below. Error and critical-alert text aims higher, for **AAA
-  (7:1)**. A disabled control is exempt, as WCAG allows.
+  eyeballed, and the exceptions are listed below. A disabled control is exempt, as WCAG allows.
 - **Keyboard.** Every interaction works from the keyboard, with the focus model the pattern calls
   for: a roving tab stop in toolbars, tabs and trees, a single tab stop with arrow keys in radio
   groups and menus, `Escape` to close, and focus returned to where it came from.
@@ -47,13 +46,21 @@ These come from the checklist a component passes before it is Finalized. They ho
   control must look smaller, only its hit area is extended. Two exceptions that WCAG 2.5.8 allows: links
   inside a line of text, and a `Carousel`'s indicator dots beside its arrow buttons, which do the same job
   at full size.
+- **Timing.** A `Toast` with no action closes by itself, after 5 seconds by default, and waits while the
+  pointer or keyboard focus is on it; `duration={null}` keeps it until it is closed. A `Toast` with an
+  action stays until it is used or dismissed, so there is time to reach the action (WCAG 2.2.1).
+- **No dragging needed.** What a drag does can also be done with a single tap or click (WCAG 2.5.7). A
+  resize handle on a `Splitter`, a `DataTable` column or the `AppShell` sidebar is picked up by one tap and
+  placed by the next, and a zoomed `ImageViewer` centres the point you tap.
 - **Motion.** Looping animation (spinners, skeleton pulses) respects `prefers-reduced-motion`:
   a spinner slows down rather than freezing, and a placeholder pulse stops.
 - **Forced colours.** Components are checked with `forced-colors: active` emulated in a real browser
   (the mode Windows high contrast turns on), so borders and indicators that rely on colour alone
   still show. A real Windows machine is listed as not verified in the reviews.
 - **Responsive and right-to-left.** Components work across the whole breakpoint scale, with no
-  control lost at a narrow width and directional CSS written with logical properties. See the
+  control lost at a narrow width, and content reflows to 320 CSS pixels wide without scrolling sideways
+  (WCAG 1.4.10; a parent has to let it shrink, and a component's Docs say so where it matters).
+  Directional CSS is written with logical properties. See the
   [responsive and right-to-left guide](?path=/docs/guides-responsive-and-right-to-left--docs).
 
 ## Known exceptions
@@ -70,14 +77,9 @@ WCAG 1.4.11 could dispute. They are listed so you can judge them for your own pr
     ["Default borders (`border.default`)", "1.29:1 to 1.40:1 on `bg.surface` and `bg.canvas`; 1.00:1 on `bg.canvas` in dark, where the two are the same colour", "Treated as decorative. Recorded as an accepted gap."],
     ["Decorative accents and subtle fills (`border.brand-subtle`, `border.danger-subtle`, the `-subtle` backgrounds)", "about 1.0:1 to 1.7:1", "Decorative, not used to identify a control or a state."],
     ["`skeleton` placeholders", "about 1.35:1 light, 1.11:1 dark on `bg.surface`", "Decorative and hidden from assistive technology."],
-    ["`text.danger` and `text.on-danger` in light mode, the error and critical-alert text that aims for 7:1", "5.10:1 on `bg.surface`, 4.86:1 on `bg.danger-subtle`; `text.on-danger` on `bg.danger` 5.10:1", "Meets AA, short of the AAA target. Dark mode clears 7:1 (7.94:1 to 10.32:1). Accepted (ADR-0178)."],
     ["Text on a `Carousel` slide dimmed by the `fade` or `fade-scale` effect", "Down to 60% opacity at the edge of the view; about 3.9:1 measured part-way for the default slide text", "Below 4.5:1 while a slide is dimmed. The effect is optional and off by default; do not use it where the edge slides must stay readable."],
-    ["`text.link`, `text.tertiary` and the other coloured text on a `-subtle-hover` fill", "3.16:1 to 4.48:1, depending on the pair and theme", "A highlighted `Table` row and a hovered or pressed `Card` switch to stronger steps (`text.*-strong`, ADR-0267), so their contents pass. Do the same in your own hover styles."],
   ]}
 />
-
-One exception is not about contrast: a `Toast` with no action closes by itself, after 5 seconds by default.
-It waits while the pointer or keyboard focus is on it. `duration={null}` keeps it until it is closed.
 
 Form fields and toggle groups draw their edge in `border.neutral-strong`, which clears 3:1 (4.70:1 light,
 6.08:1 dark on `bg.surface`). Use it for a boundary that identifies a control of your own.
@@ -128,7 +130,7 @@ Components cannot know your page. When you compose them:
     ["Link and button text", "Say where a link goes or what a button does (\"Read the pricing details\"), not \"Click here\"."],
     ["Errors", "Say what to do (\"Enter an email address\"), not \"Invalid\". `Form` links its summary to each field."],
     ["Changes you cause", "When your app updates content on its own (a saved list, a loaded page), tell assistive technology, for example with a visually hidden `role=\"status\"` region that is already on the page before its text changes."],
-    ["Colour", "Never the only signal. If you mark state with colour, add text, an icon or a shape."],
+    ["Colour", "Never the only signal. If you mark state with colour, add text, an icon or a shape. On a `-subtle-hover` fill in your own hover styles, use the `text.*-strong` tokens for coloured text, as a highlighted `Table` row and a `Card` do (ADR-0267)."],
     ["Language", "Set `lang` on the page, and on a passage in another language, so a screen reader pronounces it correctly."],
     ["Real content", "Long names, 200% zoom and a translated string reach places a demo does not."],
   ]}

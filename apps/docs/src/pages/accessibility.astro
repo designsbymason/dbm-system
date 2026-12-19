@@ -9,7 +9,7 @@ import { accessibility } from "../data/site";
 <Legal
   title="Accessibility"
   description="The accessibility standard DBM System's website and documentation aim for, what is checked and what is not, and how to report a problem."
-  updated="12 December 2026"
+  updated="18 December 2026"
 >
   <p>
     We want everyone to be able to use this website and the documentation in Storybook, whatever they use to read it. This
@@ -85,19 +85,10 @@ import { accessibility } from "../data/site";
       but a strict reading of the guideline may disagree.
     </li>
     <li>
-      <strong>A few text pairings.</strong> Some colour pairings, such as a link or tertiary text on a hover fill, fall
-      below the level for text. Table rows and cards switch to stronger colours while highlighted, but your own markup could
-      still pair them.
-    </li>
-    <li>
       <strong>Optional effects.</strong> The optional fade effects of the Carousel dim the text on a slide below the level
       for text while it is dimmed. They are off unless you turn them on.
     </li>
   </ul>
-  <p>
-    One exception is not about contrast: a notification with no action closes by itself, after 5 seconds by default. It
-    waits while the pointer or keyboard focus is on it. One with an action stays until you use or close it.
-  </p>
   <p>
     The <a href={accessibility.href}>Accessibility guide</a> in Storybook is the full list, with the measured values and the
     reason for each. It also covers what every component guarantees and what stays your job when you build with them.
