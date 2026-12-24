@@ -9,7 +9,7 @@ Dependabot version updates are off and nothing prompts a refresh, so this is a d
 
 1. Read `guidelines/02-tech-stack-and-structure.md` §3.1 (the vulnerability pattern and the accepted advisories) and §3.2 (the refresh pass, the scheduled-maintenance list).
 2. Gather facts: `pnpm outdated -r`, `pnpm audit`, open Dependabot alerts (`gh api repos/designsbymason/dbm-system/dependabot/alerts` filtered to `state == "open"`), and the date of the last refresh from `git log` on `pnpm-lock.yaml` and `pnpm-workspace.yaml`.
-3. Check each item §3.2 names: the `runs.using` runtime of every Action pin in `.github/workflows/`; whether the installed Playwright supports the Ubuntu images `browser-tests` runs on; the exit condition of every accepted advisory in §3.1 (look for a release past the version stated); every floor-only override in `pnpm-workspace.yaml` that has no upper cap; and the Ubuntu 26.04 pin decision, if its date window has passed.
+3. Check each item §3.2 names: the `runs.using` runtime of every Action pin in `.github/workflows/`; whether the installed Playwright supports the Ubuntu image `browser-tests` runs on; the exit condition of every accepted advisory in §3.1 (look for a release past the version stated); every floor-only override in `pnpm-workspace.yaml` that has no upper cap; and whether GitHub has announced a move of `ubuntu-latest` to a new Ubuntu version (§3, Scheduled maintenance).
 4. For any advisory with no patched release, first look for a way to take the package out of the tree (`pnpm why <package>`) before proposing to accept it.
 5. Reply with a plan, in the order you would do it:
    - security fixes first, then patch, minor and major updates, grouped so a failure points at one cause;

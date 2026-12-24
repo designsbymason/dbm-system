@@ -115,17 +115,12 @@ jobs:
   # same setup (workspace build + a real Chromium via Playwright) and a
   # second full checkout/install/build cycle would just duplicate that cost.
   #
-  # Pinned to ubuntu-26.04 rather than ubuntu-latest: this job installs OS
-  # packages for Chromium and compares a screenshot against a baseline, so it
-  # is the one job that can notice an OS change. `ubuntu-latest` moves to
-  # 26.04 gradually between 2026-10-19 and 2026-11-19, so leaving it floating
-  # could flip between images from one push to the next. Moved here from
-  # 24.04 on 2026-10-22; the 24.04 leg was dropped the same day. After
-  # 2026-11-19, return to ubuntu-latest
-  # (guidelines/02-tech-stack-and-structure.md).
+  # This job installs OS packages for Chromium and compares a screenshot
+  # against a baseline, so it is the one job that can notice an OS change. Pin
+  # it to one image while GitHub moves `ubuntu-latest` to a new Ubuntu version
+  # (guidelines/02-tech-stack-and-structure.md, "Scheduled maintenance").
   browser-tests:
-    name: browser-tests (ubuntu-26.04)
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -157,7 +152,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-ubuntu-26.04
+          name: playwright-report
           path: packages/components/playwright-report/
           retention-days: 14
 
