@@ -52,7 +52,8 @@ jobs:
       - name: Check the actions are pinned
         run: pnpm check-action-pins && pnpm test:scripts
 
-      # Fails when the lockfile resolves two versions of a shared Radix package (two layer or focus stacks).
+      # Fails when the lockfile resolves two versions of a shared Radix package (two layer or focus stacks), or a published package asks for
+      # a Radix package by a range, which gives a consumer's install the second version that this lockfile hides (ADR-0273).
       - name: Check one copy of each shared Radix package
         run: pnpm check-radix-single-copy
 
@@ -170,7 +171,8 @@ jobs:
       # Packs the four public packages, installs them into an empty app with pnpm, bundles a Button with the stylesheet and a bundled theme for
       # production (esbuild, then webpack, which is the one that drops a stylesheet a package does not mark as a side effect), builds a Next.js
       # App Router app (Turbopack and webpack) whose server page imports the package and hydrates, and checks the pages in Chromium
-      # (ADR-0175, ADR-0207, ADR-0227). Needs the network; pnpm install is tried twice.
+      # (ADR-0175, ADR-0207, ADR-0227). Also requires one version of each Radix package there and uses pickers inside a dialog (ADR-0273;
+      # `fresh-install.yml` runs this weekly too). Needs the network; pnpm install is tried twice.
       - name: Check a fresh app installs and styles the packed packages
         if: ${{ !cancelled() }}
         run: pnpm check-fresh-app

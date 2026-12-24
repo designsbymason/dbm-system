@@ -680,3 +680,9 @@ A full `06-engineering-standards.md` §9 pass, probed with real clicks and keys 
 A list open when a `fieldset` is disabled stays open until a press (the value does not change).
 
 Fixed: a disabled `fieldset` closes the list.
+
+## Audit finding 035: two copies of Radix in a new install (2026-12-24, approved; stays Finalized)
+**Found:** in a new install since 2026-12-17, inside a `Dialog` or `Drawer` it opened but nothing could be chosen with the keyboard, and Escape closed both; the mouse worked. The component's code was not at fault: caret ranges gave the app a second copy of Radix's layer and focus packages, which this repository's lockfile hid.
+**Changed:** every Radix dependency is an exact version ([ADR-0273](../adr/0273-every-radix-package-is-asked-for-by-one-exact-version-over-pinning-only-the-overlay-packages-or-leaving-ranges-to-the-lockfile.md)). No code, prop or look changed.
+**Verified:** from the packed packages in an empty app with no lockfile, in Chromium, Firefox and WebKit, before (failing) and after: chosen with the mouse, chosen with the keyboard, and closed with Escape alone, inside both a `Dialog` and a `Drawer`. `check-fresh-app` now uses a `Combobox` and a `Select` in a `Dialog` in a new install, on every push and weekly.
+**Not verified:** a real iPhone or Android phone, and a screen reader.

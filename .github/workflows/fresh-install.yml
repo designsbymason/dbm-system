@@ -1,0 +1,41 @@
+# Once a week, installs the packed packages into an empty app and uses them there (`check-fresh-app`). CI runs the same check on every push,
+# but a dependency can publish a release at any time, and a consumer's install picks it up without this repository changing: on 2026-12-17
+# newer Radix releases broke the pickers inside a `Dialog` in every new install while CI stayed green (ADR-0273).
+name: Fresh install
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm build
+
+      - name: Install Playwright browser
+        working-directory: packages/components
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check a fresh app installs and uses the packed packages
+        run: pnpm check-fresh-app

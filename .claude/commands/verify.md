@@ -10,7 +10,7 @@ This is a verify step: change no files, commit nothing and push nothing. Run the
 From the repo root, in this order (each stops the run on a failure you can't explain; a failure is reported with its output, never summarised away):
 
 1. `pnpm audit` (the accepted advisories are in `guidelines/02-tech-stack-and-structure.md` §3.1; anything else is a finding)
-2. `pnpm check-changeset` (a change to a published package has a changeset; RELEASING.md step 1), `pnpm check-radix-single-copy` (the lockfile holds one version of each shared Radix package; `02` §3.2 step 4), then `pnpm check-action-pins` and `pnpm test:scripts` (every action in the workflows is named by its full commit, `02` §3.2 step 3)
+2. `pnpm check-changeset` (a change to a published package has a changeset; RELEASING.md step 1), `pnpm check-radix-single-copy` (the lockfile holds one version of each shared Radix package, and no published package asks for one by a range; `02` §3.2 step 4), then `pnpm check-action-pins` and `pnpm test:scripts` (every action in the workflows is named by its full commit, `02` §3.2 step 3)
 3. `pnpm lint` (ESLint, then both type checks)
 4. `pnpm build`
 5. `pnpm check-publish` (packs each public package, then publint, @arethetypeswrong/cli, a look at the packed package.json, the `"use client"` marker on the components package's two entries and the consumer guide's imports and install line; needs the build)
@@ -23,7 +23,7 @@ From the repo root, in this order (each stops the run on a failure you can't exp
 12. `pnpm test` (unit)
 13. `pnpm --filter @dbm-system/components test:storybook` (real browser: stories, `play` functions, axe), then `pnpm --filter @dbm-system/components check-story-accessibility` (axe on the built Storybook from step 11, all four themes with `target-size`; several minutes) and the same with `--reflow` (no story scrolls sideways at 320px)
 14. `pnpm --filter @dbm-system/components test:visual` (run it from `packages/components`, as CI does; the root has no such script; the Playwright visual-regression suite; it needs the Storybook dev server, so start it with `preview_start` if it is not running, and report a snapshot difference with the story it is on, never update snapshots)
-15. `pnpm check-fresh-app` (packs the four public libraries and the MCP server, installs them into an empty app with pnpm, bundles a `Button` with the stylesheet and a bundled theme with esbuild and with webpack, builds a Next.js App Router app (Turbopack and webpack) whose server page imports the package and hydrates it, and checks the pages in Chromium; needs the network and Playwright's Chromium, as `browser-tests` has)
+15. `pnpm check-fresh-app` (packs the four public libraries and the MCP server, installs them into an empty app with pnpm, bundles a `Button` with the stylesheet and a bundled theme with esbuild and with webpack, builds a Next.js App Router app (Turbopack and webpack) whose server page imports the package and hydrates it, requires one version of each Radix package, uses two pickers inside a dialog, and checks the pages in Chromium; needs the network and Playwright's Chromium, as `browser-tests` has)
 
 The docs site's own gates (the link, count, privacy, CSS and agent-files checks and the accessibility scan) are in `pages.yml`, not `ci.yml`, so they are not in this list; `/build` runs the agent-files and CSS checks on a fresh assembly.
 

@@ -98,3 +98,9 @@ Every new test fails on the old code. `tsc`, lint, the whole unit suite (14468),
 In a `Dialog`, Escape on a part-typed date closes the dialog.
 
 Fixed: in a `Dialog`, the first Escape puts a part-typed date back and the dialog stays open.
+
+## Audit finding 035: two copies of Radix in a new install (2026-12-24, approved; stays Finalized)
+**Found:** in a new install since 2026-12-17, no day could be chosen inside a `Dialog` or `Drawer`, with the mouse or the keyboard, and Escape closed both. The component's code was not at fault: caret ranges gave the app a second copy of Radix's layer and focus packages, which this repository's lockfile hid.
+**Changed:** every Radix dependency is an exact version ([ADR-0273](../adr/0273-every-radix-package-is-asked-for-by-one-exact-version-over-pinning-only-the-overlay-packages-or-leaving-ranges-to-the-lockfile.md)). No code, prop or look changed.
+**Verified:** from the packed packages in an empty app with no lockfile, in Chromium, Firefox and WebKit, before (failing) and after: chosen with the mouse, chosen with the keyboard, and closed with Escape alone, inside both a `Dialog` and a `Drawer`. `check-fresh-app` now fails on a second copy of any Radix package in a new install, on every push and weekly; its real-browser steps use `Combobox` and `Select` in a `Dialog`, not this component.
+**Not verified:** a real iPhone or Android phone, and a screen reader.

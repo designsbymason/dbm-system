@@ -4,6 +4,8 @@
  *   1. packs the four public packages with pnpm, as a publish would;
  *   2. installs them into an empty app with pnpm (the install line the guide gives, literally: components, tokens and icons; utils comes in only as a dependency), which is not this repository's workspace (so nothing resolves by accident), and finds
  *      AGENTS.md and the manifest files where an agent looks for them;
+ *   2b. reads the lockfile that install wrote and requires one version of every Radix package. This repository's own lockfile cannot show
+ *      what a new install gets, because an install elsewhere resolves the published ranges afresh (ADR-0273);
  *   3. bundles a small entry with esbuild for production: React, a `Button`, `@dbm-system/components/styles.css` and the light and dark
  *      bundled token files, the way the consumer guide says;
  *   4. builds the same entry with webpack in production mode and requires the component stylesheet's rules to be in the output. esbuild
@@ -14,7 +16,9 @@
  *   6. starts `@dbm-system/mcp` from the app, as an agent's tooling would, and requires it to read the installed packages and answer a tool call
  *      (`packages/mcp/scripts/check-installed.mjs`);
  *   5. loads the page in Chromium and requires no errors, the component styles and the token CSS to have reached the bundle, and the
- *      button to be drawn from the theme's tokens, in light and again after `data-theme` changes to dark.
+ *      button to be drawn from the theme's tokens, in light and again after `data-theme` changes to dark;
+ *   5b. opens a `Combobox` and a `Select` inside a `Dialog`, chooses with the mouse and with the keyboard, and requires Escape to close only
+ *      the list. Two copies of Radix's layer or focus package break exactly this, with no error (ADR-0052).
  * Needs the packages built, a Chromium for Playwright and the network (`pnpm install` of React, webpack, Next.js and the packages' dependencies; the two build tools are in the temporary app only). Nothing is
  * written into the repository. Exits non-zero on a failure.
  *
@@ -28,6 +32,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { radixVersions } from "./radix-versions.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGES = ["components", "tokens", "utils", "icons"];
@@ -90,6 +95,13 @@ try {
   }
   console.log("  installed into a fresh app");
 
+  // 2b. One version of every Radix package in what a new install resolved.
+  const radix = radixVersions(readFileSync(join(app, "pnpm-lock.yaml"), "utf8"));
+  const twice = [...radix].filter(([, versions]) => versions.length > 1);
+  if (radix.size === 0) fail("no Radix package was found in the fresh app's lockfile, so the single-copy check read nothing");
+  else if (twice.length > 0) fail(`a new install gets two versions of ${twice.length} Radix packages: ${twice.map(([name, versions]) => `${name} ${versions.join(" and ")}`).join(", ")}`);
+  else console.log(`  one version of each of the ${radix.size} Radix packages`);
+
   // What an agent looks for in the installed package (ADR-0208, ADR-0206): AGENTS.md at its root, and the manifest through its exports.
   const installed = createRequire(join(app, "package.json"));
   // Under pnpm's strict layout an app reaches only what it depends on: utils is internal, so it must not be importable from the app.
@@ -118,8 +130,37 @@ import { Button } from "@dbm-system/components";
 createRoot(document.getElementById("root")).render(<Button>Save</Button>);
 `,
   );
+  // The page for 5b: two pickers in a dialog, one drawn over a Popover and one over Select.
+  writeFileSync(
+    join(app, "dialog.jsx"),
+    `import "@dbm-system/components/styles.css";
+import "@dbm-system/tokens/css/purple-light.bundled.css";
+import { createRoot } from "react-dom/client";
+import { Button, Combobox, Dialog, Select } from "@dbm-system/components";
+
+createRoot(document.getElementById("root")).render(
+  <Dialog>
+    <Dialog.Trigger asChild>
+      <Button>Add customer</Button>
+    </Dialog.Trigger>
+    <Dialog.Content>
+      <Dialog.Header>
+        <Dialog.Title>New customer</Dialog.Title>
+      </Dialog.Header>
+      <Dialog.Body>
+        <Combobox aria-label="Country" options={[{ value: "ca", label: "Canada" }, { value: "mx", label: "Mexico" }]} />
+        <Select aria-label="Plan" placeholder="Choose a plan">
+          <Select.Option value="solo">Solo</Select.Option>
+          <Select.Option value="team">Team</Select.Option>
+        </Select>
+      </Dialog.Body>
+    </Dialog.Content>
+  </Dialog>,
+);
+`,
+  );
   await build({
-    entryPoints: [join(app, "entry.jsx")],
+    entryPoints: [{ in: join(app, "entry.jsx"), out: "app" }, { in: join(app, "dialog.jsx"), out: "dialog" }],
     absWorkingDir: app,
     bundle: true,
     format: "iife",
@@ -127,7 +168,7 @@ createRoot(document.getElementById("root")).render(<Button>Save</Button>);
     jsx: "automatic",
     minify: true,
     define: { "process.env.NODE_ENV": '"production"' },
-    outfile: join(app, "out", "app.js"),
+    outdir: join(app, "out"),
     logLevel: "silent",
   });
   const css = existsSync(join(app, "out", "app.css")) ? readFileSync(join(app, "out", "app.css"), "utf8") : "";
@@ -136,6 +177,10 @@ createRoot(document.getElementById("root")).render(<Button>Save</Button>);
   writeFileSync(
     join(app, "out", "index.html"),
     `<!doctype html><html data-theme="purple-light"><head><meta charset="utf-8"><link rel="stylesheet" href="app.css"></head><body><div id="root"></div><script src="app.js"></script></body></html>`,
+  );
+  writeFileSync(
+    join(app, "out", "dialog.html"),
+    `<!doctype html><html lang="en" data-theme="purple-light"><head><meta charset="utf-8"><link rel="stylesheet" href="dialog.css"></head><body><div id="root"></div><script src="dialog.js"></script></body></html>`,
   );
   console.log(`  bundled for production (${Math.round(css.length / 1024)} KB of CSS)`);
 
@@ -303,6 +348,66 @@ export default function Page() {
     }
     if (seen.light.canvas === seen.dark.canvas) fail(`changing data-theme did not change the page colours (canvas is ${seen.light.canvas} in both)`);
     console.log(`  page loaded: button ${seen.light.buttonBackground} in light, ${seen.dark.buttonBackground} in dark`);
+
+    // 5b. Pickers in a dialog. Each step reports on its own, so one failure does not hide the next; each starts from a fresh page.
+    const openDialog = async () => {
+      const dialogPage = await browser.newPage();
+      dialogPage.setDefaultTimeout(5000);
+      await dialogPage.goto(pathToFileURL(join(app, "out", "dialog.html")).href);
+      await dialogPage.getByRole("button", { name: "Add customer" }).click();
+      const dialog = dialogPage.getByRole("dialog", { name: "New customer", includeHidden: true });
+      await dialog.waitFor();
+      return { dialogPage, dialog };
+    };
+    const steps = {
+      "choosing a Combobox option with the mouse": async ({ dialogPage, dialog }) => {
+        await dialog.getByRole("combobox", { name: "Country" }).click();
+        await dialogPage.getByRole("option", { name: "Mexico" }).click();
+        await dialogPage.waitForFunction(() => document.querySelector("input[role=combobox]")?.value === "Mexico");
+      },
+      "choosing a Select option with the keyboard": async ({ dialogPage, dialog }) => {
+        await dialog.getByRole("combobox", { name: "Plan" }).focus();
+        await dialogPage.keyboard.press("Enter");
+        const team = dialogPage.getByRole("option", { name: "Team" });
+        await team.waitFor();
+        // The list takes focus once it has opened, and an arrow key pressed before that goes to the button.
+        await dialogPage.waitForFunction(() => document.activeElement?.closest("[role=listbox]"));
+        await dialogPage.keyboard.press("End");
+        // Radix moves the focus in a timer after the key, so an Enter pressed at once would choose the option before it.
+        await dialogPage.waitForFunction(() => document.activeElement?.textContent === "Team");
+        await dialogPage.keyboard.press("Enter");
+        await team.waitFor({ state: "hidden" });
+        await dialog.getByRole("combobox", { name: "Plan" }).filter({ hasText: "Team" }).waitFor();
+      },
+      ...Object.fromEntries(
+        [["Country", "Mexico"], ["Plan", "Team"]].map(([field, option]) => [
+          `Escape in the ${field} list, which closes only the list`,
+          async ({ dialogPage, dialog }) => {
+            await dialog.getByRole("combobox", { name: field }).click();
+            const shown = dialogPage.getByRole("option", { name: option });
+            await shown.waitFor();
+            await dialogPage.keyboard.press("Escape");
+            await shown.waitFor({ state: "hidden" });
+            // A dialog that closes with the list fades out first, so give it time to go before saying it stayed.
+            await dialogPage.waitForTimeout(600);
+            if (!(await dialog.isVisible())) throw new Error("the dialog closed too");
+          },
+        ]),
+      ),
+    };
+    const before = failures.length;
+    await Promise.all(
+      Object.entries(steps).map(async ([name, step]) => {
+        try {
+          const opened = await openDialog();
+          await step(opened);
+          await opened.dialogPage.close();
+        } catch (error) {
+          fail(`in a Dialog, ${name} did not work: ${String(error instanceof Error ? error.message : error).split("\n")[0]}`);
+        }
+      }),
+    );
+    if (failures.length === before) console.log("  pickers in a dialog: chosen with the mouse and the keyboard, and Escape closes only the list");
   } finally {
     await browser.close();
   }

@@ -48,13 +48,13 @@ apps/
                      not here)
 scripts/            Repo-level checks CI runs from the root: `check-publish` (publint and attw on each
                      packed public package, its packed package.json, the `"use client"` marker on the components package's two entries, the `@dbm-system/mcp` bin's shebang and executable bit, and the consumer guide's imports and install line) `check-changeset` (a change to a published package's source has a changeset in the same range of commits) `check-figma-map` (the map from each drawn Figma component to the code matches the built manifest, and its status table is current) `figma-nudge` (prints which drawn components or tokens a change touched, never fails) `figma-sync` (writes the Figma payloads from the tokens, catalog and manifest; the `/figma-sync` command runs it) `check-action-pins` (every GitHub Action in the workflows is named by its full commit) `check-radix-single-copy` (one version of each shared
-                     Radix package in the lockfile) `check-manifest` (the component manifest builds,
+                     Radix package in the lockfile, and no Radix range in a published package) `check-manifest` (the component manifest builds,
                      nothing is undocumented, what the build shipped matches the source, and
                      the generated lists in packages/components/AGENTS.md and below in this file are
                      current and what AGENTS.md's text names exists; `sync-agents` rewrites them) and
                      `check-fresh-app` (the packed packages install into an empty app and style a
                      component, bundled with esbuild and webpack, and a Next.js App Router server page
-                     imports them and hydrates, and the MCP server started from that app reads what is installed there; needs Chromium and the network)
+                     imports them and hydrates, one version of each Radix package is installed, pickers work in a dialog, and the MCP server started from that app reads what is installed there; also run weekly by fresh-install.yml; needs Chromium and the network)
 packages/
   tokens/           Source of truth for all design tokens (primitive + semantic + component layers)
   utils/             Small framework-agnostic utils (classname merging, ref merging,
