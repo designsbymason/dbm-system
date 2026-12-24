@@ -236,6 +236,12 @@ overrides:
   # `astro` → `svgo` in apps/docs (build only, never shipped). `svgo` and `css-select@6` declare `^7`, so this is a major bump, capped
   # at `<9.0.0`. Remove once svgo takes css-what 8.
   css-what: ">=8.1.0 <9.0.0"
+  # GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (high), GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and
+  # GHSA-pvqx-4ghw-x6gp (moderate): CPU and call-stack exhaustion on deeply nested documents, vulnerable `<=4.0.2`; flagged by
+  # `pnpm audit` on 2026-12-24. The first patched release on the registry is 4.1.0 (4.0.3 was never published). Reached only through
+  # `astro` → `svgo` → `css-select` in apps/docs (build only, never shipped). `css-select@6` declares `^3.2.2`, so this is a major
+  # bump, capped at `<5.0.0`. Remove once svgo takes css-select 7.
+  domutils: ">=4.1.2 <5.0.0"
 patchedDependencies:
   # Bridges brace-expansion's >=2 export shape (see the brace-expansion
   # override above) so the >=5.0.8 override doesn't crash this package's
