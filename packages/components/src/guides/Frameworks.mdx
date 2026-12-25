@@ -39,18 +39,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-The package marks its entry with `"use client"`, so a server component can import components from it and render
-them, with no wrapper file:
+The components and the icons packages mark their entries with `"use client"`, so a server component can import from
+them and render the result, with no wrapper file:
 
 ```tsx
 // app/page.tsx: a server component
 import { Button, Stack, Text } from "@dbm-system/components";
+import { ArrowRightIcon } from "@dbm-system/icons";
 
 export default function Page() {
   return (
     <Stack>
       <Text>Welcome back</Text>
-      <Button>Continue</Button>
+      <Button trailingIcon={ArrowRightIcon}>Continue</Button>
     </Stack>
   );
 }
@@ -62,7 +63,7 @@ component, so a server file has the limits any client component has, and a file 
 
 - **A part of a compound** (`Card.Header`, `Tabs.List`) can't be read from a server file. Import it from a client file.
 - **A function can't be passed as a prop**: an event handler such as `onClick`, or a render function such as
-  `FormField`'s child.
+  `FormField`'s child. An icon is the exception: it is a component from a client entry, so `trailingIcon` works above.
 - **A hook** (`useTheme`, `useToast`) can't be called in a server file.
 
 ```tsx

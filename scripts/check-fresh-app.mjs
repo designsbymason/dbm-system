@@ -11,8 +11,11 @@
  *   4. builds the same entry with webpack in production mode and requires the component stylesheet's rules to be in the output. esbuild
  *      and Vite keep a CSS import even when the package says `sideEffects: false`; webpack drops it, which leaves an app unstyled with
  *      no error (Next.js builds on it), so only this build can show that the package's `sideEffects` still keeps the stylesheet;
- *   4b. builds a Next.js App Router app (Turbopack and webpack) whose server page, with no "use client" of its own, imports components from the
- *      package, and requires the prerendered HTML to hold them and the page to hydrate in Chromium without an error (ADR-0227);
+ *   4b. builds a Next.js App Router app (Turbopack and webpack) whose server page, with no "use client" of its own, imports components and
+ *      icons, and requires the prerendered HTML to hold them, the browser code to leave out the icons the page does not use, and the page to
+ *      hydrate in Chromium without an error (ADR-0227, ADR-0274);
+ *   4c. loads the components and the icons with `require()` from a CommonJS script, and type-checks a file that imports an icon under
+ *      `nodenext`, which are the two ways into the packages that no bundler takes (ADR-0274);
  *   6. starts `@dbm-system/mcp` from the app, as an agent's tooling would, and requires it to read the installed packages and answer a tool call
  *      (`packages/mcp/scripts/check-installed.mjs`);
  *   5. loads the page in Chromium and requires no errors, the component styles and the token CSS to have reached the bundle, and the
@@ -24,9 +27,9 @@
  *
  * Run from the repository root: `pnpm check-fresh-app`.
  */
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -46,7 +49,11 @@ if (!existsSync(join(root, "packages", "components", "dist", "index.js"))) {
   process.exit(2);
 }
 const { chromium } = createRequire(join(root, "packages", "components", "package.json"))("playwright");
-const reactVersion = JSON.parse(readFileSync(join(root, "packages", "components", "package.json"), "utf8")).devDependencies.react.replace(/^[\^~]/, "");
+const componentsDev = JSON.parse(readFileSync(join(root, "packages", "components", "package.json"), "utf8")).devDependencies;
+const devVersion = (name) => componentsDev[name].replace(/^[\^~]/, "");
+const reactVersion = devVersion("react");
+/** The most browser code the Next.js page may have, React and Next.js included. It has about 930 KB; every icon would add 5 MB. */
+const NEXT_CLIENT_LIMIT_KB = 1500;
 
 const work = mkdtempSync(join(tmpdir(), "dbm-fresh-app-"));
 try {
@@ -76,7 +83,7 @@ try {
         "@dbm-system/mcp": file("mcp"),
       },
       // Only the temporary app has these; none of them is a dependency of this repository.
-      devDependencies: { webpack: "5.101.0", "css-loader": "7.1.2", "style-loader": "4.0.0", next: "16.4.6" },
+      devDependencies: { webpack: "5.101.0", "css-loader": "7.1.2", "style-loader": "4.0.0", next: "16.4.6", typescript: devVersion("typescript"), "@types/react": devVersion("@types/react") },
     }),
   );
   // The packed packages depend on each other at the release version, which is not on the registry yet, so each is pointed at its tarball
@@ -243,12 +250,14 @@ export default function Layout({ children }) {
   writeFileSync(
     join(nextApp, "app", "page.jsx"),
     `import { Button, Stack, Text } from "@dbm-system/components";
+import { ArrowRightIcon, PlusIcon } from "@dbm-system/icons";
 
 export default function Page() {
   return (
     <Stack>
       <Text>Server page</Text>
-      <Button>Save</Button>
+      <ArrowRightIcon aria-hidden />
+      <Button leadingIcon={PlusIcon}>Save</Button>
     </Stack>
   );
 }
@@ -270,7 +279,14 @@ export default function Page() {
     if (!/<button[^>]*class="[^"]*Button_root/.test(html) || !html.includes("Server page")) {
       nextOk = false;
       fail(`the Next.js (${label}) page was prerendered without the Button and the Text`);
-    } else console.log(`  Next.js App Router (${label}): a server page imports the package and prerenders it`);
+    } else if (html.split("<svg").length - 1 !== 2) {
+      nextOk = false;
+      fail(`the Next.js (${label}) page was prerendered with ${html.split("<svg").length - 1} icons, not the 2 it has`);
+    } else console.log(`  Next.js App Router (${label}): a server page imports the packages and prerenders it`);
+    const folder = join(nextApp, ".next", "static");
+    const clientKb = Math.round(readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".js")).reduce((total, path) => total + statSync(join(folder, path)).size, 0) / 1000);
+    if (clientKb > NEXT_CLIENT_LIMIT_KB) fail(`the Next.js (${label}) page has ${clientKb} KB of browser code, over the ${NEXT_CLIENT_LIMIT_KB} KB limit: is every icon in it?`);
+    else console.log(`  Next.js App Router (${label}): ${clientKb} KB of browser code, without the unused icons`);
   }
   if (nextOk) {
     // The last build is webpack's; run it and hydrate the page.
@@ -306,6 +322,45 @@ export default function Page() {
       await browser.close();
       server.kill("SIGKILL");
     }
+  }
+
+  // 4c. `require()` from a script file: `node -e` would not do, because its global `exports` hides the crash this looks for.
+  writeFileSync(
+    join(app, "require.cjs"),
+    `try {
+  const { createElement } = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const { Button } = require("@dbm-system/components");
+  const { PlusIcon } = require("@dbm-system/icons");
+  if (!renderToStaticMarkup(createElement(Button, { leadingIcon: PlusIcon }, "Add")).includes("<svg")) throw new Error("the Button was drawn without its icon");
+} catch (error) {
+  // Only the message: Node's own report also prints the failing line, which is megabytes long in a minified file.
+  console.error(error.message.split("\\n")[0]);
+  process.exit(1);
+}
+`,
+  );
+  const required = spawnSync("node", ["require.cjs"], { cwd: app, encoding: "utf8" });
+  if (required.status !== 0) fail(`a CommonJS script that requires the packages failed: ${required.stderr.trim().slice(0, 400)}`);
+  else console.log("  require() loads the components and the icons");
+  // The types, where TypeScript follows Node's own rules: a relative import without a file extension finds nothing there.
+  writeFileSync(
+    join(app, "types.tsx"),
+    `import { Button } from "@dbm-system/components";
+import { PlusIcon, type Icon, type IconProps, type IconWeight } from "@dbm-system/icons";
+
+const icon: Icon = PlusIcon;
+const weight: IconWeight = "bold";
+const props: IconProps = { size: 16, weight };
+export const good = <Button leadingIcon={icon}><PlusIcon {...props} /></Button>;
+// @ts-expect-error: a weight that does not exist, which passes only when the icon has no type
+export const bad = <PlusIcon weight="heavy" />;
+`,
+  );
+  for (const [module, resolution] of [["nodenext", "nodenext"], ["esnext", "bundler"]]) {
+    const typed = spawnSync("node", [join(app, "node_modules", "typescript", "bin", "tsc"), "--noEmit", "--strict", "--skipLibCheck", "--jsx", "react-jsx", "--target", "es2022", "--module", module, "--moduleResolution", resolution, "types.tsx"], { cwd: app, encoding: "utf8" });
+    if (typed.status !== 0) fail(`the packages' types fail under moduleResolution "${resolution}":\n${typed.stdout.slice(0, 600)}`);
+    else console.log(`  the types resolve under moduleResolution "${resolution}"`);
   }
 
   // 6. The MCP server, started from the app the way an agent's tooling starts it: it must read the packages installed there.

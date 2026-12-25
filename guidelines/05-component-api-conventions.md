@@ -108,8 +108,8 @@ Complex components use the compound-component pattern (matching the Radix primit
 
 Any component with an icon slot accepts a **component reference**, not a string name:
 ```tsx
-import { Wallet } from '@phosphor-icons/react';
-<Button leadingIcon={Wallet}>Pay</Button>
+import { WalletIcon } from '@dbm-system/icons';
+<Button leadingIcon={WalletIcon}>Pay</Button>
 ```
 Not a string enum (`icon="wallet"`) — this keeps tree-shaking intact (unused icons never ship) and gives full type-checking on valid icon references.
 

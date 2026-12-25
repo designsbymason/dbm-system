@@ -1,6 +1,6 @@
 # 0227 — The components package marks its public entry as client code, over leaving the marker to each app or splitting a server-safe entry
 
-**Status:** Accepted · **Date:** 2026-11-17
+**Status:** Accepted, except that `@dbm-system/icons` is not marked, superseded by [ADR-0274](./0274-the-icons-package-is-generated-from-phosphor-as-a-client-entry-its-own-types-and-a-bundled-commonjs-file-over-re-exporting-it-or-dropping-commonjs.md) · **Date:** 2026-11-17
 
 ## Context
 In the Next.js App Router a module runs on the server unless it, or a module that imports it, starts with `"use client"`. `@dbm-system/components` has no marker, so an app has to import it from a file that has one (the Frameworks page says so), and an import from a server file fails at build time with a message about a hook that the app never wrote.

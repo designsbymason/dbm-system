@@ -37,8 +37,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup",
-    "dev": "tsup --watch",
+    "build": "node scripts/build.mjs",
     "lint": "eslint ."
   },
   "peerDependencies": {
@@ -46,17 +45,17 @@
     "react-dom": ">=18"
   },
   "dependencies": {
-    "@phosphor-icons/react": "^2.1.10"
+    "@phosphor-icons/react": "2.1.10"
   },
   "devDependencies": {
     "@dbm-system/eslint-config": "workspace:*",
     "@dbm-system/tsconfig": "workspace:*",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tsup": "^8.5.1",
     "typescript": "5.9.3"
   }
 }

@@ -8,15 +8,18 @@
  *   4. the package.json inside the tarball `pnpm pack` makes has no `workspace:` specifier left, depends on a sibling public package at
  *      exactly this package's version (the packages are one fixed group, ADR-0202), and depends on no private package.
  *   5. the components package's `dist/index.js` and `dist/index.cjs` start with `"use client"` and their source maps still line up (ADR-0227).
+ *   6. the icons package's two entries start with `"use client"`, its ES entry has no `export *`, and Phosphor, both entries and the types
+ *      hold the same names, the CommonJS one read with `require()` (ADR-0274).
  * Exits non-zero on any failure, so CI fails the build.
  *
  * Run from the repository root: `pnpm check-publish`.
  */
 import { execFileSync, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGES = ["components", "tokens", "utils", "icons", "mcp"];
@@ -25,8 +28,8 @@ const PROGRAMS = ["mcp"];
 
 /** Files every library tarball must hold, and path patterns none may. A program holds the first three and its `bin` targets. */
 const REQUIRED = ["package.json", "README.md", "LICENSE", "dist/index.js", "dist/index.cjs", "dist/index.d.ts", "dist/index.d.cts"];
-/** Extra files a package must hold: the components package ships its stylesheet (ADR-0175), the manifest with its schema (ADR-0204), the Figma map (ADR-0244) and AGENTS.md (ADR-0208), the tokens package its token index (ADR-0210). */
-const REQUIRED_EXTRA = { tokens: ["build/tokens.json"], components: ["AGENTS.md", "dist/index.css", "dist/manifest.json", "dist/manifest.schema.json", "dist/manifest/index.json", "dist/manifest/utilities.json", "dist/figma-map.json"] };
+/** Extra files a package must hold: the components package ships its stylesheet (ADR-0175), the manifest with its schema (ADR-0204), the Figma map (ADR-0244) and AGENTS.md (ADR-0208), the tokens package its token index (ADR-0210), the icons package the licence of the copy of Phosphor in its CommonJS file (ADR-0274). */
+const REQUIRED_EXTRA = { tokens: ["build/tokens.json"], icons: ["dist/phosphor-license.txt"], components: ["AGENTS.md", "dist/index.css", "dist/manifest.json", "dist/manifest.schema.json", "dist/manifest/index.json", "dist/manifest/utilities.json", "dist/figma-map.json"] };
 const FORBIDDEN = [/^src\//, /(^|\/)__tests__\//, /\.(test|spec|stories)\.[cm]?[jt]sx?$/, /^\.env/, /^\.local\//, /^tsconfig/, /^node_modules\//, /^storybook-static\//];
 
 /** The sections of a package.json whose entries an installer reads. */
@@ -114,6 +117,32 @@ for (const name of PACKAGES) {
       }
     }
     console.log('  "use client" entries ok');
+  }
+
+  // The icons package is generated from Phosphor (ADR-0274), so what it ships is held against what Phosphor exports.
+  if (name === "icons") {
+    const before = failed;
+    for (const entry of ["dist/index.js", "dist/index.cjs"]) if (!readFileSync(join(dir, entry), "utf8").startsWith('"use client";\n')) fail(pkg.name, `${entry} does not start with "use client"`);
+    if (/export \*/.test(readFileSync(join(dir, "dist/index.js"), "utf8"))) fail(pkg.name, 'dist/index.js says "export *", from which Next.js ships every icon to the browser');
+    const load = createRequire(join(dir, "package.json"));
+    const expected = Object.keys(await import(pathToFileURL(join(dirname(load.resolve("@phosphor-icons/react/package.json")), "dist", "index.es.js")).href));
+    const declared = (file) => [...readFileSync(join(dir, file), "utf8").matchAll(/^export declare (?:const|namespace) (\w+)/gm)].map(([, exported]) => exported);
+    let required = [];
+    try {
+      required = Object.keys(load("./dist/index.cjs"));
+    } catch (error) {
+      fail(pkg.name, `dist/index.cjs cannot be loaded with require(): ${error.message}`);
+    }
+    for (const [file, found] of [
+      ["dist/index.js", Object.keys(await import(pathToFileURL(join(dir, "dist/index.js")).href))],
+      ["dist/index.cjs", required],
+      ["dist/index.d.ts", declared("dist/index.d.ts")],
+      ["dist/index.d.cts", declared("dist/index.d.cts")],
+    ]) {
+      const missing = expected.filter((exported) => !found.includes(exported));
+      if (missing.length > 0) fail(pkg.name, `${file} is missing ${missing.length} of the ${expected.length} names Phosphor exports, such as ${missing.slice(0, 3).join(", ")}`);
+    }
+    if (failed === before) console.log(`  ${expected.length} names in both entries and the types, and "use client" entries ok`);
   }
 
   // 4. The package.json inside the tarball pnpm makes (the one a publish through pnpm sends).

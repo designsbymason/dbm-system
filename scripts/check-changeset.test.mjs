@@ -9,6 +9,7 @@ describe("shipsToConsumers", () => {
     assert.ok(shipsToConsumers("packages/components/src/atoms/Button/Button.module.css"));
     assert.ok(shipsToConsumers("packages/tokens/src/semantic/color.json"));
     assert.ok(shipsToConsumers("packages/mcp/src/server.ts"));
+    assert.ok(shipsToConsumers("packages/icons/scripts/build.mjs"));
   });
   it("does not count tests, stories, docs pages, snippets or the Storybook-only pages", () => {
     for (const path of [

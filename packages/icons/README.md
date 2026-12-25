@@ -10,6 +10,8 @@ pnpm add @dbm-system/icons
 
 Install it beside `@dbm-system/components`, which does not re-export it: the components take icons as references (`<Button leadingIcon={PlusIcon}>`), and an app that passes one imports it from here. React 18 or newer is a peer dependency, and `@phosphor-icons/react` is installed with it.
 
+The icons work in a Next.js server file, with `import` or `require()`, and under every TypeScript module resolution. A bundler keeps only the icons an app imports.
+
 ## Use
 
 ```tsx
@@ -29,4 +31,4 @@ An icon that carries meaning on its own needs an accessible name; a decorative o
 
 ## License
 
-MIT
+MIT. The CommonJS build includes a copy of Phosphor Icons, also MIT: its notice is in `dist/phosphor-license.txt`.
