@@ -3,73 +3,37 @@ import { Callout, ReferenceTable, RelatedLinks } from "../../.storybook/blocks";
 import { ThemeSync } from "../../.storybook/blocks/foundations";
 import { VisuallyHidden } from "../atoms/VisuallyHidden";
 
-<Meta title="Guides/Responsive and right-to-left" />
+<Meta title="Guides/Right-to-left" />
 
 <ThemeSync />
 
 <VisuallyHidden asChild><h2>Intro</h2></VisuallyHidden>
 
-# Responsive and right-to-left
+# Right-to-left
 
-There is no responsive mode and no right-to-left mode. Every component works across the whole
-breakpoint scale and in both text directions from the start. This page covers how to use that in your
-own layouts, and the places where direction is still passed by hand.
+Arabic, Hebrew, Persian and Urdu read from right to left. There is no right-to-left mode: every component works in
+both text directions from the start. This page covers how to turn it on, what mirrors, and the places where direction
+is still passed by hand.
 
-## Breakpoints
+## Set it up
 
-The scale is mobile first: a value applies from its breakpoint **up**, and `base` is everything below
-the first breakpoint.
+It takes two things. Set the direction and the language on the page, which turns the layout:
 
-<ReferenceTable
-  columns={["Breakpoint", "Starts at", "Typical use"]}
-  rows={[
-    ["base", "0", "Phones"],
-    ["sm", "640px", "Small tablets, large phones in landscape"],
-    ["md", "768px", "Tablets"],
-    ["lg", "1024px", "Small laptops"],
-    ["xl", "1280px", "Standard desktop"],
-    ["2xl", "1536px", "Large desktop"],
-    ["3xl", "1920px", "Large external monitors"],
-  ]}
-/>
-
-Type and spacing are fluid between breakpoints (`clamp()`-based tokens), so most text and gaps resize
-smoothly without a breakpoint at all.
-
-## Responsive props
-
-A prop typed `Responsive<T>` takes either one value or a map keyed by breakpoint. A map only needs the
-breakpoints where the value changes.
-
-```tsx
-import { Stack } from "@dbm-system/components";
-
-{/* A column on a phone, a row from md up, with a bigger gap on desktop */}
-<Stack direction={{ base: "column", md: "row" }} gap={{ base: 2, lg: 6 }}>
-  <Sidebar />
-  <Content />
-</Stack>
+```html
+<html lang="ar" dir="rtl">
 ```
 
-<ReferenceTable
-  plainFirstColumn
-  columns={["Kind", "Props", "Components"]}
-  rows={[
-    ["Layout", "`direction`, `gap`, `align`, `justify`, `wrap`, `columns`, `span`, `colSpan`, `paddingInline`, `spacing`", "`Stack`, `Grid`, `GridItem`, `Container`, `FieldGroup`, `DescriptionList`, `List`, `Form`"],
-    ["Orientation", "`orientation`", "`Tabs`, `ToggleGroup`, `ButtonGroup`, `Toolbar`, `Splitter`, `Stepper`, `Timeline`, `Divider`, `Card`, `EditorTabs`, `FieldGroup`"],
-    ["Size and count", "`size`, `slidesPerView`, `numberOfMonths`", "`Avatar`, `AvatarGroup`, `Carousel`, `DateRangePicker`"],
-    ["Phone presentation", "`presentation`, `fullScreen`, `menuPresentation`", "`Menu`, `ContextMenu`, `Combobox`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `ColorPicker`, `NavigationMenu`, `Tour`, `Dialog`, `CommandPalette`, `EditorTabs`"],
-    ["Placement", "`side`, `placement`, `stack`, `timePlacement`", "`Drawer`, `Menu`, `Popover`, `HoverCard`, `Toast`, `Timeline`"],
-  ]}
-/>
+Then wrap the app in `DirectionProvider`, which tells the components:
 
-The phone presentation props are the ones that change a component's whole shape. A `Menu` can be a floating
-menu or a **sheet** across the bottom of the screen with larger rows, a `Combobox` or `DatePicker` can open
-under its field or across the whole visible screen, and a `Dialog` or `CommandPalette` can fill the screen.
-Pass a map to choose per breakpoint, for example `fullScreen={{ base: true, sm: false }}`. Check a
-component's Properties table for the props typed `Responsive`.
+```tsx
+import { DirectionProvider } from "@dbm-system/components";
 
-## Right-to-left
+<DirectionProvider dir="rtl">
+  <App />
+</DirectionProvider>
+```
+
+## What mirrors
 
 Directional CSS in the components uses **logical properties** (`margin-inline-start`,
 `inset-inline-end`, `padding-block`) instead of left and right, so a layout mirrors when the document
@@ -89,7 +53,7 @@ direction is `rtl`. Do the same in your own CSS.
   through an optional `formatNumber`. Set them once for the whole app with `LabelsProvider`: see
   [Translate your app](?path=/docs/guides-translate-your-app--docs). Components do not bundle translations.
 
-## Direction: `DirectionProvider` and the `dir` prop
+## DirectionProvider and the dir prop
 
 Components that behave differently in right-to-left take an explicit `dir?: "ltr" | "rtl"`. It decides which
 side things sit on and which arrow key moves forward. Wrap your app once in `DirectionProvider` and every one
@@ -104,12 +68,6 @@ flash left-to-right on a server-rendered page, so the app says which way it read
     ["Native `dir` attribute: the provider's when there is one, else inherited from the page", "`Alert`, `Breadcrumb`, and the field of `ColorPicker`, `DatePicker` and `DateRangePicker`"],
   ]}
 />
-
-```tsx
-<DirectionProvider dir="rtl">
-  <Tabs defaultValue="overview">{/* … */}</Tabs>
-</DirectionProvider>
-```
 
 The provider carries a value; it draws no element and sets neither `dir` nor `lang` on the page. Set those on
 the root element too (`<html lang="ar" dir="rtl">`), or use `AppShell`, which sets `dir` on its own frame.
@@ -127,9 +85,6 @@ page's direction through CSS.
 <div className="dbm-do-dont-grid">
 <Callout tone="success" title="Do">
 
-- Design the phone layout first and add to it at each breakpoint.
-- Reference the `breakpoint.*` tokens, or a component's responsive prop, for a change in layout.
-- Check the real width with the viewport toolbar in Storybook, not only the narrowest and widest.
 - Write your own CSS with logical properties (`inline`, `block`, `start`, `end`).
 - Wrap a right-to-left app in `DirectionProvider`, set `dir` and `lang` on the page, and pass `mirrored` to a
   directional icon.
@@ -138,9 +93,6 @@ page's direction through CSS.
 </Callout>
 <Callout tone="danger" title="Don't">
 
-- Don't hardcode a pixel width in a media query.
-- Don't hide a control at a narrow width without a way to reach what it did.
-- Don't assume a hover. A phone has none, so anything that appears on hover needs a tap or focus path.
 - Don't use `left`, `right`, `margin-left` or `padding-right` in new CSS.
 - Don't rely on the page's `dir` alone to flip a component that takes a `dir`: wrap the app in `DirectionProvider`.
 - Don't mirror an icon that is not directional, such as a clock or a check.
@@ -153,14 +105,19 @@ page's direction through CSS.
 <RelatedLinks
   items={[
     {
-      name: "Foundations: Breakpoints",
-      description: "The scale and how to reference it.",
-      href: "/?path=/docs/foundations-breakpoints--docs",
+      name: "Translate your app",
+      description: "The words the components write themselves.",
+      href: "/?path=/docs/guides-translate-your-app--docs",
     },
     {
-      name: "Stack",
-      description: "Responsive direction, gap and alignment.",
-      href: "/?path=/docs/atoms-layout-stack--docs",
+      name: "DirectionProvider",
+      description: "The component's own page, with its properties.",
+      href: "/?path=/docs/atoms-utility-directionprovider--docs",
+    },
+    {
+      name: "Responsive",
+      description: "Breakpoints and responsive props.",
+      href: "/?path=/docs/guides-responsive--docs",
     },
   ]}
 />

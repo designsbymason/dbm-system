@@ -148,8 +148,9 @@ const preview: Preview = {
         const guidesOrder = [
           "Guides/Theming",
           "Guides/Accessibility",
-          "Guides/Responsive and right-to-left",
+          "Guides/Responsive",
           "Guides/Translate your app",
+          "Guides/Right-to-left",
           "Guides/Hooks and utilities",
           "Guides/Composition patterns",
           "Guides/Icons",

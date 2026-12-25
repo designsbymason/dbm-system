@@ -1,0 +1,111 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Callout, ReferenceTable, RelatedLinks } from "../../.storybook/blocks";
+import { ThemeSync } from "../../.storybook/blocks/foundations";
+import { VisuallyHidden } from "../atoms/VisuallyHidden";
+
+<Meta title="Guides/Responsive" />
+
+<ThemeSync />
+
+<VisuallyHidden asChild><h2>Intro</h2></VisuallyHidden>
+
+# Responsive
+
+There is no responsive mode. Every component works across the whole breakpoint scale from the start. This page
+covers how to use that in your own layouts. For Arabic, Hebrew and other right-to-left languages, see
+[Right-to-left](?path=/docs/guides-right-to-left--docs).
+
+## Breakpoints
+
+The scale is mobile first: a value applies from its breakpoint **up**, and `base` is everything below
+the first breakpoint.
+
+<ReferenceTable
+  columns={["Breakpoint", "Starts at", "Typical use"]}
+  rows={[
+    ["base", "0", "Phones"],
+    ["sm", "640px", "Small tablets, large phones in landscape"],
+    ["md", "768px", "Tablets"],
+    ["lg", "1024px", "Small laptops"],
+    ["xl", "1280px", "Standard desktop"],
+    ["2xl", "1536px", "Large desktop"],
+    ["3xl", "1920px", "Large external monitors"],
+  ]}
+/>
+
+Type and spacing are fluid between breakpoints (`clamp()`-based tokens), so most text and gaps resize
+smoothly without a breakpoint at all.
+
+## Responsive props
+
+A prop typed `Responsive<T>` takes either one value or a map keyed by breakpoint. A map only needs the
+breakpoints where the value changes.
+
+```tsx
+import { Stack } from "@dbm-system/components";
+
+{/* A column on a phone, a row from md up, with a bigger gap on desktop */}
+<Stack direction={{ base: "column", md: "row" }} gap={{ base: 2, lg: 6 }}>
+  <Sidebar />
+  <Content />
+</Stack>
+```
+
+<ReferenceTable
+  plainFirstColumn
+  columns={["Kind", "Props", "Components"]}
+  rows={[
+    ["Layout", "`direction`, `gap`, `align`, `justify`, `wrap`, `columns`, `span`, `colSpan`, `paddingInline`, `spacing`", "`Stack`, `Grid`, `GridItem`, `Container`, `FieldGroup`, `DescriptionList`, `List`, `Form`"],
+    ["Orientation", "`orientation`", "`Tabs`, `ToggleGroup`, `ButtonGroup`, `Toolbar`, `Splitter`, `Stepper`, `Timeline`, `Divider`, `Card`, `EditorTabs`, `FieldGroup`"],
+    ["Size and count", "`size`, `slidesPerView`, `numberOfMonths`", "`Avatar`, `AvatarGroup`, `Carousel`, `DateRangePicker`"],
+    ["Phone presentation", "`presentation`, `fullScreen`, `menuPresentation`", "`Menu`, `ContextMenu`, `Combobox`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `ColorPicker`, `NavigationMenu`, `Tour`, `Dialog`, `CommandPalette`, `EditorTabs`"],
+    ["Placement", "`side`, `placement`, `stack`, `timePlacement`", "`Drawer`, `Menu`, `Popover`, `HoverCard`, `Toast`, `Timeline`"],
+  ]}
+/>
+
+The phone presentation props are the ones that change a component's whole shape. A `Menu` can be a floating
+menu or a **sheet** across the bottom of the screen with larger rows, a `Combobox` or `DatePicker` can open
+under its field or across the whole visible screen, and a `Dialog` or `CommandPalette` can fill the screen.
+Pass a map to choose per breakpoint, for example `fullScreen={{ base: true, sm: false }}`. Check a
+component's Properties table for the props typed `Responsive`.
+
+## Usage guidelines
+
+<div className="dbm-do-dont-grid">
+<Callout tone="success" title="Do">
+
+- Design the phone layout first and add to it at each breakpoint.
+- Reference the `breakpoint.*` tokens, or a component's responsive prop, for a change in layout.
+- Check the real width with the viewport toolbar in Storybook, not only the narrowest and widest.
+
+</Callout>
+<Callout tone="danger" title="Don't">
+
+- Don't hardcode a pixel width in a media query.
+- Don't hide a control at a narrow width without a way to reach what it did.
+- Don't assume a hover. A phone has none, so anything that appears on hover needs a tap or focus path.
+
+</Callout>
+</div>
+
+## Related pages
+
+<RelatedLinks
+  items={[
+    {
+      name: "Foundations: Breakpoints",
+      description: "The scale and how to reference it.",
+      href: "/?path=/docs/foundations-breakpoints--docs",
+    },
+    {
+      name: "Stack",
+      description: "Responsive direction, gap and alignment.",
+      href: "/?path=/docs/atoms-layout-stack--docs",
+    },
+    {
+      name: "Right-to-left",
+      description: "Text direction, and what mirrors.",
+      href: "/?path=/docs/guides-right-to-left--docs",
+    },
+  ]}
+/>

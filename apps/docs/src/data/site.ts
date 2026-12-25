@@ -47,8 +47,9 @@ export const docsGroups: SiteGroup[] = [
     links: [
       { label: "Theming", href: page("guides-theming"), description: "Brands, modes and your own tokens" },
       { label: "Accessibility", href: page("guides-accessibility"), description: "What every component does for you" },
-      { label: "Responsive and right-to-left", href: page("guides-responsive-and-right-to-left"), description: "Breakpoints and both directions" },
+      { label: "Responsive", href: page("guides-responsive"), description: "Breakpoints and responsive props" },
       { label: "Translate your app", href: page("guides-translate-your-app"), description: "Every built-in word, from one file" },
+      { label: "Right-to-left", href: page("guides-right-to-left"), description: "Text direction and what mirrors" },
       { label: "Composition patterns", href: page("guides-composition-patterns"), description: "Putting components together" },
       { label: "Hooks and utilities", href: page("guides-hooks-and-utilities"), description: "The functions that ship with it" },
       { label: "Icons", href: page("guides-icons"), description: "Phosphor, sized and coloured" },
