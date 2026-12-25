@@ -18,8 +18,13 @@
  *      `nodenext`, which are the two ways into the packages that no bundler takes (ADR-0274);
  *   6. starts `@dbm-system/mcp` from the app, as an agent's tooling would, and requires it to read the installed packages and answer a tool call
  *      (`packages/mcp/scripts/check-installed.mjs`);
+ *   4d. builds an Astro app from the Frameworks guide's own commands and page, and requires the button in its HTML;
+ *   4e. runs the Testing guide's own setup file and sample test in Vitest and jsdom, with a form, a `Slider`, an `Affix` and a `ThemeProvider` beside it;
  *   5. loads the page in Chromium and requires no errors, the component styles and the token CSS to have reached the bundle, and the
- *      button to be drawn from the theme's tokens, in light and again after `data-theme` changes to dark;
+ *      button and, through `base.css`, the page itself (ADR-0276) to be drawn from the theme's tokens, in light and again after
+ *      `data-theme` changes to dark;
+ *   5a. loads the quick start's own page with the system set to dark: it has its `h1`, `ThemeProvider` turns it dark with no fade, and
+ *      with the guide's head script it is dark in every frame;
  *   5b. opens a `Combobox` and a `Select` inside a `Dialog`, chooses with the mouse and with the keyboard, and requires Escape to close only
  *      the list. Two copies of Radix's layer or focus package break exactly this, with no error (ADR-0052).
  * Needs the packages built, a Chromium for Playwright and the network (`pnpm install` of React, webpack, Next.js and the packages' dependencies; the two build tools are in the temporary app only). Nothing is
@@ -52,6 +57,15 @@ const { chromium } = createRequire(join(root, "packages", "components", "package
 const componentsDev = JSON.parse(readFileSync(join(root, "packages", "components", "package.json"), "utf8")).devDependencies;
 const devVersion = (name) => componentsDev[name].replace(/^[\^~]/, "");
 const reactVersion = devVersion("react");
+const docsDeps = JSON.parse(readFileSync(join(root, "apps", "docs", "package.json"), "utf8"));
+const docsVersion = (name) => (docsDeps.dependencies?.[name] ?? docsDeps.devDependencies[name]).replace(/^[\^~]/, "");
+/** The first fenced code block in a guide that holds `text`, so what a reader copies is what is checked. */
+const guideCode = (page, text) => {
+  const source = readFileSync(join(root, "packages", "components", "src", "guides", `${page}.mdx`), "utf8");
+  const found = [...source.matchAll(/```\w+\n([\s\S]*?)```/g)].map(([, code]) => code).find((code) => code.includes(text));
+  if (!found) throw new Error(`${page}.mdx has no code block with "${text}"`);
+  return found;
+};
 /** The most browser code the Next.js page may have, React and Next.js included. It has about 930 KB; every icon would add 5 MB. */
 const NEXT_CLIENT_LIMIT_KB = 1500;
 
@@ -83,7 +97,9 @@ try {
         "@dbm-system/mcp": file("mcp"),
       },
       // Only the temporary app has these; none of them is a dependency of this repository.
-      devDependencies: { webpack: "5.101.0", "css-loader": "7.1.2", "style-loader": "4.0.0", next: "16.4.6", typescript: devVersion("typescript"), "@types/react": devVersion("@types/react") },
+      devDependencies: { webpack: "5.101.0", "css-loader": "7.1.2", "style-loader": "4.0.0", next: "16.4.6", typescript: devVersion("typescript"), "@types/react": devVersion("@types/react"),
+        astro: docsVersion("astro"), "@astrojs/react": docsVersion("@astrojs/react"),
+        vitest: devVersion("vitest"), jsdom: devVersion("jsdom"), "@testing-library/react": devVersion("@testing-library/react"), "@testing-library/user-event": devVersion("@testing-library/user-event"), "@testing-library/dom": "10.4.2" },
     }),
   );
   // The packed packages depend on each other at the release version, which is not on the registry yet, so each is pointed at its tarball
@@ -129,6 +145,7 @@ try {
   writeFileSync(
     join(app, "entry.jsx"),
     `import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 import "@dbm-system/tokens/css/purple-dark.bundled.css";
 import { createRoot } from "react-dom/client";
@@ -166,8 +183,30 @@ createRoot(document.getElementById("root")).render(
 );
 `,
   );
+  // The page for 5a: the quick start's own App, in a provider that follows the system. It notes the page's colour in every frame.
+  writeFileSync(join(app, "App.tsx"), guideCode("QuickStart", "export default function App"));
+  writeFileSync(
+    join(app, "start.jsx"),
+    `import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
+import "@dbm-system/tokens/css/purple-light.bundled.css";
+import "@dbm-system/tokens/css/purple-dark.bundled.css";
+import { createRoot } from "react-dom/client";
+import { ThemeProvider } from "@dbm-system/components";
+import App from "./App";
+
+window.colours = [];
+const note = () => {
+  const colour = getComputedStyle(document.body).backgroundColor;
+  if (window.colours.at(-1) !== colour) window.colours.push(colour);
+  requestAnimationFrame(note);
+};
+note();
+createRoot(document.getElementById("root")).render(<ThemeProvider mode="system"><App /></ThemeProvider>);
+`,
+  );
   await build({
-    entryPoints: [{ in: join(app, "entry.jsx"), out: "app" }, { in: join(app, "dialog.jsx"), out: "dialog" }],
+    entryPoints: [{ in: join(app, "start.jsx"), out: "start" }, { in: join(app, "entry.jsx"), out: "app" }, { in: join(app, "dialog.jsx"), out: "dialog" }],
     absWorkingDir: app,
     bundle: true,
     format: "iife",
@@ -189,6 +228,13 @@ createRoot(document.getElementById("root")).render(
     join(app, "out", "dialog.html"),
     `<!doctype html><html lang="en" data-theme="purple-light"><head><meta charset="utf-8"><link rel="stylesheet" href="dialog.css"></head><body><div id="root"></div><script src="dialog.js"></script></body></html>`,
   );
+  const headScript = guideCode("Theming", "matchMedia");
+  for (const [name, script] of [["start", ""], ["start-script", headScript]]) {
+    writeFileSync(
+      join(app, "out", `${name}.html`),
+      `<!doctype html><html lang="en" data-theme="purple-light"><head><meta charset="utf-8"><title>My app</title>${script}<link rel="stylesheet" href="start.css"></head><body><div id="root"></div><script src="start.js"></script></body></html>`,
+    );
+  }
   console.log(`  bundled for production (${Math.round(css.length / 1024)} KB of CSS)`);
 
   // 4. webpack, production mode: the stylesheet's rules must survive its tree-shaking.
@@ -236,14 +282,11 @@ createRoot(document.getElementById("root")).render(createElement(Button, null, "
   writeFileSync(
     join(nextApp, "app", "layout.jsx"),
     `import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
+import "@dbm-system/tokens/css/purple-dark.bundled.css";
 
-export default function Layout({ children }) {
-  return (
-    <html lang="en" data-theme="purple-light">
-      <body>{children}</body>
-    </html>
-  );
+${guideCode("Frameworks", "suppressHydrationWarning").replace("\n\n<html", "\n\nexport default function Layout({ children }) {\n  return <html").trimEnd()}
 }
 `,
   );
@@ -306,7 +349,8 @@ export default function Page() {
         if (await fetch(`http://127.0.0.1:${port}/`).then((response) => response.ok, () => false)) break;
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
-      const page = await browser.newPage();
+      // Dark, so the layout's script changes the attribute the server wrote, which React must not report.
+      const page = await browser.newPage({ colorScheme: "dark" });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
@@ -314,6 +358,8 @@ export default function Page() {
       await page.waitForSelector("button");
       // Hydration runs once the scripts have loaded; a mismatch or a client-reference error is reported through the console or as a page error.
       await page.waitForLoadState("networkidle");
+      const theme = await page.evaluate(() => document.documentElement.dataset.theme);
+      if (theme !== "purple-dark") fail(`the Next.js page is ${theme} with the system set to dark: the guide's head script did not run`);
       if (errors.length > 0) fail(`the Next.js page reported errors in the browser: ${errors.join("; ")}`);
       else console.log("  Next.js App Router: the server-rendered page hydrates without an error");
     } catch (error) {
@@ -363,6 +409,41 @@ export const bad = <PlusIcon weight="heavy" />;
     else console.log(`  the types resolve under moduleResolution "${resolution}"`);
   }
 
+  // 4d. Astro, from the guide: its React integration (which `astro add react` writes) and its page.
+  const astroApp = join(app, "astro-app");
+  mkdirSync(join(astroApp, "src", "pages"), { recursive: true });
+  writeFileSync(join(astroApp, "package.json"), JSON.stringify({ name: "astro-app", private: true, type: "module" }));
+  writeFileSync(join(astroApp, "astro.config.mjs"), `import { defineConfig } from "astro/config";\nimport react from "@astrojs/react";\nexport default defineConfig({ integrations: [react()] });\n`);
+  guideCode("Frameworks", "pnpm astro add react");
+  writeFileSync(join(astroApp, "src", "pages", "index.astro"), guideCode("Frameworks", "client:load"));
+  const astro = spawnSync("node", [join(app, "node_modules", "astro", "bin", "astro.mjs"), "build"], { cwd: astroApp, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" }, encoding: "utf8" });
+  if (astro.status !== 0) fail(`the Astro build failed:\n${astro.stdout}${astro.stderr}`.slice(0, 2000));
+  else if (!/<button[^>]*class="[^"]*Button_root/.test(readFileSync(join(astroApp, "dist", "index.html"), "utf8"))) fail("the Astro page was built without the Button");
+  else console.log("  Astro: the guide's page builds with the Button in its HTML");
+
+  // 4e. A consumer's unit tests, from the guide.
+  const testApp = join(app, "test-app");
+  mkdirSync(join(testApp, "src"), { recursive: true });
+  writeFileSync(join(testApp, "package.json"), JSON.stringify({ name: "test-app", private: true, type: "module" }));
+  writeFileSync(join(testApp, "vitest.config.ts"), guideCode("Testing", "setupFiles"));
+  writeFileSync(join(testApp, "src", "test-setup.ts"), guideCode("Testing", "class Observer"));
+  writeFileSync(join(testApp, "src", "guide.test.tsx"), guideCode("Testing", "chooses a plan"));
+  writeFileSync(
+    join(testApp, "src", "more.test.tsx"),
+    `import { Affix, Checkbox, Slider, Switch, ThemeProvider } from "@dbm-system/components";
+import { render } from "@testing-library/react";
+import { it } from "vitest";
+
+it("renders a form", () => void render(<form><Checkbox>Accept</Checkbox><Switch>On</Switch></form>));
+it("renders a Slider", () => void render(<Slider aria-label="Volume" />));
+it("renders a ThemeProvider", () => void render(<ThemeProvider mode="system">Hi</ThemeProvider>));
+it("renders an Affix", () => void render(<Affix>Help</Affix>));
+`,
+  );
+  const tested = spawnSync("node", [join(app, "node_modules", "vitest", "vitest.mjs"), "run"], { cwd: testApp, env: { ...process.env, NODE_ENV: "test", CI: "1" }, encoding: "utf8" });
+  if (tested.status !== 0) fail(`the Testing guide's setup and sample fail:\n${tested.stdout}${tested.stderr}`.slice(0, 2500));
+  else console.log("  the Testing guide's setup and sample test pass in jsdom");
+
   // 6. The MCP server, started from the app the way an agent's tooling starts it: it must read the packages installed there.
   execFileSync("node", [join(root, "packages", "mcp", "scripts", "check-installed.mjs"), app], { stdio: "pipe", encoding: "utf8" });
   console.log("  the MCP server reads the installed packages and answers a tool call");
@@ -390,7 +471,7 @@ export const bad = <PlusIcon weight="heavy" />;
       const button = document.querySelector("button");
       const read = (theme) => {
         root.dataset.theme = theme;
-        return { buttonBackground: getComputedStyle(button).backgroundColor, brand: colour("--dbm-bg-brand"), canvas: colour("--dbm-bg-canvas"), padding: getComputedStyle(button).paddingLeft };
+        return { buttonBackground: getComputedStyle(button).backgroundColor, brand: colour("--dbm-bg-brand"), surface: colour("--dbm-bg-surface"), text: colour("--dbm-text-primary"), page: getComputedStyle(document.body).backgroundColor, pageText: getComputedStyle(document.body).color, margin: getComputedStyle(document.body).marginTop, scheme: getComputedStyle(root).colorScheme, padding: getComputedStyle(button).paddingLeft };
       };
       return { light: read("purple-light"), dark: read("purple-dark") };
     });
@@ -399,10 +480,34 @@ export const bad = <PlusIcon weight="heavy" />;
       const { buttonBackground, brand, padding } = seen[theme];
       if (!brand || brand === "rgba(0, 0, 0, 0)") fail(`${theme}: the theme's --dbm-bg-brand did not resolve to a colour`);
       if (buttonBackground !== brand) fail(`${theme}: the button is ${buttonBackground}, not the theme's brand colour ${brand}`);
+      const { page: painted, pageText, surface, text, margin, scheme } = seen[theme];
+      if (painted !== surface || pageText !== text) fail(`${theme}: the page is ${pageText} on ${painted}, not the theme's ${text} on ${surface}, so base.css did not apply`);
+      if (margin !== "0px") fail(`${theme}: the page keeps a ${margin} margin`);
+      if ((scheme === "dark") !== (theme === "dark")) fail(`${theme}: the browser's own controls are drawn for color-scheme "${scheme}"`);
       if (padding === "0px") fail(`${theme}: the button has no padding, so the component CSS did not apply`);
     }
-    if (seen.light.canvas === seen.dark.canvas) fail(`changing data-theme did not change the page colours (canvas is ${seen.light.canvas} in both)`);
+    if (seen.light.surface === seen.dark.surface) fail(`changing data-theme did not change the page colours (the surface is ${seen.light.surface} in both)`);
     console.log(`  page loaded: button ${seen.light.buttonBackground} in light, ${seen.dark.buttonBackground} in dark`);
+
+    // An app's own rule for the page wins over base.css, whatever the import order.
+    await page.addStyleTag({ content: "body{background-color:rgb(1, 2, 3)}" });
+    await page.evaluate(() => document.head.prepend(document.head.lastElementChild));
+    if ((await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) !== "rgb(1, 2, 3)") fail("base.css wins over the app's own rule for body");
+
+    // 5a. The quick start with the system set to dark.
+    for (const [name, most] of [["start", 2], ["start-script", 1]]) {
+      const start = await browser.newPage({ colorScheme: "dark" });
+      await start.goto(pathToFileURL(join(app, "out", `${name}.html`)).href);
+      await start.waitForSelector("button");
+      await start.waitForTimeout(600);
+      const colours = await start.evaluate(() => window.colours);
+      if (colours.length > most) fail(`${name}: the page went through ${colours.length} colours on load, not ${most} at most: the first theme fades in (${colours.slice(0, 4).join(", ")})`);
+      if (colours.at(-1) !== seen.dark.surface) fail(`${name}: the page is ${colours.at(-1)} with the system set to dark, not ${seen.dark.surface}`);
+      const titles = await start.getByRole("heading", { level: 1 }).count();
+      if (titles !== 1) fail(`the quick start's page has ${titles} level 1 headings, not 1`);
+      await start.close();
+    }
+    console.log("  the quick start has its heading, and turns dark with the system without a fade");
 
     // 5b. Pickers in a dialog. Each step reports on its own, so one failure does not hide the next; each starts from a fresh page.
     const openDialog = async () => {

@@ -1,0 +1,104 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { RelatedLinks } from "../../.storybook/blocks";
+import { ThemeSync } from "../../.storybook/blocks/foundations";
+import { VisuallyHidden } from "../atoms/VisuallyHidden";
+
+<Meta title="Guides/Testing your app" />
+
+<ThemeSync />
+
+<VisuallyHidden asChild><h2>Intro</h2></VisuallyHidden>
+
+# Testing your app
+
+The components work in unit tests with Testing Library and jsdom, once jsdom has a few browser features it doesn't
+provide. In a real browser (Playwright, Vitest's browser mode) nothing on this page is needed.
+
+## Set up jsdom
+
+Without this, a test that renders a `Slider`, a `Tooltip`, or a `Checkbox` or `Switch` inside a form fails with
+`ResizeObserver is not defined`, `Affix` fails for `IntersectionObserver`, and choosing from a `Select` fails for
+`scrollIntoView`. Older versions of jsdom (29, for one) also have no `matchMedia`, which `ThemeProvider` reads, and no
+pointer capture, which `Select` uses. Each line fills in only what is missing. Copy it into a setup file:
+
+```ts
+// src/test-setup.ts
+class Observer {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+}
+
+globalThis.ResizeObserver ??= Observer as unknown as typeof ResizeObserver;
+globalThis.IntersectionObserver ??= Observer as unknown as typeof IntersectionObserver;
+Element.prototype.scrollIntoView ??= () => {};
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+window.matchMedia ??= (query) =>
+  Object.assign(new EventTarget(), { matches: false, media: query }) as unknown as MediaQueryList;
+```
+
+In Vitest, name the file in the config:
+
+```ts
+// vitest.config.ts
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: { environment: "jsdom", setupFiles: ["./src/test-setup.ts"] },
+});
+```
+
+In Jest, list it in `setupFilesAfterEnv`.
+
+## Test what a person does
+
+Find a control by its role and name, and use it with `user-event`, which sends the whole sequence of events a real
+click does:
+
+```tsx
+import { Select } from "@dbm-system/components";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it, vi } from "vitest";
+
+it("chooses a plan", async () => {
+  const onValueChange = vi.fn();
+  render(
+    <Select aria-label="Plan" onValueChange={onValueChange}>
+      <Select.Option value="solo">Solo</Select.Option>
+      <Select.Option value="team">Team</Select.Option>
+    </Select>,
+  );
+  await userEvent.click(screen.getByRole("combobox", { name: "Plan" }));
+  await userEvent.click(await screen.findByRole("option", { name: "Team" }));
+  expect(onValueChange).toHaveBeenCalledWith("team");
+});
+```
+
+- **Wait for what opens.** A list, menu or dialog can appear a moment after the click, so use `findByRole`.
+- **Don't select by class name.** The generated class names can change in any release. Every component takes
+  `data-testid` for the rare thing that has no role or name.
+- **jsdom has no layout.** Sizes are zero and media queries don't match, so check responsive behaviour, positions,
+  dragging and contrast in a real browser.
+
+## Related pages
+
+<RelatedLinks
+  items={[
+    {
+      name: "Installation",
+      description: "The packages, the stylesheets, the theme and the fonts.",
+      href: "?path=/docs/getting-started-installation--docs",
+    },
+    {
+      name: "Accessibility",
+      description: "What the components guarantee and what stays your job.",
+      href: "?path=/docs/guides-accessibility--docs",
+    },
+  ]}
+/>

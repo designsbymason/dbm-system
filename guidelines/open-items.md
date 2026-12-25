@@ -20,7 +20,7 @@ and passes on a rerun), *Maintenance* (due on a date or after an event).
 | Item | Kind | Affects | Detail | Waits on |
 |---|---|---|---|---|
 | An Escape pressed during IME composition in `TagsInput`, `MultiSelect` or `DatePicker` inside a `Dialog` leaves the field's text alone but still closes the Dialog (seen with a synthetic composing event) | Check | `Dialog`, `AlertDialog` | [useHoldEscape test](../packages/components/src/internal/useHoldEscape.test.tsx) | A real IME in a real browser, to confirm; if it reproduces, `Dialog` and `AlertDialog` ignore an Escape with `isComposing` |
-| Figma 1.1.0 is not published; its Changelog entry is written, and its date is set on the day of the publish | Maintenance | The Figma library | [figma/06-maintenance.md](./figma/06-maintenance.md) | The maintainer, before the Figma publish |
+| Figma 1.2.0 is not published. Its Changelog entry is started and gathers every Figma change from the consumer audit fixes; the date, the code version and the cover's version stamp are set on the day of the publish | Maintenance | The Figma library | [figma/06-maintenance.md](./figma/06-maintenance.md) | The last audit fix and the npm release it ships in, then the maintainer's publish |
 
 ## The repository, CI, release and maintenance
 

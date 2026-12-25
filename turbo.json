@@ -5,6 +5,16 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"]
     },
+    "@dbm-system/components#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/guidelines/figma/**", "$TURBO_ROOT$/scripts/check-figma-map.mjs"],
+      "outputs": ["dist/**", "build/**"]
+    },
+    "@dbm-system/tokens#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/components/src/**/*.css"],
+      "outputs": ["dist/**", "build/**"]
+    },
     "lint": {
       "dependsOn": ["^build"],
       "outputs": []

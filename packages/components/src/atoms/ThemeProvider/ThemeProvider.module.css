@@ -5,7 +5,7 @@
 
 /*
  * Applied to document.documentElement for a brief window after a brand/mode
- * change (never on initial mount — see ThemeProvider.tsx) so every themed
+ * change (never before the first paint — see ThemeProvider.tsx) so every themed
  * surface eases into its new colors instead of hard-cutting. !important is
  * deliberate here: this is a short-lived, JS-removed override that must win
  * over whatever transition an individual component already declares for its

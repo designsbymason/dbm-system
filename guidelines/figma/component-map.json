@@ -15741,7 +15741,7 @@
               "props": {
                 "tone": "highlight"
               },
-              "recipe": "The brand look with bg/highlight-subtle, border/highlight-subtle, border/highlight, text/highlight, bg/highlight and icon/on-highlight (icon/highlight outlined), and the finished line bg/highlight; the ring is under 3:1 on bg/canvas, so use it on a surface"
+              "recipe": "The brand look with bg/highlight-subtle, border/highlight-subtle, border/highlight, text/highlight, bg/highlight and icon/on-highlight (icon/highlight outlined), and the finished line bg/highlight; the ring is 3.09:1 on bg/preview in the light themes, a narrow pass"
             }
           }
         },
@@ -16005,7 +16005,7 @@
       },
       "deviations": [
         "the Stepper.Step is drawn as a public part with its own line to the next step, exposed on the Stepper (three to five of them); the steps variant (3, 4, 5) is named for what it shows, not a code prop, and sets which step is last",
-        "the busy and icon states are discs (the indicator's own fill) laid over the number, shown by booleans, because a boolean cannot hide the number or mark under them; on the outlined look the disc is bg/canvas",
+        "the busy and icon states are discs (the indicator's own fill) laid over the number, shown by booleans, because a boolean cannot hide the number or mark under them; on the outlined look the disc is bg/preview",
         "the dashed ring of a started step is a 4 and 3 dash pattern, and a skipped step's dashed line a 4 and 4 pattern, approximations of the browser's dashed border",
         "tabular figures are not set (Figma cannot); the number uses Control/Strong/sm",
         "the compact summary's text is a plain text layer per variant, not a text property, since the code derives it from the current step; the vertical place (2/4) is drawn for the eye",

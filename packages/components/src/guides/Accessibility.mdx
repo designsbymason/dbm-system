@@ -74,7 +74,7 @@ WCAG 1.4.11 could dispute. They are listed so you can judge them for your own pr
   columns={["Where", "Measured", "Status"]}
   rows={[
     ["Tracks of `ProgressBar`, `ProgressCircle`, `Slider`, `RangeSlider` and the `ScrollArea` scrollbar (`bg.track`)", "1.35:1 light, 2.05:1 dark on `bg.surface`", "Documented exception (ADR-0016, ADR-0263). The thumb, fill or handle carries the boundary and state, not the track."],
-    ["Default borders (`border.default`)", "1.29:1 to 1.40:1 on `bg.surface` and `bg.canvas`; 1.00:1 on `bg.canvas` in dark, where the two are the same colour", "Treated as decorative. Recorded as an accepted gap."],
+    ["Default borders (`border.default`)", "1.29:1 to 1.40:1 on `bg.surface` and `bg.preview`; 1.00:1 on `bg.preview` in dark, where the two are the same colour", "Treated as decorative. Recorded as an accepted gap."],
     ["Decorative accents and subtle fills (`border.brand-subtle`, `border.danger-subtle`, the `-subtle` backgrounds)", "about 1.0:1 to 1.7:1", "Decorative, not used to identify a control or a state."],
     ["`skeleton` placeholders", "about 1.35:1 light, 1.11:1 dark on `bg.surface`", "Decorative and hidden from assistive technology."],
     ["Text on a `Carousel` slide dimmed by the `fade` or `fade-scale` effect", "Down to 60% opacity at the edge of the view; about 3.9:1 measured part-way for the default slide text", "Below 4.5:1 while a slide is dimmed. The effect is optional and off by default; do not use it where the edge slides must stay readable."],

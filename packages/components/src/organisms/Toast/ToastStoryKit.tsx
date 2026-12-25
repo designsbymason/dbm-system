@@ -31,7 +31,7 @@ export function ToastStage({
         placeItems: "center",
         border: "var(--dbm-border-width-1) dashed var(--dbm-border-default)",
         borderRadius: "var(--dbm-radius-lg)",
-        background: "var(--dbm-bg-canvas)",
+        background: "var(--dbm-bg-preview)",
       }}
     >
       {children(container)}

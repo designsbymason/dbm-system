@@ -771,7 +771,7 @@ export const ContentBleedRunsEdgeToEdgeWithItsContentLinedUp = {
     await expect(band.getBoundingClientRect().width).toBeGreaterThan(page.getBoundingClientRect().width + 100);
     // The caller's style (a token) is on the band: its fill is the canvas token.
     const probe = document.createElement("div");
-    probe.style.backgroundColor = "var(--dbm-bg-canvas)";
+    probe.style.backgroundColor = "var(--dbm-bg-preview)";
     document.body.append(probe);
     const canvasColour = getComputedStyle(probe).backgroundColor;
     probe.remove();

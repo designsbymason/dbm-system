@@ -45,9 +45,8 @@ function getThemeTransitionDurationMs(): number {
  * hydration mismatch — at the cost of resolving the real preference just
  * after mount rather than before it. On a true SSR app this means the very
  * first server-rendered paint can briefly show the `light` theme before
- * hydration corrects it; a fully flash-free SSR experience needs a blocking
- * pre-hydration script outside this component's control (the same tradeoff
- * documented by libraries like `next-themes`).
+ * hydration corrects it; setting `data-theme` from a small script in the
+ * page's head avoids that (the Theming guide has it).
  *
  * Descendants can read the resolved brand/mode reactively via `useTheme()`
  * instead of reaching into the DOM directly.
@@ -56,8 +55,8 @@ function getThemeTransitionDurationMs(): number {
  * themed surface's `background-color`/`border-color`/`color`/`box-shadow`
  * (duration from `--dbm-motion-duration-base`, skipped under
  * `prefers-reduced-motion: reduce`) instead of hard-cutting to the new
- * colors. The initial mount is intentionally excluded so first paint never
- * fades in.
+ * colors. A theme set before the page has been painted, `mode="system"`
+ * correcting itself to dark included, is applied at once and never fades.
  *
  * @example
  * ```tsx
@@ -69,7 +68,7 @@ function getThemeTransitionDurationMs(): number {
 export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(
   ({ brand = "purple", mode = "system", className, children, ...props }, ref) => {
     const [systemMode, setSystemMode] = useState<"light" | "dark">("light");
-    const isInitialThemeRef = useRef(true);
+    const hasPaintedRef = useRef(false);
 
     useIsomorphicLayoutEffect(() => {
       if (mode !== "system") return undefined;
@@ -100,11 +99,17 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(
       };
     }, [theme]);
 
+    // A theme change fades only once a first theme has been on screen. Counting effect runs instead would fade the `system` correction,
+    // which is the second run and still comes before the first paint (as does StrictMode's repeated run in development).
     useIsomorphicLayoutEffect(() => {
-      if (isInitialThemeRef.current) {
-        isInitialThemeRef.current = false;
-        return undefined;
-      }
+      const frameId = window.requestAnimationFrame(() => {
+        hasPaintedRef.current = true;
+      });
+      return () => window.cancelAnimationFrame(frameId);
+    }, []);
+
+    useIsomorphicLayoutEffect(() => {
+      if (!hasPaintedRef.current) return undefined;
 
       const root = document.documentElement;
       // Non-null: `.themeTransition` is a literal class this component's own

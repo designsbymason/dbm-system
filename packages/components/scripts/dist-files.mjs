@@ -6,7 +6,8 @@
  *   and the single CommonJS file), so neither may clean the folder itself without racing the other.
  * - `prune`, after it: removes the stylesheet esbuild writes beside each per-component entry (`dist/atoms/Button.css`
  *   and so on). Nothing imports them: the package ships one stylesheet, `dist/index.css` (`./styles.css`, ADR-0175),
- *   which already holds every component's CSS, so the copies would only add weight to the published package.
+ *   which already holds every component's CSS, so the copies would only add weight to the published package. It then copies
+ *   `src/base.css`, the optional page styles (`./base.css`, ADR-0276), which no component imports, so no bundle would hold them.
  * - `mark`, after `prune`: puts `"use client";` first in the two public entries, `dist/index.js` and `dist/index.cjs` (ADR-0227).
  *   Nothing else is marked: the exports map exposes only those two files, and the per-component modules are imported from them, so they
  *   are in the client graph too. The directive cannot be written in the source, because the build drops it (Rollup's tree shaking with
@@ -42,7 +43,8 @@ if (step === "clean") {
     }
   };
   walk(DIST);
-  console.log(`dist-files: removed ${removed} per-entry stylesheet files; dist/index.css is the package's stylesheet`);
+  copyFileSync(fileURLToPath(new URL("../src/base.css", import.meta.url)), join(DIST, "base.css"));
+  console.log(`dist-files: removed ${removed} per-entry stylesheet files; dist/index.css is the package's stylesheet and dist/base.css the optional page styles`);
 } else if (step === "mark") {
   const DIRECTIVE = '"use client";\n';
   for (const name of ["index.js", "index.cjs"]) {

@@ -82,7 +82,7 @@ export const Playground: Story = {
     <div
       style={{
         maxWidth: "24rem",
-        background: "var(--dbm-bg-canvas)",
+        background: "var(--dbm-bg-preview)",
         color: "var(--dbm-text-secondary)",
       }}
     >
@@ -101,7 +101,7 @@ export const Default: Story = {
   render: () => (
     <div style={{ width: "20rem", maxWidth: "100%" }}>
       <AspectRatio ratio={16 / 9}>
-        <div style={{ width: "100%", height: "100%", background: "var(--dbm-bg-canvas)" }} />
+        <div style={{ width: "100%", height: "100%", background: "var(--dbm-bg-preview)" }} />
       </AspectRatio>
     </div>
   ),
@@ -113,7 +113,7 @@ export const Square: Story = {
   render: () => (
     <div style={{ width: "12rem" }}>
       <AspectRatio ratio={1}>
-        <div style={{ width: "100%", height: "100%", background: "var(--dbm-bg-canvas)" }} />
+        <div style={{ width: "100%", height: "100%", background: "var(--dbm-bg-preview)" }} />
       </AspectRatio>
     </div>
   ),
@@ -133,7 +133,7 @@ export const VideoEmbed: Story = {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "var(--dbm-bg-canvas)",
+            background: "var(--dbm-bg-preview)",
             color: "var(--dbm-text-secondary)",
           }}
         >

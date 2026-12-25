@@ -54,8 +54,9 @@ you like for your own code, and read the tokens with `var(--dbm-…)`.
 
 ## Does it support right-to-left languages?
 
-Yes. Every component works in both directions; set `dir="rtl"` on the page or a section, or use
-`DirectionProvider`. See [Responsive and right-to-left](?path=/docs/guides-responsive-and-right-to-left--docs).
+Yes. Every component works in both directions, and it takes two things: set `dir="rtl"` on the page or section, which
+turns the layout, and wrap the same content in `DirectionProvider` with `dir="rtl"`, which tells the components. With
+only the attribute, a slider's direction and the arrow keys stay left to right. See [Responsive and right-to-left](?path=/docs/guides-responsive-and-right-to-left--docs).
 
 ## What does "agentic" mean here?
 

@@ -214,7 +214,7 @@ const CardRoot = forwardRef<HTMLDivElement, CardProps>((cardProps, ref) => {
 });
 CardRoot.displayName = "Card";
 
-/** The card's header — a row for a title (and description) with an optional action on the end. Tinted when the card has a non-neutral `tone`. */
+/** The card's header — a row for a title (and description) with an optional action on the end. It adds no heading of its own, so put a `Heading` inside for the title. Tinted when the card has a non-neutral `tone`. */
 const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.header, className)} />
 ));

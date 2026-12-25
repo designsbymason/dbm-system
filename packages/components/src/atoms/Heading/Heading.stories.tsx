@@ -455,7 +455,7 @@ export const Trim: Story = {
   // text itself to say so. `children` is fixed to a plain word so the
   // effect (space above the caps, below the baseline) is easy to see
   // against the highlighted background — every instance wrapped in a
-  // bg.canvas box specifically to make the otherwise-invisible trimmed
+  // bg.preview box specifically to make the otherwise-invisible trimmed
   // space visible, the same "reveal the box" technique typography tools
   // like Capsize use to demo this. A generous `Stack` gap between rows
   // (this system's own layout atom, not a bare Fragment) keeps each row's
@@ -470,7 +470,7 @@ export const Trim: Story = {
   render: function TrimStory(args) {
     useSyncSizeToLevel(args.level as HeadingLevel);
     const boxStyle = {
-      background: "var(--dbm-bg-canvas)",
+      background: "var(--dbm-bg-preview)",
       display: "inline-block",
       maxWidth: "100%",
     } as const;

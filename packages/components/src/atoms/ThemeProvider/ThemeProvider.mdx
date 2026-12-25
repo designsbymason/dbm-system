@@ -107,15 +107,15 @@ Each brand/mode combination is its own standalone story:
 - Place `ThemeProvider` above anything that portals to `document.body` (dialogs, tooltips, toasts)
   — since theming applies to the whole document rather than a DOM subtree, this is automatic as
   long as `ThemeProvider` is mounted anywhere in the tree, portaled content included.
-- Let the brief color transition (on a *change*, never on the initial mount) do its job — it's
+- Let the brief color transition (on a *change*, never before the first paint) do its job — it's
   already skipped under `prefers-reduced-motion: reduce` and timed from
   `--dbm-motion-duration-base`, so there's usually nothing to configure.
 - On a server-rendered app, expect the very first paint to briefly show `light` if `mode="system"`
   resolves to `dark` — `ThemeProvider` intentionally renders `light` on the first render (matching
   what the server produced) and corrects to the real OS preference in a layout effect immediately
-  after mount, avoiding a React hydration mismatch at the cost of that brief first-paint flash. A
-  fully flash-free experience needs a blocking pre-hydration script outside this component's
-  control (the same tradeoff documented by comparable SSR theming libraries).
+  after mount, avoiding a React hydration mismatch at the cost of that brief first-paint flash. To
+  avoid it, set `data-theme` from a small script in the page's head; the
+  [Theming guide](?path=/docs/guides-theming--docs) has it.
 
 ## Accessibility
 
@@ -161,7 +161,7 @@ function ModeToggleIcon() {
 ## Design tokens used
 
 `ThemeProvider` itself references two motion tokens, applied only for the brief transition after a
-brand/mode *change* (never on the initial mount):
+brand/mode *change* (never before the first paint):
 
 <TokenRow token="motion.duration.base" usage="duration of the color transition on a theme change" />
 <TokenRow token="motion.easing.standard" usage="easing curve for the same transition" />

@@ -36,7 +36,7 @@
    * text.secondary, not text.tertiary — Blockquote's own hardcoded default,
    * not a consumer-chosen color, so it must stay compliant wherever a
    * consumer plausibly places it. text.tertiary has the least room over
-   * the 4.5:1 floor (4.51:1 on bg.canvas in light) — and the canvas is a likely
+   * the 4.5:1 floor (4.51:1 on bg.preview in light) — and that fill is a likely
    * background for an editorial/typography atom like this one, since
    * Storybook's own default canvas backdrop (bg.surface) hid the failure
    * from every prior live check.

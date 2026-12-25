@@ -288,3 +288,6 @@ At explicit direction, from the accessibility audit ([ADR-0267](../adr/0267-a-hi
 - The token table lists one token per row, held by `Card.docs.test.ts`; `Card.checks.stories.tsx` checks the three fixes in a real browser.
 
 Not tried: a screen reader, a real phone, Safari, Firefox.
+
+## Audit finding 014 (2026-12-25, authorized, stays Finalized)
+`Card.Header` is a layout row and adds no heading, which its description did not say, so the quick start's page had none. The JSDoc and the Docs page now say to put a `Heading` inside, and the quick start does. Documentation only: no change to the look, props or behaviour. `check-fresh-app` renders the quick start's own code and requires its `h1`.

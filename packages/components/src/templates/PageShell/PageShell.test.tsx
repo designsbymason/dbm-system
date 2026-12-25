@@ -345,7 +345,7 @@ describe("PageShell", () => {
 
     it("puts the ref, native props and the caller's style on the band, over its own padding", () => {
       const ref = createRef<HTMLElement>();
-      render(<Band bleed ref={ref} id="b" className="c" title="extra" style={{ paddingBlock: "1px", background: "var(--dbm-bg-canvas)" }} />);
+      render(<Band bleed ref={ref} id="b" className="c" title="extra" style={{ paddingBlock: "1px", background: "var(--dbm-bg-preview)" }} />);
       const band = screen.getByTestId("band");
       expect(ref.current).toBe(band);
       expect(band).toHaveAttribute("id", "b");

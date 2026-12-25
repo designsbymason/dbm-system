@@ -238,10 +238,10 @@ ${shell("", [
   skipLink,
   header(),
   `  <PageShell.Main>
-    <PageShell.Content width="full" paddingBlock={8} style={{ background: "var(--dbm-bg-canvas)" }}>
+    <PageShell.Content width="full" paddingBlock={8} style={{ background: "var(--dbm-bg-preview)" }}>
       Content width="full": its content runs edge to edge.
     </PageShell.Content>
-    <PageShell.Content bleed width="reading" as="section" aria-label="Highlights" paddingBlock={8} style={{ background: "var(--dbm-bg-canvas)" }}>
+    <PageShell.Content bleed width="reading" as="section" aria-label="Highlights" paddingBlock={8} style={{ background: "var(--dbm-bg-preview)" }}>
       Content bleed: a band as wide as the window, its content lined up with the page.
     </PageShell.Content>
     <PageShell.Content width="reading">

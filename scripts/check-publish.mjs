@@ -28,8 +28,8 @@ const PROGRAMS = ["mcp"];
 
 /** Files every library tarball must hold, and path patterns none may. A program holds the first three and its `bin` targets. */
 const REQUIRED = ["package.json", "README.md", "LICENSE", "dist/index.js", "dist/index.cjs", "dist/index.d.ts", "dist/index.d.cts"];
-/** Extra files a package must hold: the components package ships its stylesheet (ADR-0175), the manifest with its schema (ADR-0204), the Figma map (ADR-0244) and AGENTS.md (ADR-0208), the tokens package its token index (ADR-0210), the icons package the licence of the copy of Phosphor in its CommonJS file (ADR-0274). */
-const REQUIRED_EXTRA = { tokens: ["build/tokens.json"], icons: ["dist/phosphor-license.txt"], components: ["AGENTS.md", "dist/index.css", "dist/manifest.json", "dist/manifest.schema.json", "dist/manifest/index.json", "dist/manifest/utilities.json", "dist/figma-map.json"] };
+/** Extra files a package must hold: the components package ships its stylesheet (ADR-0175), the page styles (ADR-0276), the manifest with its schema (ADR-0204), the Figma map (ADR-0244) and AGENTS.md (ADR-0208), the tokens package its token index (ADR-0210), the icons package the licence of the copy of Phosphor in its CommonJS file (ADR-0274). */
+const REQUIRED_EXTRA = { tokens: ["build/tokens.json"], icons: ["dist/phosphor-license.txt"], components: ["AGENTS.md", "dist/index.css", "dist/base.css", "dist/manifest.json", "dist/manifest.schema.json", "dist/manifest/index.json", "dist/manifest/utilities.json", "dist/figma-map.json"] };
 const FORBIDDEN = [/^src\//, /(^|\/)__tests__\//, /\.(test|spec|stories)\.[cm]?[jt]sx?$/, /^\.env/, /^\.local\//, /^tsconfig/, /^node_modules\//, /^storybook-static\//];
 
 /** The sections of a package.json whose entries an installer reads. */
@@ -184,7 +184,7 @@ for (const name of PACKAGES) {
 }
 
 // 5. The consumer guide (ADR-0175): what it tells an app to import and set must exist.
-const GUIDE_FILES = [...PACKAGES.map((name) => join("packages", name, "README.md")), join("packages", "components", "AGENTS.md"), ...["Installation", "QuickStart", "Frameworks", "Theming"].map((page) => join("packages", "components", "src", "guides", `${page}.mdx`))];
+const GUIDE_FILES = [...PACKAGES.map((name) => join("packages", name, "README.md")), join("packages", "components", "AGENTS.md"), ...["Installation", "QuickStart", "Frameworks", "Theming", "Testing"].map((page) => join("packages", "components", "src", "guides", `${page}.mdx`))];
 
 /** The file in `directory` that `exports` maps `subpath` (`./css/purple-light.bundled.css`) to, or `undefined` when it does not. */
 function resolveExport(directory, exportsMap, subpath) {
@@ -212,6 +212,16 @@ for (const guide of GUIDE_FILES) {
     if (!existsSync(join(root, "packages", "tokens", "build", "css", `${theme}.bundled.css`))) fail(guide, `shows data-theme="${theme}", which has no bundled token file`);
   }
 }
+// Every token a consumer file names must exist, by the name an app writes (`--dbm-bg-brand`). The READMEs and AGENTS.md are read outside
+// Storybook, where nothing explains the short form the Foundations pages use (`bg.brand`), so it may not appear in them.
+const tokenNames = new Set(JSON.parse(readFileSync(join(root, "packages", "tokens", "build", "tokens.json"), "utf8")).tokens.map((token) => token.name));
+for (const guide of [...GUIDE_FILES, ...["Introduction", "Faq"].map((page) => join("packages", "components", "src", "guides", `${page}.mdx`))]) {
+  const text = readFileSync(join(root, guide), "utf8");
+  for (const [name] of text.matchAll(/--dbm-[a-z0-9]+(?:-[a-z0-9]+)*(?![a-z0-9-]*[-*<])/g)) if (!tokenNames.has(name)) fail(guide, `names the token ${name}, which does not exist`);
+  if (guide.endsWith(".mdx")) continue;
+  for (const [, name] of text.matchAll(/`((?:color|bg|text|border|icon|space|radius)\.[a-z0-9.-]+)`/g)) fail(guide, `names the token ${name}; an app writes its CSS name, such as --dbm-bg-brand`);
+}
+
 // The install line: the same everywhere, naming components, and every package the file's text has an app import from, and neither utils nor
 // the private tools (ADR-0209). A strict package manager only lets an app import a package it depends on.
 const INSTALL = /^pnpm add (@dbm-system\/components[^\n]*)$/m;

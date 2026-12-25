@@ -462,12 +462,12 @@ export function DemoPageShell({
                 data-testid="full-section"
                 width="full"
                 paddingBlock={8}
-                style={{ background: "var(--dbm-bg-canvas)", borderBlockEnd: "var(--dbm-border-width-1) solid var(--dbm-border-default)" }}
+                style={{ background: "var(--dbm-bg-preview)", borderBlockEnd: "var(--dbm-border-width-1) solid var(--dbm-border-default)" }}
               >
                 <Text>{copy.fullBleedPlain}</Text>
               </PageShell.Content>
               {/* `Content bleed`: as wide as the main area, its content lined up with the page's. */}
-              <PageShell.Content data-testid="bleed-band" bleed paddingBlock={8} width={contentWidth} style={{ background: "var(--dbm-bg-canvas)" }}>
+              <PageShell.Content data-testid="bleed-band" bleed paddingBlock={8} width={contentWidth} style={{ background: "var(--dbm-bg-preview)" }}>
                 <Text>{copy.fullBleed}</Text>
               </PageShell.Content>
             </>

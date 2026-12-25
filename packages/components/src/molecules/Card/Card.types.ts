@@ -172,7 +172,8 @@ export interface CardHeaderProps
    * start side, and an action such as a `Badge` or `IconButton` on the end.
    * Laid out as a row with the space between, so a lone title just starts at
    * the start edge. In a narrow card the title wraps, and an action that no
-   * longer fits beside it moves underneath.
+   * longer fits beside it moves underneath. It is a plain row and adds no
+   * heading of its own: put a `Heading` inside for a title.
    */
   children: ReactNode;
   /** Additional CSS classes for customization. */

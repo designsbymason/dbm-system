@@ -1,0 +1,16 @@
+/*
+ * The page itself: optional, imported by an app as `@dbm-system/components/base.css` (ADR-0276). The components' own stylesheet draws
+ * components and never touches the page, so without this a dark theme leaves a white page behind near-white text.
+ * `:where()` gives every rule zero specificity, so anything the app writes for `body` or `:root` wins, whatever the import order.
+ */
+:where(body) {
+  margin: 0;
+  background-color: var(--dbm-bg-surface);
+  color: var(--dbm-text-primary);
+  font-family: var(--dbm-font-family-primary);
+}
+
+/* The browser's own parts (scrollbars, native controls) follow the theme. Dark is read from the theme's name, as the components do. */
+:where(:root[data-theme$="-dark"]) {
+  color-scheme: dark;
+}

@@ -78,8 +78,8 @@ export function App() {
 - **Providers nest, but do not scope.** An inner provider takes over the document's theme while it is
   mounted and hands it back to the outer one when it unmounts.
 - **Changing the brand or mode after the first render fades** the themed colours over
-  `motion.duration.base`, and is skipped under `prefers-reduced-motion: reduce`. The first paint
-  never fades in.
+  `motion.duration.base`, and is skipped under `prefers-reduced-motion: reduce`. A theme set before the
+  first paint never fades, `mode="system"` correcting itself to dark included.
 - **The choice is not remembered.** The provider does not store it. Keep a person's preference in your
   own state, and in storage if it should survive a reload.
 
@@ -115,11 +115,27 @@ function ModeLabel() {
 
 `mode="system"` always renders **light** on the first render, so the server's HTML and the browser's
 first render agree, and corrects to the real preference just after mount and before the browser
-paints. On a server-rendered page the very first paint can show light for a moment. Avoiding that
-entirely needs a small blocking script ahead of hydration, which is outside what a component can do.
-Pass an explicit `mode` if that flash matters.
+paints. On a page whose HTML is painted before the app's code runs, server-rendered or not, the very first
+paint can show light for a moment. The script below avoids it.
 
 </Callout>
+
+## A first paint without a flash
+
+Set the attribute from a small script in the page's head, so the theme is right before anything is drawn. Import the
+bundle of every theme it can choose:
+
+```html
+<script>
+  document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches
+    ? "purple-dark"
+    : "purple-light";
+</script>
+```
+
+`ThemeProvider` with the same brand and `mode="system"` agrees with it. If you store a person's choice, read it in the
+same script and pass the same value to the provider. In Next.js the script goes in the root layout
+([Frameworks](?path=/docs/getting-started-frameworks--docs)).
 
 ## The stylesheets
 
@@ -134,6 +150,9 @@ and one file per theme in use:
     ["purple-light.css, purple-dark.css, emerald-light.css, emerald-dark.css", "The semantic tokens, scoped to `:root[data-theme=\"…\"]`"],
   ]}
 />
+
+The page behind the components is yours to paint: `@dbm-system/components/base.css` gives it the theme's background
+(`--dbm-bg-surface`), text colour and font, or set those on `body` yourself.
 
 This Storybook imports all of them. A consuming app imports one bundled file per theme it offers
 (`purple-light.bundled.css` holds the primitives, the component tokens and that theme in one file), or the
@@ -151,7 +170,7 @@ has the imports, the root attribute and the font snippets.
   outside.
 - Check a new colour pairing in **all four themes**, not only the one you are looking at.
 - Keep the person's brand and mode choice in your own state or storage, and pass it to `ThemeProvider`.
-- Pass an explicit `mode` on a server-rendered page if a first-paint flash of light would matter.
+- Set `data-theme` from a script in the page's head if a first-paint flash of light would matter.
 
 </Callout>
 <Callout tone="danger" title="Don't">

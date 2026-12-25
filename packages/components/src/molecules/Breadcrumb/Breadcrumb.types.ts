@@ -30,7 +30,7 @@ export type BreadcrumbCompact = "never" | "auto" | "always";
  * - `"neutral"` — quiet secondary text (`text.secondary`) that darkens to the primary text colour on hover.
  *
  * The current page is always primary text, whatever the tone. Every tone clears 4.5:1
- * on `bg.surface` and `bg.canvas`.
+ * on `bg.surface` and `bg.preview`.
  */
 export type BreadcrumbTone = "neutral" | "brand" | "info";
 

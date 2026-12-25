@@ -178,7 +178,7 @@ const SPECIAL = {
 const TONES = ["brand", "neutral", "info", "success", "warning", "danger", "highlight"];
 const VARIANTS = ["base", "hover", "subtle", "subtle-hover", "strong", "on"];
 const SEMANTIC = {
-  bg: { lead: ["surface", "canvas", "scrim", "overlay-20", "overlay-40", "overlay-60", "overlay-80", "track", "track-strong", "skeleton"], trail: ["code", "code-block", "code-highlight"] },
+  bg: { lead: ["surface", "preview", "scrim", "overlay-20", "overlay-40", "overlay-60", "overlay-80", "track", "track-strong", "skeleton"], trail: ["code", "code-block", "code-highlight"] },
   text: { lead: ["primary", "secondary", "tertiary", "disabled", "link", "white"], trail: [] },
   border: { lead: ["default", "strong", "focus", "white", "black"], trail: ["code"] },
   icon: { lead: ["default", "secondary", "disabled", "white"], trail: [] },
@@ -776,7 +776,7 @@ frames.push(nf.f);
 const section = figma.createSection(); section.name = "Components";
 let x = 160, h = 0;
 for (const f of frames) { section.appendChild(f); f.x = x; f.y = 160; x += f.width + 160; h = Math.max(h, f.height); }
-section.resizeWithoutConstraints(x, h + 320); section.fills = [fillOf("bg/canvas")];
+section.resizeWithoutConstraints(x, h + 320); section.fills = [fillOf("bg/preview")];
 return { frames: frames.map((f) => [f.name, Math.round(f.height)]), notDrawn: D.notDrawn.length };
 `;
 writeFileSync(join(outDir, "09-components-page.js"), componentsCode);

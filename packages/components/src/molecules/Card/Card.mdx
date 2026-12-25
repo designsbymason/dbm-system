@@ -102,7 +102,7 @@ native `<div>` attribute beyond what's listed here (e.g. `onClick`, `title`) —
 ### Card.Header properties
 
 The card's header — a row for a title (and description) with an optional action on the end. Tinted when the card
-has a non-neutral `tone`. In a narrow card the title wraps, and an action that no longer fits beside it moves underneath. Make a group of several actions wrap its own buttons. Also accepts any other native `<div>` attribute beyond what's listed here (e.g.
+has a non-neutral `tone`. In a narrow card the title wraps, and an action that no longer fits beside it moves underneath. It adds no heading of its own: put a `Heading` inside for the title. Make a group of several actions wrap its own buttons. Also accepts any other native `<div>` attribute beyond what's listed here (e.g.
 `onClick`, `title`) — passed straight through.
 
 <PropertiesTable of={CardHeaderStories} order={sectionPropOrder} />

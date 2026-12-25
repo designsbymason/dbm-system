@@ -324,3 +324,10 @@ error is expected. Re-verified: `tsc --noEmit` clean, the test itself still pass
 unit suite 1070/1070), confirming this was a comment/directive correction with zero change to actual
 test behavior. Per the finalization re-check test (§9): a defect fix (an incorrect type-level
 assumption) — **stays finalized**, no re-review needed.
+
+## Audit finding 046 (2026-12-25, authorized, stays Finalized)
+On load with the system set to dark, `mode="system"` faded the page from white to dark over 200ms, though the docs said a first paint never fades. The provider skipped the fade for its first effect run only, and the correction to dark is the second. A theme now fades only once a first one has been painted; a later change still fades. The same rule covers StrictMode, which repeats effects in development.
+
+- Page background sampled every frame in Chromium, Firefox and WebKit: 13 to 24 colours on load before, two after (light, then dark), and one with `data-theme` set by a script in the page's head, which the Installation, Theming and Frameworks pages now show.
+- Two unit tests and `check-fresh-app` (the quick start's page, system dark) fail on the old code.
+- Not tried: a real phone, Safari itself.

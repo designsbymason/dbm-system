@@ -10,24 +10,25 @@ import { VisuallyHidden } from "../atoms/VisuallyHidden";
 
 # Frameworks
 
-The setup is the same everywhere: import the stylesheet and a theme once, set the theme on the root element, and
+The setup is the same everywhere: import the stylesheets and a theme once, set the theme on the root element, and
 load the fonts ([Installation](?path=/docs/getting-started-installation--docs) has each step). What changes
 between frameworks is where those lines go.
 
 ## Vite
 
-Import the stylesheet and the theme at the top of `src/main.tsx`, and set `data-theme` and the font links in
+Import the stylesheets and the theme at the top of `src/main.tsx`, and set `data-theme` and the font links in
 `index.html`. The [quick start](?path=/docs/getting-started-quick-start--docs) walks through it.
 
 ## Next.js
 
 ### The App Router
 
-Import the stylesheet and the theme in the root layout, and set the theme on `<html>` there:
+Import the stylesheets and the theme in the root layout, and set the theme on `<html>` there:
 
 ```tsx
 // app/layout.tsx
 import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -49,7 +50,7 @@ import { ArrowRightIcon } from "@dbm-system/icons";
 
 export default function Page() {
   return (
-    <Stack>
+    <Stack gap={4} align="start">
       <Text>Welcome back</Text>
       <Button trailingIcon={ArrowRightIcon}>Continue</Button>
     </Stack>
@@ -91,20 +92,45 @@ For the fonts, the `<link>` tags from [Installation](?path=/docs/getting-started
 layout's `<head>`, or load Nunito and Lora with Next.js's own font loading, as long as the families are named
 `Nunito` and `Lora`.
 
+To follow the reader's light or dark setting from the first paint, import both bundles, and set the attribute from a script
+in the layout's head. `suppressHydrationWarning` on `<html>` tells React that the script may change the attribute it
+rendered:
+
+```tsx
+const setTheme = `document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "purple-dark" : "purple-light"`;
+
+<html lang="en" data-theme="purple-light" suppressHydrationWarning>
+  <head>
+    <script dangerouslySetInnerHTML={{ __html: setTheme }} />
+  </head>
+  <body>{children}</body>
+</html>;
+```
+
+Keep that script a fixed string, never built from user input.
+
 ### The Pages Router
 
-Import the stylesheet and the theme in `pages/_app.tsx`, and set `data-theme` on `<Html>` in
+Import the stylesheets and the theme in `pages/_app.tsx`, and set `data-theme` on `<Html>` in
 `pages/_document.tsx`. No directive is needed.
 
 ## Astro
 
-Import the stylesheet and the theme in your base layout's frontmatter, and set `data-theme` on `<html>` there.
+The components are React components, so Astro needs its React integration. This installs it with React and adds it to
+`astro.config.mjs`:
+
+```bash
+pnpm astro add react
+```
+
+Import the stylesheets and the theme in your base layout's frontmatter, and set `data-theme` on `<html>` there.
 Components render to HTML at build time; add a `client:` directive (`client:load`, `client:visible`) to the ones
 the reader interacts with:
 
 ```astro
 ---
 import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 import { Button } from "@dbm-system/components";
 ---
@@ -123,7 +149,8 @@ import { Button } from "@dbm-system/components";
 - **Set the theme in the HTML** (`data-theme` on the root element) so the first paint is already themed. A mode
   that follows the reader's system setting is only known in the browser: `ThemeProvider` with `mode="system"`
   applies it after load, so a small script in the head that sets `data-theme` before the first paint avoids a
-  flash.
+  flash. [Installation](?path=/docs/getting-started-installation--docs) has the script, and the Next.js section above has
+  its form there.
 - **`ClientOnly`** renders its children only in the browser, for anything of your own that can't render on the
   server.
 - **One copy of each package.** Install the same version of each `@dbm-system/*` package your app uses, so the app has one

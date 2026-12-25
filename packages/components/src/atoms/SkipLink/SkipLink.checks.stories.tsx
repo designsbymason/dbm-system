@@ -37,7 +37,7 @@ function Page({ dir, theme, label }: { dir?: "rtl"; theme?: string; label?: stri
       >
         {label}
       </SkipLink>
-      <header style={{ padding: "var(--dbm-space-4)", background: "var(--dbm-bg-canvas)" }}>
+      <header style={{ padding: "var(--dbm-space-4)", background: "var(--dbm-bg-preview)" }}>
         <a href="#header-link">A link in the header</a>
       </header>
       <main id="main" tabIndex={-1} style={{ padding: "var(--dbm-space-4)" }}>

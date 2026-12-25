@@ -30,16 +30,19 @@ pnpm add @dbm-system/components @dbm-system/tokens @dbm-system/icons
 
 Tokens and icons are installed beside the components because your app imports from them (the theme CSS, the icons) and the components package does not re-export either.
 
-Import the stylesheet and one theme once, in the app's entry, and choose the theme on the root element:
+Import the stylesheets and one theme once, in the app's entry, and choose the theme on the root element:
 
 ```ts
 import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 ```
 
 ```html
 <html data-theme="purple-light">
 ```
+
+`base.css` styles the page: no margin, and the background `--dbm-bg-surface`, text colour and font of the theme. Without it, or the same on `body`, a dark theme leaves the page white under near-white text. The page background is `--dbm-bg-surface`; `--dbm-bg-preview` is only the fill behind a component demo.
 
 The themes are `purple-light`, `purple-dark`, `emerald-light` and `emerald-dark`. The package ships no fonts (`Nunito` and `Lora`); `README.md` in this package has the snippets to load them.
 
@@ -61,15 +64,30 @@ The manifest files are inside `@dbm-system/components`; there is no separate pac
 - State: components that hold a value take `value`, `defaultValue` and `onValueChange` (`Tabs`); components that open take `open`, `defaultOpen` and `onOpenChange` (`Dialog`). Pass `value` or `open` to control one, or only the default to leave it to the component.
 - `size` is `xs`, `sm`, `md` (the default), `lg` or `xl` wherever a component has it (`Button`, `Input`). A field's invalid state is `hasError`; `FormField` wires a label, helper text and error to the control inside it: `<FormField label="Email">{(fieldProps) => <Input {...fieldProps} />}</FormField>`.
 - Layout props take a value or a mobile-first map keyed by `base`, `sm`, `md`, `lg`, `xl`, `2xl` and `3xl`: `<Stack gap={{ base: 2, md: 4 }}>`. Spacing steps are 0 to 6, 8, 10, 12, 16, 20, 24 and 32.
-- Text a component writes itself (labels, announcements) is replaceable through a partial `labels` object, and numbers it shows go through `formatNumber` (`Pagination`). English is the default. For right-to-left, pass `dir="rtl"` or wrap the app in `DirectionProvider`, and read it with `useDirection`.
+- Text a component writes itself (labels, announcements) is replaceable through a partial `labels` object, and numbers it shows go through `formatNumber` (`Pagination`). English is the default. For right-to-left, do both: set `dir="rtl"` on the `<html>` element and wrap the app in `<DirectionProvider dir="rtl">`; the attribute alone leaves sliders and arrow keys left to right. Read it with `useDirection`.
 - Components render on the server and hydrate: none reads `window` or `document` during the first render, and every one is server-rendered and hydrated in the package's tests. Wrap your own browser-only code in `ClientOnly`. In the Next.js App Router the components and icons entries are marked `"use client"`: a server file can import and render a component or an icon and pass an icon as a prop (`leadingIcon={PlusIcon}`), and a file that reads a part (`Card.Header`), passes a function as a prop or calls a hook starts with `"use client"` itself.
+
+## Test your app
+
+In Vitest or Jest with jsdom, `Select`, `Slider`, `Tooltip`, `Affix`, `ThemeProvider` and a `Checkbox` or `Switch` in a form need browser features that jsdom lacks. Put this in a setup file:
+
+```ts
+class Observer { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }
+globalThis.ResizeObserver ??= Observer as unknown as typeof ResizeObserver;
+globalThis.IntersectionObserver ??= Observer as unknown as typeof IntersectionObserver;
+Element.prototype.scrollIntoView ??= () => {};
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+window.matchMedia ??= (query) => Object.assign(new EventTarget(), { matches: false, media: query }) as unknown as MediaQueryList;
+```
 
 ## Accessibility
 
 The components are built to meet WCAG 2.2 AA: keyboard operation, focus handling and ARIA come with them. Your app still has to:
 
 - Name what has no visible text: `aria-label` on an icon-only control, `alt` on an image. Label fields with `FormField`.
-- Keep headings in order (`<Heading as="h2">`) and set the page's `lang`. Translate built-in text through `labels`.
+- Keep headings in order (`<Heading level={2}>`); `Card.Header` adds none, so put a `Heading` in it. Set the page's `lang`. Translate built-in text through `labels`.
 - Use semantic tokens in matching pairs. On your own hover or selected fill, give coloured text the stronger step (`--dbm-text-link-strong` and the other `-strong` tokens).
 - Keep the focus outlines.
 - Plan for phones: `NavigationMenu` takes `presentation="auto"`.

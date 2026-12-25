@@ -214,7 +214,7 @@ const frameStyle: CSSProperties = {
   overflow: "hidden",
   border: "var(--dbm-border-width-1) solid var(--dbm-border-default)",
   borderRadius: "var(--dbm-radius-lg)",
-  background: "var(--dbm-bg-canvas)",
+  background: "var(--dbm-bg-preview)",
 };
 
 /**

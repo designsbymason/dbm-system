@@ -2,7 +2,7 @@
 
 The design tokens for the DBM System: primitive, semantic and component layers, built from one source into CSS custom properties and typed TypeScript constants.
 
-Components reference semantic tokens (`color.bg.brand`, `space.4`), never primitives, so switching a theme changes no component code.
+Components reference semantic tokens (`--dbm-bg-brand`, `--dbm-space-4`), never primitives, so switching a theme changes no component code.
 
 ## Install
 
@@ -32,6 +32,8 @@ import "@dbm-system/tokens/css/purple-light.bundled.css";
 | `<brand>-<mode>.css` (four) | The semantic tokens of one theme, scoped to `:root[data-theme="…"]` |
 
 An app that offers several themes imports `primitives.css` and `component-tokens.css` once and one theme file per theme, or one bundled file per theme and accepts the repeated declarations. Every shipped CSS file is free of the token descriptions, which live in the package's source and in the Storybook Foundations pages.
+
+The tokens don't paint the page: give `body` the background `--dbm-bg-surface` and the text colour `--dbm-text-primary`, or import `@dbm-system/components/base.css`, which does it.
 
 The package ships no fonts. The tokens name `Nunito` and `Lora`, which the app loads; the components package's README has the snippets.
 

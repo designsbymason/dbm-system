@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { axe } from "jest-axe";
-import { createRef } from "react";
+import { createRef, StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "./ThemeProvider";
 import { useTheme } from "./useTheme";
@@ -160,6 +160,32 @@ describe("ThemeProvider", () => {
     expect(document.documentElement.className).toBe("");
   });
 
+  it('does not fade when mode="system" corrects to dark before the first paint', () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+    );
+    render(
+      <ThemeProvider mode="system">
+        <div />
+      </ThemeProvider>,
+    );
+    expect(document.documentElement.dataset.theme).toBe("purple-dark");
+    expect(document.documentElement.className).toBe("");
+    vi.unstubAllGlobals();
+  });
+
+  it("does not fade on mount in StrictMode, which runs each effect twice", () => {
+    render(
+      <StrictMode>
+        <ThemeProvider brand="purple" mode="dark">
+          <div />
+        </ThemeProvider>
+      </StrictMode>,
+    );
+    expect(document.documentElement.className).toBe("");
+  });
+
   it("briefly adds a transition class to the document element on a later theme change, then removes it", () => {
     vi.useFakeTimers();
 
@@ -169,6 +195,7 @@ describe("ThemeProvider", () => {
       </ThemeProvider>,
     );
     expect(document.documentElement.className).toBe("");
+    vi.advanceTimersToNextFrame();
 
     rerender(
       <ThemeProvider brand="purple" mode="dark">

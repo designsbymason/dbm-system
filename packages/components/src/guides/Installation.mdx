@@ -29,16 +29,31 @@ pnpm add @dbm-system/components @dbm-system/tokens @dbm-system/icons
 
 With npm, `npm install`; with yarn, `yarn add`, and the same three packages.
 
-## 2. Import the stylesheet and a theme
+## 2. Import the stylesheets and a theme
 
 Once, in your app's entry:
 
 ```ts
 import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 ```
 
-`styles.css` holds every component's CSS. Each bundled theme file holds the primitives, the component tokens
+`styles.css` holds every component's CSS. `base.css` styles the page itself: it takes off the browser's margin, and gives
+the page the theme's background (`--dbm-bg-surface`), text colour and font. Without it a dark theme leaves the page white
+under near-white text. In a dark theme it also turns the browser's own scrollbars and controls dark. Anything you write for
+`body` yourself wins over it. If your app already styles its page, leave the import out and set the same things there:
+
+```css
+body {
+  margin: 0;
+  background-color: var(--dbm-bg-surface);
+  color: var(--dbm-text-primary);
+  font-family: var(--dbm-font-family-primary);
+}
+```
+
+Each bundled theme file holds the primitives, the component tokens
 and that theme's semantic tokens:
 
 <ReferenceTable
@@ -64,6 +79,18 @@ The themes are `purple-light`, `purple-dark`, `emerald-light` and `emerald-dark`
 offer more than one theme without repeating the shared files, see the
 [Theming guide](?path=/docs/guides-theming--docs): it covers `ThemeProvider`, which sets the attribute for you
 and can follow the system's light or dark setting.
+
+To follow the system's setting from the first paint, import the light and the dark bundle and set the attribute from a
+small script in the page's head, before anything is drawn. `ThemeProvider` with `mode="system"` then agrees with it and
+keeps following the setting:
+
+```html
+<script>
+  document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches
+    ? "purple-dark"
+    : "purple-light";
+</script>
+```
 
 ## 4. Load the fonts
 
@@ -134,6 +161,11 @@ which your agent runs with `npx`; it is not part of the install above, and your 
       name: "Frameworks",
       description: "Next.js, Vite, Astro and server rendering.",
       href: "?path=/docs/getting-started-frameworks--docs",
+    },
+    {
+      name: "Testing your app",
+      description: "The setup a unit test needs in jsdom.",
+      href: "?path=/docs/guides-testing-your-app--docs",
     },
     {
       name: "Theming",

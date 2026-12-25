@@ -28,6 +28,7 @@
       }
     },
     "./styles.css": "./dist/index.css",
+    "./base.css": "./dist/base.css",
     "./figma-map.json": "./dist/figma-map.json",
     "./manifest.json": "./dist/manifest.json",
     "./manifest.schema.json": "./dist/manifest.schema.json",

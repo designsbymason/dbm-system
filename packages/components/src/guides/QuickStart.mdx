@@ -28,14 +28,17 @@ pnpm install
 pnpm add @dbm-system/components @dbm-system/tokens @dbm-system/icons
 ```
 
-## 3. Import the stylesheet and a theme
+## 3. Import the stylesheets and a theme
 
 At the top of `src/main.tsx`:
 
 ```tsx
 import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 ```
+
+`styles.css` draws the components, and `base.css` gives the page itself the theme's background, text colour and font.
 
 Vite's starter also imports its own `index.css`, which sets colours and fonts of its own. Remove that import so
 the theme's tokens are what you see.
@@ -69,13 +72,17 @@ In `index.html`, set the theme on the root element and load Nunito and Lora:
 Replace `src/App.tsx`:
 
 ```tsx
-import { Button, Card, FormField, Input, Switch } from "@dbm-system/components";
+import { Button, Card, FormField, Heading, Input, Switch } from "@dbm-system/components";
 
 export default function App() {
   return (
     <main style={{ maxWidth: "28rem", margin: "var(--dbm-space-12) auto", padding: "0 var(--dbm-space-4)" }}>
       <Card variant="elevated">
-        <Card.Header>Notifications</Card.Header>
+        <Card.Header>
+          <Heading level={1} size="lg">
+            Notifications
+          </Heading>
+        </Card.Header>
         <Card.Body>
           <div style={{ display: "grid", gap: "var(--dbm-space-4)" }}>
             <FormField label="Work email" name="email">
@@ -94,6 +101,8 @@ export default function App() {
 }
 ```
 
+`Card.Header` is a row and adds no heading of its own, so the title is a `Heading`: the page's one `h1` here.
+
 Spacing comes from the tokens (`var(--dbm-space-4)`), never a literal value, so it follows the theme like
 everything else.
 
@@ -106,7 +115,7 @@ pnpm dev
 ## Try the other themes
 
 Change `data-theme` to `purple-dark`, `emerald-light` or `emerald-dark`, and import that theme's bundle instead.
-The card changes and the component code doesn't. To let the reader choose, see `ThemeProvider` in the
+The page and the card change and the component code doesn't. To let the reader choose, see `ThemeProvider` in the
 [Theming guide](?path=/docs/guides-theming--docs).
 
 ## Next

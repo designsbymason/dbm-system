@@ -19,14 +19,15 @@ React 18 or newer is a peer dependency (`react` and `react-dom`). `@dbm-system/t
 
 Your bundler must support importing CSS (Vite, webpack and esbuild do). The steps below are checked on every change by installing the packed packages into an empty app and building it with esbuild and with webpack.
 
-**1. Import the stylesheet and one theme, once, in your app's entry.**
+**1. Import the stylesheets and one theme, once, in your app's entry.**
 
 ```ts
 import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 ```
 
-The stylesheet holds the components' styles. A bundled theme file holds the design tokens for one brand and mode, about 19 KB:
+`styles.css` holds the components' styles. `base.css` styles the page itself: no margin, and the theme's background (`--dbm-bg-surface`), text colour and font. Without it a dark theme leaves the page white under near-white text. Anything you write for `body` wins over it; if your app already styles its page, leave it out and use those tokens there. A bundled theme file holds the design tokens for one brand and mode, about 19 KB:
 
 | Theme | File |
 |---|---|
@@ -41,7 +42,15 @@ The stylesheet holds the components' styles. A bundled theme file holds the desi
 <html data-theme="purple-light">
 ```
 
-Writing it into the HTML means the first paint is already themed. To switch at runtime, import the bundles for every theme you offer and set the attribute from your code, or wrap the app in `ThemeProvider` (`brand="purple" mode="system"`), which sets it for you.
+Writing it into the HTML means the first paint is already themed. To switch at runtime, import the bundles for every theme you offer and set the attribute from your code, or wrap the app in `ThemeProvider` (`brand="purple" mode="system"`), which sets it for you. To follow the system's light or dark setting without a flash of light on load, also set the attribute from a script in the page's `<head>`:
+
+```html
+<script>
+  document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches
+    ? "purple-dark"
+    : "purple-light";
+</script>
+```
 
 **3. Load the fonts.** The components use `Nunito` (the primary family) and `Lora` (the secondary), and the package does not ship them. Without them the browser's fallback fonts are used. Either load them from Google Fonts, in the `<head>`:
 
@@ -84,7 +93,9 @@ export function Example() {
 }
 ```
 
-Reference semantic tokens (`color.bg.brand`, `space.4`) and never hardcode a colour, spacing value or duration.
+In your own CSS use the semantic tokens (`var(--dbm-bg-brand)`, `var(--dbm-space-4)`) and never hardcode a colour, spacing value or duration.
+
+Unit tests in jsdom need a few browser features it lacks; the [testing guide](https://dbm-system.com/storybook/?path=/docs/guides-testing-your-app--docs) has the setup to copy.
 
 ### Offering more than one theme
 

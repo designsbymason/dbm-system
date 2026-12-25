@@ -101,7 +101,7 @@ export const Playground: Story = {
       <Bleed
         {...args}
         style={{
-          background: "var(--dbm-bg-canvas)",
+          background: "var(--dbm-bg-preview)",
           color: "var(--dbm-text-secondary)",
           marginBlock: "var(--dbm-space-4)",
           padding: "var(--dbm-space-4)",
@@ -136,7 +136,7 @@ export const Default: Story = {
       <Text>Padded article copy sits inside the dashed border.</Text>
       <Bleed inset={6} style={{ marginBlock: "var(--dbm-space-4)" }}>
         <div
-          style={{ background: "var(--dbm-bg-canvas)", height: "10rem", width: "100%" }}
+          style={{ background: "var(--dbm-bg-preview)", height: "10rem", width: "100%" }}
         />
       </Bleed>
       <Text>
@@ -168,7 +168,7 @@ export const Block: Story = {
         <div
           style={{
             alignItems: "center",
-            background: "var(--dbm-bg-canvas)",
+            background: "var(--dbm-bg-preview)",
             color: "var(--dbm-text-secondary)",
             display: "flex",
             justifyContent: "center",
@@ -202,7 +202,7 @@ export const All: Story = {
         <div
           style={{
             alignItems: "center",
-            background: "var(--dbm-bg-canvas)",
+            background: "var(--dbm-bg-preview)",
             color: "var(--dbm-text-secondary)",
             display: "flex",
             height: "8rem",
@@ -240,7 +240,7 @@ export const ResponsiveInset: Story = {
       <Bleed
         inset={{ base: 4, lg: 8 }}
         style={{
-          background: "var(--dbm-bg-canvas)",
+          background: "var(--dbm-bg-preview)",
           color: "var(--dbm-text-secondary)",
           marginBlock: "var(--dbm-space-4)",
           padding: "var(--dbm-space-4)",
