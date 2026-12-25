@@ -7,6 +7,7 @@ import { Backdrop } from "../../atoms/Backdrop";
 import { CloseButton } from "../../atoms/CloseButton";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { OverlayContentContext } from "../../internal/overlay/overlayContext";
+import { focusPanelFirst } from "../../internal/overlay/focusPanelFirst";
 import { useReturnFocus } from "../../internal/overlay/useReturnFocus";
 import { OverlayLifecycle } from "../../internal/overlay/OverlayLifecycle";
 import { OverlayBody, OverlayDescription, OverlayFooter, OverlayHeader, OverlayTitle } from "../../internal/overlay/OverlayParts";
@@ -322,6 +323,7 @@ const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
         onOpenAutoFocus={(event) => {
           returnFocus.remember();
           onOpenAutoFocus?.(event);
+          focusPanelFirst(event);
           const target = initialFocus?.current;
           if (!event.defaultPrevented && target) {
             event.preventDefault();

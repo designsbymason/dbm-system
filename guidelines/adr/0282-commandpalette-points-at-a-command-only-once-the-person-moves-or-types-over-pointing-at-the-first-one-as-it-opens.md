@@ -10,11 +10,11 @@
 - The first command is still highlighted from the start, and Enter still runs it.
 
 ## Alternatives considered
-- **Set it as the field takes focus and remove it at once, or focus the dialog first and the field a moment later.** Rejected: both also make VoiceOver speak after a mouse click, which an ordinary dialog does not do either, but the first leans on a quirk and the second loses what is typed in that moment.
+- **Set it as the field takes focus and remove it at once.** Rejected: it makes VoiceOver speak, but the fault is shared by every dialog that opens on a field ([ADR-0283](./0283-a-modal-overlay-takes-focus-itself-before-its-first-control-over-focusing-the-control-alone-or-announcing-by-live-region.md)).
 - **Highlight nothing at first.** Rejected: Enter on the first command is how a palette is used.
 
 ## Consequences
-- VoiceOver reads the palette's name when it opens from the keyboard, and each command once the person moves.
+- This alone did not make the palette speak when Command+K opens it; ADR-0283 does. Each command is read once the person moves.
 - `Combobox` is not changed: its field has focus before its list opens.
 
 ## Related

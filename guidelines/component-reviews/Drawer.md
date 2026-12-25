@@ -71,3 +71,9 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Changed:** focus goes to the page, so Tab starts from the top ([ADR-0281](../adr/0281-an-overlay-with-nothing-to-return-focus-to-gives-it-to-the-page-over-doing-nothing-or-guessing-an-element.md)).
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, with Escape and then Tab, for `Tour` and `Dialog`; unit tests for `Tour`, `Dialog` and `Drawer`.
 **Not verified:** VoiceOver and desktop Safari on this component itself. `Dialog`, which shares the code, was checked in both and works.
+
+## Audit finding 043: silent when a shortcut opened it on a text field (2026-12-25, approved; stays Finalized)
+**Found:** `Dialog`, whose opening code this shares, was silent in VoiceOver in Safari when a keyboard shortcut opened it on a text field.
+**Changed:** the panel takes focus as it opens, then the first control or `initialFocus` in the same step ([ADR-0283](../adr/0283-a-modal-overlay-takes-focus-itself-before-its-first-control-over-focusing-the-control-alone-or-announcing-by-live-region.md)). Focus ends where it did.
+**Verified:** unit tests that fail on the old code, for the first control, `initialFocus` and an app that takes focus over.
+**Checked with VoiceOver** in Safari (the maintainer, 2026-12-25), opened with Command+K: it reads its title, then the text field.

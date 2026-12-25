@@ -11,7 +11,7 @@ Accessibility fixes, most of them for screen readers, high contrast, long words 
 - **A word longer than the line breaks** instead of running off a phone's screen, in the components that show text, among them `Card`, `Alert`, `Accordion`, `Checkbox`, `Radio`, the form field parts, `Popover`, `Tooltip`, `Dialog`, `Drawer`, `Timeline` and `Navbar.Brand`.
 - **`Sidebar` labels are no longer cut** when text is enlarged.
 - **`Calendar`'s focus ring is drawn another way**, so that VoiceOver reads each date. It looks the same.
-- **`CommandPalette` no longer opens in silence**: VoiceOver reads its name, then commands once the person types or moves.
+- **`CommandPalette`, and any dialog that opens on a text field, no longer opens in silence** when a keyboard shortcut opens it. `Dialog`, `AlertDialog` and `Drawer` take focus themselves, then pass it straight to the control that had it before, so a `focusin` listener hears one more event. `CommandPalette` points at a command once the person types or moves.
 - **Tab works in Safari after a `Tour` or a dialog that opened with the page** closes. It starts from the top of the page.
 
 New: `Tabs.List` takes `labels` for its scroll buttons, and `TableToolbar.Filters` takes `labels.close`.

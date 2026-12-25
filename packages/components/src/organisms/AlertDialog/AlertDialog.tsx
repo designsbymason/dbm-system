@@ -24,6 +24,7 @@ import { Heading } from "../../atoms/Heading";
 import { Icon } from "../../atoms/Icon";
 import type { IconTone } from "../../atoms/Icon/Icon.types";
 import { Text } from "../../atoms/Text";
+import { focusPanelFirst } from "../../internal/overlay/focusPanelFirst";
 import { useReturnFocus } from "../../internal/overlay/useReturnFocus";
 import { OverlayLifecycle } from "../../internal/overlay/OverlayLifecycle";
 import { OverlayBody, OverlayFooter } from "../../internal/overlay/OverlayParts";
@@ -266,6 +267,7 @@ const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentProps>(
         onOpenAutoFocus={(event) => {
           returnFocus.remember();
           onOpenAutoFocus?.(event);
+          focusPanelFirst(event);
           if (event.defaultPrevented) return;
           const root = contentRef.current;
           const target =
