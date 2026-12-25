@@ -1,5 +1,8 @@
 import { Canvas, Meta } from "@storybook/addon-docs/blocks";
-import { Callout, ComponentHeader, PlaygroundControls, PropertiesTable } from "../../../.storybook/blocks";
+import { Callout, ComponentHeader, PlaygroundControls, PropertiesTable, RelatedCard } from "../../../.storybook/blocks";
+import { Pagination } from "../../molecules/Pagination";
+import { DatePicker } from "../../organisms/DatePicker";
+import { Badge } from "../Badge";
 import { VisuallyHidden } from "../VisuallyHidden";
 import * as LabelsProviderStories from "./LabelsProvider.stories";
 
@@ -14,7 +17,7 @@ export const propOrder = ["labels", "formatNumber", "children"];
 Sets the words components write themselves, once for everything inside it: button names, announcements, month names,
 summaries, and the numbers in them. Use it to translate an app, or to change a word everywhere. A component's own
 `labels` and `formatNumber` still win. It renders no element. For the whole job, step by step, see
-[Translate your app](?path=/docs/guides-translate-your-app--docs).
+[Translate your app](/docs/guides-translate-your-app--docs).
 
 ### Import
 
@@ -30,7 +33,7 @@ import type { ComponentLabels } from "@dbm-system/components";
 <Canvas of={LabelsProviderStories.Playground} />
 
 </div>
-<PlaygroundControls of={LabelsProviderStories.Playground} order={propOrder} />
+<PlaygroundControls of={LabelsProviderStories.Playground} exclude={["children"]} order={propOrder} />
 
 ## Properties
 
@@ -52,6 +55,10 @@ import type { ComponentLabels } from "@dbm-system/components";
 ### A component's own labels win
 
 <Canvas of={LabelsProviderStories.OwnLabelsWin} />
+
+### A provider inside another
+
+<Canvas of={LabelsProviderStories.InsideAnother} />
 
 ### Numbers
 
@@ -116,3 +123,29 @@ const labels: ComponentLabels = {
 ## Design tokens used
 
 `LabelsProvider` references **no tokens**: it renders nothing of its own.
+
+## Related components
+
+<div className="dbm-card-grid">
+<RelatedCard
+  name="DirectionProvider"
+  description="Sets the reading direction for everything inside. A right-to-left app needs both"
+  href="/?path=/docs/atoms-utility-directionprovider--docs"
+>
+  <Badge tone="brand">Right to left</Badge>
+</RelatedCard>
+<RelatedCard
+  name="Pagination"
+  description="Has the words you see in the examples here, and takes labels of its own"
+  href="/?path=/docs/molecules-data-display-pagination--docs"
+>
+  <Pagination aria-label="Example" pageCount={3} defaultValue={2} size="sm" compact="never" />
+</RelatedCard>
+<RelatedCard
+  name="DatePicker"
+  description="Takes the names of months and days from the Calendar entry"
+  href="/?path=/docs/organisms-inputs-datepicker--docs"
+>
+  <DatePicker aria-label="Example" defaultValue="2026-10-14" size="sm" />
+</RelatedCard>
+</div>

@@ -140,11 +140,12 @@ function ControlField({
   // repo's lint config (`react-hooks/set-state-in-effect`) forbids the
   // effect-based version of this same pattern as a real anti-pattern (it
   // costs an extra commit/paint the during-render version doesn't).
-  const [draft, setDraft] = useState(effectiveValue);
-  const [prevEffectiveValue, setPrevEffectiveValue] = useState(effectiveValue);
+  // Always handed over in a function: a value that is itself a function (`formatNumber`) would be called instead of kept.
+  const [draft, setDraft] = useState(() => effectiveValue);
+  const [prevEffectiveValue, setPrevEffectiveValue] = useState(() => effectiveValue);
   if (effectiveValue !== prevEffectiveValue) {
-    setPrevEffectiveValue(effectiveValue);
-    setDraft(effectiveValue);
+    setPrevEffectiveValue(() => effectiveValue);
+    setDraft(() => effectiveValue);
   }
 
   // The `number` widget's own local raw string, not the parsed number —
@@ -160,9 +161,9 @@ function ControlField({
   const [rawText, setRawText] = useState(() =>
     typeof draft === "number" ? String(draft) : "",
   );
-  const [prevDraftForRawText, setPrevDraftForRawText] = useState(draft);
+  const [prevDraftForRawText, setPrevDraftForRawText] = useState(() => draft);
   if (draft !== prevDraftForRawText) {
-    setPrevDraftForRawText(draft);
+    setPrevDraftForRawText(() => draft);
     setRawText(typeof draft === "number" ? String(draft) : "");
   }
 
@@ -231,7 +232,9 @@ function ControlField({
     // the same key), and Storybook's own UPDATE_STORY_ARGS pipeline is what
     // correctly re-resolves that key through `mapping` on the way back in.
     const displayValue = argType.mapping
-      ? Object.entries(argType.mapping).find(([, mapped]) => mapped === draft)?.[0]
+      ? (Object.entries(argType.mapping).find(([, mapped]) => mapped === draft)?.[0] ??
+        // Just picked, or not resolved yet: the draft is still the option's own name.
+        (options.includes(draft) ? labelFor(draft) : undefined))
       : draft === undefined
         ? undefined
         : labelFor(draft);

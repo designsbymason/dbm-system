@@ -796,6 +796,49 @@ export const CloseButtonFollowsTheSafeAreaInset: Story = {
   },
 };
 
+/** A phone on its side with a notch on the left: 40px kept clear there, and 10px on the right. */
+async function checkNotchOnTheLeft() {
+  await send("Emulation.setSafeAreaInsetsOverride", { insets: { left: 40, leftMax: 40, right: 10, rightMax: 10, top: 0, topMax: 0, bottom: 0, bottomMax: 0 } });
+  try {
+    const dialog = await within(document.body).findByRole("dialog");
+    await settled(dialog);
+    // The notch stays where it is whichever way the text reads.
+    await waitFor(() => expect([getComputedStyle(dialog).paddingLeft, getComputedStyle(dialog).paddingRight]).toEqual(["40px", "10px"]));
+  } finally {
+    await send("Emulation.setSafeAreaInsetsOverride", { insets: {} });
+  }
+}
+
+export const FullScreenKeepsClearOfTheNotch: Story = {
+  name: "Full screen pads the side the notch is on",
+  render: () => (
+    <Dialog defaultOpen>
+      <Dialog.Content aria-label="Full" fullScreen />
+    </Dialog>
+  ),
+  play: checkNotchOnTheLeft,
+};
+
+export const FullScreenKeepsClearOfTheNotchRightToLeft: Story = {
+  name: "Full screen pads the side the notch is on, right to left",
+  render: () => (
+    <Dialog defaultOpen>
+      <Dialog.Content aria-label="Full" fullScreen />
+    </Dialog>
+  ),
+  play: async () => {
+    const root = document.documentElement;
+    const before = root.getAttribute("dir");
+    root.setAttribute("dir", "rtl");
+    try {
+      await checkNotchOnTheLeft();
+    } finally {
+      if (before === null) root.removeAttribute("dir");
+      else root.setAttribute("dir", before);
+    }
+  },
+};
+
 export const FooterStacksFullWidthOnAPhone: Story = {
   name: "On a phone the footer's actions stack, each as wide as the footer, in the order written",
   globals: { viewport: { value: "mobile1", isRotated: false } },

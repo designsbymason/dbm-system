@@ -1243,6 +1243,31 @@ export const CompactKeepsClearOfTheDeviceInsets: Story = {
   },
 };
 
+/** A phone on its side with a notch on the left: 40px kept clear there, and 10px on the right. */
+async function checkNotchOnTheLeft() {
+  await send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, bottom: 0, left: 40, right: 10 } });
+  try {
+    const dialog = await openViewer();
+    // The notch stays where it is whichever way the text reads.
+    await waitFor(() => expect([getComputedStyle(dialog).paddingLeft, getComputedStyle(dialog).paddingRight]).toEqual(["40px", "10px"]));
+    await closeWithEscape();
+  } finally {
+    await send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, bottom: 0, left: 0, right: 0 } });
+  }
+}
+
+export const KeepsClearOfTheNotch: Story = {
+  name: "The viewer pads the side the notch is on",
+  render: () => <Harness />,
+  play: checkNotchOnTheLeft,
+};
+
+export const KeepsClearOfTheNotchRightToLeft: Story = {
+  name: "The viewer pads the side the notch is on, right to left",
+  render: () => <Harness dir="rtl" />,
+  play: checkNotchOnTheLeft,
+};
+
 export const ResizingKeepsFocusInTheViewer: Story = {
   name: "When the layout changes under a focused button (a phone turned on its side), focus stays in the viewer and on the same action",
   render: () => (

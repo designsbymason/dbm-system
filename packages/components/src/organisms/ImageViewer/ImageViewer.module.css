@@ -18,11 +18,13 @@
   inline-size: 100%;
   min-inline-size: 0;
   outline: none;
-  /* The device's insets, which are zero everywhere a page doesn't ask to draw under them. */
+  /* The device's insets, which are zero everywhere a page doesn't ask to draw under them. An inset is never negative, so of the
+     two products at the start and end the one for the side that is not this edge is zero or less, and `max()` leaves the other
+     (as in `Drawer`). */
   padding-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
   padding-block-start: env(safe-area-inset-top, var(--dbm-space-0));
-  padding-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
-  padding-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
+  padding-inline-end: max(env(safe-area-inset-right, var(--dbm-space-0)) * var(--_dbm-dir), env(safe-area-inset-left, var(--dbm-space-0)) * -1 * var(--_dbm-dir));
+  padding-inline-start: max(env(safe-area-inset-left, var(--dbm-space-0)) * var(--_dbm-dir), env(safe-area-inset-right, var(--dbm-space-0)) * -1 * var(--_dbm-dir));
   position: relative;
   z-index: var(--dbm-z-index-modal);
 }

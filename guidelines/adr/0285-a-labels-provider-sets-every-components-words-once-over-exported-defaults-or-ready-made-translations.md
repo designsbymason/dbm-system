@@ -23,7 +23,7 @@
 - A new component with words adds an entry to `ComponentLabels`, and the test says so when it is forgotten.
 - Labels hold functions, so in the Next.js App Router the object is created in a client file.
 - `ProgressBar`, `ProgressCircle` and `Stat.Trend` write their default percent or sign with the provider's `formatNumber`. Their own formatter replaces the whole text, as before.
-- `FileUpload`'s automatic names for file types (`acceptLabels`) and `Indicators`' dot names are props of another shape and are not covered.
+- `FileUpload`'s automatic names for file types (`acceptLabels`) and `Indicators`' dot names are props of another shape and are not covered. Neither is the one prop of `CloseButton`, `BackToTop`, `Tag` and `Table.Body` when they are used on their own; the coverage test lists them and fails for any other English default outside a labels object.
 
 ## Related
 [ADR-0021](./0021-labels-object-and-optional-formatnumber-over-an-implicit-intl-default.md), [ADR-0177](./0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), `05-component-api-conventions.md` §3.

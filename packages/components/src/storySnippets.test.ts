@@ -33,7 +33,7 @@ import { imagePlaygroundSnippet } from "./atoms/Image/Image.snippets";
 import { indicatorsPlaygroundSnippet } from "./atoms/Indicators/Indicators.snippets";
 import { portalPlaygroundSnippet } from "./atoms/Portal/Portal.snippets";
 import { tooltipPlaygroundSnippet } from "./atoms/Tooltip/Tooltip.snippets";
-import { labelsProviderPlaygroundSnippet, labelsProviderSnippets } from "./atoms/LabelsProvider/LabelsProvider.snippets";
+import { formatNumberChoices, labelsChoices, labelsProviderSnippet, labelsProviderStories } from "./atoms/LabelsProvider/LabelsProvider.snippets";
 import { directionProviderPlaygroundSnippet, directionProviderSnippets } from "./atoms/DirectionProvider/DirectionProvider.snippets";
 import { visuallyHiddenPlaygroundSnippet } from "./atoms/VisuallyHidden/VisuallyHidden.snippets";
 import { skipLinkPlaygroundSnippet, skipLinkSnippets } from "./atoms/SkipLink/SkipLink.snippets";
@@ -1414,12 +1414,18 @@ describe("Playground snippets for the eleven media, overlay and utility atoms", 
     expect(problemsIn(code)).toEqual([]);
   });
 
-  it.each([{}, { labels: { Pagination: { next: "Older posts" } } }])("LabelsProvider %j is a real snippet", (args) => {
-    expect(problemsIn(labelsProviderPlaygroundSnippet(args))).toEqual([]);
-  });
-
-  it.each(Object.entries(labelsProviderSnippets))("LabelsProvider snippet %s is real", (_name, code) => {
-    expect(problemsIn(code)).toEqual([]);
+  it.each(labelsProviderStories)("LabelsProvider %s writes what each choice stands for, by name or by value", (story) => {
+    expect(problemsIn(labelsProviderSnippet(story))).toEqual([]);
+    for (const [name, labels] of Object.entries(labelsChoices)) {
+      for (const [number, { format, code }] of Object.entries(formatNumberChoices)) {
+        const snippet = labelsProviderSnippet(story, { labels: name, formatNumber: number });
+        expect(problemsIn(snippet)).toEqual([]);
+        expect(snippet).toBe(labelsProviderSnippet(story, { labels, formatNumber: format }));
+        expect(snippet).not.toContain(name);
+        expect(snippet).toContain(code);
+        for (const word of Object.values(labels.Pagination ?? {})) expect(snippet).toContain(JSON.stringify(word));
+      }
+    }
   });
 
   it.each([{}, { children: "Skip to the article", href: "#content" }, { href: "#main" }])("SkipLink %j is a real snippet", (args) => {

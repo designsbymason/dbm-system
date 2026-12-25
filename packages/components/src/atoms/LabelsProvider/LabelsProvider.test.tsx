@@ -1,5 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { axe } from "jest-axe";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { Alert } from "../../molecules/Alert";
@@ -118,6 +119,37 @@ describe("LabelsProvider", () => {
     );
     expect(screen.getByRole("link", { name: "Aller au contenu" })).toBeInTheDocument();
     expect(screen.getByText("Chargement")).toBeInTheDocument();
+  });
+
+  it("reaches a filter's Clear button in the toolbar's sheet", async () => {
+    render(
+      <LabelsProvider labels={{ TableToolbarFilter: { clear: "Effacer" }, TableToolbarFilters: { button: "Filtres" } }}>
+        <TableToolbar aria-label="Outils">
+          <TableToolbar.Filters>
+            <TableToolbar.Filter label="Statut" count={1} onClear={() => undefined}>
+              <button type="button">Actif</button>
+            </TableToolbar.Filter>
+            <TableToolbar.Filter label="Service" count={1} onClear={() => undefined} labels={{ clear: "Vider" }}>
+              <button type="button">Ventes</button>
+            </TableToolbar.Filter>
+          </TableToolbar.Filters>
+        </TableToolbar>
+      </LabelsProvider>,
+    );
+    // Hidden while the bar is wide, and jsdom sizes nothing, so it is found by its attribute.
+    fireEvent.click(document.querySelector('[aria-label^="Filtres"]') as HTMLElement);
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByRole("button", { name: "Effacer Statut" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Vider Service" })).toBeInTheDocument();
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(
+      <LabelsProvider labels={{ Pagination: { previous: "Page précédente", next: "Page suivante" } }}>
+        <Pagination pageCount={3} compact="never" />
+      </LabelsProvider>,
+    );
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it("is in the server's HTML", () => {

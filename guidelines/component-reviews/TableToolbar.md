@@ -194,3 +194,6 @@ Found with real keys in Chromium, in a 420px window (`06` §9 "A control the per
 **Found:** the close button of the filters' sheet was always "Close".
 **Changed:** `labels.close` on `TableToolbar.Filters` names it.
 **Verified:** with unit tests, and by a test that reads every component's source for fixed words in a label.
+
+## The sheet's Clear and `LabelsProvider` (2026-12-25)
+A filter's section in the `TableToolbar.Filters` sheet read its "Clear" from the filter's `labels` or wrote it in English, past the `LabelsProvider`. It now takes the word from where the filter's own panel does (`filterLabels.ts`): the filter's `labels`, the provider, English.

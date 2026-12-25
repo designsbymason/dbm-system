@@ -120,7 +120,10 @@ full-width digits are read as 0 to 9, and the value you get back uses 0 to 9.
 - **One place that says something else.** A component's own `labels` wins, label by label:
   `<Dialog.Content labels={{ close: "Fermer l'aperçu" }}>`.
 - **File types.** `FileUpload` names the types it accepts in English ("images"). Translate them with `acceptLabels`.
-- **Slides.** `Indicators` names its dots through its own props.
+- **Slides.** `Indicators` names its group with `aria-label` and its dots with `getLabel`.
+- **Small parts used on their own.** `CloseButton` takes an `aria-label` ("Close"), `BackToTop` a `label` ("Back to top"),
+  a removable `Tag` a `removeLabel` ("Remove" and its text), and a loading `Table.Body` a `loadingLabel` ("Loading").
+  Inside a larger component, such as `Dialog`, `TagsInput` or `DataTable`, they follow that component's words.
 - **Relative times.** `formatRelativeTime` takes a `locale`.
 - **The order of a date.** `DatePicker` and `DateRangePicker` take `format`, and `weekStartsOn` for the first day of the week.
 

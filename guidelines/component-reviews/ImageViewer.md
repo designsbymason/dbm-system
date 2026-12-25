@@ -100,3 +100,8 @@ The release speed was the last move's, however long before the release it came, 
 **Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
 **Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
 **Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.
+
+## Safe areas in right-to-left (2026-12-25, approved; stays Finalized)
+**Found:** the device's left and right insets were given to the start and end edges as they are, so in a right-to-left viewer a notch on the left was padded on the right (the defect fixed in `Dialog` the same day).
+**Changed:** the panel works out its start and end padding from `--_dbm-dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)), as `Drawer` and `Dialog` do. Left to right is unchanged.
+**Verified:** two checks give the browser a notch of 40px on the left and 10px on the right and read the padding in each direction; the right-to-left one fails on the old stylesheet. Not tried on a real phone.

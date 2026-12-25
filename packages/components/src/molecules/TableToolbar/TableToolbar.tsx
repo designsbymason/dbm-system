@@ -12,6 +12,7 @@ import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import { Popover } from "../Popover";
 import { focusNearestOutside } from "./focus";
+import { makeFilterLabels } from "./filterLabels";
 import { safeCount } from "./safeCount";
 import { TableToolbarContext } from "./tableToolbarContext";
 import { TableToolbarFilters } from "./TableToolbarFilters";
@@ -19,7 +20,6 @@ import styles from "./TableToolbar.module.css";
 import type {
   TableToolbarActiveFiltersLabels,
   TableToolbarActiveFiltersProps,
-  TableToolbarFilterLabels,
   TableToolbarFilterProps,
   TableToolbarProps,
   TableToolbarRowProps,
@@ -141,14 +141,6 @@ const TableToolbarSearch = forwardRef<HTMLDivElement, TableToolbarSearchProps>((
   </div>
 ));
 TableToolbarSearch.displayName = "TableToolbar.Search";
-
-const makeFilterLabels = (formatNumber: (value: number) => string): TableToolbarFilterLabels => ({
-  clear: "Clear",
-  activeCount: (count) => `${formatNumber(count)} active`,
-  panel: (label) => `${label} filter`,
-  named: (label, value) => `${label}: ${value}`,
-  before: (label) => `${label}:`,
-});
 
 /**
  * A button that opens a panel of filter controls (a `Popover`), showing how many values of the filter are applied. The

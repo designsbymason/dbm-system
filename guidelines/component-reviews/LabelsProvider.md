@@ -1,6 +1,6 @@
 # LabelsProvider
 
-**Tier:** Atom · **Category:** Utility · **Finalized:** not yet
+**Tier:** Atom · **Category:** Utility · **Finalized:** ✅ 2026-12-25
 
 Built for audit finding 049 ([ADR-0285](../adr/0285-a-labels-provider-sets-every-components-words-once-over-exported-defaults-or-ready-made-translations.md)), approved 2026-12-25.
 
@@ -17,5 +17,13 @@ Built for audit finding 049 ([ADR-0285](../adr/0285-a-labels-provider-sets-every
 ## Not verified
 - A screen reader reading a translated page.
 
+## Review (`06` §9), 2026-12-25
+Nine findings, all fixed:
+- The Playground's code showed the name of the chosen words, not the words. Every story's code is now built from its controls, and a test tries each choice by name and by value.
+- `TableToolbar.Filters`' sheet wrote "Clear" in English whatever the provider said. The coverage test now also fails for an English default written outside a labels object.
+- Four stories had their Controls panel turned off. Each story now has working controls.
+- The guide left out the small parts that keep a prop of their own (below); the coverage test holds the guide to the list.
+- The "None (English)" choice looked unselected; `formatNumber` had no control and its default was not stated; a provider inside another had no story, and the nested story showed no words until it was opened; no accessibility test; no related components.
+
 ## Not covered
-`FileUpload`'s automatic names for file types (`acceptLabels`) and `Indicators`' dot names, which are props of another shape. The guide lists them.
+`FileUpload`'s automatic names for file types (`acceptLabels`) and `Indicators`' dot names, which are props of another shape, and the one prop of `CloseButton` (`aria-label`), `BackToTop` (`label`), `Tag` (`removeLabel`) and `Table.Body` (`loadingLabel`). The guide lists them. Inside a larger component they follow that component's words.

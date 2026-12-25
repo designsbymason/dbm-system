@@ -8,6 +8,7 @@ import { Heading } from "../../atoms/Heading";
 import { Drawer } from "../../organisms/Drawer";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import { Toolbar } from "../Toolbar";
+import { makeFilterLabels } from "./filterLabels";
 import { safeCount } from "./safeCount";
 import { TableToolbarContext } from "./tableToolbarContext";
 import styles from "./TableToolbar.module.css";
@@ -67,6 +68,8 @@ export const TableToolbarFilters = forwardRef<HTMLDivElement, TableToolbarFilter
     const bar = useContext(TableToolbarContext);
     const size = sizeProp ?? bar.size;
     const labels = mergeDefined(makeLabels(formatNumber), labelOverrides);
+    // A filter's section in the sheet uses the filter's own words, so it takes them from the same places the filter does.
+    const filterLabels = mergeDefined(makeFilterLabels(formatNumber), useProvidedLabels("TableToolbarFilter", undefined));
     const [open, setOpen] = useState(false);
     const buttonRef = useRef<HTMLButtonElement | null>(null);
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -192,7 +195,7 @@ export const TableToolbarFilters = forwardRef<HTMLDivElement, TableToolbarFilter
             <Drawer.Body>
               <div ref={sectionsRef} className={styles.sheetSections}>
                 {sheetFilters.map((filter, index) => {
-                  const clear = filter.props.labels?.clear ?? "Clear";
+                  const clear = filter.props.labels?.clear ?? filterLabels.clear;
                   return (
                     <section key={filter.key ?? index} className={styles.sheetSection}>
                       <div className={styles.sheetSectionHead}>

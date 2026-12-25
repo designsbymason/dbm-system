@@ -58,6 +58,26 @@ describe("every component with words of its own reads the LabelsProvider", () =>
     expect(readers.length).toBeGreaterThan(0);
   });
 
+  // English written straight into a component, not in a labels object, is out of the provider's reach. What is listed here has a prop of its
+  // own for it; the guide "Translate your app" lists the same ones. Anything else is a miss: put it in the component's labels.
+  it("has no English default outside a labels object, but for the listed props", () => {
+    const inline = /(?:^\s+|[{,] )(?:"[\w-]+": )?\w+ = ["`][A-Z][a-z]|(?:\?\?|\|\|)[^"`;=.\n]*["`][A-Z][a-z]/;
+    const found = sources
+      .filter((file) => !/(Kit|Anatomy)\.tsx$/.test(file))
+      .filter((file) => read(file).split("\n").some((line) => inline.test(line) && !/^\s*(\*|\/\/)|console\./.test(line)));
+    expect(found.sort()).toEqual([
+      "atoms/BackToTop/BackToTop.tsx",
+      "atoms/CloseButton/CloseButton.tsx",
+      "atoms/Indicators/Indicators.tsx",
+      "atoms/Tag/Tag.tsx",
+      "molecules/Table/Table.tsx",
+      // A last resort for a trigger with no text and no name, which is the app's mistake.
+      "organisms/NavigationMenu/NavigationMenu.tsx",
+    ]);
+    const guide = read("guides/Translate.mdx");
+    for (const name of ["BackToTop", "CloseButton", "Indicators", "Tag", "Table.Body", "FileUpload"]) expect(guide).toContain(`\`${name}\``);
+  });
+
   it("leaves no component that falls back to plain digits by itself", () => {
     expect(sources.filter((file) => /^(\s+|.*[{,] )formatNumber = /m.test(read(file)) && !/const formatNumber = use/.test(read(file)))).toEqual([]);
   });

@@ -16,6 +16,10 @@
      it back to this. */
   --dialog-placement-offset: var(--dialog-gutter);
   --dialog-top-offset: var(--dialog-placement-offset);
+  /* The device's insets at the start and end edges, for full screen. An inset is never negative, so of the two products
+     the one for the side that is not this edge is zero or less, and `max()` leaves the other (as in `Drawer`). */
+  --dialog-safe-start: max(env(safe-area-inset-left, var(--dbm-space-0)) * var(--_dbm-dir), env(safe-area-inset-right, var(--dbm-space-0)) * -1 * var(--_dbm-dir));
+  --dialog-safe-end: max(env(safe-area-inset-right, var(--dbm-space-0)) * var(--_dbm-dir), env(safe-area-inset-left, var(--dbm-space-0)) * -1 * var(--_dbm-dir));
   --overlay-safe-block-start: var(--dbm-space-0);
   --overlay-safe-block-end: var(--dbm-space-0);
   --overlay-safe-inline-start: var(--dbm-space-0);
@@ -114,8 +118,8 @@
   --dialog-top-offset: var(--dbm-space-0);
   --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
   --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-  --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-  --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+  --overlay-safe-inline-start: var(--dialog-safe-start);
+  --overlay-safe-inline-end: var(--dialog-safe-end);
 }
 
 /* sm = 640px */
@@ -129,8 +133,8 @@
     --dialog-top-offset: var(--dbm-space-0);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--dialog-safe-start);
+    --overlay-safe-inline-end: var(--dialog-safe-end);
   }
 
   .windowedSm {
@@ -158,8 +162,8 @@
     --dialog-top-offset: var(--dbm-space-0);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--dialog-safe-start);
+    --overlay-safe-inline-end: var(--dialog-safe-end);
   }
 
   .windowedMd {
@@ -187,8 +191,8 @@
     --dialog-top-offset: var(--dbm-space-0);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--dialog-safe-start);
+    --overlay-safe-inline-end: var(--dialog-safe-end);
   }
 
   .windowedLg {
@@ -216,8 +220,8 @@
     --dialog-top-offset: var(--dbm-space-0);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--dialog-safe-start);
+    --overlay-safe-inline-end: var(--dialog-safe-end);
   }
 
   .windowedXl {
@@ -245,8 +249,8 @@
     --dialog-top-offset: var(--dbm-space-0);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--dialog-safe-start);
+    --overlay-safe-inline-end: var(--dialog-safe-end);
   }
 
   .windowed2xl {
@@ -274,8 +278,8 @@
     --dialog-top-offset: var(--dbm-space-0);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--dialog-safe-start);
+    --overlay-safe-inline-end: var(--dialog-safe-end);
   }
 
   .windowed3xl {

@@ -111,3 +111,6 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Changed:** the panel takes focus as it opens, then the first control or `initialFocus` in the same step ([ADR-0283](../adr/0283-a-modal-overlay-takes-focus-itself-before-its-first-control-over-focusing-the-control-alone-or-announcing-by-live-region.md)). Focus ends where it did.
 **Verified:** unit tests that fail on the old code, for the first control, `initialFocus` and an app that takes focus over.
 **Checked with VoiceOver** in Safari (the maintainer, 2026-12-25), opened with Command+K: it reads its title, then the control, whether that is a text field or a button.
+
+## Safe areas in right-to-left (2026-12-25)
+In full screen the device's left and right insets were given to the start and end edges as they are, so in a right-to-left page a notch on the left was padded on the right. The panel now works out its start and end insets from `--_dbm-dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)), as `Drawer` does. Two checks give the browser a notch of 40px on the left and 10px on the right and read the padding in each direction; the right-to-left one fails on the old stylesheet. Left to right is unchanged.
