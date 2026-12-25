@@ -21,6 +21,7 @@ import type {
   RangeSliderProps,
   RangeSliderValue,
 } from "./RangeSlider.types";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 // Step sizes like 0.1 don't add up exactly in floating point (0.1 * 3 is
 // 0.30000000000000004), so a value worked out from another is rounded to the
@@ -42,6 +43,9 @@ const defaultLabels = {
   minimum: "Minimum",
   maximum: "Maximum",
 } satisfies Partial<RangeSliderLabels>;
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A slider with two thumbs, for choosing a range of values — a price band, a
@@ -277,7 +281,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
 
     const control = (
       <SliderPrimitive.Root
-        ref={mergeRefs(ref, rootRef)}
+        ref={mergeRefs(focusesControl, ref, rootRef)}
         {...props}
         {...commitOrder.rootProps}
         min={min}

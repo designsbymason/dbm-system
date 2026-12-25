@@ -140,6 +140,7 @@
   cursor: pointer;
   display: inline-flex;
   gap: var(--dbm-space-2);
+  max-inline-size: 100%;
 }
 
 .label.labelDisabled {
@@ -147,6 +148,9 @@
 }
 
 .labelText {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  min-inline-size: 0;
+  overflow-wrap: break-word;
   color: var(--dbm-text-primary);
   font-family: var(--dbm-font-family-primary);
   font-size: var(--dbm-font-size-base);
@@ -156,4 +160,25 @@
 
 .labelDisabled .labelText {
   color: var(--dbm-text-disabled);
+}
+
+/* Forced colours paints every background as the page's, which took the dot away and left a checked radio looking like the rest. */
+@media (forced-colors: active) {
+  .root[aria-checked="true"],
+  .root[aria-checked="true"]:hover:not(:disabled) {
+    border-color: Highlight;
+  }
+
+  .indicator {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .root[aria-checked="true"]:disabled {
+    border-color: GrayText;
+  }
+
+  .root:disabled .indicator {
+    background-color: GrayText;
+  }
 }

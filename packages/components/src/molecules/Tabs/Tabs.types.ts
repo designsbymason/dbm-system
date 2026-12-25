@@ -126,6 +126,14 @@ export interface TabsProps
   "data-testid"?: string;
 }
 
+/** The text `Tabs.List` supplies itself, translatable through its `labels`. */
+export interface TabsListLabels {
+  /** The accessible name of the button that scrolls the list towards its first tab. @default 'Scroll tabs to the start' */
+  scrollToStart: string;
+  /** The accessible name of the button that scrolls the list towards its last tab. @default 'Scroll tabs to the end' */
+  scrollToEnd: string;
+}
+
 export interface TabsListProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   /** The `Tabs.Trigger`s. */
   children: ReactNode;
@@ -149,6 +157,8 @@ export interface TabsListProps extends Omit<ComponentPropsWithoutRef<"div">, "ch
    * @default true
    */
   showScrollButtons?: boolean;
+  /** Replaces the text the list supplies itself (the scroll buttons' names), for another language. Only the keys given are replaced. */
+  labels?: Partial<TabsListLabels>;
   /**
    * The list's accessible name, announced with the `tablist` role. Name it when the
    * page holds more than one set of tabs, or when the surrounding heading does

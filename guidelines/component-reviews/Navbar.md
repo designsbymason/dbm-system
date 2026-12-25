@@ -174,3 +174,14 @@ Found by the Marketing Page's print check, measured in a real browser with the p
 ## `icon`, `badge` and the external mark drawn inside an `asChild` link, 2026-11-15 (additive; stays Finalized)
 
 At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own-icons-spinner-and-caption-inside-the-slotted-element-with-radix-slottable-over-dropping-them-or-asking-the-consumer-to-put-them-in-the-child.md), adopted here): with `asChild`, `Navbar.Link`'s `icon`, `badge` and an external link's icon and cue are drawn inside the slotted element (a router's link), around its own content, with Radix `Slottable`. An external address is worked out from the slotted element's own `href`, and the link gets `target="_blank"` and `rel="noopener noreferrer"` unless the element sets its own (they were left off with `asChild` before, along with the cue). The router-links story gains an icon on Products and an external Docs link, with a play check; three unit tests replace the one that asserted nothing was drawn. A link inside a `Navbar.Group`'s menu is unchanged: `Menu.Item` uses an element with no pieces of its own as it is.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** the brand gives way last, once the rest of the bar can shrink no more, and then breaks. A crowded bar also keeps its button inside its edge now ("Link sizes" story).
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build; only "Link sizes", the crowded one, looks different.
+
+## Audit finding 040: a press sent as a click alone did not open it (2026-12-25, approved; stays Finalized)
+**Found:** VoiceOver's press command, a voice command and `click()` send a click with no pointer or key event, and the button of a `Navbar.Group` ignored it.
+**Changed:** a click that comes alone toggles the menu. A mouse, a finger and the keyboard open it once, as before. The fault is in Radix, and has not been reported there.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after: `click()`, a real click, Enter and Space, twice each.
+**Not verified:** VoiceOver on `Navbar.Group` itself. `Menu`, which it opens, was checked and works.

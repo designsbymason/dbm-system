@@ -19,8 +19,11 @@
   transition: inline-size var(--dbm-motion-duration-base) var(--dbm-motion-easing-standard);
 }
 
-/* `size`: an item is its icon plus the padding around it, so the rail (one item wide) is square and the icon is centred in it. */
+/* `size`: an item is its icon plus the padding around it, so the rail (one item wide) is square and the icon is centred in it.
+   `--sidebar-text-line` is the line's height in the text's own size: the icon's height at the default text size, and taller when the reader
+   enlarges the text (WCAG 1.4.4). */
 .sizeXs {
+  --sidebar-text-line: 1.25em;
   --sidebar-icon: var(--dbm-icon-size-sm);
   --sidebar-pad: var(--dbm-space-1);
   --sidebar-font: var(--dbm-font-size-xs);
@@ -28,6 +31,7 @@
 }
 
 .sizeSm {
+  --sidebar-text-line: 1.2em;
   --sidebar-icon: var(--dbm-icon-size-sm);
   --sidebar-pad: var(--dbm-space-2);
   --sidebar-font: var(--dbm-font-size-sm);
@@ -35,6 +39,7 @@
 }
 
 .sizeMd {
+  --sidebar-text-line: 1.25em;
   --sidebar-icon: var(--dbm-icon-size-md);
   --sidebar-pad: var(--dbm-space-2);
   --sidebar-font: var(--dbm-font-size-base);
@@ -42,6 +47,7 @@
 }
 
 .sizeLg {
+  --sidebar-text-line: 1em;
   --sidebar-icon: var(--dbm-icon-size-md);
   --sidebar-pad: var(--dbm-space-3);
   --sidebar-font: var(--dbm-font-size-md);
@@ -275,7 +281,7 @@
   background-color: transparent;
   color: var(--dbm-text-secondary);
   font: inherit;
-  line-height: var(--sidebar-icon);
+  line-height: max(var(--sidebar-icon), var(--sidebar-text-line));
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -320,6 +326,9 @@
   flex: 1 1 auto;
   min-inline-size: 0;
   overflow: hidden;
+  /* Room for the tail of a "y" or a "p" inside the clip, taken back so the row's height does not change. */
+  padding-block-end: 0.1em;
+  margin-block-end: -0.1em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

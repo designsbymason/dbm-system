@@ -60,3 +60,14 @@ A `Button` or `IconButton` in this component's content took the settings of a `B
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): its portalled content sets `dir` from the nearest `DirectionProvider` when it has no `dir` of its own; with none, nothing changes. The whole panel, not only a scrolling body, then reads in the provider's direction. Covered by `DirectionProvider.consumers.test.tsx` and `DirectionProvider.checks.stories.tsx`. Finalized status is unchanged.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** text in the body breaks inside a long word. The scroll area laid the body out as a table as wide as its longest word, so that box is now a block. A table wider than the panel still scrolls.
+**Verified:** through `Dialog` and `Drawer`, whose body it shares: a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`). Every story of the component was compared with the old build and looks the same.
+
+## Audit finding 044: Tab stopped working in Safari after it closed (2026-12-25, approved; stays Finalized)
+**Found:** when it opened with the page there was nothing to give focus back to, and Safari kept its place for Tab inside the removed panel.
+**Changed:** focus goes to the page, so Tab starts from the top ([ADR-0281](../adr/0281-an-overlay-with-nothing-to-return-focus-to-gives-it-to-the-page-over-doing-nothing-or-guessing-an-element.md)).
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, with Escape and then Tab, for `Tour` and `Dialog`; unit tests for `Tour`, `Dialog` and `Drawer`.
+**Not verified:** VoiceOver and desktop Safari on this component itself. `Dialog`, which shares the code, was checked in both and works.

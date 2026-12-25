@@ -4,6 +4,8 @@
    `--timeline-ring`, `--timeline-icon`, `--timeline-connector` the tone's fill, the icon on it, its ring, its icon colour on
    the page and the line leaving the event (the tone's subtle border). */
 .root {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   --timeline-marker: var(--dbm-timeline-marker-size-md);
   --timeline-font: var(--dbm-font-size-base);
   --timeline-small-font: var(--dbm-font-size-sm);

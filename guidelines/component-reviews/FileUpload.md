@@ -62,3 +62,8 @@ Thirteenth organism, built 2026-10-24 with the `06-engineering-standards.md` §9
 
 ## Related-components card
 A docs-only fix, authorized by the maintainer, that does not reopen Finalized status: the ProgressBar card drew nothing (the bar had no width in the card's preview, 0 by 6px, and its `label` is only the accessible name), so it is now wrapped in the same `space-24`-wide box the Spinner and ProgressCircle cards use. Checked live: 96 by 6px.
+
+## Audit finding 037: focus() on its ref did nothing (2026-12-25, approved; stays Finalized)
+**Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
+**Changed:** the ref's `focus()` goes to the button that chooses files ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.

@@ -82,12 +82,13 @@ export const MenubarTrigger = forwardRef<
     disabledReason,
     className,
     children,
+    onClick,
     onKeyDown,
     onPointerDown,
     "aria-describedby": ariaDescribedBy,
     ...props
   } = triggerProps;
-  const { open, openToLast, inputRef, triggerRef } =
+  const { open, openToLast, toggle, inputRef, triggerRef } =
     useContext(MenuRootContext);
   const menu = useContext(MenubarMenuContext);
   const reasonId = useId();
@@ -133,6 +134,14 @@ export const MenubarTrigger = forwardRef<
       onPointerDown={(event) => {
         onPointerDown?.(event);
         inputRef.current = "pointer";
+      }}
+      onClick={(event) => {
+        onClick?.(event);
+        // Radix opens on the pointer going down and on a key, so a press that is only a click (VoiceOver's VO+Space, a script's `click()`)
+        // did nothing. Such a click has no count; one that follows a pointer has, and has already been acted on.
+        if (event.defaultPrevented || event.detail !== 0 || disabled) return;
+        inputRef.current = "keyboard";
+        toggle();
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);

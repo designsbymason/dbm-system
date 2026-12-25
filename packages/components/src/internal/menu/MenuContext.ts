@@ -35,6 +35,8 @@ export interface MenuRootContextValue {
   dir: "ltr" | "rtl";
   /** Opens the menu and asks it to put focus on its last item instead of its first (ArrowUp on the trigger). */
   openToLast: () => void;
+  /** Opens the menu, or closes it when it is open: a trigger pressed by something that sends only a `click` (a screen reader). */
+  toggle: () => void;
   /** Set by `openToLast` and read, once, by the content as it takes focus. */
   focusLastRef: MutableRefObject<boolean>;
   /** What the person last used on the trigger or the panel, so a close by pointer can return focus without a ring. */
@@ -57,6 +59,7 @@ export const MenuRootContext = createContext<MenuRootContextValue>({
   open: false,
   dir: "ltr",
   openToLast: () => undefined,
+  toggle: () => undefined,
   focusLastRef: { current: false },
   inputRef: { current: null },
   triggerRef: { current: null },

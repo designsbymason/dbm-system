@@ -96,3 +96,8 @@ documentation (Docs page, Properties table, Design Tokens table — all consiste
 ## Post-Finalization follow-up (2026-09-19, at explicit direction) — copy-pasteable "Show code"
 
 Same review as the molecules' and the earlier atoms' (standard: `07-storybook-and-documentation-standards.md` §4.2). Findings: every panel was generated and printed `variant="default"` next to the real props, "Playground" and "With attribution" came out identical, and the `cite` was the stories' own source URL. All six stories only change args, so they now share one builder in the new `Blockquote.snippets.ts`, which writes the `variant` only when it isn't the default and `attribution` / `cite` only when the story sets them, with a neutral `cite` URL in place of the stories' own. The snippets and Playground combinations were typechecked against the real types. **Finalized status unchanged** — story-file and docs-only, no component code, props, or tokens touched.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** the text breaks inside a long word.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

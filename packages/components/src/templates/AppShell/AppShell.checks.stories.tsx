@@ -97,6 +97,8 @@ export const PhoneLayout: Story = {
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
     // The sidebar's page copy is not drawn at all.
     await expect(within(canvasElement).queryByRole("navigation", { name: "Main" })).toBeNull();
+    // Nor does its column leave an empty region among the landmarks (ADR-0278).
+    await waitFor(() => expect(within(canvasElement).queryByRole("region", { name: "Sidebar" })).toBeNull());
 
     // The menu button, in the header outside the sidebar, opens the sidebar's panel (a real click, through the shell's provider).
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Menu" }));

@@ -44,6 +44,7 @@ import { CalendarLegend } from "./CalendarLegend";
 import { CalendarPicker } from "./CalendarPicker";
 import type { CalendarMarker, CalendarMarkerTone, CalendarProps, CalendarSize } from "./Calendar.types";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const sizeClass: Record<CalendarSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -65,6 +66,9 @@ const markerToneClass: Record<CalendarMarkerTone, string | undefined> = {
 
 // The same icon step `Button` and `Pagination` use at each size.
 const iconSize: Record<CalendarSize, IconSize> = { xs: "xs", sm: "xs", md: "sm", lg: "sm", xl: "md" };
+
+// `ref.focus()` goes to the day that Tab reaches (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl('[role="grid"] [tabindex="0"]');
 
 /**
  * A month of days to choose a date, or a range of dates, from: a heading with previous and next month
@@ -177,7 +181,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>((calendarProps
   const pendingHeadingFocus = useRef(false);
   const headingRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const mergedRef = useMemo(() => mergeRefs(ref, rootRef), [ref]);
+  const mergedRef = useMemo(() => mergeRefs(focusesControl, ref, rootRef), [ref]);
   const idBase = useId();
   const pendingFocus = useRef(false);
   // The clock: nothing on the server and during hydration, the browser's today afterwards.

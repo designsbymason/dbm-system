@@ -375,6 +375,9 @@ When the message belongs to your own state, draw it as parts with `open` and `on
 - Each toast is announced through a live region that is already in the page when its text arrives.
   `danger` and `warning` use an assertive announcement that interrupts; the other tones are polite and
   wait for a pause. `role="alert"` or `role="status"` overrides the tone.
+- A toast raised as a dialog closes appears at once and is announced when the dialog has gone, since the page is hidden
+  from assistive technology until then. Raise it straight from `onConfirm`; there is nothing to wait for. Over a dialog
+  that stays open it is announced after a moment.
 - The text read out is the notification label, the title and description, and, in place of the action
   button, its `altText`.
 - The toasts live in a region named "Notifications (F8)". F8 (the `hotkey` prop) moves focus into it;

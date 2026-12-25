@@ -470,16 +470,21 @@
   background-color: var(--dbm-bg-brand-subtle-hover);
 }
 
-/* The ring is drawn inside the day: the days touch, so a ring outside would run over the next one. */
+/* The ring is drawn inside the day: the days touch, so a ring outside would run over the next one. It is a shadow under a
+   transparent outline, not a coloured outline with a negative offset: with that, VoiceOver in Safari left most dates unread
+   as the focus moved. It covers today's thinner ring, and forced colours draws the outline (below). */
 .day:focus-visible {
+  --calendar-ring: var(--dbm-border-focus);
+
   border-radius: var(--dbm-radius-sm);
-  outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
+  box-shadow: inset 0 0 0 var(--dbm-border-width-2) var(--calendar-ring);
+  outline: var(--dbm-border-width-2) solid transparent;
   outline-offset: calc(-1 * var(--dbm-border-width-2));
 }
 
 /* On the brand fill the focus colour can't be read; the icon-on-brand colour can. */
 .selected:focus-visible {
-  outline-color: var(--dbm-icon-on-brand);
+  --calendar-ring: var(--dbm-icon-on-brand);
 }
 
 /* A mark under a day's number: a dot in a tone, or the caller's own content. */

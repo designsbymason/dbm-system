@@ -30,7 +30,8 @@ const noLandmarks = { rules: { region: { enabled: false } } };
 const input = () => screen.getByRole("combobox") as HTMLInputElement;
 const dialog = () => screen.queryByRole("dialog");
 const labelsOf = () => screen.getAllByRole("option").map((option) => option.querySelector('[class*="optionLabel"]')?.textContent ?? option.textContent);
-const highlightedLabel = () => document.getElementById(input().getAttribute("aria-activedescendant") ?? "")?.textContent;
+const highlightedLabel = () => document.querySelector('[role="option"][data-highlighted]')?.textContent;
+const pointedLabel = () => document.getElementById(input().getAttribute("aria-activedescendant") ?? "")?.textContent;
 
 function setup(props: Partial<CommandPaletteProps> & { ref?: Ref<HTMLDivElement> } = {}) {
   return render(<CommandPalette defaultOpen commands={commands} {...props} />);
@@ -363,7 +364,28 @@ describe("CommandPalette", () => {
   });
 
   describe("keys", () => {
-    it("highlights the first command and moves with the arrow keys, wrapping and skipping disabled ones", async () => {
+    // VoiceOver reads nothing for a field that already points at an option as it takes focus.
+  it("points at no command when it opens, though the first is highlighted and Enter runs it", async () => {
+    const onSelect = vi.fn();
+    setup({ onSelect });
+    expect(highlightedLabel()).toBeTruthy();
+    expect(input()).not.toHaveAttribute("aria-activedescendant");
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("points at the highlighted command once the person presses an arrow or types", async () => {
+    setup();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(pointedLabel()).toBe(highlightedLabel());
+    cleanup();
+    setup();
+    await userEvent.type(input(), "l");
+    expect(pointedLabel()).toBeTruthy();
+    expect(pointedLabel()).toBe(highlightedLabel());
+  });
+
+  it("highlights the first command and moves with the arrow keys, wrapping and skipping disabled ones", async () => {
       const user = userEvent.setup();
       setup();
       await screen.findByRole("dialog");

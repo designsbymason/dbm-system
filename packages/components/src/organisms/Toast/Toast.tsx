@@ -31,6 +31,7 @@ import { Spinner } from "../../atoms/Spinner";
 import type { SpinnerSize } from "../../atoms/Spinner";
 import { OverlayLifecycle } from "../../internal/overlay/OverlayLifecycle";
 import styles from "./Toast.module.css";
+import { ToastAnnouncer } from "./ToastAnnouncer";
 import type {
   ToastActionOptions,
   ToastActionProps,
@@ -536,6 +537,7 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
             </ToastPrimitive.Close>
           )}
         </ToastItemContext.Provider>
+        <ToastAnnouncer panelRef={panelRef} urgent={resolvedRole === "alert"} label={labels.notification} />
         <OverlayLifecycle open={open} panelRef={panelRef} onOpenChangeComplete={onOpenChangeComplete} />
       </ToastPrimitive.Root>
     );
@@ -769,6 +771,7 @@ function ToastClearAll({ show }: { show: boolean }) {
           {system?.labels.clearAll}
         </Button>
       </div>
+      <ToastAnnouncer panelRef={ref} urgent={false} label={system?.labels.notification ?? defaultLabels.notification} />
     </ToastPrimitive.Root>
   );
 }
@@ -923,6 +926,7 @@ const ToastProvider = forwardRef<HTMLOListElement, ToastProviderProps>(
         list.removeEventListener("focusout", focusOut);
       };
     }, [listElement]);
+    const [silentContainer] = useState(() => (typeof document === "undefined" ? undefined : document.createElement("div")));
     const openCount = entries.filter((entry) => entry.open).length;
     const empty = entries.length === 0;
     useEffect(() => {
@@ -942,6 +946,8 @@ const ToastProvider = forwardRef<HTMLOListElement, ToastProviderProps>(
           duration={duration === null ? Infinity : duration}
           swipeDirection={swipeDirection}
           swipeThreshold={swipeThreshold}
+          // Out of the page, so Radix's own announcement is not heard: each toast makes its own (`ToastAnnouncer`).
+          announcerContainer={silentContainer}
         >
           {children}
           {visible.map((entry) => (

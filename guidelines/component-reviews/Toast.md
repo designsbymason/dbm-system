@@ -84,3 +84,10 @@ At explicit direction, from the accessibility audit ([ADR-0265](../adr/0265-a-to
 - **The manifest gave `Toast.duration` the provider's default of 5000,** read from the provider's destructuring in the same file. The provider now applies its default in the body.
 
 Also corrected: a Docs example that drew an empty toast (`title` is the native attribute) and a `ToastLabels` comment.
+
+## Audit finding 041: a toast raised as a dialog closed was not read (2026-12-25, approved; stays Finalized)
+**Found:** the message was put in the live region while the closing dialog still hid the page from assistive technology, and was gone before the page was back.
+**Changed:** the toast shows at once and is announced when the modal has gone ([ADR-0280](../adr/0280-toast-announces-itself-after-a-modal-has-gone-over-radixs-announcer-or-asking-the-app-to-wait.md)).
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, by watching the live region: the message arrives with no dialog on the page and stays for a second. Unit tests cover a dialog that closes, one that stays and one that never leaves. VoiceOver in Safari reads the toast raised as a dialog closes (the maintainer, 2026-12-25).
+**Found by that check:** a toast raised over a dialog that stays open was not read, because its live region was outside the dialog. The region now goes inside it.
+VoiceOver then read it (the maintainer, 2026-12-25).

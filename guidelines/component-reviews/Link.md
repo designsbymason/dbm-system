@@ -189,3 +189,8 @@ Same review as the molecules' and the earlier atoms' (standard: `07-storybook-an
 ## The external-link icon and cue drawn inside an `asChild` element, 2026-11-15 (additive; stays Finalized)
 
 At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own-icons-spinner-and-caption-inside-the-slotted-element-with-radix-slottable-over-dropping-them-or-asking-the-consumer-to-put-them-in-the-child.md), adopted here): with `asChild`, an external link's icon and its visually hidden "(opens in a new tab)" cue are drawn inside the slotted element, after its own content, with Radix `Slottable`. They were dropped before, so a router's link that left the site opened a new tab with no warning to a screen reader user: an accessibility gap, fixed first. A non-external `asChild` link is unchanged. The `asChild` JSDoc and the Docs say so; a new story, "asChild, external", checks the icon, the cue and the target inside the one anchor; two unit tests replace the one that asserted no icon.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** the text breaks inside a long word.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

@@ -1,6 +1,6 @@
 # 0132 — `CommandPalette` is a prop-driven `Dialog` over a `commands` array that owns its hotkey and a controller, over a compound of parts, a registry provider or a `Combobox` in a popover
 
-**Status:** Accepted · **Date:** 2026-10-25
+**Status:** Accepted, except when the highlighted command is pointed at, superseded by [ADR-0282](./0282-commandpalette-points-at-a-command-only-once-the-person-moves-or-types-over-pointing-at-the-first-one-as-it-opens.md) · **Date:** 2026-10-25
 
 ## Context
 `CommandPalette` is a ⌘K-style launcher: a hotkey opens a window with a search field and a list of commands, and choosing one runs it. The inventory names it as "`Dialog` plus `Combobox`-style search". Several shapes could carry that, and the guidelines say nothing about a global keyboard shortcut, which no component has needed until now.

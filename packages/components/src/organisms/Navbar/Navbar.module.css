@@ -140,13 +140,21 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  flex-shrink: 0;
+  /* It gives way last, once the rest of the bar (which shrinks far sooner) has no more room to give, and a name longer than the
+     bar then breaks rather than running off the screen (WCAG 1.4.10). */
+  flex-shrink: 1;
+  overflow-wrap: anywhere;
   gap: var(--dbm-space-2);
   min-block-size: var(--dbm-space-6);
   color: var(--dbm-text-primary);
   font-weight: var(--dbm-font-weight-bold);
   text-decoration: none;
   border-radius: var(--dbm-radius-sm);
+}
+
+/* The rest of the bar shares a shortage among itself, as it would with no brand there. */
+:where(.brand ~ *) {
+  flex-shrink: 9999;
 }
 
 a.brand:focus-visible,
@@ -494,7 +502,7 @@ a.brand:focus-visible,
    collapse steps below are. The field's own layout is left alone above the step: only what is below it is overridden, so the
    `display` the field's box has (a flex row, with the gap between its icon and its text) is the field's own. */
 .search {
-  flex: 1 1 var(--dbm-navbar-search-min-width);
+  flex: 1 9999 var(--dbm-navbar-search-min-width);
   min-inline-size: 0;
   max-inline-size: var(--dbm-navbar-search-max-width);
 }
@@ -613,6 +621,7 @@ a.brand:focus-visible,
 
 .actions {
   display: flex;
+  flex-shrink: 9999;
   align-items: center;
   gap: var(--dbm-space-2);
   margin-inline-start: auto;
@@ -632,6 +641,7 @@ a.brand:focus-visible,
 /* The links' text size, weight and case come from their navigation, so one `style` (or `className`) on `Navbar.Links` sets them for every link
    in it: a link takes its parent's (`inherit`). */
 .links {
+  flex-shrink: 9999;
   min-inline-size: 0;
   font-size: var(--navbar-link-font, var(--dbm-font-size-sm));
   font-weight: var(--dbm-font-weight-medium);
@@ -775,7 +785,7 @@ a.brand:focus-visible,
   --navbar-scroll-fade: var(--dbm-space-8);
 
   position: relative;
-  flex: 0 1 auto;
+  flex: 0 9999 auto;
 }
 
 .scroller {

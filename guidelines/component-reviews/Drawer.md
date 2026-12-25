@@ -60,3 +60,14 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Changed:** every Radix dependency is an exact version ([ADR-0273](../adr/0273-every-radix-package-is-asked-for-by-one-exact-version-over-pinning-only-the-overlay-packages-or-leaving-ranges-to-the-lockfile.md)). No code, prop or look changed.
 **Verified:** from the packed packages in an empty app with no lockfile, in Chromium, Firefox and WebKit, before (failing) and after: all six pickers used with the mouse inside it, `Select` and `DatePicker` with the keyboard too, and Escape closing only the picker. `check-fresh-app` now fails on a second copy of any Radix package in a new install, on every push and weekly; its real-browser steps use `Combobox` and `Select` in a `Dialog`, not this component.
 **Not verified:** a real iPhone or Android phone, and a screen reader.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** text in the body breaks inside a long word. The scroll area laid the body out as a table as wide as its longest word, so that box is now a block. A table wider than the panel still scrolls.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`) in Chromium. Every story of the component was compared with the old build and looks the same.
+
+## Audit finding 044: Tab stopped working in Safari after it closed (2026-12-25, approved; stays Finalized)
+**Found:** when it opened with the page there was nothing to give focus back to, and Safari kept its place for Tab inside the removed panel.
+**Changed:** focus goes to the page, so Tab starts from the top ([ADR-0281](../adr/0281-an-overlay-with-nothing-to-return-focus-to-gives-it-to-the-page-over-doing-nothing-or-guessing-an-element.md)).
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, with Escape and then Tab, for `Tour` and `Dialog`; unit tests for `Tour`, `Dialog` and `Drawer`.
+**Not verified:** VoiceOver and desktop Safari on this component itself. `Dialog`, which shares the code, was checked in both and works.

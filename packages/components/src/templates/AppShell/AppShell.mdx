@@ -411,7 +411,10 @@ Resize or collapse the sidebar, then reload the page: with `persistKey` the shel
 The shell supplies `AppShell.Main` (the one `main`) and `AppShell.Footer` (the `contentinfo`) and
 `AppShell.Aside` (a `complementary`, named by you). The banner `<header>` comes from the `Navbar` in
 the header slot, or from `AppShell.Header as="header"` for a header built without one; each
-`Sidebar.Nav` is a named `navigation`. All of them are real elements, not roles on divs. The shell's
+`Sidebar.Nav` is a named `navigation`. All of these are real elements, not roles on divs. The sidebar's
+column is a `region` named "Sidebar" (`labels.region`), so what sits around the navigation, such as a
+workspace name or an account button, is in a landmark too; it is gone while the sidebar is in its phone
+panel. The shell's
 own header slot is a plain `div` by default so that a `Navbar` is never wrapped in a second banner.
 
 </Callout>

@@ -114,9 +114,11 @@ function ContextMenuRoot({
   const reportOpened = useCallback(() => latest.current.onOpenChangeComplete?.(true), []);
   // A context menu has no trigger button to press ArrowUp on, so there is nothing to open it onto its last item.
   const openToLast = useCallback(() => undefined, []);
+  // Nor a trigger that a press opens.
+  const toggle = openToLast;
   const value = useMemo(
-    () => ({ open: isOpen, dir, openToLast, focusLastRef, inputRef, triggerRef, close, reportClosed, reportOpened, sheet, labels }),
-    [isOpen, dir, openToLast, close, reportClosed, reportOpened, sheet, labels],
+    () => ({ open: isOpen, dir, openToLast, toggle, focusLastRef, inputRef, triggerRef, close, reportClosed, reportOpened, sheet, labels }),
+    [isOpen, dir, openToLast, toggle, close, reportClosed, reportOpened, sheet, labels],
   );
   // The controller's methods read the latest state, so its identity never changes and a caller can keep it.
   const triggerNodeRef = useRef<HTMLElement | null>(null);

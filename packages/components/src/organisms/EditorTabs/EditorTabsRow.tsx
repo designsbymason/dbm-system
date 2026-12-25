@@ -40,6 +40,8 @@ export interface EditorTabsRowProps<TTab extends EditorTab> {
   selected: boolean;
   /** The selected tab of the solid variant, drawn on a brand fill. */
   onBrand: boolean;
+  /** Whether this is the selected tab of a variant that fills it. */
+  filled: boolean;
   closable: boolean;
   /** Whether a panel is drawn for this tab, which its `aria-controls` points at. */
   linked: boolean;
@@ -79,6 +81,7 @@ function EditorTabsRowInner<TTab extends EditorTab>({
   size,
   selected,
   onBrand,
+  filled,
   closable,
   linked,
   lifted,
@@ -123,6 +126,8 @@ function EditorTabsRowInner<TTab extends EditorTab>({
       data-editor-tab-item={tab.id}
       // The selected tab of the solid variant is a brand fill, so what is drawn on it changes colour.
       data-on-brand={onBrand ? "" : undefined}
+      // The same for any variant that fills its selected tab in forced colours.
+      data-filled={filled ? "" : undefined}
       action={action}
     >
       <EditorTabsTrigger

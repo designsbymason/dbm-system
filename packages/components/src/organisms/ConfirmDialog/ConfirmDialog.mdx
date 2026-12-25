@@ -246,6 +246,7 @@ and shows a button to ask again.
 - Focus moves to the cancel button when the dialog opens, so Enter or Space can't confirm by accident;
   with `requireText` it moves to the field instead, and cancel is one `Shift+Tab` away. `Tab` and
   `Shift+Tab` loop inside, and focus returns to the trigger on close (to the element that had focus when it opened, for one opened from state).
+- A `Toast` raised from `onConfirm` is announced once the dialog has gone, so it needs no delay of your own.
 - `Escape` closes the dialog as a cancel. A press on the scrim does nothing, with no prop to change
   that, and gives the panel a short pulse so it doesn't read as broken (a border flash under
   `prefers-reduced-motion`).

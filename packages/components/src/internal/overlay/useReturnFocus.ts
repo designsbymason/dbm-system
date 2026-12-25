@@ -22,13 +22,27 @@ function findInvoker(): HTMLElement | null {
 }
 
 /**
+ * Puts the browser's place at the top of the page: for an overlay that closes with nothing to go back to (it opened with the page). Focus is
+ * then on `body`, which looks right, but Safari still counts from the panel that has gone and Tab does nothing until a click. Focusing `body`
+ * itself for a moment moves its place there, without naming a heading or a landmark the page may not have.
+ */
+function focusPage() {
+  const { activeElement, body } = document;
+  if (activeElement !== null && activeElement !== body) return;
+  const own = body.getAttribute("tabindex");
+  if (own === null) body.tabIndex = -1;
+  body.focus({ preventScroll: true });
+  if (own === null) body.removeAttribute("tabindex");
+}
+
+/**
  * Gives focus back to whatever asked for an overlay when it closes. Radix returns focus only to the overlay's own
  * `Trigger`, so one opened from state (a confirmation chosen from a menu, a row action, a shortcut) closed with focus
  * on the page's `body` and the person lost their place.
  *
  * `remember` is called as the overlay takes focus, and `restore` as it gives it up. A caller that handled
- * `onCloseAutoFocus` itself and called `preventDefault()` keeps what it chose, and nothing is done when the element is
- * gone or there was no invoker to go back to, in which case Radix's own return to its trigger stands.
+ * `onCloseAutoFocus` itself and called `preventDefault()` keeps what it chose. When the element is gone or there was no
+ * invoker, Radix's own return to its trigger stands, and if that leaves focus nowhere it goes to the page (ADR-0281).
  */
 export function useReturnFocus() {
   const invoker = useRef<HTMLElement | null>(null);
@@ -38,7 +52,12 @@ export function useReturnFocus() {
   const restore = useCallback((event: Event) => {
     const target = invoker.current;
     invoker.current = null;
-    if (event.defaultPrevented || !target || !target.isConnected) return;
+    if (event.defaultPrevented) return;
+    if (!target || !target.isConnected) {
+      // After Radix's own handler, which runs once this one has.
+      queueMicrotask(focusPage);
+      return;
+    }
     event.preventDefault();
     target.focus();
   }, []);

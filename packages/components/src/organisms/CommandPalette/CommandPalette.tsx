@@ -42,7 +42,7 @@ const buildDefaultLabels = (formatNumber: (value: number) => string): CommandPal
  * Apple platform, Ctrl+K elsewhere) from anywhere, type a few letters, and choose a command with the arrow keys and
  * Enter, a mouse or a finger. It is drawn as a `Dialog` (modal, focus held inside, the page behind dimmed), with the
  * list inline under the search field. Focus stays in the field, and the highlighted command is pointed at with
- * `aria-activedescendant`.
+ * `aria-activedescendant` once the person types or moves.
  *
  * The commands are a `commands` array, so the list can be ranked, counted, announced and drawn a window at a time when
  * it is long. A command takes an `icon`, a `description`, `keywords` the search matches but never shows, a `group`, a

@@ -63,3 +63,8 @@ default stacks are further apart than that.
 
 ## State read from ARIA, not `data-state`, 2026-12-14 (defect fix; stays Finalized)
 A wrapped, checked or indeterminate box looked empty inside a `Tooltip`, which puts its own `data-state` on the element it wraps. The stylesheet now selects on `aria-checked`. A hidden real-browser story compares a wrapped one with a plain one, and fails against the old styles. Found during `ToggleGroup`'s review.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** its label breaks inside a long word and is never wider than what holds it.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

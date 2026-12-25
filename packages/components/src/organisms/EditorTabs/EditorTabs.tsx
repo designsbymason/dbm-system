@@ -449,6 +449,7 @@ function EditorTabsInner<TTab extends EditorTab>(props: EditorTabsProps<TTab>, r
                 size={size}
                 selected={current === tab.id}
                 onBrand={variant === "solid" && current === tab.id}
+                filled={variant !== "underline" && current === tab.id}
                 closable={Boolean(onClose) && isClosable(tab)}
                 linked={panelValues.has(tab.id)}
                 lifted={sortLifted === sortableIndex}

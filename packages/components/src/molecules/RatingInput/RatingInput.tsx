@@ -1,5 +1,5 @@
 import { StarIcon } from "@dbm-system/icons";
-import { cx, mergeDefined } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { Icon } from "../../atoms/Icon";
@@ -9,6 +9,7 @@ import styles from "./RatingInput.module.css";
 import type { RatingInputLabels, RatingInputProps, RatingInputTone } from "./RatingInput.types";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useFormReset } from "../../internal/useFormReset";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const defaultMax = 5;
 const defaultFormatValue = (value: number) => (value > 0 ? value.toFixed(1) : "–");
@@ -51,6 +52,9 @@ function resolveMax(max: number): number {
   }
   return defaultMax;
 }
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A rating field: a row of icons (stars by default) of which a person chooses one, by pointer or keyboard. It is a
@@ -301,7 +305,7 @@ export const RatingInput = forwardRef<HTMLDivElement, RatingInputProps>(
       // eslint-disable-next-line jsx-a11y/interactive-supports-focus
       <div
         {...props}
-        ref={ref}
+        ref={mergeRefs(focusesControl, ref)}
         id={id}
         className={styles.group}
         role="radiogroup"

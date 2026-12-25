@@ -649,6 +649,8 @@
    As a margin the ring sits in the gap, and the smallest gap (`space.3`, 12px) leaves it
    6px of clear space to spare. */
 .content {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   --tabs-panel-gap: var(--dbm-space-4);
 }
 
@@ -705,5 +707,37 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Forced colours replaces fills and the drawn line with the page's colours, so the selected tab is the system's highlight: a line for
+   `underline`, a fill for the others. */
+@media (forced-colors: active) {
+  .underline[aria-selected="true"]::after {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .trigger[aria-selected="true"]:is(.subtle, .solid, .outlined),
+  .trigger[aria-selected="true"]:is(.subtle, .solid, .outlined):not(:disabled):not([data-disabled]):hover,
+  .item:has(> .itemAction:hover) > .trigger[aria-selected="true"]:is(.subtle, .solid, .outlined):not(:disabled):not([data-disabled]) {
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .trigger[aria-selected="true"]:is(.subtle, .solid, .outlined) .triggerIcon {
+    color: inherit;
+  }
+
+  .trigger[aria-selected="true"]:is(.subtle, .solid, .outlined):focus-visible {
+    outline-color: HighlightText;
+  }
+
+  .trigger[aria-selected="true"]:is(.subtle, .solid, .outlined):is(:disabled, [data-disabled]) {
+    background-color: GrayText;
+    border-color: GrayText;
+    color: Canvas;
   }
 }

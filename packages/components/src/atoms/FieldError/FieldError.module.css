@@ -12,6 +12,8 @@
  * value never changes across those renders.
  */
 .root {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: anywhere;
   align-items: center;
   animation: fadeIn var(--dbm-motion-duration-fast) var(--dbm-motion-easing-emphasized);
   color: var(--dbm-text-danger);

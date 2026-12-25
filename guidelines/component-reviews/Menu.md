@@ -102,3 +102,9 @@ A §9 pass; all findings approved and fixed.
 Not verified: a screen reader, Safari, Firefox, touch.
 
 Figma (same day, approved): `Menu.SubTrigger` took `description`, `showDescription`, `showTrailing` and a `trailing` slot, as `Menu.Item` has; the spec frame's "not modelled" line says 73 of 107. Not published.
+
+## Audit finding 040: a press sent as a click alone did not open it (2026-12-25, approved; stays Finalized)
+**Found:** VoiceOver's press command, a voice command and `click()` send a click with no pointer or key event, and the trigger ignored it.
+**Changed:** a click that comes alone toggles the menu. A mouse, a finger and the keyboard open it once, as before. The fault is in Radix, and has not been reported there.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after: `click()`, a real click, Enter and Space, twice each.
+**Checked with VoiceOver** in Safari (the maintainer, 2026-12-25): VO+Space opens the menu and its first item is read.

@@ -1,4 +1,6 @@
 .root {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   line-height: var(--dbm-line-height-normal);
 }
 
@@ -11,6 +13,8 @@
 }
 
 .row {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: anywhere;
   align-items: center;
   display: flex;
   gap: var(--dbm-space-2);
@@ -26,6 +30,8 @@
 }
 
 .interactive {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: anywhere;
   align-items: center;
   border-radius: var(--dbm-radius-md);
   cursor: pointer;

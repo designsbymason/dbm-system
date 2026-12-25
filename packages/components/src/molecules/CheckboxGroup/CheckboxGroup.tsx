@@ -1,4 +1,4 @@
-import { cx } from "@dbm-system/utils";
+import { cx, mergeRefs } from "@dbm-system/utils";
 import { forwardRef, useRef, useState } from "react";
 import { CheckboxGroupContext } from "../../atoms/Checkbox/CheckboxGroupContext";
 import { CheckboxGroupSizeContext } from "../../atoms/Checkbox/CheckboxGroupSizeContext";
@@ -7,11 +7,15 @@ import type {
   CheckboxGroupOrientation,
   CheckboxGroupProps,
 } from "./CheckboxGroup.types";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const orientationClass: Record<CheckboxGroupOrientation, string | undefined> = {
   vertical: styles.orientationVertical,
   horizontal: styles.orientationHorizontal,
 };
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * Manages a group of `Checkbox` options sharing one multi-select array of
@@ -95,7 +99,7 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(
 
     return (
       <div
-        ref={ref}
+        ref={mergeRefs(focusesControl, ref)}
         {...props}
         role="group"
         id={id}

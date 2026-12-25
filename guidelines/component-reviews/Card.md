@@ -291,3 +291,8 @@ Not tried: a screen reader, a real phone, Safari, Firefox.
 
 ## Audit finding 014 (2026-12-25, authorized, stays Finalized)
 `Card.Header` is a layout row and adds no heading, which its description did not say, so the quick start's page had none. The JSDoc and the Docs page now say to put a `Heading` inside, and the quick start does. Documentation only: no change to the look, props or behaviour. `check-fresh-app` renders the quick start's own code and requires its `h1`.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** the text breaks inside a long word.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

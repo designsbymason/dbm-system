@@ -309,3 +309,8 @@ Full §9 pass, read-only except the change below. Lint, unit (208), Storybook te
 Fixed (approved): the Accessibility section of the Docs page now says a surrounding disabled `fieldset` dims the field and closes the picker. Docs only, stays Finalized.
 Nits, fixed 2026-12-18: the field press guard uses `off` (so a surrounding disabled fieldset is honoured, as the rest of the component does), and the actions `<span>` children are indented.
 Not run: `/figma-drift TimePicker` (needs Figma; no prop added since the map was matched), Firefox, WebKit, a real phone, a screen reader, `/verify`.
+
+## Audit finding 037: focus() on its ref did nothing (2026-12-25, approved; stays Finalized)
+**Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
+**Changed:** the ref's `focus()` goes to the first segment ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.

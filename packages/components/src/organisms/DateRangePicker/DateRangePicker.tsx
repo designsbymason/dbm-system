@@ -22,6 +22,7 @@ import type { RangePresetChoice } from "./DateRangePickerPanel";
 import { laterOf, rangeProblem, wholeNumber } from "./dateRangeValue";
 import type { RangeRules } from "./dateRangeValue";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const defaultLabels = (formatNumber: (value: number) => string): DateRangePickerLabels => ({
   start: "Start date",
@@ -55,6 +56,9 @@ const MIN_ROOM = 360;
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A start date and an end date: two `DatePicker` fields side by side, joined by a dash, whose values are one `[start, end]`
@@ -474,7 +478,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- listens for a key pressed in one of the segments inside it (Alt+ArrowDown opens the calendar); the segments are the interactive elements and each is a tab stop.
       <div
         {...props}
-        ref={mergeRefs(ref, rootElement)}
+        ref={mergeRefs(focusesControl, ref, rootElement)}
         role="group"
         dir={dir}
         aria-label={ariaLabel}

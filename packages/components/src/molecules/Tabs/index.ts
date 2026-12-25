@@ -4,6 +4,7 @@ export type {
   TabsAlign,
   TabsContentProps,
   TabsItemProps,
+  TabsListLabels,
   TabsListProps,
   TabsOrientation,
   TabsProps,

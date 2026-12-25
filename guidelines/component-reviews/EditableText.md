@@ -102,3 +102,8 @@ A full review of a Finalized component; the four findings were approved and fixe
 4. **Smaller gaps.** The `space.1` token row said "the focus ring's offset" (the ring is drawn inside the box) and now names the controls gap and the multi-line padding; a disabled-fieldset unit test.
 
 `/figma-drift EditableText` found no drift (54 variants, "35 of 48 props"); none of these changes the drawn surface. Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a real IME (composition was sent as a keydown with `isComposing`).
+
+## Audit finding 037: focus() on its ref did nothing (2026-12-25, approved; stays Finalized)
+**Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
+**Changed:** the ref's `focus()` goes to the text ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.

@@ -129,3 +129,8 @@ Not changed, for the maintainer: the shared trigger is a brand-tinted `IconButto
 
 Declined 2026-12-18 (maintainer): `sharedPicker` stays without `open`, `defaultOpen` and `onOpenChange`. No consumer asks for them; they would apply to one mode only, because the two-picker form has no range-level open props either; and adding them later is additive. Revisit if a consumer needs to open the popover from code or react to it opening, as range-level props covering both modes.
 Not run: Firefox, WebKit, a real phone, a screen reader, `/verify`. `check-component-bundle-size` reports DataTable CSS at 15.54KB over its 15.50KB budget; TimeRangePicker passes.
+
+## Audit finding 037: focus() on its ref did nothing (2026-12-25, approved; stays Finalized)
+**Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
+**Changed:** the ref's `focus()` goes to the first segment ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.

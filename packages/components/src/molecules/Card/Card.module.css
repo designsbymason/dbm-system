@@ -203,11 +203,15 @@
 }
 
 .body {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   flex: 1 1 auto;
   padding: var(--card-pad);
 }
 
 .footer {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   align-items: center;
   display: flex;
   flex-wrap: wrap;

@@ -185,6 +185,31 @@ can show that error here, run the field's `validate` rule on submit and focus th
 </FormField>
 ```
 
+With React Hook Form, give the control `field.ref`. On a failed submit the library calls `focus()` on it, and every
+form control moves focus to the part a person would use first, the month of a `DatePicker` here.
+
+```tsx
+import { Controller, useForm } from "react-hook-form";
+
+const { control, handleSubmit } = useForm({ defaultValues: { start: "" } });
+
+<form onSubmit={handleSubmit(save)} noValidate>
+  <Controller
+    name="start"
+    control={control}
+    rules={{ required: "Choose a start date" }}
+    render={({ field, fieldState }) => (
+      <FormField label="Start date" error={fieldState.error?.message} required>
+        {(fieldProps) => (
+          <DatePicker {...fieldProps} ref={field.ref} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} />
+        )}
+      </FormField>
+    )}
+  />
+  <Button type="submit">Save</Button>
+</form>
+```
+
 ## Design tokens used
 
 <TokenRow token="space.2" usage="gap between the label, control, and helper/error text" />

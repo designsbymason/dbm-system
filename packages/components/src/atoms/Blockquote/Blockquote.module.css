@@ -1,4 +1,6 @@
 .root {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   border-inline-start: var(--dbm-border-width-4) solid var(--dbm-border-brand);
   color: var(--dbm-text-secondary);
   font-family: var(--dbm-font-family-secondary);

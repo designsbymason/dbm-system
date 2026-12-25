@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, StrictMode, useState } from "react";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DirectionProvider } from "../../atoms/DirectionProvider";
 import { Navbar } from "../../organisms/Navbar";
@@ -54,6 +55,24 @@ describe("AppShell", () => {
     expect(screen.getAllByRole("main")).toHaveLength(1);
     expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+  });
+
+  it("puts the sidebar's column in a named region, so what surrounds its navigation is in a landmark", () => {
+    const sidebar = (props: ComponentProps<typeof AppShell.Sidebar>) => (
+      <AppShell collapseBelow="never">
+        <AppShell.Sidebar {...props}>
+          <Sidebar collapseBelow="never">
+            <Sidebar.Header>Acme</Sidebar.Header>
+          </Sidebar>
+        </AppShell.Sidebar>
+      </AppShell>
+    );
+    const { rerender } = render(sidebar({}));
+    expect(within(screen.getByRole("region", { name: "Sidebar" })).getByText("Acme")).toBeInTheDocument();
+    rerender(sidebar({ labels: { region: "Seitenleiste" } }));
+    expect(screen.getByRole("region", { name: "Seitenleiste" })).toBeInTheDocument();
+    rerender(sidebar({ "aria-label": "Workspace" }));
+    expect(screen.getByRole("region", { name: "Workspace" })).toBeInTheDocument();
   });
 
   it("makes the main area the skip link's target and moves focus to it", async () => {

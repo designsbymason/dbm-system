@@ -209,7 +209,7 @@ through `formatNumber`.
 The card is a `role="dialog"` named by the step's title and described by its text. It is not `aria-modal`, and the page behind is
 not hidden: the tour is a guide to the page, so a screen-reader user can still read the element it points at. Focus moves to the card
 when the tour opens, stays inside it (Tab and Shift+Tab loop through Skip, Back and Next), and returns to what opened the tour when it
-closes. Pressing Next or Back keeps focus on that button, and when Back disappears on the first step focus moves to Next. When the step
+closes; after a tour that opened with the page, Tab starts from the top of the page. Pressing Next or Back keeps focus on that button, and when Back disappears on the first step focus moves to Next. When the step
 changes, a polite live region announces "Step 3 of 5: Title", a change and never the first appearance. The dimmed page is out of
 reach of a pointer, not of assistive technology; a step marked `interactive` also lets the keyboard reach its element, by Tab from
 the card's last button.

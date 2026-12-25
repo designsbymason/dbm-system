@@ -161,14 +161,16 @@ export const FocusRingFitsInsideTheDay: Story = {
     const chosen = day(root, "2026-10-14");
     await expect(chosen).toHaveFocus();
     const style = getComputedStyle(chosen);
+    const token = (name: string) => colour(getComputedStyle(document.documentElement).getPropertyValue(name));
+    // A shadow under an invisible outline: a visible outline with a negative offset stops VoiceOver in Safari from reading the dates.
     await expect(style.outlineStyle).toBe("solid");
-    await expect(parseFloat(style.outlineWidth)).toBeGreaterThanOrEqual(2);
-    await expect(parseFloat(style.outlineOffset)).toBeLessThan(0);
+    await expect(style.outlineColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(style.boxShadow).toContain("0px 0px 0px 2px inset");
     // On the brand fill the ring takes the on-brand icon colour, not the focus colour.
-    await expect(style.outlineColor).not.toBe(colour(getComputedStyle(document.documentElement).getPropertyValue("--dbm-border-focus")));
+    await expect(style.boxShadow).toContain(token("--dbm-icon-on-brand"));
     await userEvent.keyboard("{ArrowRight}");
     const plain = getComputedStyle(document.activeElement as Element);
-    await expect(plain.outlineColor).toBe(colour(getComputedStyle(document.documentElement).getPropertyValue("--dbm-border-focus")));
+    await expect(plain.boxShadow).toContain(token("--dbm-border-focus"));
   },
 };
 

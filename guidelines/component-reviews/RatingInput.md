@@ -107,3 +107,8 @@ A review after the accessibility fixes, all approved and fixed:
 - A long value name with no break widened the rating past a 320px screen.
 - In forced colours the stars kept their theme colours (about 2.85:1 on a black background). Fixed in `Icon`, so it covers every toned icon.
 - The right-to-left story and snippet are in Persian (`07` §5).
+
+## Audit finding 037: focus() on its ref did nothing (2026-12-25, approved; stays Finalized)
+**Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
+**Changed:** the ref's `focus()` goes to the star that Tab reaches (not when read-only) ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.

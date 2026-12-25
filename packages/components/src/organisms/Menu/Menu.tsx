@@ -98,6 +98,7 @@ function MenuRoot({
     focusLastRef.current = true;
     setOpen(true);
   }, [setOpen]);
+  const toggle = useCallback(() => setOpen(!latest.current.open), [setOpen]);
   const close = useCallback(() => {
     // An async item can resolve after the menu was dismissed another way; it has nothing left to close.
     if (latest.current.open) setOpen(false);
@@ -109,6 +110,7 @@ function MenuRoot({
       open: isOpen,
       dir,
       openToLast,
+      toggle,
       focusLastRef,
       inputRef,
       triggerRef,
@@ -118,7 +120,7 @@ function MenuRoot({
       sheet,
       labels,
     }),
-    [isOpen, dir, openToLast, close, reportClosed, reportOpened, sheet, labels],
+    [isOpen, dir, openToLast, toggle, close, reportClosed, reportOpened, sheet, labels],
   );
   return (
     <MenuRootContext.Provider value={value}>
@@ -135,8 +137,8 @@ function MenuRoot({
  * the first or last item.
  */
 const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
-  ({ asChild = false, className, onKeyDown, onPointerDown, ...props }, ref) => {
-    const { open, openToLast, inputRef, triggerRef } = useContext(MenuRootContext);
+  ({ asChild = false, className, onClick, onKeyDown, onPointerDown, ...props }, ref) => {
+    const { open, openToLast, toggle, inputRef, triggerRef } = useContext(MenuRootContext);
     const mergedRef = useMemo(() => mergeRefs(ref, triggerRef), [ref, triggerRef]);
     return (
       <MenuPrimitive.Trigger
@@ -147,6 +149,14 @@ const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
         onPointerDown={(event) => {
           onPointerDown?.(event);
           inputRef.current = "pointer";
+        }}
+        onClick={(event) => {
+          onClick?.(event);
+          // Radix opens on the pointer going down and on a key, so a press that is only a click (VoiceOver's VO+Space, a script's `click()`)
+          // did nothing. Such a click has no count; one that follows a pointer has, and has already been acted on.
+          if (event.defaultPrevented || event.detail !== 0 || props.disabled) return;
+          inputRef.current = "keyboard";
+          toggle();
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);

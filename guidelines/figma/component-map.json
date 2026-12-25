@@ -10096,6 +10096,7 @@
         "Tabs.List.className",
         "Tabs.List.data-testid",
         "Tabs.List.id",
+        "Tabs.List.labels",
         "Tabs.List.loop",
         "Tabs.List.showScrollButtons",
         "Tabs.List.style",

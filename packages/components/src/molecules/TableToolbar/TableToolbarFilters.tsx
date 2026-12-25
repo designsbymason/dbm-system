@@ -20,6 +20,7 @@ const makeLabels = (formatNumber: (value: number) => string): TableToolbarFilter
   description: "Narrow what the table shows.",
   clearAll: "Clear all",
   done: "Done",
+  close: "Close",
 });
 
 const collapseClass = {
@@ -173,6 +174,7 @@ export const TableToolbarFilters = forwardRef<HTMLDivElement, TableToolbarFilter
           <Drawer.Content
             side="bottom"
             size="lg"
+            labels={{ close: labels.close }}
             onOpenAutoFocus={(event) => {
               const first = firstControl(sectionsRef.current);
               if (!first) return;

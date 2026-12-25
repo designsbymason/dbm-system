@@ -1,4 +1,4 @@
-import { cx, mergeRefs, useResolvedResponsiveValue, useScrollEdges } from "@dbm-system/utils";
+import { cx, mergeDefined, mergeRefs, useResolvedResponsiveValue, useScrollEdges } from "@dbm-system/utils";
 import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon } from "@dbm-system/icons";
 import { Slottable } from "@radix-ui/react-slot";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
@@ -12,6 +12,7 @@ import type {
   TabsAlign,
   TabsContentProps,
   TabsItemProps,
+  TabsListLabels,
   TabsListProps,
   TabsOrientation,
   TabsProps,
@@ -242,6 +243,8 @@ const TabsRoot = forwardRef<HTMLDivElement, TabsProps>((props, ref) => {
 
 TabsRoot.displayName = "Tabs";
 
+const defaultListLabels: TabsListLabels = { scrollToStart: "Scroll tabs to the start", scrollToEnd: "Scroll tabs to the end" };
+
 /**
  * The row (or column) of `Tabs.Trigger`s — the `tablist`. Roving focus:
  * `Tab` enters it once, on the selected tab, and the arrow keys move between
@@ -255,7 +258,8 @@ TabsRoot.displayName = "Tabs";
  * positioned against.
  */
 const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
-  ({ loop = true, align = "start", showScrollButtons = true, className, children, ...props }, ref) => {
+  ({ loop = true, align = "start", showScrollButtons = true, labels: labelsProp, className, children, ...props }, ref) => {
+    const labels = mergeDefined(defaultListLabels, labelsProp);
     const { variant, size, orientation } = useContext(TabsContext);
     const listRef = useRef<HTMLDivElement>(null);
     const isHorizontal = orientation === "horizontal";
@@ -329,7 +333,7 @@ const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
         {showStartButton && (
           <button
             type="button"
-            aria-label="Scroll tabs to the start"
+            aria-label={labels.scrollToStart}
             aria-disabled={overflowStart ? undefined : true}
             className={cx(styles.scrollButton, styles.scrollButtonStart, !overflowStart && styles.scrollButtonInert)}
             onFocus={(event) => {
@@ -347,7 +351,7 @@ const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
         {showEndButton && (
           <button
             type="button"
-            aria-label="Scroll tabs to the end"
+            aria-label={labels.scrollToEnd}
             aria-disabled={overflowEnd ? undefined : true}
             className={cx(styles.scrollButton, styles.scrollButtonEnd, !overflowEnd && styles.scrollButtonInert)}
             onFocus={(event) => {

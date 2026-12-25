@@ -66,3 +66,9 @@ A full §9 pass before Finalizing found eight things, all fixed:
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`, else left to right, as before; the prop and its own value are unchanged. The `dir` JSDoc, the Controls description and the Docs text say so. A unit test next to the existing right-to-left one wraps the same fixture in a provider. Finalized status is unchanged: nothing changes without a provider, and the existing right-to-left tests and checks were re-run.
+
+## Audit finding 044: Tab stopped working in Safari after it closed (2026-12-25, approved; stays Finalized)
+**Found:** when it opened with the page there was nothing to give focus back to, and Safari kept its place for Tab inside the removed panel.
+**Changed:** focus goes to the page, so Tab starts from the top ([ADR-0281](../adr/0281-an-overlay-with-nothing-to-return-focus-to-gives-it-to-the-page-over-doing-nothing-or-guessing-an-element.md)).
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, with Escape and then Tab, for `Tour` and `Dialog`; unit tests for `Tour`, `Dialog` and `Drawer`.
+**Checked with VoiceOver** in Safari (the maintainer, 2026-12-25): opened with the page and closed with Escape, Tab goes to the page's first controls.

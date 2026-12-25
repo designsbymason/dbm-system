@@ -263,4 +263,16 @@
   .close {
     color: ButtonText;
   }
+
+  /* `Tabs` fills the selected tab with the highlight (not in `underline`), so what is drawn on it takes that fill's text colour. */
+  .item[data-filled] :is(.close, .close:hover, .status) {
+    background-color: transparent;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .item[data-filled] .dirtyDot,
+  .item[data-filled] .tab[data-drop]::before {
+    background-color: HighlightText;
+  }
 }

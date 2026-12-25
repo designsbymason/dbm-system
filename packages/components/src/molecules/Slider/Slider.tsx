@@ -16,6 +16,10 @@ import {
   visibleTickValues,
   widestValueCandidates,
 } from "./sliderShared";
+import { focusFirstControl } from "../../internal/focusFirstControl";
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A single-value slider built on Radix Slider, with a token-driven track,
@@ -197,7 +201,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
 
     const control = (
       <SliderPrimitive.Root
-        ref={mergeRefs(ref, rootRef)}
+        ref={mergeRefs(focusesControl, ref, rootRef)}
         {...props}
         {...commitOrder.rootProps}
         min={min}

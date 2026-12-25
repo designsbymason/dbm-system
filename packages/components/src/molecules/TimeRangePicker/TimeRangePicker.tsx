@@ -23,6 +23,7 @@ import { useFormReset } from "../../internal/useFormReset";
 import styles from "./TimeRangePicker.module.css";
 import type { TimeRangePickerLabels, TimeRangePickerProps, TimeRangeValue } from "./TimeRangePicker.types";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const defaultLabels: TimeRangePickerLabels = {
   start: "Start time",
@@ -49,6 +50,9 @@ function pickOf(a: string | undefined, b: string | undefined, showSeconds: boole
   const only = pa ?? pb;
   return only ? formatTime(only, showSeconds) : undefined;
 }
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A start time and an end time: two `TimePicker`s side by side, joined by a dash, whose values are one
@@ -299,7 +303,7 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
     return (
       <div
         {...props}
-        ref={mergeRefs(ref, rootElement)}
+        ref={mergeRefs(focusesControl, ref, rootElement)}
         role="group"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}

@@ -48,3 +48,8 @@ A full `06-engineering-standards.md` §9 pass over the finished component. Findi
 **Also verified:** a server render (`renderToString`, every part in place); no console output in the unit run; the accessible name (the legend's text alone, the required asterisk excluded), the computed description and the Tab order across two groups and two buttons, in Chromium; all four themes (Purple light, Purple dark, Emerald light, Emerald dark) by looking; the Properties tables read live, every row with a description and the defaults shown where there is one.
 
 **Known and accepted:** the outlined border in dark mode is faint (`border.default`, 1.4:1, decorative — the same treatment as `Card`'s outlined variant); the hanging accent can be clipped by an ancestor with `overflow` other than `visible` and too little padding (documented on the Docs page).
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** the text breaks inside a long word.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

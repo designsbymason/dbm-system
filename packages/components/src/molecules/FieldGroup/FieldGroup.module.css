@@ -70,6 +70,8 @@
    block, inside the padding and the border, instead of straddling the top edge. It is as wide as the box, so
    whatever follows starts below it. */
 .legend {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   float: inline-start;
   font-weight: var(--dbm-font-weight-semibold);
   inline-size: 100%;

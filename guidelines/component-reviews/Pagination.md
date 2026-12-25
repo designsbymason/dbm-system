@@ -296,3 +296,9 @@ The user asked for an optional prop that shows "Previous" and "Next" on the prev
 ## Post-Finalization fix (2026-09-26, at explicit direction) — a `labels` entry that is `undefined` keeps its default
 
 Found on `AvatarGroup`'s final review: `labels` was merged as `{ ...defaultLabels, ...labelOverrides }`, so `labels={{ x: t?.x }}` (a missing translation) replaced the default with `undefined`. Probed on this component: `previous`, `previousText`, `next`, `nextText`, `page` and `summary` crashed the render, and `navigation` and `first` left the `<nav>` and the first-page button without an accessible name. Now merged with `mergeDefined` (a new helper in `packages/utils`, which skips an override that is `undefined`), so each label falls back to its own default. **Finalized status unchanged** — it corrects a genuine defect (`06-engineering-standards.md` §9, question 2), and nothing that rendered correctly changes. A new test fails on the old spread (checked).
+
+## Audit finding 027: the selected one could not be told apart in forced colours (2026-12-25, approved; stays Finalized)
+**Found:** with forced colours on (Windows high contrast), the current page looked like the rest, but for bolder text at most.
+**Changed:** it is filled with the system's highlight colour. The normal look is unchanged.
+**Verified:** by a check that compares the painted pixels of the selected and unselected parts of every component that has them, which fails on the old code (`foundations/SelectedInForcedColours.checks.stories.tsx`).
+**Not verified:** a real Windows machine in high contrast.

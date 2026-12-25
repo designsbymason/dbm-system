@@ -97,6 +97,7 @@ export function MenubarMenu({ value, children }: MenubarMenuProps) {
     focusLastRef.current = true;
     setValue?.(value);
   }, [setValue, value]);
+  const toggle = useCallback(() => setValue?.(latestOpen.current ? "" : value), [setValue, value]);
   const close = useCallback(() => {
     // An async item can resolve after the menu was dismissed another way; it has nothing left to close.
     if (latestOpen.current) setValue?.("");
@@ -114,6 +115,7 @@ export function MenubarMenu({ value, children }: MenubarMenuProps) {
       open,
       dir,
       openToLast,
+      toggle,
       focusLastRef,
       inputRef,
       triggerRef,
@@ -124,7 +126,7 @@ export function MenubarMenu({ value, children }: MenubarMenuProps) {
       sheet: false,
       labels: DEFAULT_MENU_LABELS,
     }),
-    [open, dir, openToLast, close, reportClosed, reportOpened],
+    [open, dir, openToLast, toggle, close, reportClosed, reportOpened],
   );
   const setBlocked = useCallback((blocked: boolean) => {
     blockedRef.current = blocked;

@@ -27,6 +27,7 @@ import {
 import type { Period, Segment, TimeDraft, TimeParts } from "../../internal/time/timeValue";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useDisabledByFieldset } from "../../internal/useDisabledByFieldset";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const defaultLabels: TimePickerLabels = {
   hour: "Hour",
@@ -70,6 +71,9 @@ const hasContentOf = (draft: TimeDraft, cycle: "12" | "24") =>
   draft.minute !== undefined ||
   draft.second !== undefined ||
   (draft.period !== undefined && draft.period !== emptyDraft(cycle).period);
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A time-of-day field: separate hour, minute, (second) and AM/PM segments you type into or step with the arrow
@@ -590,7 +594,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a pointer convenience only, like clicking a <label>: a press on the box's padding is sent to the nearest segment, which is already fully keyboard-operable (each is a tab stop), so the group itself needs no role or key handling.
       <div
         {...props}
-        ref={mergeRefs(ref, group)}
+        ref={mergeRefs(focusesControl, ref, group)}
         role="group"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}

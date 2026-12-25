@@ -338,6 +338,8 @@ export interface TableToolbarFiltersLabels {
   clearAll: string;
   /** The sheet's button that closes it. */
   done: string;
+  /** The accessible name of the cross in the sheet's corner, which closes it too. @default 'Close' */
+  close: string;
 }
 
 /**

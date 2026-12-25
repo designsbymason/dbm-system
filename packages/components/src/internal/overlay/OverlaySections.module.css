@@ -37,11 +37,19 @@
   min-block-size: 0;
 }
 
+/* The scroll area lays its content out as a table, which is as wide as the longest word in it, so nothing inside would break one. Radix sets
+   that inline, hence `!important`. What is really wider than the panel, a table, still scrolls. */
+.body > [data-radix-scroll-area-viewport] > div {
+  display: block !important;
+}
+
 /* The body pads itself fully on every side. Where a header sits above it, or a footer below, that section's own
    padding already supplies most of the gap, so the body takes less on that side. These rules read the
    neighbouring section, not the body's position among its siblings: a visually hidden title or any other
    element may come first without changing the spacing. */
 .bodyContent {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   padding: var(--overlay-pad);
 }
 

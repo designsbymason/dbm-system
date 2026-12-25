@@ -14,6 +14,7 @@ import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import styles from "./EditableText.module.css";
 import type { EditableTextLabels, EditableTextProps } from "./EditableText.types";
 import { useHoldEscape } from "../../internal/useHoldEscape";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const defaultLabels: EditableTextLabels = {
   edit: "Edit",
@@ -46,6 +47,9 @@ function warnOnce(message: string) {
   warned.add(message);
   console.warn(message);
 }
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A value shown as plain text that turns into a field when it is activated, for names, titles and cells in
@@ -492,7 +496,7 @@ export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
 
     return (
       <div
-        ref={mergeRefs(ref, rootRef)}
+        ref={mergeRefs(focusesControl, ref, rootRef)}
         {...props}
         className={rootClass}
         style={style}

@@ -276,13 +276,13 @@
   flex-direction: column;
   gap: var(--dbm-space-1);
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .title {
   color: var(--alert-title);
   font-weight: var(--dbm-font-weight-semibold);
   margin: 0;
-  overflow-wrap: anywhere;
 }
 
 .description {

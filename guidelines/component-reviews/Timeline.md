@@ -41,3 +41,8 @@ Found by the §9 pass and fixed:
 
 ## After the final round
 - **Defect:** a marker of the caller's own (an `Avatar`) was clipped to an oval. Its box was the marker's height with a rounded border and `overflow: hidden`, and the smallest avatar is 36px against a 32px marker at `md`. The box now has no border, rounding or clipping and only centres the node, so a node a little larger than the marker overflows it evenly; a real-browser check measures a true circle, centred on the line and level with the text, and fails on the old rule. The `marker` prop's JSDoc and the Docs page say to size a node to fit.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** the text breaks inside a long word.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

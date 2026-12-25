@@ -33,8 +33,12 @@ import {
   FileUploadSummary,
   FileUploadTrigger,
 } from "./FileUploadParts";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const canWriteFiles = () => typeof DataTransfer !== "undefined";
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A field for choosing files: drag them onto the drop area, press its button, or paste, and the files appear in a
@@ -170,6 +174,7 @@ const FileUploadRoot = forwardRef<HTMLDivElement, FileUploadProps>(
     const setRootRef = useCallback(
       (node: HTMLDivElement | null) => {
         rootRef.current = node;
+        focusesControl(node);
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
       },

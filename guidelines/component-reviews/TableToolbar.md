@@ -190,3 +190,7 @@ Found with real keys in Chromium, in a 420px window (`06` §9 "A control the per
 - **Verified in the same pass:** every control of the group is at least 24 × 24 px at all five `size` steps, inline and as the sheet's button; the sheet at 420px with a real click and the inline bar, looked at in Emerald dark; Escape returning focus to the "Filters, 2 active" button; no console errors. ESLint, 127 unit tests and 33 real-browser tests were clean before the change.
 - **Not verified:** a screen reader reading the sheet, a real phone, Safari and Firefox, and the inline bar in the other three themes.
 
+## Audit finding 050: a built-in label could not be translated (2026-12-25, approved; stays Finalized)
+**Found:** the close button of the filters' sheet was always "Close".
+**Changed:** `labels.close` on `TableToolbar.Filters` names it.
+**Verified:** with unit tests, and by a test that reads every component's source for fixed words in a label.

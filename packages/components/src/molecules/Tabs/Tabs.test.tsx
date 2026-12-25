@@ -919,6 +919,20 @@ describe("Tabs — overflow", () => {
   };
   afterEach(() => focusVisible?.mockRestore());
 
+  it("names the scroll buttons from labels, keeping the default for a key left out", () => {
+    stubOverflow({ startVisible: false, endVisible: false });
+    render(
+      <Tabs defaultValue="a">
+        <Tabs.List aria-label="Seiten" labels={{ scrollToEnd: "Zum Ende" }}>
+          <Tabs.Trigger value="a">Overview</Tabs.Trigger>
+          <Tabs.Trigger value="b">Settings</Tabs.Trigger>
+        </Tabs.List>
+      </Tabs>,
+    );
+    expect(screen.getByRole("button", { name: "Zum Ende" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Scroll tabs to the start" })).toBeInTheDocument();
+  });
+
   it("shows no scroll button when both ends are visible", () => {
     stubOverflow({ startVisible: true, endVisible: true });
     render(<Basic />);

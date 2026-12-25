@@ -235,6 +235,93 @@ describe("a toast's announcement", () => {
   });
 });
 
+describe("a toast raised while a modal is open", () => {
+  const announced = () => Array.from(document.querySelectorAll("[aria-live]")).map((node) => node.textContent ?? "");
+  const modal = () => {
+    const node = document.createElement("div");
+    node.setAttribute("aria-modal", "true");
+    node.setAttribute("data-state", "open");
+    document.body.append(node);
+    return node;
+  };
+  const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+  it("shows at once and is announced once the modal has gone, for a full second", () => {
+    vi.useFakeTimers();
+    const dialog = modal();
+    render(<Provider />);
+    act(() => {
+      api.toast({ title: "Deleted" });
+    });
+    expect(screen.getByText("Deleted")).toBeInTheDocument();
+    advance(100);
+    dialog.setAttribute("data-state", "closed");
+    advance(700);
+    expect(announced()).toEqual([]);
+    dialog.remove();
+    advance(300);
+    expect(announced()).toEqual([expect.stringContaining("Deleted")]);
+    advance(700);
+    expect(announced()).toHaveLength(1);
+    advance(500);
+    expect(announced()).toEqual([]);
+  });
+
+  it("is announced over a modal that stays open, once", () => {
+    vi.useFakeTimers();
+    const dialog = modal();
+    render(<Provider />);
+    act(() => {
+      api.toast({ title: "Copied" });
+    });
+    advance(400);
+    expect(announced()).toEqual([]);
+    advance(250);
+    expect(announced()).toEqual([expect.stringContaining("Copied")]);
+    // In the modal: a screen reader reads nothing outside it, a live region included.
+    expect(dialog.querySelector("[aria-live]")).toHaveTextContent("Copied");
+    advance(1100);
+    dialog.remove();
+    advance(1000);
+    expect(announced()).toEqual([]);
+  });
+
+  it("is announced in the modal that holds focus when there are two, and survives it closing mid-announcement", () => {
+    vi.useFakeTimers();
+    const first = modal();
+    const button = document.createElement("button");
+    first.append(button);
+    const second = modal();
+    button.focus();
+    render(<Provider />);
+    act(() => {
+      api.toast({ title: "Copied" });
+    });
+    advance(650);
+    expect(first.querySelector("[aria-live]")).toHaveTextContent("Copied");
+    expect(second.querySelector("[aria-live]")).toBeNull();
+    first.remove();
+    second.remove();
+    advance(1100);
+    expect(announced()).toEqual([]);
+  });
+
+  it("is announced in the end even if a closing modal never leaves", () => {
+    vi.useFakeTimers();
+    const dialog = modal();
+    dialog.setAttribute("data-state", "closed");
+    render(<Provider />);
+    act(() => {
+      api.toast({ title: "Copied" });
+    });
+    advance(2900);
+    expect(announced()).toEqual([]);
+    advance(200);
+    expect(announced()).toEqual([expect.stringContaining("Copied")]);
+    dialog.remove();
+  });
+});
+
 describe("a toast's time", () => {
   it("closes by itself after the provider's duration, reporting a timeout", () => {
     vi.useFakeTimers();

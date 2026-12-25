@@ -146,3 +146,14 @@ Two names failed axe 4.14: a month button showing "Jan" named "January" (now "Ja
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`, else left to right, as before; the prop and its own value are unchanged. The `dir` JSDoc, the Controls description and the Docs text say so. A unit test next to the existing right-to-left one wraps the same fixture in a provider. Finalized status is unchanged: nothing changes without a provider, and the existing right-to-left tests and checks were re-run.
+
+## Audit finding 037: focus() on its ref did nothing (2026-12-25, approved; stays Finalized)
+**Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
+**Changed:** the ref's `focus()` goes to the day that Tab reaches ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.
+
+## Audit finding 042: VoiceOver skipped dates (2026-12-25, approved; stays Finalized)
+**Found:** with VoiceOver in Safari the arrow keys read about one date in four, because of the focus ring drawn inside each day as an outline.
+**Changed:** the ring is an inset shadow over a transparent outline, the same size, place and colours, with its own colour on a chosen day. Forced colours still shows the outline.
+**Verified:** in a real browser for the look and forced colours. The audit read every date with this ring on the old code.
+**Checked with VoiceOver** in Safari (the maintainer, 2026-12-25): each arrow press reads its date, in `Calendar` and in `DatePicker`'s. No automated test can show it.

@@ -1,6 +1,6 @@
 # 0067 — Overlays return focus to the element that opened them when they have no trigger, and a closing scrim lets presses through
 
-**Status:** Accepted · **Date:** 2026-10-11
+**Status:** Accepted, except what happens with nothing to return to, superseded by [ADR-0281](./0281-an-overlay-with-nothing-to-return-focus-to-gives-it-to-the-page-over-doing-nothing-or-guessing-an-element.md) · **Date:** 2026-10-11
 
 ## Context
 Radix Dialog gives focus back on close to its own `Dialog.Trigger` and to nothing else. `Dialog`, `AlertDialog`, `ConfirmDialog` and `Drawer` can all be opened from state (`open`), which is the shape of a confirmation chosen from a menu, a row action or a shortcut, and they close with focus on the page's `body`: a keyboard or screen-reader user starts again from the top of the page. The first real case was a `Menu` item opening a `ConfirmDialog`. A real-browser check also found that a press on the page within the scrim's fade-out (about 150ms after the panel has gone) lands on the fading scrim, because the overlay primitive sets `pointer-events: auto` inline on it.

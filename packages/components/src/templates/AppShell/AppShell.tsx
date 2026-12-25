@@ -37,6 +37,7 @@ import type {
 
 const defaultAsideLabels: AppShellAsideLabels = { title: "Details", close: "Close" };
 const defaultSidebarLabels: AppShellSidebarLabels = {
+  region: "Sidebar",
   resize: "Resize sidebar",
   resizePicked: "Resize handle picked up. Click or tap where it should go, or press Escape to cancel.",
   resizePlaced: "Resize handle placed",
@@ -441,6 +442,7 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
     const { sidebarWidth, setSidebarWidth, collapsed, dir, sidebarSide } = useAppShellContext();
     const labels = mergeDefined(defaultSidebarLabels, labelsProp);
     const slotRef = useRef<HTMLDivElement>(null);
+    const statusRef = useRef<HTMLSpanElement>(null);
     const { message: resizeMessage, announce } = useAnnouncement();
     const [slotWidth, setSlotWidth] = useState(0);
     const [dragging, setDragging] = useState(false);
@@ -456,6 +458,19 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
       observer.observe(slot);
       return () => observer.disconnect();
     }, [resizable]);
+
+    // The column stays in the page while the sidebar is in its phone panel, and an empty region would be listed among the landmarks.
+    const [empty, setEmpty] = useState(false);
+    useEffect(() => {
+      const slot = slotRef.current;
+      if (slot === null) return undefined;
+      const read = () => setEmpty(!Array.from(slot.children).some((child) => child !== statusRef.current && getComputedStyle(child).display !== "none"));
+      read();
+      if (typeof ResizeObserver === "undefined") return undefined;
+      const observer = new ResizeObserver(read);
+      observer.observe(slot);
+      return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
       if (process.env.NODE_ENV === "production" || !resizable) return;
@@ -569,6 +584,9 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
     const { min, max } = showHandle ? bounds() : { min: 0, max: 0 };
     return (
       <div
+        // A region, so what sits around the navigation (a workspace switcher, an account button) is inside a landmark too (ADR-0278).
+        role={empty ? undefined : "region"}
+        aria-label={empty || props["aria-labelledby"] !== undefined ? undefined : labels.region}
         {...props}
         ref={mergeRefs(slotRef, ref)}
         data-side={sidebarSide}
@@ -579,7 +597,11 @@ const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
         style={{ ...(sidebarWidth !== undefined ? ({ "--sidebar-width": columnWidth(sidebarWidth) } as CSSProperties) : undefined), ...style }}
       >
         {children}
-        {resizable && <VisuallyHidden role="status">{resizeMessage}</VisuallyHidden>}
+        {resizable && (
+          <VisuallyHidden ref={statusRef} role="status">
+            {resizeMessage}
+          </VisuallyHidden>
+        )}
         {showHandle && (
           <SeparatorHandle
             orientation="vertical"

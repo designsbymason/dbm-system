@@ -984,6 +984,15 @@ describe("TableToolbar.Filters", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
+  it("names the sheet's cross from labels", async () => {
+    const user = userEvent.setup();
+    render(filters([0, 0], undefined, { labels: { close: "Schließen" } }));
+    await user.click(sheetButton("Filters"));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByRole("button", { name: "Schließen" })).toBeInTheDocument();
+    expect(within(sheet).queryByRole("button", { name: "Close" })).toBeNull();
+  });
+
   it("returns focus to its button when the sheet closes", async () => {
     const user = userEvent.setup();
     render(filters());

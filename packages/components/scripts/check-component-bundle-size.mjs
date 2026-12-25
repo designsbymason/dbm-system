@@ -167,7 +167,10 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // DataTable CSS (2026-12-17, approved): 15.54KB against 15.5KB after the recent accessibility and short-screen fixes; raised to 15.6KB.
 // ToggleGroup `orientation="auto"` (2026-12-16, approved): the hook that measures the row adds about 0.2KB of JS to every bundle that draws a ToggleGroup.
 //   Raised by 0.5KB each: DataTable 43.5KB to 44KB (43.63KB), TableToolbar 26KB to 26.5KB (26.16KB), ColorPicker 15.5KB to 16KB (15.68KB), Toolbar 14KB to 14.5KB (14.11KB).
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.5, AppShell: 29.5, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16, CommandPalette: 18, DataTable: 44, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.5, Menubar: 12, MultiSelect: 18, Navbar: 22.4, Sidebar: 23, TimeRangePicker: 12.75, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
+// The accessibility fixes (2026-12-25, audit findings 034, 037, 040 and 044) are a few lines in shared code: the menu trigger's lone click,
+// focus returned to the page, a wrapper ref's `focus()`, the shell's sidebar region. Four bundles already at their budget went over by at
+// most 0.15KB: `AppShell` 29.65KB, `Navbar` 22.49KB, `ImageViewer` 13.52KB, `TimeRangePicker` 12.78KB. Raised to 29.8, 22.6, 13.6 and 12.9KB.
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.5, AppShell: 29.8, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16, CommandPalette: 18, DataTable: 44, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.6, Menubar: 12, MultiSelect: 18, Navbar: 22.6, Sidebar: 23, TimeRangePicker: 12.9, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,
@@ -206,7 +209,10 @@ const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.5, AppShell: 29.5, Calendar: 1
 // 24px hit area, which `PageShell` carries through `Navbar`'s `SearchInput`: 7.02KB against 7KB of CSS. Raised to 7.1KB.
 // The layout components clear their own breakpoint variables (2026-12-25, ADR-0275). `Navbar` and `PageShell`
 // both hold `Container`; both were at their budget already and went a few bytes over. Raised by 0.1KB each, to 11.1KB and 7.2KB.
-const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.6, EditorTabs: 5.1, TableToolbar: 11.65, Navbar: 11.1, PageShell: 7.2, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.55, DateRangePicker: 5.3 };
+// The same fixes in CSS (2026-12-25, audit findings 027, 029 and 042): long words that break, a selected state in forced colours and the
+// calendar's ring. Six went over by at most 0.09KB: `AppShell` 13.00KB, `ConfirmDialog` 5.04KB, `DataTable` 15.66KB, `EditorTabs` 5.19KB,
+// `TableToolbar` 11.66KB, `DateRangePicker` 5.35KB. Raised to 13.1, 5.1, 15.75, 5.25, 11.75 and 5.4KB.
+const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13.1, ConfirmDialog: 5.1, CommandPalette: 7, DataTable: 15.75, EditorTabs: 5.25, TableToolbar: 11.75, Navbar: 11.1, PageShell: 7.2, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.55, DateRangePicker: 5.4 };
 
 // Words only an opt-in extra's code contains, and the component whose bundle must not contain them: `CodeBlock`
 // ships Python, Go and Java as separate exports an app registers (ADR-0027). If a change makes the component

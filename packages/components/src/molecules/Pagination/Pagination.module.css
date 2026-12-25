@@ -202,3 +202,20 @@
     display: none;
   }
 }
+
+/* The current page is a filled `Button`, and forced colours takes the fill away: it is the system's highlight there. */
+@media (forced-colors: active) {
+  .list .item[aria-current="page"],
+  .list .item[aria-current="page"]:hover {
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .list .item[aria-current="page"]:disabled {
+    background-color: GrayText;
+    border-color: GrayText;
+    color: Canvas;
+  }
+}

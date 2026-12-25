@@ -759,3 +759,8 @@ Seen and not changed: in a non-modal popover Tab loops inside the panel (recorde
 **Changed:** every Radix dependency is an exact version ([ADR-0273](../adr/0273-every-radix-package-is-asked-for-by-one-exact-version-over-pinning-only-the-overlay-packages-or-leaving-ranges-to-the-lockfile.md)). No code, prop or look changed.
 **Verified:** from the packed packages in an empty app with no lockfile, in Chromium, Firefox and WebKit, before (failing) and after: chosen with the mouse, and closed with Escape alone, inside both a `Dialog` and a `Drawer`. `check-fresh-app` now fails on a second copy of any Radix package in a new install, on every push and weekly; its real-browser steps use `Combobox` and `Select` in a `Dialog`, not this component.
 **Not verified:** a real iPhone or Android phone, and a screen reader.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** the text breaks inside a long word.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

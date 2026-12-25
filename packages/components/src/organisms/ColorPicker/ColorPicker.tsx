@@ -16,6 +16,7 @@ import { useColorPickerValue } from "./useColorPickerValue";
 import { useDisabledByFieldset } from "../../internal/useDisabledByFieldset";
 import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const defaultLabels: ColorPickerLabels = {
   value: "Color value",
@@ -67,6 +68,9 @@ const SIDE_OFFSET = 4;
 const EDGE_GAP = 8;
 /** The least room (px) a full-width panel needs on its preferred side before it moves to the other. */
 const MIN_ROOM = 360;
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A field for choosing a color: a swatch button that opens a panel, and a text entry that shows the color as text and takes
@@ -617,7 +621,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
 
     if (inline) {
       return (
-        <div {...groupProps} ref={mergeRefs(ref, group)} style={style} className={cx(styles.inline, className)}>
+        <div {...groupProps} ref={mergeRefs(focusesControl, ref, group)} style={style} className={cx(styles.inline, className)}>
           <div className={fieldClass}>{body}</div>
           <div className={styles.inlinePanel}>{panelContent}</div>
         </div>
@@ -625,7 +629,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     }
 
     const field = (
-      <div {...groupProps} ref={mergeRefs(ref, group)} style={style} className={cx(fieldClass, className)}>
+      <div {...groupProps} ref={mergeRefs(focusesControl, ref, group)} style={style} className={cx(fieldClass, className)}>
         {body}
       </div>
     );

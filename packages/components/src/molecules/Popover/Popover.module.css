@@ -32,6 +32,8 @@
    the same `[data-theme$="-dark"]` attribute-selector pattern used
    elsewhere in this codebase. */
 .content {
+  /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
+  overflow-wrap: break-word;
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);

@@ -44,8 +44,10 @@ export type AppShellAsideCollapseTo = "drawer" | "hidden";
  */
 export type AppShellRailBelow = Exclude<Breakpoint, "base"> | "never";
 
-/** The text `AppShell.Sidebar`'s resize handle supplies itself, translatable through its `labels`. */
+/** The text `AppShell.Sidebar` supplies itself, translatable through its `labels`. */
 export interface AppShellSidebarLabels {
+  /** The accessible name of the region the sidebar is in. An `aria-label` or `aria-labelledby` of your own replaces it. @default 'Sidebar' */
+  region: string;
   /** The resize handle's accessible name. @default 'Resize sidebar' */
   resize: string;
   /** Announced when a click or tap picks a resize handle up. @default 'Resize handle picked up. Click or tap where it should go, or press Escape to cancel.' */

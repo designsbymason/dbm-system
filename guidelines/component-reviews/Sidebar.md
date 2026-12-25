@@ -104,3 +104,8 @@ that page's section openers, not a component's group labels. The website's own d
 pattern: `Menu`, `ContextMenu` and `Menubar` group labels, `Select` and `Combobox` group labels (`OptionList`), `TableToolbar`'s heading and `Stat`'s label, so `Sidebar` is consistent with
 them, and `text-transform` leaves the accessible name unchanged. Kept. Not decided and not done: only `OptionList` adds `letter-spacing: wide` to its capitals; `Sidebar`, `Menu` and
 `TableToolbar` set them tight at the small text size, a polish item that would touch several Finalized components. No code, style or API changed; the component stays Finalized.
+
+## Audit finding 028: labels were cut at large text (2026-12-25, approved; stays Finalized)
+**Found:** with text enlarged to 200%, the labels lost the tops and bottoms of their letters, since the line height was the icon's height in pixels.
+**Changed:** the line is now as high as the icon or the text needs, whichever is more, at every size. Rows are the same height at the default text size. The icon stays in pixels, as icons are everywhere here.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, at 100%, 125% and 200%; a check holds all four sizes.

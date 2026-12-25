@@ -141,3 +141,9 @@ Eleven findings, all fixed with the maintainer's go-ahead:
 9. An unchanged width was reported and stored on every pointer move.
 10. No real-browser check for click-to-place, Escape, Left, Shift+arrows or the page keys.
 11. Stale text in a JSDoc, the token table, a code example, a Controls description and a CSS comment.
+
+## Audit finding 034: the sidebar's header and footer were in no landmark (2026-12-25, approved; stays Finalized)
+**Found:** what sat around the navigation in the sidebar's column was outside every landmark, which axe reports as `region`.
+**Changed:** the column is a `region` named "Sidebar" (`labels.region`), and neither while it is empty on a phone ([ADR-0278](../adr/0278-appshell-puts-its-sidebar-column-in-a-named-region-over-an-aside-or-leaving-it-outside-the-landmarks.md)).
+**Verified:** with axe in the packed app, a unit test for the name and its overrides, and a phone layout check.
+**Not verified:** a screen reader.

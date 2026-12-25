@@ -78,3 +78,9 @@ Checked after the final pass, at the maintainer's request.
 
 ## Reads the nearest DirectionProvider (2026-11-06)
 Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-provider-sets-the-text-direction-for-a-subtree-over-reading-the-page-direction-automatically.md), [ADR-0182](../adr/0182-appshell-grows-a-busy-main-a-whole-page-state-and-a-layer-ladder-and-direction-reaches-the-shell-sidebar-and-navbar-through-a-provider.md)): `dir` left out now follows the nearest `DirectionProvider`, else left to right, as before; the prop and its own value are unchanged. The `dir` JSDoc, the Controls description and the Docs text say so. A unit test next to the existing right-to-left one wraps the same fixture in a provider. Finalized status is unchanged: nothing changes without a provider, and the existing right-to-left tests and checks were re-run.
+
+## Audit finding 027: the selected one could not be told apart in forced colours (2026-12-25, approved; stays Finalized)
+**Found:** with forced colours on (Windows high contrast), the selected tab looked like the rest, but for bolder text at most.
+**Changed:** it follows `Tabs`, and the marks drawn on the filled tab (the unsaved dot, the drop line) take the colour that shows on it. The normal look is unchanged.
+**Verified:** by a check that compares the painted pixels of the selected and unselected parts of every component that has them, which fails on the old code (`foundations/SelectedInForcedColours.checks.stories.tsx`).
+**Not verified:** a real Windows machine in high contrast.

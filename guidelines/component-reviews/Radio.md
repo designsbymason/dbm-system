@@ -242,3 +242,14 @@ Docs page. Known cost, as on `Checkbox`: in a stack closer than 24px between cen
 
 ## State read from ARIA, not `data-state`, 2026-12-14 (defect fix; stays Finalized)
 A wrapped, checked radio looked unchosen inside a `Tooltip`, which puts its own `data-state` on the element it wraps. The stylesheet now selects on `aria-checked`. A hidden real-browser story compares a wrapped one with a plain one, and fails against the old styles. Found during `ToggleGroup`'s review.
+
+## Audit finding 027: the selected one could not be told apart in forced colours (2026-12-25, approved; stays Finalized)
+**Found:** with forced colours on (Windows high contrast), the chosen radio looked like the rest, but for bolder text at most.
+**Changed:** the dot and border take the system's highlight colour. The normal look is unchanged.
+**Verified:** by a check that compares the painted pixels of the selected and unselected parts of every component that has them, which fails on the old code (`foundations/SelectedInForcedColours.checks.stories.tsx`).
+**Not verified:** a real Windows machine in high contrast.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** its label breaks inside a long word and is never wider than what holds it.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

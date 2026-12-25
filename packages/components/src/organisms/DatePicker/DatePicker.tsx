@@ -31,6 +31,7 @@ import { useDatePickerValue } from "./useDatePickerValue";
 import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { isHeldEscape, useHoldEscape } from "../../internal/useHoldEscape";
+import { focusFirstControl } from "../../internal/focusFirstControl";
 
 const defaultLabels: DatePickerLabels = {
   day: "Day",
@@ -74,6 +75,9 @@ const EDGE_GAP = SIDE_OFFSET * 2;
 // A full-width panel opens on the side that has at least this much room (pixels) before the other side is tried: about
 // a calendar's height. A behaviour threshold, not a design value.
 const MIN_ROOM = 360;
+
+// `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
+const focusesControl = focusFirstControl();
 
 /**
  * A date field: separate day, month and year segments you type into or step with the arrow keys, and a button
@@ -497,7 +501,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a pointer convenience only, like clicking a <label>: a press on the box's padding is sent to the nearest segment, which is already fully keyboard-operable (each is a tab stop), so the group itself needs no role or key handling.
       <div
         {...props}
-        ref={mergeRefs(ref, group)}
+        ref={mergeRefs(focusesControl, ref, group)}
         role="group"
         dir={dir}
         aria-label={ariaLabel}

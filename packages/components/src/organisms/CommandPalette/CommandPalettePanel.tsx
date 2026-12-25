@@ -105,6 +105,9 @@ export function CommandPalettePanel({
   const [innerQuery, setInnerQuery] = useState(defaultQuery);
   const query = isQueryControlled ? queryProp : innerQuery;
   const [navigated, setNavigated] = useState<string | null>(null);
+  // Whether the field points a screen reader at the highlighted command. Not until the person types, presses a key that moves, or points at a command: VoiceOver says nothing at all
+  // about a field that already points somewhere as it takes focus. The first command is highlighted, and Enter runs it, either way (ADR-0282).
+  const [pointing, setPointing] = useState(false);
   const setQuery = (next: string) => {
     if (!isQueryControlled) setInnerQuery(next);
     if (next !== query) onQueryChange?.(next);
@@ -185,6 +188,7 @@ export function CommandPalettePanel({
     if (!item) return;
     listWindow.reveal(index);
     setNavigated(item.value);
+    setPointing(true);
   };
   useHighlightReport(highlighted === -1 ? null : (entries.get((flat[highlighted] as CommandItem).value)?.item ?? null), onHighlightChange);
   useResultAnnouncements({ asking: argItem !== null, hasQuery, searchText, pageValue, mode, resultCount, loading, error, labels, announce });
@@ -345,7 +349,10 @@ export function CommandPalettePanel({
           className={styles.input}
           value={query}
           placeholder={placeholder}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => {
+            setQuery(event.target.value);
+            setPointing(true);
+          }}
           onKeyDown={handleKeyDown}
           autoComplete="off"
           autoCapitalize="none"
@@ -356,7 +363,7 @@ export function CommandPalettePanel({
           aria-expanded="true"
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={listWindow.activeRendered ? optionDomId(listId, highlighted) : undefined}
+          aria-activedescendant={pointing && listWindow.activeRendered ? optionDomId(listId, highlighted) : undefined}
         />
         {loading ? <Spinner size="sm" tone="default" /> : null}
       </div>
@@ -375,6 +382,7 @@ export function CommandPalettePanel({
           onChoose={choose}
           onHover={(item) => {
             if (navigated !== item.value) setNavigated(item.value);
+            setPointing(true);
           }}
           markText={argItem ? "" : searchText}
           highlightTone={highlightTone}

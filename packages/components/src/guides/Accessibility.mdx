@@ -45,7 +45,11 @@ real machine. For one component, read its review.
   reaches the button that shows "Delete".
 - **Announcements.** Components whose content changes on its own, such as `Pagination`, `Toast` and
   `Stepper`, announce the change through a live region that is already on the page before its text
-  changes, so a screen reader hears it once and not on first appearance.
+  changes, so a screen reader hears it once and not on first appearance. A `Toast` raised as a dialog
+  closes is announced when the dialog has gone.
+- **Focus from your code.** A form control's `ref` takes `focus()`, also where the control is made of
+  several parts (`DatePicker`, `Slider`, `CheckboxGroup`), so a form library can move a person to the
+  field that is wrong.
 - **Target size.** Interactive targets are at least **24 × 24 CSS pixels**, at every size step. Where a
   control must look smaller, only its hit area is extended. Two exceptions that WCAG 2.5.8 allows: links
   inside a line of text, and a `Carousel`'s indicator dots beside its arrow buttons, which do the same job
@@ -60,10 +64,13 @@ real machine. For one component, read its review.
   a spinner slows down rather than freezing, and a placeholder pulse stops.
 - **Forced colours.** Components are checked with `forced-colors: active` emulated in a real browser
   (the mode Windows high contrast turns on), so borders and indicators that rely on colour alone
-  still show. A real Windows machine is listed as not verified in the reviews.
+  still show. One check compares the selected and unselected look of every component that has them. A real Windows machine is listed as not verified in the reviews.
 - **Responsive and right-to-left.** Components work across the whole breakpoint scale, with no
   control lost at a narrow width, and content reflows to 320 CSS pixels wide without scrolling sideways
   (WCAG 1.4.10; a parent has to let it shrink, and a component's Docs say so where it matters).
+  A word longer than the line, such as an email address, breaks in every component that shows text you
+  give it. `Button`, `Badge`, `Tag` and tab labels stay on one line, and layout components such as `Stack`
+  leave it to what is in them, so put plain text in a `Text`.
   Directional CSS is written with logical properties. See the
   [responsive and right-to-left guide](?path=/docs/guides-responsive-and-right-to-left--docs).
 

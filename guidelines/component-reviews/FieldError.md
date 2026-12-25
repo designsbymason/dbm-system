@@ -17,3 +17,8 @@ FieldError — ✅ done (2026-08-28 — comprehensive `06-engineering-standards.
 ## Post-Finalization follow-up (2026-09-19, at explicit direction) — copy-pasteable "Show code"
 
 Same review as the molecules' and the first seven atoms' (standard: `07-storybook-and-documentation-standards.md` §4.2). Findings: the generated snippets spelled out `disabled={false}`, and "Custom icon" printed the icon as `$$typeof` garbage. Every story now sets `parameters.docs.source.code` to a hand-written snippet from the new `FieldError.snippets.ts`; the Playground and the "Without icon" and "Disabled" stories use one builder. **A bug found and fixed while doing this:** the "Without icon" panel first came out identical to the Playground's — for a control with a `mapping`, Storybook hands the snippet `transform` the option key (`"Hidden"`), not the mapped value (`false`), and the builder only recognised the latter. It now accepts both (and a unit test covers the key form). The snippets and Playground combinations were typechecked against the real types. **Finalized status unchanged** — story-file and docs-only, no component code, props, or tokens touched.
+
+## Audit finding 029: a long word ran off a phone's screen (2026-12-25, approved; stays Finalized)
+**Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
+**Changed:** the text breaks inside a long word.
+**Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.

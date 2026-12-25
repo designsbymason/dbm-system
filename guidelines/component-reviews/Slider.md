@@ -571,3 +571,8 @@ Docs: an Accessibility line on each of the `fieldset` and forced colours, and th
 Not run: Firefox, WebKit, a screen reader, real Windows high contrast, `/figma-drift Slider`, the other themes live. `ProgressBar` draws its track and bar from `background-color` alone and has no `forced-colors` rule: check it in its own review.
 
 Second pass, full re-review (2026-12-17), fixed at explicit direction (stays Finalized). The Playground's `defaultValue` control did nothing after mount; the render now remounts on `defaultValue`, `min` and `max` as RangeSlider does. Added a React StrictMode test. RangeSlider: no new findings. Not run: Firefox, WebKit, a screen reader, real Windows high contrast, `/figma-drift`.
+
+## Audit finding 037: focus() on its ref did nothing (2026-12-25, approved; stays Finalized)
+**Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
+**Changed:** the ref's `focus()` goes to the thumb ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
+**Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.
