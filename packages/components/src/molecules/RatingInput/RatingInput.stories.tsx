@@ -634,10 +634,10 @@ export const FillClipCheck: Story = {
   play: async ({ canvasElement }) => {
     const clip = (item: HTMLElement) => getComputedStyle(item.querySelector("[class*='filled']") as HTMLElement).clipPath;
     const [first, , , fourth, fifth] = items(canvasElement) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
-    // inset(0 <right> 0 0): none cut off, 70% cut off, everything cut off.
-    await expect(clip(first)).toMatch(/inset\(0(px)?\s+0(px|%)?\s+0(px)?\s+0(px)?\)/);
-    await expect(clip(fourth)).toContain("70%");
-    await expect(clip(fifth)).toContain("100%");
+    // inset(0 <right> 0 0%): none cut off, 70% cut off, everything cut off (the browser leaves out what repeats).
+    await expect(clip(first)).toBe("inset(0px 0%)");
+    await expect(clip(fourth)).toBe("inset(0px 70% 0px 0%)");
+    await expect(clip(fifth)).toBe("inset(0px 100% 0px 0%)");
   },
 };
 
@@ -716,7 +716,7 @@ export const RightToLeftCheck: Story = {
     await expect(value.getBoundingClientRect().left).toBeGreaterThan(first!.getBoundingClientRect().left);
     // The filled part starts at the right edge: a full icon is not cut, and the clip for a part comes from the left.
     const clip = (item: HTMLElement) => getComputedStyle(item.querySelector("[class*='filled']") as HTMLElement).clipPath;
-    await expect(clip(first!)).toMatch(/inset\(0(px)?\s+0(px)?\s+0(px)?\s+0(px|%)?\)/);
+    await expect(clip(first!)).toBe("inset(0px 0%)");
     const radios = within(canvasElement).getAllByRole("radio");
     // The right half of an icon is the first half, whatever the scale's direction.
     const third = items(canvasElement)[2] as HTMLElement;
@@ -748,7 +748,7 @@ export const RightToLeftFillCheck: Story = {
     const clip = (item: HTMLElement) => getComputedStyle(item.querySelector("[class*='filled']") as HTMLElement).clipPath;
     const fourth = items(canvasElement)[3] as HTMLElement;
     // Cut from the left: 70% of the width is left off, so the filled part is at the right.
-    await expect(clip(fourth)).toMatch(/inset\(0(px)?\s+0(px)?\s+0(px)?\s+70%\)/);
+    await expect(clip(fourth)).toBe("inset(0px 0% 0px 70%)");
   },
 };
 

@@ -32,6 +32,7 @@ export * from "./atoms/Image";
 export * from "./atoms/Indicators";
 export * from "./atoms/Input";
 export * from "./atoms/Kbd";
+export * from "./atoms/LabelsProvider";
 export * from "./atoms/Link";
 export * from "./atoms/ListItem";
 export * from "./atoms/Portal";

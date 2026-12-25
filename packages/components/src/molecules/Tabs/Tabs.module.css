@@ -167,29 +167,16 @@
   inset-block: 0;
 }
 
+/* A gradient's direction is physical (`linear-gradient` has no logical keyword), so its angle is multiplied by
+   `--_dbm-dir`: 90deg is to the right, -90deg to the left. The position (`inset-inline-*`) mirrors on its own. */
 .listWrapper[data-orientation="horizontal"]::before {
-  background: linear-gradient(to right, var(--dbm-bg-surface) var(--tabs-fade-solid), transparent);
+  background: linear-gradient(calc(90deg * var(--_dbm-dir)), var(--dbm-bg-surface) var(--tabs-fade-solid), transparent);
   inset-inline-start: 0;
 }
 
 .listWrapper[data-orientation="horizontal"]::after {
-  background: linear-gradient(to left, var(--dbm-bg-surface) var(--tabs-fade-solid), transparent);
+  background: linear-gradient(calc(-90deg * var(--_dbm-dir)), var(--dbm-bg-surface) var(--tabs-fade-solid), transparent);
   inset-inline-end: 0;
-}
-
-/* The gradient's own direction is physical (`linear-gradient` has no logical
-   keyword), so it needs its own flip — `:dir(rtl)` (not a `[dir]` attribute
-   selector), the same mechanism `Pagination`'s own arrows use, so it follows
-   the real, inherited direction rather than only an element carrying the
-   attribute itself. Position (`inset-inline-*` above) already mirrors on its
-   own; only the gradient's two colour stops need swapping. Block-axis only:
-   a vertical list's top/bottom fade below is unaffected by inline direction. */
-.listWrapper[data-orientation="horizontal"]:dir(rtl)::before {
-  background: linear-gradient(to left, var(--dbm-bg-surface) var(--tabs-fade-solid), transparent);
-}
-
-.listWrapper[data-orientation="horizontal"]:dir(rtl)::after {
-  background: linear-gradient(to right, var(--dbm-bg-surface) var(--tabs-fade-solid), transparent);
 }
 
 /* Vertical's own fade band: full width, fixed height, pinned to the top/bottom
@@ -292,14 +279,13 @@
 }
 
 /* Both horizontal buttons' icons point along the reading direction, so they flip under
-   right-to-left text — the same `:dir(rtl)` (not a `[dir]` attribute
-   selector) technique `Pagination`'s own arrows use, applied to whichever of
+   right-to-left text — the same technique `Pagination`'s own arrows use, applied to whichever of
    the two caret icons is rendered. `Icon`'s own `mirrored` prop is
    unconditional (always flips), so it can't do this on its own. Scoped to
    horizontal only: a vertical list's up/down carets point along the block
    axis, which inline text direction doesn't affect. */
-.listWrapper[data-orientation="horizontal"] .scrollIcon:dir(rtl) {
-  transform: scaleX(-1);
+.listWrapper[data-orientation="horizontal"] .scrollIcon {
+  transform: scaleX(var(--_dbm-dir));
 }
 
 /* --- A trigger --- */

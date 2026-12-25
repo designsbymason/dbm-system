@@ -12,6 +12,7 @@ import { Input } from "../../atoms/Input";
 import { Text } from "../../atoms/Text";
 import type { TextSize } from "../../atoms/Text/Text.types";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./Pagination.module.css";
 import { getPaginationRange } from "./paginationRange";
 import type {
@@ -177,8 +178,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>((paginationPr
     align = "center",
     disabled = false,
     getPageHref,
-    labels: labelOverrides,
-    formatNumber = String,
+    labels: ownLabels,
+    formatNumber: ownFormatNumber,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     className,
@@ -187,6 +188,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>((paginationPr
     "data-testid": dataTestId,
     ...rest
   } = paginationProps;
+  const labelOverrides = useProvidedLabels("Pagination", ownLabels);
+  const formatNumber = useFormatNumber(ownFormatNumber);
 
   const [uncontrolledPage, setUncontrolledPage] = useState(defaultValue);
   const [fit, setFit] = useState<Fit>("unknown");

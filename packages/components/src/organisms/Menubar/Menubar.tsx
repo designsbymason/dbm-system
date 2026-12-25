@@ -34,6 +34,7 @@ import {
 } from "./useMenubarOverflow";
 import { useMenubarHotkeys } from "./useMenubarHotkeys";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import type {
   MenubarController,
   MenubarLabels,
@@ -113,7 +114,7 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(
       overflow = "scroll",
       hotkeys,
       controllerRef,
-      labels: labelOverrides,
+      labels: ownLabels,
       sticky = false,
       stickyOffset = 0,
       scrollContainerRef,
@@ -125,6 +126,7 @@ const MenubarRoot = forwardRef<HTMLDivElement, MenubarProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Menubar", ownLabels);
     const dir = useDirection(dirProp);
     const [value, setValueRaw] = useControllableState(
       valueProp,

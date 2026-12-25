@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { dateDraftToValue, enterDateDigit, hasDateContent, valueToDateDraft } from "../../internal/date/dateEntry";
 import type { DateBuffer, DateDraft, DateGranularity, DateSegment } from "../../internal/date/dateEntry";
-import { digitValue } from "../../internal/time/segmentEntry";
+import { digitValue, toPlainDigits } from "../../internal/digits";
 import type { DatePickerCommitOn } from "./DatePicker.types";
 
 // A whole date written as the value is ("2026-10-03", or "2026-10" by month), in any script's digits, inserted at once.
 // Read in the field's own order it would come out as another date, so it is taken as what it says.
 function wholeValue(text: string, granularity: DateGranularity): DateDraft | null {
-  const plain = [...text.trim()].map((character) => digitValue(character) ?? character).join("");
+  const plain = toPlainDigits(text.trim());
   const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(plain);
   if (!match || (granularity === "day" && match[3] === undefined)) return null;
   const year = Number(match[1]);

@@ -64,10 +64,9 @@
   user-select: none;
 }
 
-/* The chevron points along the reading direction, so it flips under right-to-left text. `:dir(rtl)` (not a
-   `[dir]` attribute selector) so it follows the real, inherited direction of the element. */
-.flip:dir(rtl) {
-  transform: scaleX(-1);
+/* The chevron points along the reading direction, so it flips under right-to-left text. */
+.flip {
+  transform: scaleX(var(--_dbm-dir));
 }
 
 .link,

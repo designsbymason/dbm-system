@@ -9,7 +9,8 @@ import styles from "./TimePicker.module.css";
 import type { TimePickerLabels, TimePickerProps, TimePickerSize } from "./TimePicker.types";
 import { TimePickerColumns } from "./TimePickerColumns";
 import { useFormReset } from "../../internal/useFormReset";
-import { digitValue, enterDigit, periodFromLetter } from "../../internal/time/segmentEntry";
+import { digitValue } from "../../internal/digits";
+import { enterDigit, periodFromLetter } from "../../internal/time/segmentEntry";
 import {
   draftToParts,
   draftToValue,
@@ -28,6 +29,7 @@ import type { Period, Segment, TimeDraft, TimeParts } from "../../internal/time/
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useDisabledByFieldset } from "../../internal/useDisabledByFieldset";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: TimePickerLabels = {
   hour: "Hour",
@@ -138,8 +140,8 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       name,
       form,
       autoFocus = false,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       id,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
@@ -151,6 +153,8 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("TimePicker", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const labels = mergeDefined(defaultLabels, labelOverrides);
     const cycle = hourCycle === "24" ? "24" : "12";
     const step = wholeStep(stepProp);

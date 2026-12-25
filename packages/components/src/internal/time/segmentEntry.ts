@@ -19,19 +19,6 @@ export interface DigitResult {
 const bounds = (segment: Segment, cycle: HourCycle) =>
   segment === "hour" ? hourRange(cycle) : { min: 0, max: 59 };
 
-/** The digit `character` stands for in any script, or `undefined` if it isn't a decimal digit. */
-export function digitValue(character: string): number | undefined {
-  if (character.length === 0 || !/^\p{Nd}$/u.test(character)) return undefined;
-  // Decimal digits sit in unbroken runs of ten, starting at a zero: walk down to it.
-  let code = character.codePointAt(0)!;
-  let offset = 0;
-  while (code > 0 && /^\p{Nd}$/u.test(String.fromCodePoint(code - 1)) && offset < 9) {
-    code -= 1;
-    offset += 1;
-  }
-  return offset;
-}
-
 /**
  * Feeds one digit into a number segment. `buffer` is the first digit typed here so far.
  * (`period` isn't numeric and takes letters instead; see `periodFromLetter`.)

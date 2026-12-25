@@ -135,7 +135,7 @@ The list below is generated from the component manifest: every public component 
 - Navigation: BackToTop
 - Overlay: Backdrop, Collapse, Tooltip
 - Typography: Blockquote, Code, Heading, Highlight, Kbd, Link, ListItem, Text
-- Utility: ClientOnly, DirectionProvider, FocusTrap, Portal, SkipLink, ThemeProvider, VisuallyHidden
+- Utility: ClientOnly, DirectionProvider, FocusTrap, LabelsProvider, Portal, SkipLink, ThemeProvider, VisuallyHidden
 
 **Molecules**
 

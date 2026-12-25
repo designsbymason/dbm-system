@@ -9,6 +9,7 @@ import type { SelectLabels, SelectOptionProps, SelectProps, SelectSize } from ".
 import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: SelectLabels = { clear: "Clear" };
 
@@ -98,7 +99,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
       defaultValue,
       onValueChange,
       onClear,
-      labels: labelOverrides,
+      labels: ownLabels,
       name,
       required,
       open,
@@ -112,6 +113,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Select", ownLabels);
     const providedDir = useProvidedDirection();
     const dir = dirProp ?? providedDir;
     const generatedId = useId();

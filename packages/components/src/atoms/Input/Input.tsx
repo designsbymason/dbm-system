@@ -6,6 +6,7 @@ import type { ChangeEvent, MouseEvent as ReactMouseEvent } from "react";
 import { Icon } from "../Icon";
 import { useFormReset } from "../../internal/useFormReset";
 import { warnOnce } from "../../internal/warnOnce";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./Input.module.css";
 import type { InputLabels, InputProps, InputSize } from "./Input.types";
 
@@ -102,13 +103,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       defaultValue,
       maxLength,
       showCount = false,
-      formatNumber = String,
-      labels: labelOverrides,
+      formatNumber: ownFormatNumber,
+      labels: ownLabels,
       "aria-describedby": describedBy,
       ...props
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Input", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const inputRef = useRef<HTMLInputElement>(null);
     const labels = mergeDefined(defaultLabels, labelOverrides);
     const countId = useId();

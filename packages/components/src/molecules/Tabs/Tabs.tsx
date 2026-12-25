@@ -21,6 +21,7 @@ import type {
   TabsVariant,
 } from "./Tabs.types";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 interface TabsContextValue {
   variant: TabsVariant;
@@ -258,7 +259,8 @@ const defaultListLabels: TabsListLabels = { scrollToStart: "Scroll tabs to the s
  * positioned against.
  */
 const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
-  ({ loop = true, align = "start", showScrollButtons = true, labels: labelsProp, className, children, ...props }, ref) => {
+  ({ loop = true, align = "start", showScrollButtons = true, labels: ownLabels, className, children, ...props }, ref) => {
+    const labelsProp = useProvidedLabels("TabsList", ownLabels);
     const labels = mergeDefined(defaultListLabels, labelsProp);
     const { variant, size, orientation } = useContext(TabsContext);
     const listRef = useRef<HTMLDivElement>(null);

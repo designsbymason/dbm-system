@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Button } from "../../atoms/Button";
 import { Skeleton } from "../../atoms/Skeleton";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import { toneClass } from "./timelineClasses";
 import { TimelineContext, TimelinePositionContext } from "./TimelineContext";
 import type { TimelineContextValue } from "./TimelineContext";
@@ -106,14 +107,16 @@ const TimelineRoot = forwardRef<HTMLOListElement, TimelineProps>(
       hasMore = true,
       empty,
       announce = false,
-      formatNumber = String,
-      labels: labelsProp,
+      formatNumber: ownFormatNumber,
+      labels: ownLabels,
       className,
       tabIndex: tabIndexProp,
       ...props
     },
     ref,
   ) => {
+    const labelsProp = useProvidedLabels("Timeline", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const labels = mergeDefined(defaultLabelsFor(formatNumber), labelsProp);
     const orientation = useResolvedResponsiveValue<TimelineOrientation>(orientationProp, "vertical");
     const requestedPlacement = useResolvedResponsiveValue<TimelineTimePlacement | TimelineHorizontalTimePlacement>(placementProp, "top");

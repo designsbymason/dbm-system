@@ -7,6 +7,7 @@ import type { IconSize, IconTone } from "../../atoms/Icon/Icon.types";
 import { Text } from "../../atoms/Text";
 import type { TextColor, TextSize } from "../../atoms/Text/Text.types";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./Stat.module.css";
 import { fitProperty, useFitValue } from "./useFitValue";
 import type {
@@ -110,10 +111,10 @@ const defaultTrendLabels: StatTrendLabels = {
   flat: () => "No change",
 };
 
-function defaultFormatTrend(value: number): string {
+function defaultFormatTrend(value: number, write: (value: number) => string): string {
   // Twelve significant digits drop the noise of binary arithmetic (0.1 + 0.2) and keep every digit a real change has.
   const rounded = Number(value.toPrecision(12));
-  return rounded > 0 ? `+${rounded}` : String(rounded);
+  return rounded > 0 ? `+${write(rounded)}` : write(rounded);
 }
 
 /**
@@ -347,7 +348,9 @@ StatValue.displayName = "Stat.Value";
 
 /** The change since whatever this is being compared to — an icon and a coloured number, from a plain signed value. */
 const StatTrend = forwardRef<HTMLSpanElement, StatTrendProps>(
-  ({ value, goodDirection = "increase", formatNumber = defaultFormatTrend, labels: labelsProp, className, ...props }, ref) => {
+  ({ value, goodDirection = "increase", formatNumber: ownFormatNumber, labels: ownLabels, className, ...props }, ref) => {
+    const labelsProp = useProvidedLabels("StatTrend", ownLabels);
+    const write = useFormatNumber(undefined);
     const size = useContext(StatSizeContext);
     const labels = mergeDefined(defaultTrendLabels, labelsProp);
     // A change from nothing (a division by zero) has no number to show: no trend, sooner than "NaN" beside "No change".
@@ -363,7 +366,7 @@ const StatTrend = forwardRef<HTMLSpanElement, StatTrendProps>(
 
     const direction = value > 0 ? "increase" : value < 0 ? "decrease" : "flat";
     const sentiment = direction === "flat" ? "flat" : direction === goodDirection ? "positive" : "negative";
-    const formatted = formatNumber(value);
+    const formatted = ownFormatNumber ? ownFormatNumber(value) : defaultFormatTrend(value, write);
     const accessibleLabel = labels[direction](formatted, value);
 
     const TrendIcon = direction === "increase" ? TrendUpIcon : direction === "decrease" ? TrendDownIcon : MinusIcon;

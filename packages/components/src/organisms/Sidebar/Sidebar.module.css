@@ -514,18 +514,14 @@
 
 /* The current item as an item of a rail group's floating menu: the menu draws the item itself, so the look is a brand text colour and a
    bar at the item's start edge (two cues, since colour alone can't be the only one). The attribute selector raises the specificity over
-   the menu's own item colour. The bar is a background gradient, which has no logical form, so right-to-left names the other edge. */
+   the menu's own item colour. The bar is a background gradient, which has no logical form, so its place is worked out from `--_dbm-dir`: 0% is the left edge, 100% the right. */
 .menuCurrent[role="menuitem"],
 .menuCurrent[role="menuitem"][data-state="open"] {
   color: var(--dbm-text-brand);
   background-image: linear-gradient(var(--dbm-bg-brand), var(--dbm-bg-brand));
   background-repeat: no-repeat;
-  background-position: left center;
+  background-position: calc(50% - 50% * var(--_dbm-dir)) center;
   background-size: var(--dbm-border-width-2) 60%;
-}
-
-.menuCurrent[role="menuitem"]:dir(rtl) {
-  background-position: right center;
 }
 
 /* Mirrors `Link`'s disabled treatment (`aria-disabled` plus a click guard, since `<a>` has no native `disabled`). */

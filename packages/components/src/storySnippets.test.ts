@@ -33,6 +33,7 @@ import { imagePlaygroundSnippet } from "./atoms/Image/Image.snippets";
 import { indicatorsPlaygroundSnippet } from "./atoms/Indicators/Indicators.snippets";
 import { portalPlaygroundSnippet } from "./atoms/Portal/Portal.snippets";
 import { tooltipPlaygroundSnippet } from "./atoms/Tooltip/Tooltip.snippets";
+import { labelsProviderPlaygroundSnippet, labelsProviderSnippets } from "./atoms/LabelsProvider/LabelsProvider.snippets";
 import { directionProviderPlaygroundSnippet, directionProviderSnippets } from "./atoms/DirectionProvider/DirectionProvider.snippets";
 import { visuallyHiddenPlaygroundSnippet } from "./atoms/VisuallyHidden/VisuallyHidden.snippets";
 import { skipLinkPlaygroundSnippet, skipLinkSnippets } from "./atoms/SkipLink/SkipLink.snippets";
@@ -1410,6 +1411,14 @@ describe("Playground snippets for the eleven media, overlay and utility atoms", 
   });
 
   it.each(Object.entries(directionProviderSnippets))("DirectionProvider snippet %s is real", (_name, code) => {
+    expect(problemsIn(code)).toEqual([]);
+  });
+
+  it.each([{}, { labels: { Pagination: { next: "Older posts" } } }])("LabelsProvider %j is a real snippet", (args) => {
+    expect(problemsIn(labelsProviderPlaygroundSnippet(args))).toEqual([]);
+  });
+
+  it.each(Object.entries(labelsProviderSnippets))("LabelsProvider snippet %s is real", (_name, code) => {
     expect(problemsIn(code)).toEqual([]);
   });
 

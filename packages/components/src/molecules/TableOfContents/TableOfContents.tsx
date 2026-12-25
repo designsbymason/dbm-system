@@ -10,6 +10,7 @@ import type { IconSize } from "../../atoms/Icon";
 import { Link } from "../../atoms/Link";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { NavigationMenu } from "../../organisms/NavigationMenu";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import { Popover } from "../Popover";
 import styles from "./TableOfContents.module.css";
 import type {
@@ -166,12 +167,12 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
       tone = "brand",
       highlightActive = true,
       numbered = false,
-      formatNumber = String,
+      formatNumber: ownFormatNumber,
       movingMarker = false,
       collapsibleGroups = false,
       groupsDefaultOpen = true,
       showTitle = true,
-      labels,
+      labels: ownLabels,
       className,
       style,
       onKeyDown,
@@ -181,6 +182,8 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
     },
     ref,
   ) => {
+    const labels = useProvidedLabels("TableOfContents", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const text = mergeDefined(defaultLabels, labels);
     const titleId = useId();
     const listId = useId();

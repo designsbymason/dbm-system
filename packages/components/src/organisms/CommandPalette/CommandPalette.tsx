@@ -12,6 +12,7 @@ import type {
 } from "./CommandPalette.types";
 import { isApplePlatform, matchesHotkey, parseHotkey } from "../../internal/hotkey/hotkey";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const NO_COMMANDS: CommandItem[] = [];
 
@@ -108,8 +109,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       scrimBlur = false,
       container,
       dir: dirProp,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       controllerRef,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
@@ -117,6 +118,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("CommandPalette", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const labels = useMemo(() => mergeDefined(buildDefaultLabels(formatNumber), labelOverrides), [formatNumber, labelOverrides]);
 

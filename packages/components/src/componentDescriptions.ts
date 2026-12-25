@@ -128,4 +128,5 @@ export const componentDescriptions: Record<string, string> = {
   SkipLink: "A link, hidden until it takes keyboard focus, that jumps past the header to the main content.",
   VisuallyHidden: "Hides content from the eye but not from screen readers.",
   DirectionProvider: "Says once which way the app reads, so direction-aware components need no dir of their own.",
+  LabelsProvider: "Translates the words components write themselves, once for the whole app.",
 };

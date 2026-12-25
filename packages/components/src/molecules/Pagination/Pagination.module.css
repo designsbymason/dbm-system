@@ -108,11 +108,9 @@
   padding-inline: var(--pagination-label-padding);
 }
 
-/* The arrows point along the reading direction, so they flip under right-to-left text.
-   `:dir(rtl)` (not a `[dir]` attribute selector) so it follows the real, inherited
-   direction of the element. */
-.flip:dir(rtl) {
-  transform: scaleX(-1);
+/* The arrows point along the reading direction, so they flip under right-to-left text. */
+.flip {
+  transform: scaleX(var(--_dbm-dir));
 }
 
 /* The gap standing in for left-out pages. Decorative (`aria-hidden`). */

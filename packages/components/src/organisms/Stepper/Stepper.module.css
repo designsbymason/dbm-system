@@ -423,12 +423,8 @@
   inset: 0;
   position: absolute;
   scale: 0 1;
-  transform-origin: left center;
+  transform-origin: calc(50% - 50% * var(--_dbm-dir)) center;
   transition: scale var(--dbm-motion-duration-base) var(--dbm-motion-easing-standard);
-}
-
-.connector:dir(rtl)::after {
-  transform-origin: right center;
 }
 
 .vertical .connector::after {
@@ -490,9 +486,9 @@
 }
 
 /* The arrows point along the reading direction, so they flip under right-to-left text; vertically they are up and down. */
-.horizontal .back:dir(rtl),
-.horizontal .next:dir(rtl) {
-  transform: scaleX(-1);
+.horizontal .back,
+.horizontal .next {
+  transform: scaleX(var(--_dbm-dir));
 }
 
 /* With buttons the row is as tall as one, so a step with none of them showing does not change its height. */

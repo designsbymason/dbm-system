@@ -77,3 +77,8 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Changed:** the panel takes focus as it opens, then the first control or `initialFocus` in the same step ([ADR-0283](../adr/0283-a-modal-overlay-takes-focus-itself-before-its-first-control-over-focusing-the-control-alone-or-announcing-by-live-region.md)). Focus ends where it did.
 **Verified:** unit tests that fail on the old code, for the first control, `initialFocus` and an app that takes focus over.
 **Checked with VoiceOver** in Safari (the maintainer, 2026-12-25), opened with Command+K: it reads its title, then the text field.
+
+## Audit finding 026: right-to-left followed the page's language (2026-12-25, approved; stays Finalized)
+**Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
+**Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The closing swipe reads which edge the panel leaves by from one variable in place of the slide's distance. The look is unchanged.
+**Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.

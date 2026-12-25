@@ -33,6 +33,7 @@ import { Badge } from "../../atoms/Badge";
 import type { BadgeProps } from "../../atoms/Badge";
 import { blockDisabledClick, EXTERNAL_HREF_PATTERN } from "../../internal/linkGuard";
 import { NavigationEmbedContext } from "../../internal/navigationEmbed";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import { NavbarRow } from "./NavbarRow";
 import { NavbarSearch } from "./NavbarSearch";
 import { useHideOnScroll } from "./useHideOnScroll";
@@ -185,13 +186,14 @@ const NavbarRoot = forwardRef<HTMLElement, NavbarProps>(
       scrollContainerRef,
       hideOnScroll = false,
       dir: dirProp,
-      labels,
+      labels: ownLabels,
       className,
       style,
       ...props
     },
     ref,
   ) => {
+    const labels = useProvidedLabels("Navbar", ownLabels);
     // The direction of the nearest `DirectionProvider` when none is given, so one provider at the root is enough for a right-to-left page.
     const dir = useDirection(dirProp);
     const resolvedLabels = mergeDefined(defaultLabels, labels);

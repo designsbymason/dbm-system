@@ -39,8 +39,9 @@ export interface PinInputProps
   length?: number;
   /**
    * Which characters are accepted. `numeric` takes digits only and asks a phone for its number pad;
-   * `alphanumeric` takes letters of any script and the digits 0 to 9; `text` takes letters only, of any script. Anything else a person
-   * types or pastes is dropped, so a pasted `123-456` becomes `123456`.
+   * `alphanumeric` takes letters of any script and digits; `text` takes letters only, of any script. Digits typed in another
+   * script (Arabic, Persian, full-width) are accepted and written as 0 to 9, in the field and in the value you are given. Anything else a
+   * person types or pastes is dropped, so a pasted `123-456` becomes `123456`.
    * @default "numeric"
    */
   type?: PinInputType;

@@ -2056,7 +2056,7 @@ export const ScrollingSetFadesMirrorInRightToLeft: Story = {
     await waitFor(() => expect(sections).toHaveAttribute("data-overflow-end"));
     await expect(sections).not.toHaveAttribute("data-overflow-start");
     // the end edge is the left one: its fade runs from the left edge inward
-    await expect(getComputedStyle(sections, "::after").backgroundImage).toContain("to right");
+    await expect(getComputedStyle(sections, "::after").backgroundImage).toContain("(90deg");
     const scroller = sections.querySelector<HTMLElement>("div")!;
     const first = within(sections).getByRole("link", { name: "Overview" });
     await expect(first.getBoundingClientRect().right).toBeGreaterThan(scroller.getBoundingClientRect().right - 40);

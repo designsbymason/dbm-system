@@ -55,3 +55,9 @@ A form reset now puts an uncontrolled code back to its `defaultValue` (a control
 
 ## Full review, 2026-12-14 (defect fixes; stays Finalized)
 Fixed: a whole code pasted into a full or part-filled field was ignored or cut (it now replaces the value); a press released outside made the next Tab select every cell; a short code written by script (a `transform`, a default) passed a form's validation (new `labels.incomplete`); a disabled `fieldset` did not dim the cells; dead story controls. A code too long for a narrow screen now wraps: each group is a grid of equal columns, 24px at least, so every line is made of the same squares.
+
+## Audit finding 051: digits of other scripts were dropped (2026-12-25, approved; stays Finalized)
+**Found:** a code typed or pasted in Arabic, Persian or full-width digits left the field empty.
+**Changed:** every decimal digit is written as 0 to 9 before the characters are filtered, in the field and in the value, with the helper `DatePicker` and `TimePicker` use (`internal/digits.ts`). The caret now stays after a character that was rewritten in the middle of a full code; with `transform` it used to jump to the end.
+**Verified:** typing, pasting, inserting at once and replacing a digit, in unit tests that fail on the old code and in a real browser.
+**Not verified:** a phone's own Arabic keyboard.

@@ -1162,15 +1162,15 @@ export const OverflowInteraction: Story = {
     const buttonRect = rtlEndButton.getBoundingClientRect();
     // "End" is the trailing edge — physically the LEFT edge under right-to-left text.
     await expect(buttonRect.left).toBeLessThanOrEqual(listRect.left + listRect.width / 2);
-    // Its icon is mirrored under right-to-left (the same `:dir(rtl)` technique Pagination's own arrows use).
+    // Its icon is mirrored under right-to-left (the same `--_dbm-dir` technique Pagination's own arrows use).
     const icon = rtlEndButton.querySelector("svg");
     await expect(icon).not.toBeNull();
-    await expect(getComputedStyle(icon!).transform).not.toBe("none");
+    await expect(getComputedStyle(icon!).transform).toBe("matrix(-1, 0, 0, 1, 0, 0)");
     // The fade's own gradient also flips: it must still point FROM the pinned edge INTO the content,
     // which is the opposite physical direction once the edge itself has mirrored.
     const rtlWrapper = rtlList.parentElement!;
     const endFade = getComputedStyle(rtlWrapper, "::after");
-    await expect(endFade.backgroundImage).toContain("to right");
+    await expect(endFade.backgroundImage).toContain("(90deg");
   },
 };
 

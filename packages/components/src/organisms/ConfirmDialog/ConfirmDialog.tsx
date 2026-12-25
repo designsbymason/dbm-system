@@ -8,6 +8,7 @@ import { Spinner } from "../../atoms/Spinner";
 import { Text } from "../../atoms/Text";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { FormField } from "../../molecules/FormField";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import { AlertDialog } from "../AlertDialog";
 import type {
   ConfirmDialogLabels,
@@ -260,8 +261,8 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
       tone = "neutral",
       icon,
       size,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       onConfirm,
       onCancel,
       onConfirmError,
@@ -281,6 +282,8 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("ConfirmDialog", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const labels = mergeDefined(makeDefaultLabels(formatNumber), labelOverrides);
     const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
     const isControlled = openProp !== undefined;

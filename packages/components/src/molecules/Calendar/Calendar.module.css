@@ -70,7 +70,7 @@
 /* The months on show side by side. Each keeps its own width, and wraps onto a new row when the container is too narrow
    for the next one. */
 .months {
-  --calendar-shift: calc(var(--dbm-space-4) * -1);
+  --calendar-shift: calc(var(--dbm-space-4) * -1 * var(--_dbm-dir));
 
   display: flex;
   flex-wrap: wrap;
@@ -82,15 +82,7 @@
 /* Which way a month change slides in from: the end of the row going forward, its start going back, and the other way
    round in right-to-left text. */
 .months[data-forward] {
-  --calendar-shift: var(--dbm-space-4);
-}
-
-.months:dir(rtl) {
-  --calendar-shift: var(--dbm-space-4);
-}
-
-.months:dir(rtl)[data-forward] {
-  --calendar-shift: calc(var(--dbm-space-4) * -1);
+  --calendar-shift: calc(var(--dbm-space-4) * var(--_dbm-dir));
 }
 
 /* The grid and the heading slide and fade in when the month changes; the buttons stay where they are. Two animations

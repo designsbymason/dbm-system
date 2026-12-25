@@ -86,8 +86,8 @@ direction is `rtl`. Do the same in your own CSS.
 - **Icons with a direction** do not mirror by themselves. Set the `Icon` atom's `mirrored` prop on an
   arrow or chevron whose meaning should follow reading order.
 - **Text a component supplies** comes from one optional `labels` object, and any number it shows goes
-  through an optional `formatNumber`. Pass translated strings and a locale-aware formatter there.
-  Components do not bundle translations.
+  through an optional `formatNumber`. Set them once for the whole app with `LabelsProvider`: see
+  [Translate your app](?path=/docs/guides-translate-your-app--docs). Components do not bundle translations.
 
 ## Direction: `DirectionProvider` and the `dir` prop
 
@@ -115,6 +115,9 @@ The provider carries a value; it draws no element and sets neither `dir` nor `la
 the root element too (`<html lang="ar" dir="rtl">`), or use `AppShell`, which sets `dir` on its own frame.
 Content you portal yourself with the `Portal` atom is outside the provider's reach: give it a `dir`, or read
 the provider's with `useDirection()`.
+
+The attribute has to be `ltr` or `rtl`. With `dir="auto"` on a wrapper of your own, the browser works out the text's
+direction, but the arrows and handles inside keep the direction around it.
 
 Components that only draw layout and text, such as `Stack`, `Card` and `Text`, need no prop: they follow the
 page's direction through CSS.

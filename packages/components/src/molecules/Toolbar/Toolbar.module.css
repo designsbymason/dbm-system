@@ -256,21 +256,13 @@
 }
 
 .frame[data-orientation="horizontal"]::before {
-  background: linear-gradient(to right, var(--toolbar-fade), transparent);
+  background: linear-gradient(calc(90deg * var(--_dbm-dir)), var(--toolbar-fade), transparent);
   inset-inline-start: 0;
 }
 
 .frame[data-orientation="horizontal"]::after {
-  background: linear-gradient(to left, var(--toolbar-fade), transparent);
+  background: linear-gradient(calc(-90deg * var(--_dbm-dir)), var(--toolbar-fade), transparent);
   inset-inline-end: 0;
-}
-
-.frame[data-orientation="horizontal"]:dir(rtl)::before {
-  background: linear-gradient(to left, var(--toolbar-fade), transparent);
-}
-
-.frame[data-orientation="horizontal"]:dir(rtl)::after {
-  background: linear-gradient(to right, var(--toolbar-fade), transparent);
 }
 
 .frame[data-orientation="vertical"]::before,

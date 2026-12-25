@@ -64,6 +64,7 @@
   "Indicators": { "tier": "atom", "category": "Media" },
   "Input": { "tier": "atom", "category": "Inputs" },
   "Kbd": { "tier": "atom", "category": "Typography" },
+  "LabelsProvider": { "tier": "atom", "category": "Utility" },
   "Link": { "tier": "atom", "category": "Typography" },
   "List": { "tier": "molecule", "category": "Typography" },
   "ListItem": { "tier": "atom", "category": "Typography" },

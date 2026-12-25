@@ -105,7 +105,7 @@ Form fields and toggle groups draw their edge in `border.neutral-strong`, which 
     ["Storybook's Accessibility panel, run as a test (`a11y.test: \"error\"`)", "The same rules against every rendered story, in the purple light theme and without the target-size rule, after its interactions have run. A violation fails the build, except in a few examples that only report it"],
     ["A scan of the built Storybook (axe, WCAG 2.2 A and AA)", "Every story in all four themes, with the target-size rule. A violation fails the build unless it is one of a few listed exceptions (disabled text, and a hidden focus helper in one navigation example). Hover and focus colours are not covered"],
     ["A 320px check", "No story, Docs page or website page scrolls sideways at 320 pixels wide"],
-    ["Real-browser checks (Chromium)", "What a simulated DOM cannot judge: `:focus-visible`, layout and measurement, `:dir(rtl)`, computed colours, forced colours"],
+    ["Real-browser checks (Chromium)", "What a simulated DOM cannot judge: `:focus-visible`, layout and measurement, mirroring in right-to-left text, computed colours, forced colours"],
     ["A contrast check per new colour pairing", "The ratios documented per token in the token spec"],
     ["A review pass before a component is Finalized", "Everything above, plus keyboard walk-throughs with real key presses"],
   ]}
@@ -160,7 +160,8 @@ browser and assistive technology. Accessibility problems are treated as bugs.
 
 - Pass a visible label to every field through `FormField`, and wire errors with `FieldError`.
 - Give every icon-only button an `aria-label`.
-- Use the component's own `labels` prop to supply translated text for its built-in strings.
+- Translate the components' built-in words once with `LabelsProvider`
+  ([Translate your app](?path=/docs/guides-translate-your-app--docs)), or one component's with its `labels` prop.
 - Keep the visible text inside a control's accessible name if you override it.
 - Test the finished page with the keyboard alone, then with a screen reader.
 - Check a new colour pairing in all four themes before you ship it.

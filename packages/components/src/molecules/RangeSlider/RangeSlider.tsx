@@ -22,6 +22,7 @@ import type {
   RangeSliderValue,
 } from "./RangeSlider.types";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useProvidedFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 // Step sizes like 0.1 don't add up exactly in floating point (0.1 * 3 is
 // 0.30000000000000004), so a value worked out from another is rounded to the
@@ -90,7 +91,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
       showValue = false,
       showValueTooltip = false,
       showMinMaxLabels = false,
-      formatNumber,
+      formatNumber: ownFormatNumber,
       showTicks = false,
       tickInterval = step,
       disabled: disabledProp,
@@ -98,7 +99,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
       autoFocus,
       name,
       form,
-      labels: labelOverrides,
+      labels: ownLabels,
       className,
       style,
       id,
@@ -110,6 +111,8 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("RangeSlider", ownLabels);
+    const formatNumber = useProvidedFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const { rootRef, disabled } = useDisabledByAncestorFieldset(disabledProp);
     const isControlled = value !== undefined;

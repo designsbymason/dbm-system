@@ -34,6 +34,7 @@ import { useEditorTabsFlip } from "./useEditorTabsFlip";
 import { useEditorTabsHotkeys } from "./useEditorTabsHotkeys";
 import { useEditorTabsWarnings } from "./useEditorTabsWarnings";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 function defaultLabels(formatNumber: (value: number) => string): EditorTabsLabels {
   const where = (position: number, total: number) => `${formatNumber(position)} of ${formatNumber(total)}`;
@@ -105,8 +106,8 @@ function EditorTabsInner<TTab extends EditorTab>(props: EditorTabsProps<TTab>, r
     size = "md",
     rounded = false,
     dir: dirProp,
-    labels: labelsProp,
-    formatNumber = String,
+    labels: ownLabels,
+    formatNumber: ownFormatNumber,
     controllerRef,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
@@ -117,6 +118,8 @@ function EditorTabsInner<TTab extends EditorTab>(props: EditorTabsProps<TTab>, r
     "data-testid": dataTestId,
     ...rest
   } = props;
+  const labelsProp = useProvidedLabels("EditorTabs", ownLabels);
+  const formatNumber = useFormatNumber(ownFormatNumber);
   const dir = useDirection(dirProp);
 
   // Kept the same between renders unless the words change, so the tabs (which take them) are not drawn again for nothing.

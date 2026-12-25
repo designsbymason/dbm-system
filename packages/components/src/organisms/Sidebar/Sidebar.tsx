@@ -27,6 +27,7 @@ import { Menu } from "../Menu";
 // Not part of the package's public surface: shared by path, so the rail's flyout gap is `Menu`'s own.
 import { MENU_SIDE_OFFSET } from "../Menu/Menu";
 import { blockDisabledClick, EXTERNAL_HREF_PATTERN } from "../../internal/linkGuard";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./Sidebar.module.css";
 import { holdsPath, matchesPath, rolledUpCount } from "./Sidebar.paths";
 import {
@@ -310,13 +311,14 @@ const SidebarRoot = forwardRef<HTMLDivElement, SidebarProps>(
       sticky = false,
       stickyOffset = 0,
       dir: dirProp,
-      labels,
+      labels: ownLabels,
       className,
       style,
       ...props
     },
     ref,
   ) => {
+    const providedLabels = useProvidedLabels("Sidebar", ownLabels);
     // The direction of the nearest `DirectionProvider` when none is given, so one provider at the root is enough for a right-to-left page.
     const dir = useDirection(dirProp);
     const parent = useContext(SidebarStateContext);
@@ -324,7 +326,8 @@ const SidebarRoot = forwardRef<HTMLDivElement, SidebarProps>(
     // Inside a `Sidebar.Provider` the provider holds the state, so the buttons outside the sidebar act on the same one.
     const { state, changeMenu, menuButtonRef } = parent ?? own;
     const collapseBelow = ownCollapseBelow ?? parent?.collapseBelow ?? "md";
-    const resolvedLabels = mergeDefined(parent?.labels ?? defaultLabels, labels);
+    // The `Sidebar.Provider`'s labels already hold a `LabelsProvider`'s, with its own over them.
+    const resolvedLabels = parent ? mergeDefined(parent.labels, ownLabels) : mergeDefined(defaultLabels, providedLabels);
     // A rail with `peek` opens as an overlay while the pointer is over it or focus is inside it; to the parts inside it, it is then expanded.
     const [peeking, setPeeking] = useState(false);
     if (peeking && !(peek && state.collapsed)) setPeeking(false);
@@ -590,7 +593,8 @@ SidebarRoot.displayName = "Sidebar";
  * `Navbar`) acts on it. Optional: a `Sidebar` with no provider holds its own. Wrap the page shell in it, and read the state in your own
  * parts with `useSidebar()`.
  */
-function SidebarProvider({ children, collapseBelow = "md", labels, ...stateProps }: SidebarProviderProps) {
+function SidebarProvider({ children, collapseBelow = "md", labels: ownLabels, ...stateProps }: SidebarProviderProps) {
+  const labels = useProvidedLabels("Sidebar", ownLabels);
   const { state, changeMenu, menuButtonRef } = useSidebarState(stateProps);
   const resolvedLabels = mergeDefined(defaultLabels, labels);
   const value = useMemo<SidebarStateContextValue>(

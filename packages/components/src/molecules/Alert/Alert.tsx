@@ -45,6 +45,7 @@ import type {
   AlertVariant,
 } from "./Alert.types";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const toneClass: Record<AlertTone, string | undefined> = {
   info: styles.toneInfo,
@@ -266,7 +267,7 @@ const AlertRoot = forwardRef<HTMLDivElement, AlertProps>(
       defaultOpen = true,
       onOpenChange,
       role,
-      labels: labelOverrides,
+      labels: ownLabels,
       className,
       onFocus,
       onBlur,
@@ -275,6 +276,7 @@ const AlertRoot = forwardRef<HTMLDivElement, AlertProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Alert", ownLabels);
     const providedDir = useProvidedDirection();
     const dir = dirProp ?? providedDir;
     const isControlled = openProp !== undefined;

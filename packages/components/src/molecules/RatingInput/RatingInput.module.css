@@ -75,9 +75,12 @@
 }
 
 /* The chosen part of the icon: the filled icon over the outline, cut off after `--fill` of its width, from the end
-   the scale reads toward: the right in a left-to-right rating, the left in a right-to-left one. */
+   the scale reads toward: the right in a left-to-right rating, the left in a right-to-left one (where `--_dbm-dir` is -1, and the side it makes
+   negative is not cut). */
 .filled {
-  clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+  --rating-cut: calc((1 - var(--fill)) * 100% * var(--_dbm-dir));
+
+  clip-path: inset(0 max(0%, var(--rating-cut)) 0 max(0%, -1 * var(--rating-cut)));
   display: inline-flex;
   inset: 0;
   position: absolute;
@@ -86,16 +89,10 @@
 
 /* The star the pointer is previewing, between the outline and the chosen fill: a pale tone fill under a tone-coloured
    outline, cut off after `--preview` of its width, like the chosen fill. */
-.filled:dir(rtl) {
-  clip-path: inset(0 0 0 calc((1 - var(--fill)) * 100%));
-}
-
-.preview:dir(rtl) {
-  clip-path: inset(0 0 0 calc((1 - var(--preview)) * 100%));
-}
-
 .preview {
-  clip-path: inset(0 calc((1 - var(--preview)) * 100%) 0 0);
+  --rating-cut: calc((1 - var(--preview)) * 100% * var(--_dbm-dir));
+
+  clip-path: inset(0 max(0%, var(--rating-cut)) 0 max(0%, -1 * var(--rating-cut)));
   display: inline-flex;
   inset: 0;
   position: absolute;

@@ -6,7 +6,7 @@ The rules every component in the Figma library follows. They are standing rules:
 
 ## 1. Which components are drawn
 
-A component is drawn when it has something to see: **87 of the 120 components** in `packages/components/src/componentCatalog.json` (29 atoms, 35 molecules, 23 organisms), built in tier order, atoms then molecules then organisms, one review gate per category.
+A component is drawn when it has something to see: **87 of the 121 components** in `packages/components/src/componentCatalog.json` (29 atoms, 35 molecules, 23 organisms), built in tier order, atoms then molecules then organisms, one review gate per category.
 
 Not drawn, and listed on the Components page's table of what is not drawn, with the reason:
 

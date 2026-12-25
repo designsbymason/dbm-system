@@ -38,6 +38,7 @@ import type {
   DialogTriggerProps,
 } from "./Dialog.types";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: DialogLabels = { close: "Close" };
 
@@ -221,7 +222,7 @@ const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
       showCloseButton = true,
       closeOnOutsideClick = true,
       closeOnEscape = true,
-      labels: labelOverrides,
+      labels: ownLabels,
       container,
       className,
       children,
@@ -235,6 +236,7 @@ const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Dialog", ownLabels);
     const providedDir = useProvidedDirection();
     const dialog = useContext(DialogContext);
     const open = dialog?.open ?? true;

@@ -2,6 +2,7 @@ import { cx, mergeDefined } from "@dbm-system/utils";
 import { forwardRef } from "react";
 import styles from "./SkipLink.module.css";
 import type { SkipLinkLabels, SkipLinkProps } from "./SkipLink.types";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: SkipLinkLabels = { skipToContent: "Skip to content" };
 
@@ -20,7 +21,8 @@ const defaultLabels: SkipLinkLabels = { skipToContent: "Skip to content" };
  * <main id="main" tabIndex={-1}>…</main>
  * ```
  */
-export const SkipLink = forwardRef<HTMLAnchorElement, SkipLinkProps>(({ href = "#main", labels: labelsProp, className, children, ...props }, ref) => {
+export const SkipLink = forwardRef<HTMLAnchorElement, SkipLinkProps>(({ href = "#main", labels: ownLabels, className, children, ...props }, ref) => {
+  const labelsProp = useProvidedLabels("SkipLink", ownLabels);
   const labels = mergeDefined(defaultLabels, labelsProp);
   return (
     <a {...props} ref={ref} href={href} className={cx(styles.skipLink, className)}>

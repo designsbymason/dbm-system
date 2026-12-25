@@ -13,7 +13,7 @@
  *      no error (Next.js builds on it), so only this build can show that the package's `sideEffects` still keeps the stylesheet;
  *   4b. builds a Next.js App Router app (Turbopack and webpack) whose server page, with no "use client" of its own, imports components and
  *      icons, and requires the prerendered HTML to hold them, the browser code to leave out the icons the page does not use, and the page to
- *      hydrate in Chromium without an error (ADR-0227, ADR-0274);
+ *      hydrate in Chromium without an error (ADR-0227, ADR-0274), with right-to-left styles that follow `dir` and not `lang` (ADR-0284);
  *   4c. loads the components and the icons with `require()` from a CommonJS script, and type-checks a file that imports an icon under
  *      `nodenext`, which are the two ways into the packages that no bundler takes (ADR-0274);
  *   6. starts `@dbm-system/mcp` from the app, as an agent's tooling would, and requires it to read the installed packages and answer a tool call
@@ -292,7 +292,7 @@ ${guideCode("Frameworks", "suppressHydrationWarning").replace("\n\n<html", "\n\n
   );
   writeFileSync(
     join(nextApp, "app", "page.jsx"),
-    `import { Button, Stack, Text } from "@dbm-system/components";
+    `import { Button, Stack, Switch, Text } from "@dbm-system/components";
 import { ArrowRightIcon, PlusIcon } from "@dbm-system/icons";
 
 export default function Page() {
@@ -301,6 +301,10 @@ export default function Page() {
       <Text>Server page</Text>
       <ArrowRightIcon aria-hidden />
       <Button leadingIcon={PlusIcon}>Save</Button>
+      <div dir="rtl">
+        <Switch data-reads="right" defaultChecked>Right to left</Switch>
+        <div dir="ltr"><Switch data-reads="left" defaultChecked>Left to right</Switch></div>
+      </div>
     </Stack>
   );
 }
@@ -330,6 +334,10 @@ export default function Page() {
     const clientKb = Math.round(readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".js")).reduce((total, path) => total + statSync(join(folder, path)).size, 0) / 1000);
     if (clientKb > NEXT_CLIENT_LIMIT_KB) fail(`the Next.js (${label}) page has ${clientKb} KB of browser code, over the ${NEXT_CLIENT_LIMIT_KB} KB limit: is every icon in it?`);
     else console.log(`  Next.js App Router (${label}): ${clientKb} KB of browser code, without the unused icons`);
+    // A build that aims at older browsers rewrites `:dir(rtl)` into a list of languages, so mirroring would follow `lang` and not `dir` (ADR-0284).
+    const byLanguage = readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".css")).reduce((total, path) => total + readFileSync(join(folder, path), "utf8").split(":lang(").length - 1, 0);
+    if (byLanguage > 0) fail(`the Next.js (${label}) stylesheet picks styles by language in ${byLanguage} places: right-to-left styles follow \`lang\` instead of \`dir\``);
+    else console.log(`  Next.js App Router (${label}): no style depends on the page's language`);
   }
   if (nextOk) {
     // The last build is webpack's; run it and hydrate the page.
@@ -360,6 +368,18 @@ export default function Page() {
       await page.waitForLoadState("networkidle");
       const theme = await page.evaluate(() => document.documentElement.dataset.theme);
       if (theme !== "purple-dark") fail(`the Next.js page is ${theme} with the system set to dark: the guide's head script did not run`);
+      // Right to left in an English page, and left to right inside that: a switch that is on has its thumb in the end half of its track.
+      const thumbs = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-reads]")].map((element) => {
+          const track = element.matches('[role="switch"]') ? element : element.querySelector('[role="switch"]');
+          const thumb = [...track.querySelectorAll("*")].find((part) => getComputedStyle(part).position === "absolute").getBoundingClientRect();
+          const box = track.getBoundingClientRect();
+          const place = thumb.left < box.left || thumb.right > box.right ? "outside" : thumb.left + thumb.right < box.left + box.right ? "left" : "right";
+          return { reads: element.dataset.reads, place };
+        }),
+      );
+      if (JSON.stringify(thumbs) !== JSON.stringify([{ reads: "right", place: "left" }, { reads: "left", place: "right" }])) fail(`in the Next.js production page a switch does not follow \`dir\`: ${JSON.stringify(thumbs)}`);
+      else console.log("  Next.js App Router: a switch follows the nearest `dir`, whatever the page's language");
       if (errors.length > 0) fail(`the Next.js page reported errors in the browser: ${errors.join("; ")}`);
       else console.log("  Next.js App Router: the server-rendered page hydrates without an error");
     } catch (error) {

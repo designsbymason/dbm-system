@@ -34,6 +34,7 @@ import {
   FileUploadTrigger,
 } from "./FileUploadParts";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const canWriteFiles = () => typeof DataTransfer !== "undefined";
 
@@ -99,9 +100,9 @@ const FileUploadRoot = forwardRef<HTMLDivElement, FileUploadProps>(
       readOnly = false,
       name,
       form,
-      formatNumber = String,
+      formatNumber: ownFormatNumber,
       formatSize: formatSizeProp,
-      labels: labelOverrides,
+      labels: ownLabels,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
       "aria-describedby": ariaDescribedBy,
@@ -113,6 +114,8 @@ const FileUploadRoot = forwardRef<HTMLDivElement, FileUploadProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("FileUpload", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const formatSize = formatSizeProp ?? ((bytes: number) => formatFileSize(bytes, formatNumber));
 
     const defaultLabels: FileUploadLabels = {

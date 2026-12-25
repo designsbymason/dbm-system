@@ -20,6 +20,7 @@ import styles from "./Splitter.module.css";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { SeparatorHandle, startSeparatorDrag } from "../../internal/separator";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import {
   type PaneConstraints,
   adaptLayout,
@@ -243,14 +244,16 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
       keyboardStep = 5,
       disabled = false,
       dir: dirProp,
-      labels,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       id,
       className,
       ...props
     },
     ref,
   ) => {
+    const labels = useProvidedLabels("Splitter", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const baseId = useId();
     const rootRef = useRef<HTMLDivElement>(null);

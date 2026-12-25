@@ -107,3 +107,8 @@ Not checked: a screen reader, Safari, Firefox, a touch screen. `Button`'s `isLoa
 
 ## State read from ARIA, not `data-state`, 2026-12-14 (defect fix; stays Finalized)
 A wrapped, checked switch looked off inside a `Tooltip`, which puts its own `data-state` on the element it wraps. The stylesheet now selects on `aria-checked`. A hidden real-browser story compares a wrapped one with a plain one, and fails against the old styles. Found during `ToggleGroup`'s review.
+
+## Audit finding 026: right-to-left followed the page's language (2026-12-25, approved; stays Finalized)
+**Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
+**Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
+**Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.

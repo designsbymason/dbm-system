@@ -347,11 +347,7 @@
 
 .contentOwn[data-align="center"] {
   inset-inline-start: 50%;
-  translate: -50% 0;
-}
-
-.contentOwn[data-align="center"]:dir(rtl) {
-  translate: 50% 0;
+  translate: calc(-50% * var(--_dbm-dir)) 0;
 }
 
 .contentOwn[data-align="end"] {
@@ -773,11 +769,7 @@
 }
 
 .vertical .caret {
-  rotate: -90deg;
-}
-
-.vertical:dir(rtl) .caret {
-  rotate: 90deg;
+  rotate: calc(-90deg * var(--_dbm-dir));
 }
 
 .vertical .trigger[aria-expanded="true"] .caret {

@@ -30,6 +30,7 @@ import type {
   BreadcrumbTone,
 } from "./Breadcrumb.types";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 interface BreadcrumbContextValue {
   size: BreadcrumbSize;
@@ -246,7 +247,7 @@ const BreadcrumbRoot = forwardRef<HTMLElement, BreadcrumbProps>(
       truncate = false,
       itemsBeforeCollapse = 1,
       itemsAfterCollapse = 2,
-      labels: labelOverrides,
+      labels: ownLabels,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
       className,
@@ -255,6 +256,7 @@ const BreadcrumbRoot = forwardRef<HTMLElement, BreadcrumbProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Breadcrumb", ownLabels);
     const providedDir = useProvidedDirection();
     const dir = dirProp ?? providedDir;
     const [expanded, setExpanded] = useState(false);
@@ -269,6 +271,17 @@ const BreadcrumbRoot = forwardRef<HTMLElement, BreadcrumbProps>(
     const listRef = useRef<HTMLOListElement>(null);
     const focusRevealed = useRef(false);
     const measuredWidth = useRef<number | undefined>(undefined);
+
+    // `dir="auto"` takes the direction of the trail's own text, which only the browser can say, so the arrows are told
+    // it (`styles/global.css` sets `--_dbm-dir` for the other two values).
+    useEffect(() => {
+      const nav = navRef.current;
+      if (!nav || dir !== "auto") return;
+      nav.style.setProperty("--_dbm-dir", getComputedStyle(nav).direction === "rtl" ? "-1" : "1");
+      return () => {
+        nav.style.removeProperty("--_dbm-dir");
+      };
+    }, [dir, children]);
 
     const labels: BreadcrumbLabels = mergeDefined(defaultLabels, labelOverrides);
     const all = Children.toArray(children);

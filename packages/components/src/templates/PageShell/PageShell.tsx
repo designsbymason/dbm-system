@@ -12,6 +12,7 @@ import { toLength } from "../../internal/breakpoints";
 import { MainBusy } from "../../internal/MainBusy";
 import { warnOnce } from "../../internal/warnOnce";
 import { usePageChange } from "../../internal/usePageChange";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./PageShell.module.css";
 import { PageShellContext, PageShellPlacementContext, usePageShellContext } from "./PageShellContext";
 import type {
@@ -69,9 +70,10 @@ const widthSizes: Record<PageShellContentWidth, ContainerSize> = { reading: "md"
  */
 const PageShellRoot = forwardRef<HTMLDivElement, PageShellProps>(
   (
-    { children, pageKey, pageTitle, documentTitle = false, focusTarget = "main", scrollToTopOnChange = false, navigating, labels: labelsProp, asideOpen: asideOpenProp, defaultAsideOpen = false, onAsideOpenChange, dir: dirProp, className, style, ...props },
+    { children, pageKey, pageTitle, documentTitle = false, focusTarget = "main", scrollToTopOnChange = false, navigating, labels: ownLabels, asideOpen: asideOpenProp, defaultAsideOpen = false, onAsideOpenChange, dir: dirProp, className, style, ...props },
     ref,
   ) => {
+    const labelsProp = useProvidedLabels("PageShell", ownLabels);
     // The direction of the shell: its own, else the nearest `DirectionProvider`'s, else left to right. Everything inside gets it from a provider.
     const dir = useDirection(dirProp);
     const mainRef = useRef<HTMLElement | null>(null);
@@ -182,7 +184,8 @@ PageShellBanner.displayName = "PageShell.Banner";
  * The page's one `<main>`, and the skip link's target. It takes focus from the skip link and when the page changes (`tabindex="-1"`). `busy`
  * marks it as loading: `aria-busy`, a thin bar along its top edge and a polite announcement, without hiding what is already there.
  */
-const PageShellMain = forwardRef<HTMLElement, PageShellMainProps>(({ id = "main", busy, labels: labelsProp, className, children, ...props }, ref) => {
+const PageShellMain = forwardRef<HTMLElement, PageShellMainProps>(({ id = "main", busy, labels: ownLabels, className, children, ...props }, ref) => {
+  const labelsProp = useProvidedLabels("PageShellMain", ownLabels);
   const { mainRef } = usePageShellContext();
   const placement = useContext(PageShellPlacementContext);
   const labels = mergeDefined(defaultMainLabels, labelsProp);
@@ -306,7 +309,7 @@ const PageShellAside = forwardRef<HTMLElement, PageShellAsideProps>(
       stickyOffset,
       collapse = "stack",
       collapseBelow = "lg",
-      labels: labelsProp,
+      labels: ownLabels,
       drawerContainer,
       className,
       style,
@@ -316,6 +319,7 @@ const PageShellAside = forwardRef<HTMLElement, PageShellAsideProps>(
     },
     ref,
   ) => {
+    const labelsProp = useProvidedLabels("PageShellAside", ownLabels);
     const { asideOpen, setAsideOpen, asideToggleRef } = usePageShellContext();
     const dir = useDirection();
     const labels = mergeDefined(defaultAsideLabels, labelsProp);
@@ -385,6 +389,7 @@ const PageShellAsideToggle = forwardRef<HTMLButtonElement, PageShellAsideToggleP
   return (
     <AsideToggleButton
       {...props}
+      labelsKey="PageShellAsideToggle"
       ref={ref}
       asideOpen={asideOpen}
       onAsideOpen={() => setAsideOpen(true)}

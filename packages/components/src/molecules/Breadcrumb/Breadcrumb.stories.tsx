@@ -693,8 +693,8 @@ export const RightToLeftInteraction: Story = {
     await expect(rtl.item.getBoundingClientRect().right).toBeGreaterThan(rtl.nav.getBoundingClientRect().left + rtl.nav.getBoundingClientRect().width / 2);
     await expect(ltr.item.getBoundingClientRect().left).toBeLessThan(ltr.nav.getBoundingClientRect().left + 8);
     // The chevron is mirrored only in right-to-left text.
-    await expect(getComputedStyle(rtl.chevron).transform).not.toBe("none");
-    await expect(getComputedStyle(ltr.chevron).transform).toBe("none");
+    await expect(getComputedStyle(rtl.chevron).transform).toBe("matrix(-1, 0, 0, 1, 0, 0)");
+    await expect(getComputedStyle(ltr.chevron).transform).toBe("matrix(1, 0, 0, 1, 0, 0)");
   },
 };
 

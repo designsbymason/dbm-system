@@ -95,3 +95,8 @@ Not checked: screen readers, Safari, Firefox, a real touch screen, a real full s
 
 ## Post-Finalization: a held release is not a flick (2026-12-19)
 The release speed was the last move's, however long before the release it came, so a zoomed image dragged quickly, held and let go slid on, and a short swipe held still stepped or closed. A release more than 100ms after the last move now has no speed. Checks: `AHeldPanDoesNotCoast` and `AHeldSwipeIsNotAFlick`. Not tried on a real touch screen.
+
+## Audit finding 026: right-to-left followed the page's language (2026-12-25, approved; stays Finalized)
+**Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
+**Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
+**Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.

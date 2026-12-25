@@ -15,6 +15,7 @@ import { useFormReset } from "../../internal/useFormReset";
 import { fitCount } from "./fitCount";
 import type { TagsInputAddSource, TagsInputLabels, TagsInputProps } from "./TagsInput.types";
 import { useHoldEscape } from "../../internal/useHoldEscape";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 /** The sizer chip is never pressed; without a handler `Tag` would print its development warning about a remove button that does nothing. */
 const noop = () => undefined;
@@ -111,8 +112,8 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
       enterKeyHint = "done",
       spellCheck,
       autoCapitalize,
-      formatNumber = String,
-      labels: labelOverrides,
+      formatNumber: ownFormatNumber,
+      labels: ownLabels,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
       "aria-describedby": ariaDescribedBy,
@@ -124,6 +125,8 @@ export const TagsInput = forwardRef<HTMLInputElement, TagsInputProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("TagsInput", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const defaultLabels: TagsInputLabels = {
       remove: (tag) => `Remove ${tag}`,
       clear: "Clear all",

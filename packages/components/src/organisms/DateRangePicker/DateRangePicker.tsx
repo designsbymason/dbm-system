@@ -23,6 +23,7 @@ import { laterOf, rangeProblem, wholeNumber } from "./dateRangeValue";
 import type { RangeRules } from "./dateRangeValue";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels = (formatNumber: (value: number) => string): DateRangePickerLabels => ({
   start: "Start date",
@@ -135,8 +136,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       form,
       autoFocus = false,
       dir: dirProp,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       id,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
@@ -149,6 +150,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("DateRangePicker", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const providedDir = useProvidedDirection();
     const dir = dirProp ?? providedDir;
     const labels = mergeDefined(defaultLabels(formatNumber), labelOverrides);
@@ -422,7 +425,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       };
     });
 
-    const calendarLabels = buildLabels(formatNumber, calendarProps?.labels);
+    const calendarLabels = buildLabels(formatNumber, useProvidedLabels("Calendar", calendarProps?.labels));
     const pickLabels: Partial<DatePickerLabels> = {
       day: labels.day,
       month: labels.month,

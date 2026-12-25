@@ -59,3 +59,8 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Checked with VoiceOver** in Safari (the maintainer, 2026-12-25): opened with VO+Space, by state or by `trigger`, it reads "Command palette" once the keys are let go (holding Control silences VoiceOver).
 **Found by that check:** opened with Command+K it still read nothing. The dialog now takes focus itself before the field ([ADR-0283](../adr/0283-a-modal-overlay-takes-focus-itself-before-its-first-control-over-focusing-the-control-alone-or-announcing-by-live-region.md)); of five versions heard with VoiceOver, that one read the palette's name and its field without a wait.
 **Checked with VoiceOver** in Safari (the maintainer, 2026-12-25), opened with Command+K: it reads its name, then its search field.
+
+## Audit finding 026: right-to-left followed the page's language (2026-12-25, approved; stays Finalized)
+**Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
+**Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
+**Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.

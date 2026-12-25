@@ -12,12 +12,14 @@ const SLOP = 4;
 
 const INTERACTIVE = "button, a[href], input, select, textarea, [role='button'], [contenteditable='true']";
 
-/** Reads the direction the panel leaves in from its own `--drawer-from` (`translateX(100%)`, `translateY(-100%)`). */
+/** The axis and sign the panel leaves in, from the edge its stylesheet names in `--drawer-exit` and the way its text reads. */
 function exitDirection(panel: HTMLElement): { axis: "x" | "y"; sign: 1 | -1 } | null {
-  const from = getComputedStyle(panel).getPropertyValue("--drawer-from").trim();
-  const match = /^translate([XY])\((-?)\d/.exec(from);
-  if (!match) return null;
-  return { axis: match[1] === "X" ? "x" : "y", sign: match[2] === "-" ? -1 : 1 };
+  const style = getComputedStyle(panel);
+  const edge = style.getPropertyValue("--drawer-exit").trim();
+  if (edge === "top") return { axis: "y", sign: -1 };
+  if (edge === "bottom") return { axis: "y", sign: 1 };
+  if (edge !== "start" && edge !== "end") return null;
+  return { axis: "x", sign: (edge === "end") === (style.direction !== "rtl") ? 1 : -1 };
 }
 
 /**
@@ -27,7 +29,7 @@ function exitDirection(panel: HTMLElement): { axis: "x" | "y"; sign: 1 | -1 } | 
  * The panel follows the finger through two custom properties (`--drawer-drag-x`, `--drawer-drag-y`) that its
  * stylesheet turns into a transform, so no state or re-render is involved, and the exit animation starts from where
  * the finger left it. A short drag settles back; a long or quick one closes it with the reason `"swipe"`. The
- * direction is read from the panel's own computed geometry, so a responsive `side` and right-to-left text need no
+ * direction is read from the panel's own computed style, so a responsive `side` and right-to-left text need no
  * separate handling here. A mouse is given the gesture from the handle only: a drag from the header would select the
  * title, and it has a close button.
  */

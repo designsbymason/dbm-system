@@ -13,6 +13,7 @@ import type { InputEvent } from "react";
 import { Icon } from "../Icon";
 import { useFormReset } from "../../internal/useFormReset";
 import { warnOnce } from "../../internal/warnOnce";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./Textarea.module.css";
 import type { TextareaLabels, TextareaProps, TextareaSize } from "./Textarea.types";
 
@@ -68,7 +69,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       minRows,
       maxRows,
       showCount = false,
-      formatNumber = String,
+      formatNumber: ownFormatNumber,
       className,
       style,
       disabled,
@@ -79,12 +80,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       defaultValue,
       onClear,
       onInput,
-      labels: labelOverrides,
+      labels: ownLabels,
       "aria-describedby": describedBy,
       ...props
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Textarea", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const labels = mergeDefined(defaultLabels, labelOverrides);
     const countId = useId();

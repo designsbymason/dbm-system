@@ -118,8 +118,8 @@
   }
 }
 
-.chevron:dir(rtl) {
-  transform: scaleX(-1);
+.chevron {
+  transform: scaleX(var(--_dbm-dir));
 }
 
 /* --- The footer: key hints at the start, anything the app adds at the end. --- */

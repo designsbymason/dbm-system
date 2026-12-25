@@ -29,6 +29,7 @@ import {
   type FormErrors,
   type FormFieldRegistration,
 } from "../../internal/formContext";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./Form.module.css";
 import { FormActions } from "./FormActions";
 import { runFormChecks, settleChecks, type Checks } from "./formChecks";
@@ -93,8 +94,8 @@ const FormRoot = forwardRef<HTMLFormElement, FormProps>(
       gap = 4,
       noValidate = true,
       requiredLegend = false,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       controllerRef,
       onChange,
       onBlur,
@@ -105,6 +106,8 @@ const FormRoot = forwardRef<HTMLFormElement, FormProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Form", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const formRef = useRef<HTMLFormElement | null>(null);
     const summaryRef = useRef<HTMLElement | null>(null);
     // The fields registered by control id. Held in state so the one Map lasts the form's life.

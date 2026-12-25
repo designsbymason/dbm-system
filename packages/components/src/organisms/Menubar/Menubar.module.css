@@ -24,11 +24,11 @@
 }
 
 .root[data-overflow-start] {
-  mask-image: linear-gradient(to right, transparent, black var(--menubar-fade));
+  mask-image: linear-gradient(calc(90deg * var(--_dbm-dir)), transparent, black var(--menubar-fade));
 }
 
 .root[data-overflow-end] {
-  mask-image: linear-gradient(to left, transparent, black var(--menubar-fade));
+  mask-image: linear-gradient(calc(-90deg * var(--_dbm-dir)), transparent, black var(--menubar-fade));
 }
 
 .root[data-overflow-start][data-overflow-end] {
@@ -39,14 +39,6 @@
     black calc(100% - var(--menubar-fade)),
     transparent
   );
-}
-
-.root:dir(rtl)[data-overflow-start] {
-  mask-image: linear-gradient(to left, transparent, black var(--menubar-fade));
-}
-
-.root:dir(rtl)[data-overflow-end] {
-  mask-image: linear-gradient(to right, transparent, black var(--menubar-fade));
 }
 
 /* `sticky`: a surface behind the bar so what scrolls beneath it doesn't show through (a filled or outlined bar sets its

@@ -6,6 +6,7 @@ import { Button } from "../../atoms/Button";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { Heading } from "../../atoms/Heading";
 import { Drawer } from "../../organisms/Drawer";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import { Toolbar } from "../Toolbar";
 import { safeCount } from "./safeCount";
 import { TableToolbarContext } from "./tableToolbarContext";
@@ -59,7 +60,9 @@ const isFilter = (child: ReactNode): child is ReactElement<TableToolbarFilterPro
  * ```
  */
 export const TableToolbarFilters = forwardRef<HTMLDivElement, TableToolbarFiltersProps>(
-  ({ children, collapseBelow = "md", onClearAll, size: sizeProp, labels: labelOverrides, formatNumber = String, className, dir: dirProp, onFocus, onBlur, ...props }, ref) => {
+  ({ children, collapseBelow = "md", onClearAll, size: sizeProp, labels: ownLabels, formatNumber: ownFormatNumber, className, dir: dirProp, onFocus, onBlur, ...props }, ref) => {
+    const labelOverrides = useProvidedLabels("TableToolbarFilters", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const bar = useContext(TableToolbarContext);
     const size = sizeProp ?? bar.size;

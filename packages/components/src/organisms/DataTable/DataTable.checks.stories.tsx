@@ -758,7 +758,7 @@ export const ExpandedRowsKeepStripesAndLayout: Story = {
     // in right to left the closed caret is turned round, and in left to right it is not
     const rtlButton = within(body.getByRole("table", { name: "Expandable right to left" })).getAllByRole("button", { name: /^Expand/ })[0] as HTMLElement;
     await expect(getComputedStyle(rtlButton.querySelector("svg") as Element).scale).toBe("-1 1");
-    await expect(getComputedStyle((buttons[0] as HTMLElement).querySelector("svg") as Element).scale).toBe("none");
+    await expect(getComputedStyle((buttons[0] as HTMLElement).querySelector("svg") as Element).scale).toBe("1");
   },
 };
 

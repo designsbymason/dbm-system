@@ -216,8 +216,8 @@
 }
 
 /* An arrow that points toward the start or the end points the other way in a right-to-left stage. */
-.mirrored:dir(rtl) {
-  scale: -1 1;
+.mirrored {
+  scale: var(--_dbm-dir) 1;
 }
 
 .counter {
@@ -284,14 +284,6 @@
 
 .box[data-drawn][data-enter="previous"] {
   animation-name: viewerEnterFromStart;
-}
-
-.box[data-drawn][data-enter="next"]:dir(rtl) {
-  animation-name: viewerEnterFromStart;
-}
-
-.box[data-drawn][data-enter="previous"]:dir(rtl) {
-  animation-name: viewerEnterFromEnd;
 }
 
 .image {
@@ -487,7 +479,7 @@
 @keyframes viewerEnterFromEnd {
   from {
     opacity: var(--dbm-opacity-0);
-    translate: var(--dbm-space-12) 0;
+    translate: calc(var(--dbm-space-12) * var(--_dbm-dir)) 0;
   }
 
   to {
@@ -499,7 +491,7 @@
 @keyframes viewerEnterFromStart {
   from {
     opacity: var(--dbm-opacity-0);
-    translate: calc(-1 * var(--dbm-space-12)) 0;
+    translate: calc(-1 * var(--dbm-space-12) * var(--_dbm-dir)) 0;
   }
 
   to {
@@ -634,8 +626,7 @@
   }
 
   /* The slide goes; the fade stays, as it is not movement. */
-  .box[data-drawn][data-enter],
-  .box[data-drawn][data-enter]:dir(rtl) {
+  .box[data-drawn][data-enter] {
     animation-name: viewerImageIn;
   }
 

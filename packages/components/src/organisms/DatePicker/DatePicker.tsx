@@ -32,6 +32,7 @@ import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { isHeldEscape, useHoldEscape } from "../../internal/useHoldEscape";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: DatePickerLabels = {
   day: "Day",
@@ -154,8 +155,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       form,
       autoFocus = false,
       dir: dirProp,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       id,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
@@ -167,6 +168,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("DatePicker", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const providedDir = useProvidedDirection();
     const dir = dirProp ?? providedDir;
     const labels = mergeDefined(defaultLabels, labelOverrides);
@@ -298,7 +301,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
 
     // The calendar's own labels: the month names for what a screen reader hears of the month segment, and the base of a
     // day's name, which gets the reason a date is unavailable.
-    const calendarLabels = buildLabels(formatNumber, calendarProps?.labels);
+    const calendarLabels = buildLabels(formatNumber, useProvidedLabels("Calendar", calendarProps?.labels));
 
     // Where focus was when the calendar was opened from the keyboard, so closing gives it back there; and whether it was
     // closed by a press somewhere else, in which case focus is wherever the person put it.

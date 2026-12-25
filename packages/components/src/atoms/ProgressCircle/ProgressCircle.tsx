@@ -1,5 +1,6 @@
 import { cx } from "@dbm-system/utils";
 import { forwardRef, useRef } from "react";
+import { useFormatNumber } from "../../internal/useProvidedLabels";
 import styles from "./ProgressCircle.module.css";
 import type {
   ProgressCircleProps,
@@ -64,6 +65,7 @@ export const ProgressCircle = forwardRef<HTMLDivElement, ProgressCircleProps>(
     },
     ref,
   ) => {
+    const formatNumber = useFormatNumber(undefined);
     const isIndeterminate = value === undefined;
     // `max` must be positive for the percentage math below to mean
     // anything — an invalid value (0, negative, or NaN) falls back to the
@@ -166,7 +168,7 @@ export const ProgressCircle = forwardRef<HTMLDivElement, ProgressCircleProps>(
           <span className={styles.valueLabel}>
             {formatValueLabel
               ? formatValueLabel(clampedValue!, safeMax)
-              : `${Math.round(percentage!)}%`}
+              : `${formatNumber(Math.round(percentage!))}%`}
           </span>
         )}
       </div>

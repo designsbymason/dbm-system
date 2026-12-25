@@ -438,6 +438,34 @@ export const InsertTextInteraction: Story = {
   },
 };
 
+export const OtherScriptsDigitsInteraction: Story = {
+  name: "Digits of other scripts become 0 to 9 — interaction test",
+  tags: ["!dev"],
+  args: { onComplete: fn(), length: 4 },
+  play: async ({ args, canvasElement }) => {
+    const input = within(canvasElement).getByLabelText("Verification code") as HTMLInputElement;
+    const enter = (text: string) => send("Input.insertText", { text });
+    const empty = async () => {
+      input.focus();
+      input.select();
+      document.execCommand("delete");
+      await waitFor(() => expect(input).toHaveValue(""));
+    };
+    // Arabic, Persian and full-width, written as escapes: entered one at a time, then all at once as a paste or an autofill is.
+    for (const code of ["\u0664\u0668\u0662\u0661", "\u06F4\u06F8\u06F2\u06F1", "\uFF14\uFF18\uFF12\uFF11"]) {
+      await empty();
+      for (const [index, character] of [...code].entries()) {
+        await enter(character);
+        await waitFor(() => expect(input).toHaveValue("4821".slice(0, index + 1)));
+      }
+      await empty();
+      await enter(code);
+      await waitFor(() => expect(input).toHaveValue("4821"));
+    }
+    await expect(args.onComplete).toHaveBeenLastCalledWith("4821");
+  },
+};
+
 export const ClickCellInteraction: Story = {
   name: "Clicking a cell moves to it — interaction test",
   tags: ["!dev"],

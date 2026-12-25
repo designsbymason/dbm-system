@@ -24,6 +24,7 @@ import styles from "./TimeRangePicker.module.css";
 import type { TimeRangePickerLabels, TimeRangePickerProps, TimeRangeValue } from "./TimeRangePicker.types";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: TimeRangePickerLabels = {
   start: "Start time",
@@ -104,8 +105,8 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
       name,
       form,
       autoFocus = false,
-      labels: labelOverrides,
-      formatNumber,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       id,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
@@ -117,6 +118,8 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("TimeRangePicker", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const labels = mergeDefined(defaultLabels, labelOverrides);
     const [uncontrolled, setUncontrolled] = useState<TimeRangeValue>(defaultValue);
     const isControlled = valueProp !== undefined;
@@ -280,7 +283,7 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
 
     // The shared popover's wheels read the committed value of each end and write a whole one back.
     const cycle = hourCycle === "24" ? "24" : "12";
-    const format = (n: number) => (n < 10 ? (formatNumber ?? String)(0) : "") + (formatNumber ?? String)(n);
+    const format = (n: number) => (n < 10 ? formatNumber(0) : "") + formatNumber(n);
     const rulesFor = (which: "start" | "end") => {
       const bound = which === "start" ? { min, max: startMax, blocked: startBlocked } : { min: endMin, max, blocked: endBlocked };
       const { blocked } = bound;

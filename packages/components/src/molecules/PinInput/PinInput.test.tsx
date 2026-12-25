@@ -82,6 +82,47 @@ describe("PinInput", () => {
     expect(field()).toHaveAttribute("inputmode", "text");
   });
 
+  describe("digits of other scripts", () => {
+    const scripts = [
+      ["Arabic", "٤٨٢١"],
+      ["Persian", "۴۸۲۱"],
+      ["Devanagari", "४८२१"],
+      ["full-width", "４８２１"],
+    ] as const;
+
+    it.each(scripts)("%s digits are typed and pasted as 0 to 9", async (_script, code) => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      const onComplete = vi.fn();
+      const { unmount } = render(<PinInput aria-label="Code" length={4} onValueChange={onValueChange} onComplete={onComplete} />);
+      await user.type(field(), code);
+      expect(field()).toHaveValue("4821");
+      expect(onValueChange.mock.calls.map(([value]) => value as string)).toEqual(["4", "48", "482", "4821"]);
+      expect(onComplete).toHaveBeenCalledExactlyOnceWith("4821");
+      unmount();
+      render(<PinInput aria-label="Code" type="alphanumeric" length={6} />);
+      await user.click(field());
+      await user.paste(`A${code}`);
+      expect(field()).toHaveValue("A4821");
+    });
+
+    it("replaces the digit in a filled cell and moves to the next", async () => {
+      const user = userEvent.setup();
+      const { container } = render(<PinInput aria-label="Code" length={4} defaultValue="1234" />);
+      await user.click(field());
+      await user.keyboard("{Home}٩");
+      expect(field()).toHaveValue("9234");
+      expect(cells(container).findIndex((cell) => cell.dataset.active === "true")).toBe(1);
+    });
+
+    it("are still not letters", async () => {
+      const user = userEvent.setup();
+      render(<PinInput aria-label="Code" type="text" length={4} />);
+      await user.type(field(), "a٤b");
+      expect(field()).toHaveValue("ab");
+    });
+  });
+
   describe("transform", () => {
     it("writes typed and pasted text in capitals", async () => {
       const user = userEvent.setup();
@@ -92,6 +133,15 @@ describe("PinInput", () => {
       expect(onValueChange).toHaveBeenLastCalledWith("AB1");
       await user.paste("cd9");
       expect(field()).toHaveValue("AB1C");
+    });
+
+    it("stays at the cell after the one typed in", async () => {
+      const user = userEvent.setup();
+      const { container } = render(<PinInput aria-label="Code" type="alphanumeric" transform="uppercase" length={4} defaultValue="ABCD" />);
+      await user.click(field());
+      await user.keyboard("{Home}xy");
+      expect(field()).toHaveValue("XYCD");
+      expect(cells(container).findIndex((cell) => cell.dataset.active === "true")).toBe(2);
     });
 
     it("converts a value passed in, and can write in lower case", () => {

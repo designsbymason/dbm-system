@@ -13,6 +13,7 @@ import { useStepperController } from "./useStepperController";
 import { useStepperFocus } from "./useStepperFocus";
 import styles from "./Stepper.module.css";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import type {
   StepperCompact,
   StepperConnector,
@@ -113,8 +114,8 @@ const StepperRoot = forwardRef<HTMLElement, StepperProps>(
       compact = "never",
       interactive = "none",
       announce = true,
-      formatNumber = String,
-      labels: labelsProp,
+      formatNumber: ownFormatNumber,
+      labels: ownLabels,
       controllerRef,
       dir: dirProp,
       "aria-label": ariaLabel,
@@ -126,6 +127,8 @@ const StepperRoot = forwardRef<HTMLElement, StepperProps>(
     },
     ref,
   ) => {
+    const labelsProp = useProvidedLabels("Stepper", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const labels = mergeDefined(defaultLabelsFor(formatNumber, labelsProp?.stepOf), labelsProp);
     const orientation = useResolvedResponsiveValue<StepperOrientation>(orientationProp, "horizontal");

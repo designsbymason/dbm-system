@@ -421,8 +421,8 @@ tr[data-selected] > .selectCell {
   text-align: center;
 }
 
-.expandButton:dir(rtl) svg {
-  scale: -1 1;
+.expandButton svg {
+  scale: var(--_dbm-dir) 1;
 }
 
 /* An open row joins its detail: the divider between them is taken away, and forced colours (which draws a transparent border as a

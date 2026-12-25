@@ -304,3 +304,8 @@ The accessibility audit's batch 2. All probed in Chromium first; eight findings,
 Figma: no drift, no change needed. Not checked: screen reader, Safari, Firefox, real touch, right-to-left in menu mode.
 
 Bundle: Toolbar 13.31KB → 13.48KB of JS (budget 13.5KB). `DataTable`, which holds it, went 40.96KB → 41.16KB; its budget was raised from 41KB to 41.5KB at the user's direction.
+
+## Audit finding 026: right-to-left followed the page's language (2026-12-25, approved; stays Finalized)
+**Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
+**Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
+**Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.

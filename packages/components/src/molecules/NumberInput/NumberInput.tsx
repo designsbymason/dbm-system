@@ -5,6 +5,7 @@ import type { ChangeEvent } from "react";
 import { Icon } from "../../atoms/Icon";
 import { Input } from "../../atoms/Input";
 import type { InputSize } from "../../atoms/Input";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./NumberInput.module.css";
 import type { NumberInputLabels, NumberInputProps } from "./NumberInput.types";
 
@@ -76,7 +77,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       max,
       step = 1,
       onClear,
-      labels: labelOverrides,
+      labels: ownLabels,
       disabled,
       readOnly,
       className,
@@ -84,6 +85,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("NumberInput", ownLabels);
     const inputRef = useRef<HTMLInputElement>(null);
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);

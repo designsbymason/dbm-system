@@ -245,14 +245,10 @@
 
 /* The arrows point along the reading direction, so they turn round in a right-to-left carousel. */
 .control :global(svg) {
-  scale: 1 1;
+  scale: var(--_dbm-dir) 1;
 }
 
-.root:dir(rtl) .control :global(svg) {
-  scale: -1 1;
-}
-
-.root[data-orientation="vertical"]:dir(rtl) .control :global(svg) {
+.root[data-orientation="vertical"] .control :global(svg) {
   scale: 1 1;
 }
 

@@ -1005,7 +1005,7 @@ export const InATableFooterInteraction: Story = {
   },
 };
 
-// Right-to-left text, in a real browser (jsdom can't evaluate `:dir(rtl)`). An RTL row and an LTR row side by
+// Right-to-left text, in a real browser (jsdom works out no `var()` in a transform). An RTL row and an LTR row side by
 // side: in RTL the previous button sits to the right of the next one, the arrows point the other way, and
 // `align="start"` puts the controls against the right edge. Not a demo, so hidden from the sidebar and Docs (`!dev`),
 // but still run as a test.
@@ -1042,7 +1042,7 @@ export const RightToLeftInteraction: Story = {
     await expect(rtl.previous.getBoundingClientRect().left).toBeGreaterThan(rtl.next.getBoundingClientRect().left);
 
     // The arrows are mirrored in RTL only.
-    await expect(getComputedStyle(ltr.arrow("Previous page")).transform).toBe("none");
+    await expect(getComputedStyle(ltr.arrow("Previous page")).transform).toBe("matrix(1, 0, 0, 1, 0, 0)");
     await expect(getComputedStyle(rtl.arrow("Previous page")).transform).toBe("matrix(-1, 0, 0, 1, 0, 0)");
     await expect(getComputedStyle(rtl.arrow("Next page")).transform).toBe("matrix(-1, 0, 0, 1, 0, 0)");
 

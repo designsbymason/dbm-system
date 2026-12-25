@@ -45,6 +45,7 @@ import { CalendarPicker } from "./CalendarPicker";
 import type { CalendarMarker, CalendarMarkerTone, CalendarProps, CalendarSize } from "./Calendar.types";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const sizeClass: Record<CalendarSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -145,8 +146,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>((calendarProps
     autoFocus = false,
     announce = true,
     dir: dirProp,
-    labels: labelOverrides,
-    formatNumber = String,
+    labels: ownLabels,
+    formatNumber: ownFormatNumber,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     className,
@@ -155,6 +156,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>((calendarProps
     "data-testid": dataTestId,
     ...rest
   } = calendarProps;
+  const labelOverrides = useProvidedLabels("Calendar", ownLabels);
+  const formatNumber = useFormatNumber(ownFormatNumber);
   const dir = useDirection(dirProp);
   const isRange = calendarProps.mode === "range";
   const isMultiple = calendarProps.mode === "multiple";

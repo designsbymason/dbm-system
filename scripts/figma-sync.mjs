@@ -629,6 +629,7 @@ const NOT_DRAWN = {
   ClientOnly: ["Utility", "No interface: it only controls where a component renders."],
   DirectionProvider: ["Utility", "No interface: it sets the text direction for a subtree."],
   FocusTrap: ["Utility", "No interface: it keeps keyboard focus inside a region."],
+  LabelsProvider: ["Utility", "No interface: it sets the words components write themselves for a subtree."],
   Portal: ["Utility", "No interface: it renders content elsewhere in the page."],
   ThemeProvider: ["Utility", "No interface: the theme is a variable mode in Figma."],
   VisuallyHidden: ["Utility", "No interface: it hides content visually and keeps it for assistive technology."],

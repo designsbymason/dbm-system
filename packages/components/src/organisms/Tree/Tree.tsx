@@ -35,6 +35,7 @@ import type { TreeRow } from "./treeModel";
 import { useTreeList } from "./useTreeList";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useHoldEscape } from "../../internal/useHoldEscape";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const sizeClass: Record<TreeSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -144,8 +145,8 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
       maxHeight,
       empty,
       dir: dirProp,
-      formatNumber = String,
-      labels: labelsProp,
+      formatNumber: ownFormatNumber,
+      labels: ownLabels,
       controllerRef,
       className,
       style,
@@ -157,6 +158,8 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
     },
     ref,
   ) => {
+    const labelsProp = useProvidedLabels("Tree", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const labels = mergeDefined(defaultLabels(formatNumber), labelsProp);
     // `nodes` is data on its way as often as not: what is not sound is left out, and development says so (once per kind).

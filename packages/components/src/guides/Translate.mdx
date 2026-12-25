@@ -1,0 +1,162 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Callout, ReferenceTable, RelatedLinks } from "../../.storybook/blocks";
+import { ThemeSync } from "../../.storybook/blocks/foundations";
+import { VisuallyHidden } from "../atoms/VisuallyHidden";
+
+<Meta title="Guides/Translate your app" />
+
+<ThemeSync />
+
+<VisuallyHidden asChild><h2>Intro</h2></VisuallyHidden>
+
+# Translate your app
+
+Most of the words on a page are yours, and you translate them as you do now. The rest are words the components write
+themselves: "Next page", "Close dialog", the month names in a calendar, "3 rows selected". They are English until
+you say otherwise. `LabelsProvider` replaces them once for the whole app.
+
+## Write the words in one file
+
+The words are grouped by component. Your editor lists every component and every label, and TypeScript rejects a name
+that doesn't exist. A label that needs a number or a name is a function, so this is a `.ts` file and not JSON.
+
+```tsx
+// labels.fr.ts
+import type { ComponentLabels } from "@dbm-system/components";
+
+// The calendar writes years with this, so grouping is off: 2026, not 2 026.
+export const formatNumber = new Intl.NumberFormat("fr", { useGrouping: false }).format;
+
+export const labels: ComponentLabels = {
+  Dialog: { close: "Fermer" },
+  Pagination: {
+    navigation: "Pagination",
+    previous: "Page précédente",
+    previousText: "Précédente",
+    next: "Page suivante",
+    nextText: "Suivante",
+    page: (page) => `Page ${formatNumber(page)}`,
+    summary: (page, count) => `Page ${formatNumber(page)} sur ${formatNumber(count)}`,
+  },
+  DatePicker: { day: "Jour", month: "Mois", year: "Année", openPicker: "Choisir une date" },
+  Calendar: {
+    previousMonth: "Mois précédent",
+    nextMonth: "Mois suivant",
+    months: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    weekdaysShort: ["di", "lu", "ma", "me", "je", "ve", "sa"],
+  },
+};
+```
+
+You can start with the components you use and add the rest later: a label you leave out stays English.
+
+## Wrap the app
+
+```tsx
+// Providers.tsx
+"use client";
+
+import { DirectionProvider, LabelsProvider } from "@dbm-system/components";
+import type { ReactNode } from "react";
+import { formatNumber, labels } from "./labels.fr";
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <DirectionProvider dir="ltr">
+      <LabelsProvider labels={labels} formatNumber={formatNumber}>
+        {children}
+      </LabelsProvider>
+    </DirectionProvider>
+  );
+}
+```
+
+`"use client"` matters in the Next.js App Router: labels hold functions, and a server file can't pass a function to a
+client component. In other setups the line does nothing.
+
+Set the page's language too (`<html lang="fr">`). For Arabic, Hebrew, Persian or Urdu, also set `dir="rtl"` on the
+page and on `DirectionProvider`. `LabelsProvider` sets neither.
+
+To switch languages while the app runs, pass another object. Keep each language's object in its own file, outside
+your components, so it isn't rebuilt on every render.
+
+## What goes where
+
+Each entry is named after the component. A part with words of its own has an entry of its own.
+
+<ReferenceTable
+  columns={["Entry", "What it translates"]}
+  rows={[
+    ["`Calendar`", "Every calendar, including the one inside `DatePicker` and `DateRangePicker`"],
+    ["`Pagination`", "Every pagination, including the one inside `DataTable.Pagination`"],
+    ["`Input`", "`Input` and `SearchInput`"],
+    ["`Menu`", "`Menu` and `ContextMenu`; `Menubar` has its own"],
+    ["`SkipLink`", "`SkipLink`, `AppShell.SkipLink` and `PageShell.SkipLink`; `Navbar.SkipLink` is under `Navbar`"],
+    ["`DataTable`", "The table. Its footer is `DataTablePagination` and its column menu `DataTableColumnMenu`"],
+    ["`TableToolbarFilter`", "`TableToolbar.Filter`. The other parts are named the same way: `TableToolbarFilters`, `TableToolbarActiveFilters`, `TableToolbarSummary` and `TableToolbarSelection`"],
+    ["`AppShellSidebar`", "`AppShell.Sidebar`. Its other parts, and those of `PageShell`, are named the same way; `PageShell` has words of its own too"],
+    ["`TabsList`", "The scroll buttons of `Tabs.List`"],
+    ["`StatTrend`", "`Stat.Trend`"],
+  ]}
+/>
+
+## Numbers and dates
+
+`formatNumber` writes every number a component shows: page numbers, counts, percentages, and the days and years of a
+date. Pass one with grouping off, or a year is written 2,026. A component's own `formatNumber` still wins, for a
+price or a unit:
+
+```tsx
+<Slider aria-label="Budget" defaultValue={200} formatNumber={(value) => `${value} €`} />
+```
+
+Inside your own label functions you get the plain number, so call the same function there, as `Pagination` does above.
+
+People can type digits from their own keyboard in `PinInput`, `DatePicker` and `TimePicker`: Arabic, Persian or
+full-width digits are read as 0 to 9, and the value you get back uses 0 to 9.
+
+## What still needs a prop
+
+- **One place that says something else.** A component's own `labels` wins, label by label:
+  `<Dialog.Content labels={{ close: "Fermer l'aperçu" }}>`.
+- **File types.** `FileUpload` names the types it accepts in English ("images"). Translate them with `acceptLabels`.
+- **Slides.** `Indicators` names its dots through its own props.
+- **Relative times.** `formatRelativeTime` takes a `locale`.
+- **The order of a date.** `DatePicker` and `DateRangePicker` take `format`, and `weekStartsOn` for the first day of the week.
+
+## Usage guidelines
+
+<div className="dbm-do-dont-grid">
+<Callout tone="success" title="Do">
+
+- Set `lang` on the page, so a screen reader uses the right voice for the words.
+- Write whole sentences in label functions. Word order and plurals differ between languages.
+- Test a translated page: look for English in the names of icon buttons, which you can't see.
+
+</Callout>
+<Callout tone="danger" title="Don't">
+
+- Don't expect a provider inside another to add to it. The nearest one replaces the others, so spread the outer
+  object when you only want to change one entry.
+- Don't build the labels object inside a component without `useMemo`.
+- Don't read the language from the browser on the first render of a server-rendered page. The two would not match.
+
+</Callout>
+</div>
+
+## Related pages
+
+<RelatedLinks
+  items={[
+    {
+      name: "LabelsProvider",
+      description: "The component's own page, with its properties.",
+      href: "/?path=/docs/atoms-utility-labelsprovider--docs",
+    },
+    {
+      name: "Responsive and right-to-left",
+      description: "Text direction, and what mirrors.",
+      href: "/?path=/docs/guides-responsive-and-right-to-left--docs",
+    },
+  ]}
+/>

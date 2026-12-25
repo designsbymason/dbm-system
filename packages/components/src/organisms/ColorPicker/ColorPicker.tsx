@@ -17,6 +17,7 @@ import { useDisabledByFieldset } from "../../internal/useDisabledByFieldset";
 import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: ColorPickerLabels = {
   value: "Color value",
@@ -131,8 +132,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       container,
       autoFocus = false,
       dir: dirProp,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       onFocus,
       onBlur,
       id,
@@ -146,6 +147,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("ColorPicker", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const providedDir = useProvidedDirection();
     const dir = dirProp ?? providedDir;
     const labels = mergeDefined(defaultLabels, labelOverrides);

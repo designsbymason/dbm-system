@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { digitValue, enterDigit, periodFromLetter } from "./segmentEntry";
+import { enterDigit, periodFromLetter } from "./segmentEntry";
 import {
   compareTime,
   draftToParts,
@@ -212,17 +212,6 @@ describe("typing digits", () => {
       expect(enterDigit(segment, undefined, 0, "24")).toMatchObject({ value: 0, buffer: 0, done: false });
       expect(enterDigit(segment, 0, 0, "24")).toEqual({ value: 0, buffer: undefined, done: true });
     }
-  });
-
-  it("reads digits of any script", () => {
-    expect(digitValue("7")).toBe(7);
-    expect(digitValue("٣")).toBe(3); // Arabic-Indic
-    expect(digitValue("۰")).toBe(0); // Extended Arabic-Indic
-    expect(digitValue("४")).toBe(4); // Devanagari
-    expect(digitValue("０")).toBe(0); // fullwidth
-    expect(digitValue("a")).toBeUndefined();
-    expect(digitValue("")).toBeUndefined();
-    expect(digitValue("12")).toBeUndefined();
   });
 
   it("takes AM and PM from a letter, by the field's own labels first", () => {

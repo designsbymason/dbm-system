@@ -5,6 +5,10 @@
  * sections it holds (header, body, footer, close button) are drawn by the shared overlay sections module.
  */
 .content {
+  /* The device's insets at the start and end edges. An inset is never negative, so of the two products the one for the
+     side that is not this edge is zero or less, and `max()` leaves the other. */
+  --drawer-safe-start: max(env(safe-area-inset-left, var(--dbm-space-0)) * var(--_dbm-dir), env(safe-area-inset-right, var(--dbm-space-0)) * -1 * var(--_dbm-dir));
+  --drawer-safe-end: max(env(safe-area-inset-right, var(--dbm-space-0)) * var(--_dbm-dir), env(safe-area-inset-left, var(--dbm-space-0)) * -1 * var(--_dbm-dir));
   --drawer-size: var(--dbm-drawer-size-md);
   /* How much of the page stays showing beside (or above) a panel that would otherwise fill the viewport, so there is
      always something to press to close it. */
@@ -135,8 +139,9 @@
 }
 
 /* --- Side, per breakpoint. Each class sets every property the geometry reads (so a larger breakpoint replaces a
-   smaller one's entirely), and its `:dir(rtl)` twin flips what is physical: the direction the panel slides from and
-   which side's device inset applies. The thresholds are the literal values of the breakpoint tokens: custom
+   smaller one's entirely). What is physical follows `--_dbm-dir`: the direction the panel slides from, here, and which
+   side's device inset applies (`--drawer-safe-start` and `-end`, on `.content`). `--drawer-exit` names the edge for
+   `DrawerSwipe`, which reads it. The thresholds are the literal values of the breakpoint tokens: custom
    properties can't be used in a media condition (the same limitation `Card`, `Stack` and `Dialog` note), so these
    blocks need updating by hand if the tokens change. Declared in ascending order at the same specificity, so the
    larger breakpoint wins. --- */
@@ -157,20 +162,16 @@
   --drawer-radius-end-start: var(--dbm-radius-none);
   --drawer-radius-start-end: var(--dbm-radius-lg);
   --drawer-radius-end-end: var(--dbm-radius-lg);
-  --drawer-from: translateX(-100%);
+  --drawer-exit: start;
+  --drawer-from: translateX(calc(-100% * var(--_dbm-dir)));
   --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
   --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-  --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
+  --overlay-safe-inline-start: var(--drawer-safe-start);
   --overlay-safe-inline-end: var(--dbm-space-0);
   --drawer-handle-display: none;
   --drawer-handle-block-start: auto;
   --drawer-handle-block-end: auto;
   --drawer-touch-action: pan-y;
-}
-
-.sideStartBase:dir(rtl) {
-  --drawer-from: translateX(100%);
-  --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
 }
 
 .sideEndBase {
@@ -189,20 +190,16 @@
   --drawer-radius-end-start: var(--dbm-radius-lg);
   --drawer-radius-start-end: var(--dbm-radius-none);
   --drawer-radius-end-end: var(--dbm-radius-none);
-  --drawer-from: translateX(100%);
+  --drawer-exit: end;
+  --drawer-from: translateX(calc(100% * var(--_dbm-dir)));
   --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
   --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
   --overlay-safe-inline-start: var(--dbm-space-0);
-  --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+  --overlay-safe-inline-end: var(--drawer-safe-end);
   --drawer-handle-display: none;
   --drawer-handle-block-start: auto;
   --drawer-handle-block-end: auto;
   --drawer-touch-action: pan-y;
-}
-
-.sideEndBase:dir(rtl) {
-  --drawer-from: translateX(-100%);
-  --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
 }
 
 .sideTopBase {
@@ -221,20 +218,16 @@
   --drawer-radius-start-end: var(--dbm-radius-none);
   --drawer-radius-end-start: var(--dbm-radius-lg);
   --drawer-radius-end-end: var(--dbm-radius-lg);
+  --drawer-exit: top;
   --drawer-from: translateY(-100%);
   --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
   --overlay-safe-block-end: var(--dbm-space-0);
-  --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-  --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+  --overlay-safe-inline-start: var(--drawer-safe-start);
+  --overlay-safe-inline-end: var(--drawer-safe-end);
   --drawer-handle-display: flex;
   --drawer-handle-block-start: auto;
   --drawer-handle-block-end: var(--dbm-space-0);
   --drawer-touch-action: pan-x;
-}
-
-.sideTopBase:dir(rtl) {
-  --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-  --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
 }
 
 .sideBottomBase {
@@ -253,20 +246,16 @@
   --drawer-radius-start-end: var(--dbm-radius-lg);
   --drawer-radius-end-start: var(--dbm-radius-none);
   --drawer-radius-end-end: var(--dbm-radius-none);
+  --drawer-exit: bottom;
   --drawer-from: translateY(100%);
   --overlay-safe-block-start: var(--dbm-space-0);
   --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-  --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-  --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+  --overlay-safe-inline-start: var(--drawer-safe-start);
+  --overlay-safe-inline-end: var(--drawer-safe-end);
   --drawer-handle-display: flex;
   --drawer-handle-block-start: var(--dbm-space-0);
   --drawer-handle-block-end: auto;
   --drawer-touch-action: pan-x;
-}
-
-.sideBottomBase:dir(rtl) {
-  --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-  --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
 }
 
 /* sm = 40rem */
@@ -287,20 +276,16 @@
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
-    --drawer-from: translateX(-100%);
+    --drawer-exit: start;
+    --drawer-from: translateX(calc(-100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
     --overlay-safe-inline-end: var(--dbm-space-0);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideStartSm:dir(rtl) {
-    --drawer-from: translateX(100%);
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
   }
 
   .sideEndSm {
@@ -319,20 +304,16 @@
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
-    --drawer-from: translateX(100%);
+    --drawer-exit: end;
+    --drawer-from: translateX(calc(100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
     --overlay-safe-inline-start: var(--dbm-space-0);
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideEndSm:dir(rtl) {
-    --drawer-from: translateX(-100%);
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideTopSm {
@@ -351,20 +332,16 @@
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
+    --drawer-exit: top;
     --drawer-from: translateY(-100%);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: var(--dbm-space-0);
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: var(--dbm-space-0);
     --drawer-touch-action: pan-x;
-  }
-
-  .sideTopSm:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideBottomSm {
@@ -383,20 +360,16 @@
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
+    --drawer-exit: bottom;
     --drawer-from: translateY(100%);
     --overlay-safe-block-start: var(--dbm-space-0);
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: var(--dbm-space-0);
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-x;
-  }
-
-  .sideBottomSm:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 }
 
@@ -418,20 +391,16 @@
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
-    --drawer-from: translateX(-100%);
+    --drawer-exit: start;
+    --drawer-from: translateX(calc(-100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
     --overlay-safe-inline-end: var(--dbm-space-0);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideStartMd:dir(rtl) {
-    --drawer-from: translateX(100%);
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
   }
 
   .sideEndMd {
@@ -450,20 +419,16 @@
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
-    --drawer-from: translateX(100%);
+    --drawer-exit: end;
+    --drawer-from: translateX(calc(100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
     --overlay-safe-inline-start: var(--dbm-space-0);
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideEndMd:dir(rtl) {
-    --drawer-from: translateX(-100%);
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideTopMd {
@@ -482,20 +447,16 @@
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
+    --drawer-exit: top;
     --drawer-from: translateY(-100%);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: var(--dbm-space-0);
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: var(--dbm-space-0);
     --drawer-touch-action: pan-x;
-  }
-
-  .sideTopMd:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideBottomMd {
@@ -514,20 +475,16 @@
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
+    --drawer-exit: bottom;
     --drawer-from: translateY(100%);
     --overlay-safe-block-start: var(--dbm-space-0);
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: var(--dbm-space-0);
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-x;
-  }
-
-  .sideBottomMd:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 }
 
@@ -549,20 +506,16 @@
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
-    --drawer-from: translateX(-100%);
+    --drawer-exit: start;
+    --drawer-from: translateX(calc(-100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
     --overlay-safe-inline-end: var(--dbm-space-0);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideStartLg:dir(rtl) {
-    --drawer-from: translateX(100%);
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
   }
 
   .sideEndLg {
@@ -581,20 +534,16 @@
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
-    --drawer-from: translateX(100%);
+    --drawer-exit: end;
+    --drawer-from: translateX(calc(100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
     --overlay-safe-inline-start: var(--dbm-space-0);
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideEndLg:dir(rtl) {
-    --drawer-from: translateX(-100%);
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideTopLg {
@@ -613,20 +562,16 @@
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
+    --drawer-exit: top;
     --drawer-from: translateY(-100%);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: var(--dbm-space-0);
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: var(--dbm-space-0);
     --drawer-touch-action: pan-x;
-  }
-
-  .sideTopLg:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideBottomLg {
@@ -645,20 +590,16 @@
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
+    --drawer-exit: bottom;
     --drawer-from: translateY(100%);
     --overlay-safe-block-start: var(--dbm-space-0);
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: var(--dbm-space-0);
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-x;
-  }
-
-  .sideBottomLg:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 }
 
@@ -680,20 +621,16 @@
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
-    --drawer-from: translateX(-100%);
+    --drawer-exit: start;
+    --drawer-from: translateX(calc(-100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
     --overlay-safe-inline-end: var(--dbm-space-0);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideStartXl:dir(rtl) {
-    --drawer-from: translateX(100%);
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
   }
 
   .sideEndXl {
@@ -712,20 +649,16 @@
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
-    --drawer-from: translateX(100%);
+    --drawer-exit: end;
+    --drawer-from: translateX(calc(100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
     --overlay-safe-inline-start: var(--dbm-space-0);
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideEndXl:dir(rtl) {
-    --drawer-from: translateX(-100%);
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideTopXl {
@@ -744,20 +677,16 @@
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
+    --drawer-exit: top;
     --drawer-from: translateY(-100%);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: var(--dbm-space-0);
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: var(--dbm-space-0);
     --drawer-touch-action: pan-x;
-  }
-
-  .sideTopXl:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideBottomXl {
@@ -776,20 +705,16 @@
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
+    --drawer-exit: bottom;
     --drawer-from: translateY(100%);
     --overlay-safe-block-start: var(--dbm-space-0);
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: var(--dbm-space-0);
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-x;
-  }
-
-  .sideBottomXl:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 }
 
@@ -811,20 +736,16 @@
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
-    --drawer-from: translateX(-100%);
+    --drawer-exit: start;
+    --drawer-from: translateX(calc(-100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
     --overlay-safe-inline-end: var(--dbm-space-0);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideStart2xl:dir(rtl) {
-    --drawer-from: translateX(100%);
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
   }
 
   .sideEnd2xl {
@@ -843,20 +764,16 @@
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
-    --drawer-from: translateX(100%);
+    --drawer-exit: end;
+    --drawer-from: translateX(calc(100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
     --overlay-safe-inline-start: var(--dbm-space-0);
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideEnd2xl:dir(rtl) {
-    --drawer-from: translateX(-100%);
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideTop2xl {
@@ -875,20 +792,16 @@
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
+    --drawer-exit: top;
     --drawer-from: translateY(-100%);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: var(--dbm-space-0);
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: var(--dbm-space-0);
     --drawer-touch-action: pan-x;
-  }
-
-  .sideTop2xl:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideBottom2xl {
@@ -907,20 +820,16 @@
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
+    --drawer-exit: bottom;
     --drawer-from: translateY(100%);
     --overlay-safe-block-start: var(--dbm-space-0);
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: var(--dbm-space-0);
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-x;
-  }
-
-  .sideBottom2xl:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 }
 
@@ -942,20 +851,16 @@
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
-    --drawer-from: translateX(-100%);
+    --drawer-exit: start;
+    --drawer-from: translateX(calc(-100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
     --overlay-safe-inline-end: var(--dbm-space-0);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideStart3xl:dir(rtl) {
-    --drawer-from: translateX(100%);
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
   }
 
   .sideEnd3xl {
@@ -974,20 +879,16 @@
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
-    --drawer-from: translateX(100%);
+    --drawer-exit: end;
+    --drawer-from: translateX(calc(100% * var(--_dbm-dir)));
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
     --overlay-safe-inline-start: var(--dbm-space-0);
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: none;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-y;
-  }
-
-  .sideEnd3xl:dir(rtl) {
-    --drawer-from: translateX(-100%);
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideTop3xl {
@@ -1006,20 +907,16 @@
     --drawer-radius-start-end: var(--dbm-radius-none);
     --drawer-radius-end-start: var(--dbm-radius-lg);
     --drawer-radius-end-end: var(--dbm-radius-lg);
+    --drawer-exit: top;
     --drawer-from: translateY(-100%);
     --overlay-safe-block-start: env(safe-area-inset-top, var(--dbm-space-0));
     --overlay-safe-block-end: var(--dbm-space-0);
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: auto;
     --drawer-handle-block-end: var(--dbm-space-0);
     --drawer-touch-action: pan-x;
-  }
-
-  .sideTop3xl:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 
   .sideBottom3xl {
@@ -1038,20 +935,16 @@
     --drawer-radius-start-end: var(--dbm-radius-lg);
     --drawer-radius-end-start: var(--dbm-radius-none);
     --drawer-radius-end-end: var(--dbm-radius-none);
+    --drawer-exit: bottom;
     --drawer-from: translateY(100%);
     --overlay-safe-block-start: var(--dbm-space-0);
     --overlay-safe-block-end: env(safe-area-inset-bottom, var(--dbm-space-0));
-    --overlay-safe-inline-start: env(safe-area-inset-left, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-right, var(--dbm-space-0));
+    --overlay-safe-inline-start: var(--drawer-safe-start);
+    --overlay-safe-inline-end: var(--drawer-safe-end);
     --drawer-handle-display: flex;
     --drawer-handle-block-start: var(--dbm-space-0);
     --drawer-handle-block-end: auto;
     --drawer-touch-action: pan-x;
-  }
-
-  .sideBottom3xl:dir(rtl) {
-    --overlay-safe-inline-start: env(safe-area-inset-right, var(--dbm-space-0));
-    --overlay-safe-inline-end: env(safe-area-inset-left, var(--dbm-space-0));
   }
 }
 

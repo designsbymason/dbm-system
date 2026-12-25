@@ -9,6 +9,7 @@ import { Tag } from "../../atoms/Tag";
 import type { TagSize } from "../../atoms/Tag";
 import { Skeleton } from "../../atoms/Skeleton";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import { Popover } from "../Popover";
 import { focusNearestOutside } from "./focus";
 import { safeCount } from "./safeCount";
@@ -171,14 +172,16 @@ const TableToolbarFilter = forwardRef<HTMLButtonElement, TableToolbarFilterProps
       size,
       icon,
       align = "start",
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       className,
       style,
       ...props
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("TableToolbarFilter", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const bar = useContext(TableToolbarContext);
     // Inside a `Toolbar` the button takes the toolbar's variant and size (it reads the same context `Button` does); on its
     // own it is a `secondary` button at the bar's size.
@@ -280,13 +283,15 @@ const TableToolbarActiveFilters = forwardRef<HTMLDivElement, TableToolbarActiveF
       size: sizeProp,
       tone = "neutral",
       announce = true,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       className,
       ...props
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("TableToolbarActiveFilters", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const bar = useContext(TableToolbarContext);
     const size = sizeProp ?? bar.size;
     const items = Array.isArray(itemsProp) ? itemsProp : [];
@@ -406,9 +411,11 @@ const makeSummaryLabels = (formatNumber: (value: number) => string): TableToolba
  */
 const TableToolbarSummary = forwardRef<HTMLDivElement, TableToolbarSummaryProps>(
   (
-    { count, total, loading = false, size: sizeProp, announce = true, labels: labelOverrides, formatNumber = String, className, ...props },
+    { count, total, loading = false, size: sizeProp, announce = true, labels: ownLabels, formatNumber: ownFormatNumber, className, ...props },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("TableToolbarSummary", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const bar = useContext(TableToolbarContext);
     const size = sizeProp ?? bar.size;
     const labels = mergeDefined(makeSummaryLabels(formatNumber), labelOverrides);
@@ -482,13 +489,15 @@ const TableToolbarSelection = forwardRef<HTMLDivElement, TableToolbarSelectionPr
       children,
       size: sizeProp,
       announce = true,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       className,
       ...props
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("TableToolbarSelection", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const bar = useContext(TableToolbarContext);
     const size = sizeProp ?? bar.size;
     const count = safeCount(countProp);

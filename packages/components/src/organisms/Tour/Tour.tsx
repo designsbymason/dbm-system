@@ -28,6 +28,7 @@ import { useTourController } from "./useTourController";
 import { useTourSpotlight } from "./useTourSpotlight";
 import { useTourState } from "./useTourState";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 /**
  * Pixels between the spotlight and the card. A layout distance handed to the positioning engine, like `Popover`'s
@@ -87,8 +88,8 @@ export const Tour = forwardRef<HTMLDivElement, TourProps>(
       onTargetMissing,
       container,
       dir: dirProp,
-      labels: labelsProp,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       controllerRef,
       className,
       style,
@@ -102,6 +103,8 @@ export const Tour = forwardRef<HTMLDivElement, TourProps>(
     },
     ref,
   ) => {
+    const labelsProp = useProvidedLabels("Tour", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const state = useTourState({
       steps,

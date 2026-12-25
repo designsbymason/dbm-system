@@ -29,6 +29,7 @@ import type {
   ContextMenuTriggerProps,
 } from "./ContextMenu.types";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 /**
  * A portal's events bubble to its React parent, so the trigger also hears a right-click, a press or a key in a panel portaled
@@ -92,9 +93,10 @@ function ContextMenuRoot({
   modal = true,
   dir: dirProp,
   presentation = "menu",
-  labels: labelOverrides,
+  labels: ownLabels,
   controllerRef,
 }: ContextMenuProps) {
+  const labelOverrides = useProvidedLabels("Menu", ownLabels);
   const dir = useDirection(dirProp);
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const sheet = useResolvedResponsiveValue(presentation, "menu") === "sheet";

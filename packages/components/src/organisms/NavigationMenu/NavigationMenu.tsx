@@ -53,6 +53,7 @@ import type {
   NavigationMenuTriggerProps,
 } from "./NavigationMenu.types";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 /** How long the pointer rests on a trigger or link before `onIntent` is called. */
 const INTENT_DELAY_MS = 100;
@@ -489,7 +490,7 @@ const NavigationMenuRoot = forwardRef<HTMLElement, NavigationMenuProps>(
       delayDuration = 200,
       skipDelayDuration = 300,
       dir: ownDirProp,
-      labels,
+      labels: ownLabels,
       className,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
@@ -497,6 +498,7 @@ const NavigationMenuRoot = forwardRef<HTMLElement, NavigationMenuProps>(
     },
     ref,
   ) => {
+    const labels = useProvidedLabels("NavigationMenu", ownLabels);
     const ownDir = useDirection(ownDirProp);
     const embed = useNavigationEmbed();
     const embedded = embed !== null;

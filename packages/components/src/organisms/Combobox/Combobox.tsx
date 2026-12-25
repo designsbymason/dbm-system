@@ -29,6 +29,7 @@ import type {
 } from "./Combobox.types";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useFormReset } from "../../internal/useFormReset";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 // How far the Page Up and Page Down keys move the highlight.
 const PAGE_STEP = 10;
@@ -137,8 +138,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       align = "start",
       container,
       dir: dirProp,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       id,
       className,
       style,
@@ -152,6 +153,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Combobox", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const reactId = useId();
     const inputId = id ?? `${reactId}-input`;

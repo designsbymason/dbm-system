@@ -39,6 +39,7 @@ import type {
   DrawerTriggerProps,
 } from "./Drawer.types";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: DrawerLabels = { close: "Close" };
 
@@ -244,7 +245,7 @@ const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
       showCloseButton = true,
       closeOnOutsideClick = true,
       closeOnEscape = true,
-      labels: labelOverrides,
+      labels: ownLabels,
       container,
       className,
       style,
@@ -259,6 +260,7 @@ const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Drawer", ownLabels);
     const providedDir = useProvidedDirection();
     const drawer = useContext(DrawerContext);
     const open = drawer?.open ?? true;

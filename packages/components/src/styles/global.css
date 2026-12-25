@@ -10,3 +10,18 @@
 *::after {
   box-sizing: border-box;
 }
+
+/*
+ * The reading direction as a number: 1 in left-to-right text, -1 in right-to-left. It is set by the nearest `dir`
+ * attribute and inherited, so nested directions work. A style with no logical form (a transform, a gradient's angle, a
+ * transform origin) multiplies by it. Never use the `:dir()` selector for this: a consumer's build tool may rewrite it
+ * into a list of languages, which then follows `lang` and not `dir` (ADR-0284).
+ */
+:root,
+[dir="ltr"] {
+  --_dbm-dir: 1;
+}
+
+[dir="rtl"] {
+  --_dbm-dir: -1;
+}

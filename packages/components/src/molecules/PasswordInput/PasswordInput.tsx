@@ -4,6 +4,7 @@ import { forwardRef, useRef, useState } from "react";
 import { Icon } from "../../atoms/Icon";
 import { Input } from "../../atoms/Input";
 import type { InputSize } from "../../atoms/Input";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./PasswordInput.module.css";
 import type { PasswordInputLabels, PasswordInputProps } from "./PasswordInput.types";
 
@@ -40,7 +41,8 @@ const toggleSizeClass: Record<InputSize, string | undefined> = {
  * ```
  */
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ size = "md", disabled, labels: labelOverrides, ...props }, ref) => {
+  ({ size = "md", disabled, labels: ownLabels, ...props }, ref) => {
+    const labelOverrides = useProvidedLabels("PasswordInput", ownLabels);
     const { show, hide, clear } = mergeDefined<Partial<PasswordInputLabels> & typeof defaultToggleLabels>(defaultToggleLabels, labelOverrides);
     const [visible, setVisible] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);

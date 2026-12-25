@@ -55,6 +55,7 @@ import { useDirection } from "../../atoms/DirectionProvider";
 import { useFormReset } from "../../internal/useFormReset";
 import { isHeldEscape, useHoldEscape } from "../../internal/useHoldEscape";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 // How far the Page Up and Page Down keys move the highlight.
 const PAGE_STEP = 10;
@@ -251,8 +252,8 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
       side = "bottom",
       align = "start",
       dir: dirProp,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       controllerRef,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
@@ -266,6 +267,8 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("MultiSelect", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const reactId = useId();
     const inputId = id ?? `${reactId}-input`;

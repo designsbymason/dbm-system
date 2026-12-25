@@ -17,6 +17,7 @@ import {
   widestValueCandidates,
 } from "./sliderShared";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useProvidedFormatNumber } from "../../internal/useProvidedLabels";
 
 // `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
 const focusesControl = focusFirstControl();
@@ -68,7 +69,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
       showValue = false,
       showValueTooltip = false,
       showMinMaxLabels = false,
-      formatNumber,
+      formatNumber: ownFormatNumber,
       showTicks = false,
       tickInterval = step,
       disabled: disabledProp,
@@ -88,6 +89,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
     },
     ref,
   ) => {
+    const formatNumber = useProvidedFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const { rootRef, disabled } = useDisabledByAncestorFieldset(disabledProp);
     const isControlled = value !== undefined;

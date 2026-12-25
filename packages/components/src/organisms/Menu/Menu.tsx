@@ -39,6 +39,7 @@ import {
   useControllableState,
 } from "../../internal/menu/MenuContext";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 /**
  * A floating list of actions opened from a trigger, built on Radix DropdownMenu: the arrow keys, typeahead,
@@ -80,8 +81,9 @@ function MenuRoot({
   modal = true,
   dir: dirProp,
   presentation = "menu",
-  labels: labelOverrides,
+  labels: ownLabels,
 }: MenuProps) {
+  const labelOverrides = useProvidedLabels("Menu", ownLabels);
   const dir = useDirection(dirProp);
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   // Which presentation applies is a width question, answered in JS since it chooses what is drawn, not only how.

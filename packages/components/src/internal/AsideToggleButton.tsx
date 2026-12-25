@@ -5,6 +5,7 @@ import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef, MutableRefObject } from "react";
 import type { ButtonSize, ButtonTone, ButtonVariant } from "../atoms/Button";
 import { IconButton } from "../atoms/IconButton";
+import { useProvidedLabels } from "./useProvidedLabels";
 
 const defaultLabels = { open: "Show details" };
 
@@ -15,6 +16,8 @@ export interface AsideToggleButtonProps extends Omit<ComponentPropsWithoutRef<"b
   tone?: ButtonTone;
   size?: ButtonSize;
   labels?: Partial<typeof defaultLabels>;
+  /** The shell's own name for these labels in a `LabelsProvider`. */
+  labelsKey: "AppShellAsideToggle" | "PageShellAsideToggle";
   /** Whether the aside's drawer is open: the button's `aria-expanded`. */
   asideOpen: boolean;
   /** Asks for the drawer to open (a press that a handler has not cancelled). */
@@ -29,8 +32,8 @@ export interface AsideToggleButtonProps extends Omit<ComponentPropsWithoutRef<"b
  * its aside is a drawer.
  */
 export const AsideToggleButton = forwardRef<HTMLButtonElement, AsideToggleButtonProps>(
-  ({ icon = SidebarSimpleIcon, variant = "ghost", tone, size = "md", labels: labelsProp, asideOpen, onAsideOpen, toggleRef, onClick, "aria-label": ariaLabel, ...props }, ref) => {
-    const labels = mergeDefined(defaultLabels, labelsProp);
+  ({ icon = SidebarSimpleIcon, variant = "ghost", tone, size = "md", labels: ownLabels, labelsKey, asideOpen, onAsideOpen, toggleRef, onClick, "aria-label": ariaLabel, ...props }, ref) => {
+    const labels = mergeDefined(defaultLabels, useProvidedLabels(labelsKey, ownLabels));
     return (
       <IconButton
         {...props}

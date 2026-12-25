@@ -37,6 +37,7 @@ import { ImageViewerStage } from "./ImageViewerStage";
 import type { ImageStatus } from "./ImageViewerStage";
 import type { ImageZoomApi } from "./useImageZoom";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 /** How far an arrow key moves a zoomed image, in pixels. */
 const PAN_STEP = 80;
@@ -230,8 +231,8 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
       initialFocus,
       dir: dirProp,
       container,
-      labels: labelOverrides,
-      formatNumber = String,
+      labels: ownLabels,
+      formatNumber: ownFormatNumber,
       controllerRef,
       className,
       style,
@@ -246,6 +247,8 @@ export const ImageViewer = forwardRef<HTMLDivElement, ImageViewerProps>(
     }: ImageViewerProps,
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("ImageViewer", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const labels = useMemo(() => mergeDefined(buildDefaultLabels(formatNumber), labelOverrides), [formatNumber, labelOverrides]);
     const count = images.length;

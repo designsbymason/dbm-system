@@ -14,6 +14,7 @@ import type {
 } from "./Popover.types";
 import { useMarkScrolls } from "../../internal/useMarkScrolls";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: PopoverLabels = { close: "Close" };
 
@@ -117,7 +118,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       collisionPadding = 8,
       hideArrow = false,
       showCloseButton = false,
-      labels: labelOverrides,
+      labels: ownLabels,
       container,
       className,
       children,
@@ -127,6 +128,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Popover", ownLabels);
     const providedDir = useProvidedDirection();
     const labels: PopoverLabels = mergeDefined(defaultLabels, labelOverrides);
     // Radix's own `side` needs one concrete value per render — it drives a

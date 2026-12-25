@@ -56,6 +56,7 @@ import type {
 import { ToastStore } from "./ToastStore";
 import type { ToastEntry } from "./ToastStore";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const toneClass: Record<ToastTone, string | undefined> = {
   info: styles.toneInfo,
@@ -810,13 +811,13 @@ const ToastProvider = forwardRef<HTMLOListElement, ToastProviderProps>(
       variant = "subtle",
       clearAll = true,
       mergeDuplicates = true,
-      formatNumber = String,
+      formatNumber: ownFormatNumber,
       toaster,
       hotkey,
       swipeThreshold,
       dir: dirProp,
       container,
-      labels: labelOverrides,
+      labels: ownLabels,
       className,
       onFocus,
       onBlur,
@@ -824,6 +825,8 @@ const ToastProvider = forwardRef<HTMLOListElement, ToastProviderProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("Toast", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     // Not a destructuring default: the manifest would give it to `Toast`'s own `duration`, which has none.
     const duration = durationProp === undefined ? DEFAULT_DURATION : durationProp;

@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { Button } from "../../atoms/Button";
 import { IconButton } from "../../atoms/IconButton";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./CodeBlock.module.css";
 import type { CodeBlockLabels, CodeBlockProps, CodeBlockSize } from "./CodeBlock.types";
 import { parseHighlightLines } from "./highlightLines";
@@ -109,7 +110,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(
       stripPrompt = true,
       copiedDuration = 2000,
       onCopied,
-      labels: labelOverrides,
+      labels: ownLabels,
       className,
       style,
       "aria-label": ariaLabel,
@@ -118,6 +119,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("CodeBlock", ownLabels);
     const labels = mergeDefined(defaultLabels, labelOverrides);
     const titleId = useId();
     const frameId = useId();

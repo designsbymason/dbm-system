@@ -1,6 +1,6 @@
 import { EyeIcon } from "@dbm-system/icons";
 import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
-import { Fragment, forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ChangeEvent, ClipboardEvent, FocusEvent, KeyboardEvent, MouseEvent, SyntheticEvent } from "react";
 import type { InputSize } from "../../atoms/Input";
 import { Spinner } from "../../atoms/Spinner";
@@ -8,7 +8,9 @@ import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { IconButton } from "../../atoms/IconButton";
 import styles from "./PinInput.module.css";
 import type { PinInputLabels, PinInputProps, PinInputTransform, PinInputType } from "./PinInput.types";
+import { toPlainDigits } from "../../internal/digits";
 import { useFormReset } from "../../internal/useFormReset";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: PinInputLabels = { reveal: "Show code", loading: "Verifying code", incomplete: "Enter the whole code" };
 
@@ -41,8 +43,11 @@ function resolveLength(length: number): number {
 
 const spinnerSize: Record<InputSize, "xs" | "sm" | "md" | "lg"> = { xs: "xs", sm: "xs", md: "sm", lg: "md", xl: "lg" };
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 function sanitize(raw: string, type: PinInputType, length: number, transform?: PinInputTransform): string {
-  const accepted = raw.replace(rejected[type], "");
+  // A keyboard for another script may type its own digits (٤ or ４): they are kept as 0 to 9, which is what a code is checked against.
+  const accepted = toPlainDigits(raw).replace(rejected[type], "");
   // Converted before it is cut, since a letter can become two ("ß" is "SS" in capitals).
   const cased = transform === "uppercase" ? accepted.toUpperCase() : transform === "lowercase" ? accepted.toLowerCase() : accepted;
   return cased.slice(0, length);
@@ -108,7 +113,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       readOnly = false,
       required = false,
       autoComplete = "one-time-code",
-      labels: labelOverrides,
+      labels: ownLabels,
       className,
       style,
       onFocus,
@@ -125,6 +130,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("PinInput", ownLabels);
     const length = resolveLength(lengthProp);
     const labels = mergeDefined(defaultLabels, labelOverrides);
 
@@ -170,6 +176,9 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
     // it would end the composition.
     const composing = useRef(false);
     const [selection, setSelection] = useState({ start: 0, end: 0 });
+    // Where the caret belongs once a character that was rewritten (٤ as 4, a letter in capitals) is on the page: the
+    // browser sends it to the end when the input's text is replaced.
+    const caretAfterRewrite = useRef<number | null>(null);
 
     // A caret between characters becomes the character after it selected, so typing overwrites the cell you are
     // on instead of pushing the rest along. Reads the real input, which the browser keeps.
@@ -201,6 +210,12 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
     };
 
     // The value can change from outside (a controlled reset), or by being cut back to the accepted characters.
+    // With the text itself, not after it is painted, so the next character of someone typing fast lands in its place.
+    useIsomorphicLayoutEffect(() => {
+      const caret = caretAfterRewrite.current;
+      caretAfterRewrite.current = null;
+      if (caret !== null && focused) inputRef.current?.setSelectionRange(caret, caret);
+    }, [current, focused]);
     useEffect(() => {
       if (focused) syncSelection();
     }, [current, focused, syncSelection]);
@@ -271,6 +286,9 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
         raw = current.slice(0, length - 1) + raw.slice(length);
       }
       const next = sanitize(raw, type, length, transform);
+      const before = event.target.value.slice(0, event.target.selectionStart ?? undefined);
+      const rewritten = next !== raw && next !== current && !composing.current;
+      caretAfterRewrite.current = rewritten ? sanitize(before, type, length, transform).length : null;
       commit(next);
       syncSelection();
     };

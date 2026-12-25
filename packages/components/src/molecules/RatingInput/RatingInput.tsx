@@ -10,6 +10,7 @@ import type { RatingInputLabels, RatingInputProps, RatingInputTone } from "./Rat
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useFormReset } from "../../internal/useFormReset";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultMax = 5;
 const defaultFormatValue = (value: number) => (value > 0 ? value.toFixed(1) : "–");
@@ -99,8 +100,8 @@ export const RatingInput = forwardRef<HTMLDivElement, RatingInputProps>(
       count,
       suffix,
       formatValue = defaultFormatValue,
-      formatNumber = String,
-      labels: labelOverrides,
+      formatNumber: ownFormatNumber,
+      labels: ownLabels,
       className,
       style,
       onKeyDown,
@@ -113,6 +114,8 @@ export const RatingInput = forwardRef<HTMLDivElement, RatingInputProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("RatingInput", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const max = resolveMax(maxProp);
     const step = precision === 0.5 ? 0.5 : 1;

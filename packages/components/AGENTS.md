@@ -65,7 +65,7 @@ The manifest files are inside `@dbm-system/components`; there is no separate pac
 - `size` is usually `xs`, `sm`, `md` (the default), `lg` or `xl` (`Button`, `Input`); the component's file has its `values` and `default`. Fewer steps: `Navbar`, `Sidebar`, `ConfirmDialog` and `AlertDialog.Content` have no `xl`, and `PageHeader` has only `sm`, `md` and `lg`. Another default: `sm` in `ConfirmDialog`, `AlertDialog.Content` and `DataTable.Pagination`, `lg` in `CommandPalette`. A scale of their own: `Text`, `Heading`, `Link`, `Icon`, `Container`, and the parts made from them (`Dialog.Title`, `AlertDialog.Title`, `Drawer.Title`, `Breadcrumb.Link`, `AppShell.Content`, `PageShell.Body`, `PageShell.Content`).
 - A field's invalid state is `hasError`; `FormField` wires a label, helper text and error to the control inside it: `<FormField label="Email">{(fieldProps) => <Input {...fieldProps} />}</FormField>`.
 - Layout props take a value or a mobile-first map keyed by `base`, `sm`, `md`, `lg`, `xl`, `2xl` and `3xl`: `<Stack gap={{ base: 2, md: 4 }}>`. Spacing steps are 0 to 6, 8, 10, 12, 16, 20, 24 and 32.
-- Text a component writes itself (labels, announcements) is replaceable through a partial `labels` object, and numbers it shows go through `formatNumber` (`Pagination`). English is the default. For right-to-left, do both: set `dir="rtl"` on the `<html>` element and wrap the app in `<DirectionProvider dir="rtl">`; the attribute alone leaves sliders and arrow keys left to right. Read it with `useDirection`.
+- Text a component writes itself (labels, announcements) is replaceable through a partial `labels` object, and numbers it shows go through `formatNumber` (`Pagination`). English is the default. To translate an app, set both once: `<LabelsProvider labels={{ Dialog: { close: "Fermer" } }} formatNumber={format}>`, typed as `ComponentLabels`; a component's own props still win. Turn number grouping off in `format`, or a year reads 2,026. For right-to-left, do both: set `dir="rtl"` on the `<html>` element and wrap the app in `<DirectionProvider dir="rtl">`; the attribute alone leaves sliders and arrow keys left to right. Read it with `useDirection`.
 - Components render on the server and hydrate: none reads `window` or `document` during the first render, and every one is server-rendered and hydrated in the package's tests. Wrap your own browser-only code in `ClientOnly`. In the Next.js App Router the components and icons entries are marked `"use client"`: a server file can import and render a component or an icon and pass an icon as a prop (`leadingIcon={PlusIcon}`), and a file that reads a part (`Card.Header`), passes a function as a prop or calls a hook starts with `"use client"` itself.
 
 ## Test your app
@@ -88,7 +88,7 @@ window.matchMedia ??= (query) => Object.assign(new EventTarget(), { matches: fal
 The components are built to meet WCAG 2.2 AA: keyboard operation, focus handling and ARIA come with them. Your app still has to:
 
 - Name what has no visible text: `aria-label` on an icon-only control, `alt` on an image. Label fields with `FormField`.
-- Keep headings in order (`<Heading level={2}>`); `Card.Header` adds none, so put a `Heading` in it. Set the page's `lang`. Translate built-in text through `labels`.
+- Keep headings in order (`<Heading level={2}>`); `Card.Header` adds none, so put a `Heading` in it. Set the page's `lang`. Translate built-in text with `LabelsProvider`.
 - Use semantic tokens in matching pairs. On your own hover or selected fill, give coloured text the stronger step (`--dbm-text-link-strong` and the other `-strong` tokens).
 - Keep the focus outlines.
 - Plan for phones: `NavigationMenu` takes `presentation="auto"`.
@@ -126,7 +126,7 @@ Every public name, by tier and category. A helper supports a component and has n
 - Navigation: BackToTop
 - Overlay: Backdrop, Collapse, Tooltip
 - Typography: Blockquote, Code, Heading, Highlight, Kbd, Link, ListItem, Text
-- Utility: ClientOnly, DirectionProvider, FocusTrap, Portal, SkipLink, ThemeProvider, VisuallyHidden
+- Utility: ClientOnly, DirectionProvider, FocusTrap, LabelsProvider, Portal, SkipLink, ThemeProvider, VisuallyHidden
 
 **Molecules**
 

@@ -89,17 +89,8 @@
 }
 
 .root[aria-checked="true"] .thumb {
-  transform: translateX(var(--switch-thumb-travel));
-}
-
-/* `:dir(rtl)` (not a `[dir="rtl"]` attribute selector) so this also
-   applies when direction is inherited from an ancestor rather than set
-   directly on .root — negates the same travel distance rather than
-   recomputing it, so "checked" still lands the thumb at the track's
-   inline-end side (now the visual left) instead of sliding it further
-   past the inline-start side .thumb already sits at in RTL. */
-.root[aria-checked="true"]:dir(rtl) .thumb {
-  transform: translateX(calc(-1 * var(--switch-thumb-travel)));
+  /* Toward the track's inline-end side in either direction: `--_dbm-dir` is -1 in right-to-left text, where that is the left. */
+  transform: translateX(calc(var(--_dbm-dir) * var(--switch-thumb-travel)));
 }
 
 .checkedIcon,

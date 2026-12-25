@@ -121,7 +121,9 @@
   inset-block-start: 50%;
   inset-inline-start: 50%;
   position: absolute;
-  transform: translate(-50%, -50%);
+  /* Centred on a logical inset, which is measured from the right in right-to-left text, so the sideways half goes the
+     other way there (`--_dbm-dir`); the ticks and the end labels do the same. */
+  transform: translate(calc(-50% * var(--_dbm-dir)), -50%);
   width: max(100%, var(--dbm-space-6));
 }
 
@@ -169,12 +171,12 @@
 
 .track[data-orientation="horizontal"] .tick {
   inset-block-start: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% * var(--_dbm-dir)), -50%);
 }
 
 .track[data-orientation="vertical"] .tick {
   inset-inline-start: 50%;
-  transform: translate(-50%, 50%);
+  transform: translate(calc(-50% * var(--_dbm-dir)), 50%);
 }
 
 /* `showMinMaxLabels`' own layout (horizontal) — a plain row below the
@@ -214,7 +216,7 @@
 .minMaxLabelBottom {
   inset-inline-start: 50%;
   position: absolute;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% * var(--_dbm-dir)));
   white-space: nowrap;
 }
 
@@ -361,28 +363,6 @@
 .combinedMinMaxRow {
   grid-column: 1;
   grid-row: 2;
-}
-
-/* Right-to-left (`dir="rtl"`, set on the slider and every wrapper). Four things centre themselves on
-   a logical inset with a `translate(-50%)`: in a right-to-left context the inset is measured from the
-   right, so the shift has to go the other way or they sit half their own width off-centre. A
-   `:dir(rtl)` override negates the same distance — the arrangement `Switch`'s thumb already uses — not
-   a renamed property, since `translate` has no logical form. */
-.thumb:dir(rtl)::before {
-  transform: translate(50%, -50%);
-}
-
-.track[data-orientation="horizontal"] .tick:dir(rtl) {
-  transform: translate(50%, -50%);
-}
-
-.track[data-orientation="vertical"] .tick:dir(rtl) {
-  transform: translate(50%, 50%);
-}
-
-.minMaxLabelTop:dir(rtl),
-.minMaxLabelBottom:dir(rtl) {
-  transform: translateX(50%);
 }
 
 /* Forced colours replace every background, so a track and a fill drawn from `background-color` alone vanish and the

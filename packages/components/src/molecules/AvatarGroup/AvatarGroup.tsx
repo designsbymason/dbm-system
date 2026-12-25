@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 import { Avatar } from "../../atoms/Avatar";
 import type { AvatarShape } from "../../atoms/Avatar";
 import { AvatarGroupProvider, useAvatarGroup } from "../../atoms/Avatar/avatarGroupContext";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./AvatarGroup.module.css";
 import type { AvatarGroupLabels, AvatarGroupProps } from "./AvatarGroup.types";
 
@@ -14,8 +15,6 @@ const defaultLabels: AvatarGroupLabels = {
 
 // Past this the tile's text wouldn't fit inside the avatar, so it says "99+"; the accessible name keeps the truth.
 const MAX_SHOWN_COUNT = 99;
-
-const defaultFormatNumber = (count: number) => String(count);
 
 /** The `shape` an avatar child sets itself, if it sets one; the group can only see a direct child's props. */
 function shapeOf(child: ReactNode): AvatarShape | undefined {
@@ -68,8 +67,8 @@ export const AvatarGroup = forwardRef<HTMLUListElement, AvatarGroupProps>(
       total,
       stacked = true,
       onOverflowClick,
-      formatNumber = defaultFormatNumber,
-      labels,
+      formatNumber: ownFormatNumber,
+      labels: ownLabels,
       className,
       style,
       "aria-label": ariaLabel,
@@ -78,6 +77,8 @@ export const AvatarGroup = forwardRef<HTMLUListElement, AvatarGroupProps>(
     },
     ref,
   ) => {
+    const labels = useProvidedLabels("AvatarGroup", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     // A group inside another keeps what the outer one set: its own settings win, what it leaves out comes from
     // the outer group. Without this the inner context would replace the outer and silently drop all three.
     const parent = useAvatarGroup();

@@ -376,21 +376,13 @@ a.pill:hover {
 }
 
 .row.row::before {
-  background: linear-gradient(to right, var(--dbm-bg-surface), transparent);
+  background: linear-gradient(calc(90deg * var(--_dbm-dir)), var(--dbm-bg-surface), transparent);
   inset-inline-start: 0;
 }
 
 .row.row::after {
-  background: linear-gradient(to left, var(--dbm-bg-surface), transparent);
+  background: linear-gradient(calc(-90deg * var(--_dbm-dir)), var(--dbm-bg-surface), transparent);
   inset-inline-end: 0;
-}
-
-[dir="rtl"] .row.row::before {
-  background: linear-gradient(to left, var(--dbm-bg-surface), transparent);
-}
-
-[dir="rtl"] .row.row::after {
-  background: linear-gradient(to right, var(--dbm-bg-surface), transparent);
 }
 
 .row.row[data-overflow-start]::before,

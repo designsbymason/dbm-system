@@ -149,6 +149,7 @@ const preview: Preview = {
           "Guides/Theming",
           "Guides/Accessibility",
           "Guides/Responsive and right-to-left",
+          "Guides/Translate your app",
           "Guides/Hooks and utilities",
           "Guides/Composition patterns",
           "Guides/Icons",

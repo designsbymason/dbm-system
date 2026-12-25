@@ -109,3 +109,8 @@ them, and `text-transform` leaves the accessible name unchanged. Kept. Not decid
 **Found:** with text enlarged to 200%, the labels lost the tops and bottoms of their letters, since the line height was the icon's height in pixels.
 **Changed:** the line is now as high as the icon or the text needs, whichever is more, at every size. Rows are the same height at the default text size. The icon stays in pixels, as icons are everywhere here.
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, at 100%, 125% and 200%; a check holds all four sizes.
+
+## Audit finding 026: right-to-left followed the page's language (2026-12-25, approved; stays Finalized)
+**Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
+**Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
+**Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.

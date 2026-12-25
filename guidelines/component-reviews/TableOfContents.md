@@ -116,3 +116,7 @@ The row's pills and panels are `NavigationMenu`'s (a molecule importing an organ
 ## Post-Finalization: a caret opens with Enter or Space, not the Down arrow (2026-11-11), docs-only fix at explicit direction
 The row layout's Docs said `Enter`, `Space` or `ArrowDown` opens a caret's panel. It is drawn by `NavigationMenu`, where the Down arrow on a closed trigger does not open it (it moves focus to the next entry; reproduced with a real key on the Row story, the caret "Subsections of Installation" staying closed and focus moving to "Usage"); see [NavigationMenu.md](NavigationMenu.md). The sentence now says `Enter` or `Space` opens it and `ArrowDown`, once it is open, moves into it. No behaviour changed.
 
+## Audit finding 026: right-to-left followed the page's language (2026-12-25, approved; stays Finalized)
+**Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
+**Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
+**Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.

@@ -9,7 +9,7 @@ describe("AsideToggleButton", () => {
   function setup(props: Partial<React.ComponentProps<typeof AsideToggleButton>> = {}) {
     const toggleRef = { current: null as HTMLElement | null };
     const onAsideOpen = vi.fn();
-    const utils = render(<AsideToggleButton asideOpen={false} onAsideOpen={onAsideOpen} toggleRef={toggleRef} {...props} />);
+    const utils = render(<AsideToggleButton labelsKey="AppShellAsideToggle" asideOpen={false} onAsideOpen={onAsideOpen} toggleRef={toggleRef} {...props} />);
     return { toggleRef, onAsideOpen, ...utils };
   }
 
@@ -19,7 +19,7 @@ describe("AsideToggleButton", () => {
     expect(button).toHaveAttribute("aria-haspopup", "dialog");
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(await axe(container)).toHaveNoViolations();
-    rerender(<AsideToggleButton asideOpen onAsideOpen={onAsideOpen} toggleRef={toggleRef} />);
+    rerender(<AsideToggleButton labelsKey="AppShellAsideToggle" asideOpen onAsideOpen={onAsideOpen} toggleRef={toggleRef} />);
     expect(screen.getByRole("button", { name: "Show details" })).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -39,9 +39,9 @@ describe("AsideToggleButton", () => {
   it("takes its words from labels and keeps the default for a value passed as undefined, and a name of its own wins", () => {
     const { rerender, onAsideOpen, toggleRef } = setup({ labels: { open: "Ouvrir" } });
     expect(screen.getByRole("button", { name: "Ouvrir" })).toBeInTheDocument();
-    rerender(<AsideToggleButton asideOpen={false} onAsideOpen={onAsideOpen} toggleRef={toggleRef} labels={{ open: undefined }} />);
+    rerender(<AsideToggleButton labelsKey="AppShellAsideToggle" asideOpen={false} onAsideOpen={onAsideOpen} toggleRef={toggleRef} labels={{ open: undefined }} />);
     expect(screen.getByRole("button", { name: "Show details" })).toBeInTheDocument();
-    rerender(<AsideToggleButton asideOpen={false} onAsideOpen={onAsideOpen} toggleRef={toggleRef} aria-label="Filters" />);
+    rerender(<AsideToggleButton labelsKey="AppShellAsideToggle" asideOpen={false} onAsideOpen={onAsideOpen} toggleRef={toggleRef} aria-label="Filters" />);
     expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument();
   });
 

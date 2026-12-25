@@ -14,6 +14,7 @@ import { SeparatorHandle, startSeparatorDrag } from "../../internal/separator";
 import { minWidthQueries, toLength } from "../../internal/breakpoints";
 import { MainBusy } from "../../internal/MainBusy";
 import { usePageChange } from "../../internal/usePageChange";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./AppShell.module.css";
 import { AppShellContext, useAppShellContext } from "./AppShellContext";
 import { useElementHeight } from "./useElementHeight";
@@ -438,7 +439,8 @@ AppShellRoot.displayName = "AppShell";
  * `resizable` the reader can drag its inner edge, or use the arrow keys, to set the width.
  */
 const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
-  ({ resizable = false, minWidth, maxWidth, labels: labelsProp, className, style, children, ...props }, ref) => {
+  ({ resizable = false, minWidth, maxWidth, labels: ownLabels, className, style, children, ...props }, ref) => {
+    const labelsProp = useProvidedLabels("AppShellSidebar", ownLabels);
     const { sidebarWidth, setSidebarWidth, collapsed, dir, sidebarSide } = useAppShellContext();
     const labels = mergeDefined(defaultSidebarLabels, labelsProp);
     const slotRef = useRef<HTMLDivElement>(null);
@@ -658,7 +660,8 @@ AppShellHeader.displayName = "AppShell.Header";
  * The page's one `<main>`. It scrolls on its own when the shell is `scroll="content"`, and is the skip link's target. `busy` marks it as loading:
  * `aria-busy`, a thin bar along its top edge and a polite announcement, without hiding what is already there.
  */
-const AppShellMain = forwardRef<HTMLElement, AppShellMainProps>(({ id = "main", busy, labels: labelsProp, className, children, ...props }, ref) => {
+const AppShellMain = forwardRef<HTMLElement, AppShellMainProps>(({ id = "main", busy, labels: ownLabels, className, children, ...props }, ref) => {
+  const labelsProp = useProvidedLabels("AppShellMain", ownLabels);
   const { scroll, mainRef } = useAppShellContext();
   const labels = mergeDefined(defaultMainLabels, labelsProp);
   const innerRef = useRef<HTMLElement>(null);
@@ -717,7 +720,8 @@ AppShellSkipLink.displayName = "AppShell.SkipLink";
  * `Drawer` that `AppShell.AsideToggle` opens. While the shell is `scroll="content"` it scrolls on its own.
  */
 const AppShellAside = forwardRef<HTMLElement, AppShellAsideProps>(
-  ({ children, width, labels: labelsProp, drawerContainer, className, style, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
+  ({ children, width, labels: ownLabels, drawerContainer, className, style, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
+    const labelsProp = useProvidedLabels("AppShellAside", ownLabels);
     const { scroll, dir, asideCollapseBelow, asideCollapseTo, asideOpen, setAsideOpen, asideToggleRef } = useAppShellContext();
     const labels = mergeDefined(defaultAsideLabels, labelsProp);
     const innerRef = useRef<HTMLElement>(null);
@@ -769,6 +773,7 @@ const AppShellAsideToggle = forwardRef<HTMLButtonElement, AppShellAsideTogglePro
   return (
     <AsideToggleButton
       {...props}
+      labelsKey="AppShellAsideToggle"
       ref={ref}
       asideOpen={asideOpen}
       onAsideOpen={() => setAsideOpen(true)}

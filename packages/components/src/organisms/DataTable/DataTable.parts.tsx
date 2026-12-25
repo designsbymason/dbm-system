@@ -20,6 +20,7 @@ import type {
 import { rangeOf } from "./DataTable.page";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { warnOnce } from "../../internal/warnOnce";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 // Each number is wrapped in a bidirectional isolate (U+2068 … U+2069): in a script with right-to-left digits the dash between two
 // numbers joins their run and a left-to-right page reads "1–10" as "10-1" (`05-component-api-conventions.md` §3).
@@ -161,9 +162,9 @@ const DataTablePagination = forwardRef<HTMLDivElement, DataTablePaginationProps>
       compactBelow = "sm",
       showSummary = true,
       showPageSize = true,
-      labels: labelOverrides,
+      labels: ownLabels,
       paginationLabels,
-      formatNumber = String,
+      formatNumber: ownFormatNumber,
       dir: dirProp,
       size = "sm",
       className,
@@ -174,6 +175,8 @@ const DataTablePagination = forwardRef<HTMLDivElement, DataTablePaginationProps>
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("DataTablePagination", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     // The footer's own box, held in state so the focus handoff can watch it, and handed on to the forwarded ref.
     const [box, setBox] = useState<HTMLDivElement | null>(null);
@@ -316,9 +319,10 @@ const columnMenuLabels: DataTableColumnMenuLabels = {
  */
 const DataTableColumnMenu = forwardRef<HTMLButtonElement, DataTableColumnMenuProps>(
   (
-    { variant = "secondary", size = "md", icon = ColumnsIcon, align = "end", dir: dirProp, labels: labelOverrides, className, style, id, "data-testid": dataTestId },
+    { variant = "secondary", size = "md", icon = ColumnsIcon, align = "end", dir: dirProp, labels: ownLabels, className, style, id, "data-testid": dataTestId },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("DataTableColumnMenu", ownLabels);
     const dir = useDirection(dirProp);
     const table = useDataTable();
     const labels = mergeDefined(columnMenuLabels, labelOverrides);

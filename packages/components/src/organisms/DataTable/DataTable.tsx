@@ -32,6 +32,7 @@ import { clampPage, pageCountOf } from "./DataTable.page";
 import { DataTableColumnMenu, DataTablePagination, DataTableSelection, DataTableToolbar } from "./DataTable.parts";
 import { DataTableRowMenu } from "./DataTable.rowMenu";
 import { warnOnce } from "../../internal/warnOnce";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import { headerState, idsBetween, setChosen } from "./DataTable.selection";
 import { directionOf, nextDirection, sortRows } from "./DataTable.sort";
 import type { DataTableColumn, DataTableLabels, DataTableProps, DataTableRowMenuContext, DataTableSort } from "./DataTable.types";
@@ -196,8 +197,8 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
     stickyFirstColumn,
     stickyLastColumn,
     maxHeight,
-    labels: labelOverrides,
-    formatNumber = String,
+    labels: ownLabels,
+    formatNumber: ownFormatNumber,
     caption,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
@@ -205,6 +206,8 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
     style,
     ...tableProps
   } = props;
+  const labelOverrides = useProvidedLabels("DataTable", ownLabels);
+  const formatNumber = useFormatNumber(ownFormatNumber);
 
   // Data is often on its way, so a list that isn't there yet is drawn as empty (and said once, in development).
   const data = Array.isArray(dataProp) ? dataProp : (NO_ITEMS as TRow[]);

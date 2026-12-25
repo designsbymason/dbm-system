@@ -176,8 +176,9 @@
   transition: transform var(--dbm-motion-duration-fast) var(--dbm-motion-easing-standard);
 }
 
+/* In right-to-left text the mirrored arrow points the other way, so opening turns it the other way too. */
 .arrowOpen {
-  transform: rotate(90deg);
+  transform: rotate(calc(90deg * var(--_dbm-dir)));
 }
 
 .check {
@@ -280,11 +281,6 @@
   display: inline-flex;
   flex-shrink: 0;
   margin-inline-start: auto;
-}
-
-/* The mirrored arrow points the other way, so opening turns it the other way too. */
-[dir="rtl"] .arrowOpen {
-  transform: rotate(-90deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

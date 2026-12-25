@@ -36,6 +36,7 @@ import { useCarouselScroll } from "./useCarouselScroll";
 import styles from "./Carousel.module.css";
 import type { CarouselProps, CarouselSlideProps } from "./Carousel.types";
 import { useDirection } from "../../atoms/DirectionProvider";
+import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 /**
  * Whether a focus event is the kind that should hold automatic rotation: keyboard focus (or a text field), not a press that
@@ -107,8 +108,8 @@ const CarouselRoot = forwardRef<HTMLDivElement, CarouselProps>(
       indicatorsPlacement = "below",
       autoPlay = false,
       announce = true,
-      formatNumber = String,
-      labels: labelsProp,
+      formatNumber: ownFormatNumber,
+      labels: ownLabels,
       controllerRef,
       dir: dirProp,
       "aria-label": ariaLabel,
@@ -121,6 +122,8 @@ const CarouselRoot = forwardRef<HTMLDivElement, CarouselProps>(
     },
     ref,
   ) => {
+    const labelsProp = useProvidedLabels("Carousel", ownLabels);
+    const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
     const labels = resolveLabels(formatNumber, labelsProp);
 

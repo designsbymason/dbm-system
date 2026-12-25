@@ -15,6 +15,7 @@ import styles from "./EditableText.module.css";
 import type { EditableTextLabels, EditableTextProps } from "./EditableText.types";
 import { useHoldEscape } from "../../internal/useHoldEscape";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useProvidedLabels } from "../../internal/useProvidedLabels";
 
 const defaultLabels: EditableTextLabels = {
   edit: "Edit",
@@ -112,7 +113,7 @@ export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
       maxRows,
       name,
       form,
-      labels: labelOverrides,
+      labels: ownLabels,
       onFocus,
       onBlur,
       "aria-label": ariaLabel,
@@ -126,6 +127,7 @@ export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
     },
     ref,
   ) => {
+    const labelOverrides = useProvidedLabels("EditableText", ownLabels);
     const labels = mergeDefined(defaultLabels, labelOverrides);
 
     const isValueControlled = value !== undefined;

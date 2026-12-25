@@ -1,0 +1,118 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import { Callout, ComponentHeader, PlaygroundControls, PropertiesTable } from "../../../.storybook/blocks";
+import { VisuallyHidden } from "../VisuallyHidden";
+import * as LabelsProviderStories from "./LabelsProvider.stories";
+
+export const propOrder = ["labels", "formatNumber", "children"];
+
+<Meta of={LabelsProviderStories} />
+
+<VisuallyHidden asChild><h2>Intro</h2></VisuallyHidden>
+
+<ComponentHeader title="LabelsProvider" tier="Atom" />
+
+Sets the words components write themselves, once for everything inside it: button names, announcements, month names,
+summaries, and the numbers in them. Use it to translate an app, or to change a word everywhere. A component's own
+`labels` and `formatNumber` still win. It renders no element. For the whole job, step by step, see
+[Translate your app](?path=/docs/guides-translate-your-app--docs).
+
+### Import
+
+```tsx
+import { LabelsProvider } from "@dbm-system/components";
+import type { ComponentLabels } from "@dbm-system/components";
+```
+
+## Playground
+
+<div className="dbm-playground-canvas">
+
+<Canvas of={LabelsProviderStories.Playground} />
+
+</div>
+<PlaygroundControls of={LabelsProviderStories.Playground} order={propOrder} />
+
+## Properties
+
+`LabelsProvider` draws no element, so it accepts no native attributes and takes no `ref`, `className`, `style`, `id` or
+`data-testid`: there is nothing to put them on.
+
+<PropertiesTable of={LabelsProviderStories} order={propOrder} />
+
+## Variants
+
+### One provider for the whole app
+
+<Canvas of={LabelsProviderStories.WholeApp} />
+
+### The parts inside a component
+
+<Canvas of={LabelsProviderStories.NestedParts} />
+
+### A component's own labels win
+
+<Canvas of={LabelsProviderStories.OwnLabelsWin} />
+
+### Numbers
+
+<Canvas of={LabelsProviderStories.Numbers} />
+
+## Usage guidelines
+
+<div className="dbm-do-dont-grid">
+<Callout tone="success" title="Do">
+
+- Wrap the app once, beside `DirectionProvider`.
+- Keep the labels in a file of their own, one per language.
+- Turn grouping off in `formatNumber`, or a calendar writes 2,026.
+
+</Callout>
+<Callout tone="danger" title="Don't">
+
+- Don't use it to change one component's words. Give that component `labels`.
+- Don't build the object inside a component without `useMemo`: everything inside renders again each time.
+
+</Callout>
+</div>
+
+## Best practices
+
+- What you leave out stays English, so you can translate the components you use first.
+- An `undefined` label counts as left out, so a missing translation shows English and never a blank name.
+- The nearest provider replaces the ones around it. `<LabelsProvider>` with no `labels` keeps part of a translated page
+  in English.
+- A label that is a function gets the plain number. Write it with the same function you pass as `formatNumber`.
+
+## Accessibility
+
+<Callout tone="info" title="Most of these words are only heard">
+
+The name of an icon button or an announcement isn't on the screen, so an untranslated one is easy to miss. Set `lang`
+on the page as well: it tells a screen reader which voice to use.
+
+</Callout>
+
+## Code examples
+
+```tsx
+// Translate once, near the root
+const labels: ComponentLabels = {
+  Dialog: { close: "Fermer" },
+  Pagination: { previous: "Page précédente", next: "Page suivante" },
+};
+
+<LabelsProvider labels={labels} formatNumber={new Intl.NumberFormat("fr", { useGrouping: false }).format}>
+  <App />
+</LabelsProvider>
+```
+
+```tsx
+// Change one entry for part of the app: the inner provider replaces the outer one, so spread it
+<LabelsProvider labels={{ ...labels, Dialog: { close: "Fermer l'aperçu" } }}>
+  <Preview />
+</LabelsProvider>
+```
+
+## Design tokens used
+
+`LabelsProvider` references **no tokens**: it renders nothing of its own.
