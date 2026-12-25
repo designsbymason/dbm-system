@@ -237,3 +237,9 @@ Lint, unit, storybook tests and `check-guidelines` passed; live: controls drive 
 Fixed: Item `className`/`style` JSDoc and a Docs Accessibility line say a background, padding or border has no visible effect while `alignedDetails` is on (the item is `display: contents`); the docs test also checks that every listed token is used. Changeset `descriptionlist-item-style-docs.md`.
 
 Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a touch device.
+
+## Audit finding 058: responsive values reached nested components (2026-12-25, approved; stays Finalized)
+**Found:** the audit named the pattern here without testing it. A nested list took the outer one's responsive `columns` over its own: three where it asked for two. A single column with `alignedDetails` (the default) was not affected, since it is drawn on a grid of its own.
+**Changed:** `.root` clears its own breakpoint variables ([ADR-0275](../adr/0275-a-component-clears-its-own-breakpoint-variables-on-its-root-class-over-registering-them-as-not-inherited-or-writing-every-step-inline.md)). No prop changed, and the component on its own looks the same.
+**Verified:** in Chromium, Firefox and WebKit, before (failing) and after: the component alone and nested compute the same styles. `ResponsiveNesting.checks.stories.tsx` holds it to that in Chromium, and `responsiveVariables.test.ts` holds the stylesheet to the rule. Both fail on the old code.
+**Not verified:** a real phone, and Safari itself.

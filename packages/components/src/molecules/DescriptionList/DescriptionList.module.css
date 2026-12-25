@@ -5,6 +5,15 @@
    mechanism for the same reason (`grid-template-columns` can't read a custom
    property directly inside an `@media` condition). */
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --dl-cols-base: initial;
+  --dl-cols-sm: initial;
+  --dl-cols-md: initial;
+  --dl-cols-lg: initial;
+  --dl-cols-xl: initial;
+  --dl-cols-2xl: initial;
+  --dl-cols-3xl: initial;
+
   color: var(--dbm-text-primary);
   display: grid;
   font-family: var(--dbm-font-family-primary);

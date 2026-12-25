@@ -18,6 +18,15 @@
  * mechanism (see `@dbm-system/utils`' `responsiveStyle`).
  */
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --bleed-inset-base: initial;
+  --bleed-inset-sm: initial;
+  --bleed-inset-md: initial;
+  --bleed-inset-lg: initial;
+  --bleed-inset-xl: initial;
+  --bleed-inset-2xl: initial;
+  --bleed-inset-3xl: initial;
+
   --bleed-margin: calc(var(--bleed-inset-base, 0) * -1);
 }
 

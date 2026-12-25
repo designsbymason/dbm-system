@@ -73,3 +73,9 @@ changes to Bleed (code, stories, docs, or its tokens) without asking first.
 ## Post-Finalization follow-up (2026-09-19, at explicit direction) — copy-pasteable "Show code"
 
 Same review as the molecules' and the earlier atoms' (standard: `07-storybook-and-documentation-standards.md` §4.2). Findings: four of the five panels showed the story object itself, with development notes inside it. Every story now sets `parameters.docs.source.code` to a hand-written snippet from the new `Bleed.snippets.ts` — each keeping the one padded parent a `Bleed` needs, with an `inset` that matches it — and the Playground builds its snippet from the live controls, writing that parent's padding to match the chosen `side` and `inset`. The snippets and Playground combinations were typechecked against the real types. **Finalized status unchanged** — story-file and docs-only, no component code, props, or tokens touched.
+
+## Audit finding 058: responsive values reached nested components (2026-12-25, approved; stays Finalized)
+**Found:** the audit named the pattern here without testing it. A nested `Bleed` took the outer one's responsive `inset` over its own: -48px where it asked for -8px.
+**Changed:** `.root` clears its own breakpoint variables ([ADR-0275](../adr/0275-a-component-clears-its-own-breakpoint-variables-on-its-root-class-over-registering-them-as-not-inherited-or-writing-every-step-inline.md)). No prop changed, and the component on its own looks the same.
+**Verified:** in Chromium, Firefox and WebKit, before (failing) and after: the component alone and nested compute the same styles. `ResponsiveNesting.checks.stories.tsx` holds it to that in Chromium, and `responsiveVariables.test.ts` holds the stylesheet to the rule. Both fail on the old code.
+**Not verified:** a real phone, and Safari itself.

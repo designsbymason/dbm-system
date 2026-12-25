@@ -1,4 +1,41 @@
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --griditem-col-start-base: initial;
+  --griditem-col-start-sm: initial;
+  --griditem-col-start-md: initial;
+  --griditem-col-start-lg: initial;
+  --griditem-col-start-xl: initial;
+  --griditem-col-start-2xl: initial;
+  --griditem-col-start-3xl: initial;
+  --griditem-col-span-base: initial;
+  --griditem-col-span-sm: initial;
+  --griditem-col-span-md: initial;
+  --griditem-col-span-lg: initial;
+  --griditem-col-span-xl: initial;
+  --griditem-col-span-2xl: initial;
+  --griditem-col-span-3xl: initial;
+  --griditem-row-start-base: initial;
+  --griditem-row-start-sm: initial;
+  --griditem-row-start-md: initial;
+  --griditem-row-start-lg: initial;
+  --griditem-row-start-xl: initial;
+  --griditem-row-start-2xl: initial;
+  --griditem-row-start-3xl: initial;
+  --griditem-row-span-base: initial;
+  --griditem-row-span-sm: initial;
+  --griditem-row-span-md: initial;
+  --griditem-row-span-lg: initial;
+  --griditem-row-span-xl: initial;
+  --griditem-row-span-2xl: initial;
+  --griditem-row-span-3xl: initial;
+  --griditem-order-base: initial;
+  --griditem-order-sm: initial;
+  --griditem-order-md: initial;
+  --griditem-order-lg: initial;
+  --griditem-order-xl: initial;
+  --griditem-order-2xl: initial;
+  --griditem-order-3xl: initial;
+
   grid-column: var(--griditem-col-start-base, auto) / span
     var(--griditem-col-span-base, 1);
   grid-row: var(--griditem-row-start-base, auto) / span

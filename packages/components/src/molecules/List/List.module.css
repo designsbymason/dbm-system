@@ -1,4 +1,13 @@
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --list-gap-base: initial;
+  --list-gap-sm: initial;
+  --list-gap-md: initial;
+  --list-gap-lg: initial;
+  --list-gap-xl: initial;
+  --list-gap-2xl: initial;
+  --list-gap-3xl: initial;
+
   color: var(--dbm-text-primary);
   display: flex;
   flex-direction: column;

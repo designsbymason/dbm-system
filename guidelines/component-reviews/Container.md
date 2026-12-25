@@ -52,3 +52,9 @@ changes to Container (code, stories, docs, or its tokens) without asking first.
 ## Post-Finalization follow-up (2026-09-19, at explicit direction) — copy-pasteable "Show code"
 
 Same review as the molecules' and the earlier atoms' (standard: `07-storybook-and-documentation-standards.md` §4.2). Findings: the generated code spelled out `as="div"`, `paddingInline={4}` and the story's demo content wrapper, and three panels showed the story object itself — two calling a `demoContent` helper defined in the stories file. Every story now sets `parameters.docs.source.code` to a hand-written snippet from the new `Container.snippets.ts`, and the Playground, Default and Narrow-viewport stories build theirs from the live controls, writing only what differs from `xl` and a padding of 4. The snippets and Playground combinations were typechecked against the real types. **Finalized status unchanged** — story-file and docs-only, no component code, props, or tokens touched.
+
+## Audit finding 058: responsive values reached nested components (2026-12-25, approved; stays Finalized)
+**Found:** a nested `Container` took the outer one's responsive `paddingInline` over its own: 64px where it asked for 8px.
+**Changed:** `.root` clears its own breakpoint variables ([ADR-0275](../adr/0275-a-component-clears-its-own-breakpoint-variables-on-its-root-class-over-registering-them-as-not-inherited-or-writing-every-step-inline.md)). No prop changed, and the component on its own looks the same.
+**Verified:** in Chromium, Firefox and WebKit, before (failing) and after: the component alone and nested compute the same styles. `ResponsiveNesting.checks.stories.tsx` holds it to that in Chromium, and `responsiveVariables.test.ts` holds the stylesheet to the rule. Both fail on the old code.
+**Not verified:** a real phone, and Safari itself.

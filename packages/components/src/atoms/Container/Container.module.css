@@ -1,4 +1,13 @@
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --container-padding-base: initial;
+  --container-padding-sm: initial;
+  --container-padding-md: initial;
+  --container-padding-lg: initial;
+  --container-padding-xl: initial;
+  --container-padding-2xl: initial;
+  --container-padding-3xl: initial;
+
   margin-inline: auto;
   padding-inline: var(--container-padding-base, var(--dbm-space-4));
   width: 100%;

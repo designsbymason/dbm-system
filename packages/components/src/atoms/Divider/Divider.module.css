@@ -1,4 +1,27 @@
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --divider-flex-direction-base: initial;
+  --divider-flex-direction-sm: initial;
+  --divider-flex-direction-md: initial;
+  --divider-flex-direction-lg: initial;
+  --divider-flex-direction-xl: initial;
+  --divider-flex-direction-2xl: initial;
+  --divider-flex-direction-3xl: initial;
+  --divider-width-base: initial;
+  --divider-width-sm: initial;
+  --divider-width-md: initial;
+  --divider-width-lg: initial;
+  --divider-width-xl: initial;
+  --divider-width-2xl: initial;
+  --divider-width-3xl: initial;
+  --divider-height-base: initial;
+  --divider-height-sm: initial;
+  --divider-height-md: initial;
+  --divider-height-lg: initial;
+  --divider-height-xl: initial;
+  --divider-height-2xl: initial;
+  --divider-height-3xl: initial;
+
   align-items: center;
   display: flex;
   flex-direction: var(--divider-flex-direction-base, row);

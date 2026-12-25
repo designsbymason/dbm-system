@@ -234,3 +234,9 @@ from the new `List.snippets.ts`, and the Playground builds its snippet from the 
 the element's natural one (via the component's own `defaultMarkerFor`, so the two can't drift) and `start`/`reversed`/`type` only on an
 `ol`. Typechecked against the real types. **Finalized status unchanged** — story-file and docs-only, no component code, props, or tokens
 touched.
+
+## Audit finding 058: responsive values reached nested components (2026-12-25, approved; stays Finalized)
+**Found:** a nested `List` took the outer one's responsive `spacing` over its own: 32px between items where it asked for 4px.
+**Changed:** `.root` clears its own breakpoint variables ([ADR-0275](../adr/0275-a-component-clears-its-own-breakpoint-variables-on-its-root-class-over-registering-them-as-not-inherited-or-writing-every-step-inline.md)). No prop changed, and the component on its own looks the same.
+**Verified:** in Chromium, Firefox and WebKit, before (failing) and after: the component alone and nested compute the same styles. `ResponsiveNesting.checks.stories.tsx` holds it to that in Chromium, and `responsiveVariables.test.ts` holds the stylesheet to the rule. Both fail on the old code.
+**Not verified:** a real phone, and Safari itself.

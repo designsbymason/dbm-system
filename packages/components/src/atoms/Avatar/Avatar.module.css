@@ -1,4 +1,27 @@
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --avatar-dimension-base: initial;
+  --avatar-dimension-sm: initial;
+  --avatar-dimension-md: initial;
+  --avatar-dimension-lg: initial;
+  --avatar-dimension-xl: initial;
+  --avatar-dimension-2xl: initial;
+  --avatar-dimension-3xl: initial;
+  --avatar-font-size-base: initial;
+  --avatar-font-size-sm: initial;
+  --avatar-font-size-md: initial;
+  --avatar-font-size-lg: initial;
+  --avatar-font-size-xl: initial;
+  --avatar-font-size-2xl: initial;
+  --avatar-font-size-3xl: initial;
+  --avatar-status-size-base: initial;
+  --avatar-status-size-sm: initial;
+  --avatar-status-size-md: initial;
+  --avatar-status-size-lg: initial;
+  --avatar-status-size-xl: initial;
+  --avatar-status-size-2xl: initial;
+  --avatar-status-size-3xl: initial;
+
   display: inline-flex;
   flex-shrink: 0;
   position: relative;

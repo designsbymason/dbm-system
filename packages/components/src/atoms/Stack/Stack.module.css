@@ -1,4 +1,41 @@
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --stack-direction-base: initial;
+  --stack-direction-sm: initial;
+  --stack-direction-md: initial;
+  --stack-direction-lg: initial;
+  --stack-direction-xl: initial;
+  --stack-direction-2xl: initial;
+  --stack-direction-3xl: initial;
+  --stack-align-base: initial;
+  --stack-align-sm: initial;
+  --stack-align-md: initial;
+  --stack-align-lg: initial;
+  --stack-align-xl: initial;
+  --stack-align-2xl: initial;
+  --stack-align-3xl: initial;
+  --stack-justify-base: initial;
+  --stack-justify-sm: initial;
+  --stack-justify-md: initial;
+  --stack-justify-lg: initial;
+  --stack-justify-xl: initial;
+  --stack-justify-2xl: initial;
+  --stack-justify-3xl: initial;
+  --stack-wrap-base: initial;
+  --stack-wrap-sm: initial;
+  --stack-wrap-md: initial;
+  --stack-wrap-lg: initial;
+  --stack-wrap-xl: initial;
+  --stack-wrap-2xl: initial;
+  --stack-wrap-3xl: initial;
+  --stack-gap-base: initial;
+  --stack-gap-sm: initial;
+  --stack-gap-md: initial;
+  --stack-gap-lg: initial;
+  --stack-gap-xl: initial;
+  --stack-gap-2xl: initial;
+  --stack-gap-3xl: initial;
+
   flex-direction: var(--stack-direction-base, column);
   align-items: var(--stack-align-base, stretch);
   justify-content: var(--stack-justify-base, flex-start);

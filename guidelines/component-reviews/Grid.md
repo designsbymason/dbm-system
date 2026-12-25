@@ -640,3 +640,9 @@ reader's code; and two of them displayed **internal document names** in their co
 lg: 3 }}`, `autoFlow="row dense"`, `justifyContent="between"`…) — and the Playground builds its snippet from the live controls, including
 the `autoRows="6rem"` fallback it shows on screen. Typechecked against the real types. **Finalized status unchanged** — story-file and
 docs-only, no component code, props, or tokens touched.
+
+## Audit finding 058: responsive values reached nested components (2026-12-25, approved; stays Finalized)
+**Found:** inside a `Grid` with responsive values, a nested `Grid` took them over its own (three columns and a 40px gap where it asked for two and 4px). With its alignment props unset, it also took a plain outer `Grid`'s `alignItems`, `justifyItems`, `justifyContent` and `alignContent`, at every width.
+**Changed:** `.root` clears its own breakpoint variables ([ADR-0275](../adr/0275-a-component-clears-its-own-breakpoint-variables-on-its-root-class-over-registering-them-as-not-inherited-or-writing-every-step-inline.md)). No prop changed, and the component on its own looks the same.
+**Verified:** in Chromium, Firefox and WebKit, before (failing) and after: the component alone and nested compute the same styles. `ResponsiveNesting.checks.stories.tsx` holds it to that in Chromium, and `responsiveVariables.test.ts` holds the stylesheet to the rule. Both fail on the old code.
+**Not verified:** a real phone, and Safari itself.

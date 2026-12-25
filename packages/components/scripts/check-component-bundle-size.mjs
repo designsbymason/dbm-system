@@ -204,7 +204,9 @@ const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.5, AppShell: 29.5, Calendar: 1
 // and disabled options. `Toolbar`'s CSS went to 5.39KB (raised to 5.45KB) and `DataTable`'s to 15.21KB (raised to 15.3KB).
 // The Input review fixes (2026-12-14, at the user's direction): the slot text's ellipsis, the disabled-`fieldset` look and the clear button's
 // 24px hit area, which `PageShell` carries through `Navbar`'s `SearchInput`: 7.02KB against 7KB of CSS. Raised to 7.1KB.
-const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.6, EditorTabs: 5.1, TableToolbar: 11.65, Navbar: 11, PageShell: 7.1, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.55, DateRangePicker: 5.3 };
+// The layout components clear their own breakpoint variables (2026-12-25, ADR-0275). `Navbar` and `PageShell`
+// both hold `Container`; both were at their budget already and went a few bytes over. Raised by 0.1KB each, to 11.1KB and 7.2KB.
+const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13, CommandPalette: 7, DataTable: 15.6, EditorTabs: 5.1, TableToolbar: 11.65, Navbar: 11.1, PageShell: 7.2, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.55, DateRangePicker: 5.3 };
 
 // Words only an opt-in extra's code contains, and the component whose bundle must not contain them: `CodeBlock`
 // ships Python, Go and Java as separate exports an app registers (ADR-0027). If a change makes the component

@@ -1,4 +1,48 @@
 .root {
+  /* Cleared, so a value set on a component around this one is not inherited (ADR-0275). */
+  --grid-cols-base: initial;
+  --grid-cols-sm: initial;
+  --grid-cols-md: initial;
+  --grid-cols-lg: initial;
+  --grid-cols-xl: initial;
+  --grid-cols-2xl: initial;
+  --grid-cols-3xl: initial;
+  --grid-gap-base: initial;
+  --grid-gap-sm: initial;
+  --grid-gap-md: initial;
+  --grid-gap-lg: initial;
+  --grid-gap-xl: initial;
+  --grid-gap-2xl: initial;
+  --grid-gap-3xl: initial;
+  --grid-justify-items-base: initial;
+  --grid-justify-items-sm: initial;
+  --grid-justify-items-md: initial;
+  --grid-justify-items-lg: initial;
+  --grid-justify-items-xl: initial;
+  --grid-justify-items-2xl: initial;
+  --grid-justify-items-3xl: initial;
+  --grid-align-items-base: initial;
+  --grid-align-items-sm: initial;
+  --grid-align-items-md: initial;
+  --grid-align-items-lg: initial;
+  --grid-align-items-xl: initial;
+  --grid-align-items-2xl: initial;
+  --grid-align-items-3xl: initial;
+  --grid-justify-content-base: initial;
+  --grid-justify-content-sm: initial;
+  --grid-justify-content-md: initial;
+  --grid-justify-content-lg: initial;
+  --grid-justify-content-xl: initial;
+  --grid-justify-content-2xl: initial;
+  --grid-justify-content-3xl: initial;
+  --grid-align-content-base: initial;
+  --grid-align-content-sm: initial;
+  --grid-align-content-md: initial;
+  --grid-align-content-lg: initial;
+  --grid-align-content-xl: initial;
+  --grid-align-content-2xl: initial;
+  --grid-align-content-3xl: initial;
+
   display: grid;
   gap: var(--grid-gap-base, 0);
   grid-template-columns: repeat(var(--grid-cols-base, 12), minmax(0, 1fr));
