@@ -4,7 +4,7 @@
  * temporary folder, which fails on a schema problem, anything undocumented or an export the manifest cannot place, and then compares
  * the result with every file the build shipped (`manifest.json`, its schema copy and the `manifest` folder of ADR-0206), so a shipped
  * file that is out of date, was edited by hand or has no source any more is caught; and `packages/components/AGENTS.md`
- * (ADR-0208) and `CLAUDE.md` must carry the generated list the manifest generates, and name nothing the manifest and the token CSS do not back. Nothing is written into the repository. Needs the packages built first (`@dbm-system/utils` is read from its
+ * (ADR-0208) and `CLAUDE.md` must carry the generated list the manifest generates, and name nothing the manifest and the token CSS do not back, and its rules on `size` and state must name every component that breaks them. Nothing is written into the repository. Needs the packages built first (`@dbm-system/utils` is read from its
  * `dist`, and the generator runs from its own).
  *
  * Run from the repository root: `pnpm check-manifest`.
@@ -62,7 +62,7 @@ try {
     failed = true;
   }
   // What the hand-written text of AGENTS.md names must be in the manifest and the token CSS (ADR-0208).
-  const { agentsProblems } = await import(pathToFileURL(join(root, "packages", "manifest", "dist", "index.js")).href);
+  const { agentsProblems, agentsRuleProblems } = await import(pathToFileURL(join(root, "packages", "manifest", "dist", "index.js")).href);
   const tokenCss = readFileSync(join(root, "packages", "tokens", "build", "css", "purple-light.bundled.css"), "utf8");
   const tokenNames = new Set([...tokenCss.matchAll(/^\s*(--dbm-[a-z0-9-]+):/gm)].map((match) => match[1]));
   const freshManifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
@@ -79,7 +79,9 @@ try {
     failed = true;
   }
   const otherNames = new Set([...(await exportsOf("tokens")), ...(await exportsOf("icons")), ...componentExports]);
-  for (const message of agentsProblems(readFileSync(agentsFile, "utf8"), freshManifest, tokenNames, otherNames)) {
+  const agentsText = readFileSync(agentsFile, "utf8");
+  // Its two general rules (`size`, state) must name every component that breaks them.
+  for (const message of [...agentsProblems(agentsText, freshManifest, tokenNames, otherNames), ...agentsRuleProblems(agentsText, freshManifest)]) {
     console.error(`  FAIL  packages/components/AGENTS.md: ${message}`);
     failed = true;
   }

@@ -253,8 +253,8 @@ export const ImagesAndStatus: Story = {
   argTypes: { count: noControls, max: noControls, total: noControls, overflowButton: noControls, "aria-label": noControls },
   render: ({ count: _count, overflowButton: _overflowButton, total: _total, max: _max, ...args }) => (
     <AvatarGroup {...args} aria-label="Online now">
-      <Avatar name="Jane Doe" src="https://i.pravatar.cc/128?img=5" status="online" />
-      <Avatar name="John Smith" src="https://i.pravatar.cc/128?img=12" status="away" />
+      <Avatar name="Jane Doe" src="placeholder-avatar-1.jpg" status="online" />
+      <Avatar name="John Smith" src="placeholder-avatar-2.jpg" status="away" />
       <Avatar name="Alex Kim" status="busy" />
       <Avatar name="Maria Garcia" status="offline" />
     </AvatarGroup>

@@ -266,3 +266,11 @@ Same review as the molecules' and the earlier atoms' (standard: `07-storybook-an
 ## Accessibility audit follow-up, 2026-12-12
 
 A `width` wider than the container overflowed a narrow screen (WCAG 1.4.10); the wrapper now has `max-inline-size: 100%`. With both `width` and `height`, the height stays and `objectFit` decides the picture. Checked in Chromium.
+
+## Audit finding 066: Docs pictures came from another site (2026-12-25, approved; stays Finalized)
+**Found:** the two broken-image examples used an address on a host that cannot exist. Nobody received the request, but the browser still tried to leave the site.
+**Changed:** the stories only: the address is `data:,`, which fails to load without a request. A missing file on the site itself was not used, because its 404 fails the Docs pages check. No code, prop or look of the component changed.
+**Also found and fixed:** the example photo has been missing on the published site, because its address started at the root (`/placeholder-img.jpg`) and Storybook is under `/storybook/`. It is now relative. `check-docs-pages` served Storybook from the root and so passed; it now serves it as the site does, scrolls each page to its end, and failed on the old address.
+**Verified:** `check-privacy` now opens every Docs page to its end and reads every story's source, and fails on a request to another host. It failed on the old site, naming this page, and passes on the new one.
+The fallback shows for `data:,` in Chromium, Firefox and WebKit.
+**Not verified:** nothing left open.

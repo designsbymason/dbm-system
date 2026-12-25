@@ -9,7 +9,10 @@ import { imagePlaygroundSnippet, imageSnippets } from "./Image.snippets";
 // across every story that needs a real, loadable image. The broken-src
 // stories below deliberately keep an invalid URL instead, since their whole
 // point is demonstrating the fallback.
-const PLACEHOLDER_IMAGE_URL = "/placeholder-img.jpg";
+// Relative, with no leading slash: the published Storybook is under `/storybook/`, not at the root.
+const PLACEHOLDER_IMAGE_URL = "placeholder-img.jpg";
+// Holds no image, so it fails to load without a request to any host (the site's Privacy Policy) or a 404 in the console.
+const BROKEN_IMAGE_URL = "data:,";
 
 const radiusOptions = [
   "none",
@@ -360,7 +363,7 @@ export const BrokenDefaultFallback: Story = {
   render: () => (
     <div style={{ width: "12rem", maxWidth: "100%" }}>
       <Image
-        src="https://broken.invalid/not-found.jpg"
+        src={BROKEN_IMAGE_URL}
         alt="Placeholder image"
         aspectRatio={1}
         radius="md"
@@ -376,7 +379,7 @@ export const BrokenCustomFallback: Story = {
   render: () => (
     <div style={{ width: "12rem", maxWidth: "100%" }}>
       <Image
-        src="https://broken.invalid/not-found.jpg"
+        src={BROKEN_IMAGE_URL}
         alt="Placeholder image"
         aspectRatio={1}
         radius="md"

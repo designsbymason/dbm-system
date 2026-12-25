@@ -875,7 +875,7 @@ describe("Playground snippets for the seven feedback and data-display atoms", ()
   it.each([
     {},
     { alt: "Jane Doe", initials: "JD" },
-    { as: "button", alt: "Jane Doe", initials: "JD", status: "online", disabled: true, shape: "square", size: "xl", colorful: true, name: "Jane Doe", src: "https://i.pravatar.cc/128?img=5", "aria-label": "Open profile" },
+    { as: "button", alt: "Jane Doe", initials: "JD", status: "online", disabled: true, shape: "square", size: "xl", colorful: true, name: "Jane Doe", src: "placeholder-avatar-1.jpg", "aria-label": "Open profile" },
   ])("Avatar %j is a real snippet", (args) => {
     expect(problemsIn(avatarPlaygroundSnippet(args as never))).toEqual([]);
   });
@@ -1291,7 +1291,7 @@ describe("Playground snippets for the eleven media, overlay and utility atoms", 
   });
 
   it("Image writes src and alt always, the ratio as a fraction, and only what differs", () => {
-    expect(imagePlaygroundSnippet({ src: "/placeholder-img.jpg", alt: "Placeholder image", objectFit: "cover", position: "center", radius: "none", loading: "lazy" })).toBe(
+    expect(imagePlaygroundSnippet({ src: "placeholder-img.jpg", alt: "Placeholder image", objectFit: "cover", position: "center", radius: "none", loading: "lazy" })).toBe(
       '<div style={{ width: "16rem", maxWidth: "100%" }}>\n  <Image src="/hero.jpg" alt="Placeholder image" />\n</div>',
     );
     expect(imagePlaygroundSnippet({ src: "/a.png", alt: "A", aspectRatio: 4 / 3, width: 200, height: "10rem" }, "20rem")).toBe(

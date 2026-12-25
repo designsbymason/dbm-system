@@ -12,14 +12,18 @@ import { VisuallyHidden } from "../atoms/VisuallyHidden";
 # Accessibility
 
 Accessibility is not a variant or a mode in DBM. The system targets **WCAG 2.2 AA**. This page says what
-the components guarantee, the known places where a measured value falls short of that target, how it is
+the components are built to do, the known places where a measured value falls short of that target, how it is
 checked, and what stays your responsibility when you compose components into a page. Each component's
 review file records what was checked and what was not, and is the authority for that component.
 
-## What every component guarantees
+## What every component is built to do
 
-These come from the checklist a component passes before it is Finalized. They hold except where
-**Known exceptions** below says otherwise.
+These come from the checklist a component passes before it is Finalized. They are what we build to and
+check, not a certificate. The exceptions we know of are under **Known exceptions** below.
+
+Each Finalized component's review lists what was checked and, under "Not verified", what was not.
+Typical gaps are a real screen reader, Safari and Firefox, a real phone, and Windows high contrast on a
+real machine. For one component, read its review.
 
 - **Contrast.** Text is designed to meet **4.5:1**, and non-text elements that identify a control or its
   state (icons, borders, focus rings) to meet **3:1**, in all four themes. Each pairing is measured, not
@@ -103,11 +107,6 @@ Form fields and toggle groups draw their edge in `border.neutral-strong`, which 
 The website's pages are scanned too, in light and dark, with and without reduced motion, on every change, and
 checked for motion that keeps going past 5 seconds. The Docs pages in Storybook are checked for whether they
 render and fit 320 pixels, but not scanned with axe.
-
-Each Finalized component's review lists what was checked and, under "Not verified", what was not.
-Typical gaps are a real screen reader, Safari and Firefox, a real phone, and Windows high contrast on a
-real machine. A guarantee above is a checklist item a component passed, so for one component, read its
-review.
 
 <Callout tone="info" title="Automated checks are the floor">
 

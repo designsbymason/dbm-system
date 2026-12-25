@@ -85,7 +85,7 @@ export interface ImagePlaygroundSnippetArgs {
 }
 
 // The stories' own placeholder file; a reader's snippet gets a path that reads like an app's.
-const storyPlaceholder = "/placeholder-img.jpg";
+const storyPlaceholder = "placeholder-img.jpg";
 
 const dimension = (name: string, value: number | string | undefined): string | undefined => {
   if (value === undefined || value === "") return undefined;

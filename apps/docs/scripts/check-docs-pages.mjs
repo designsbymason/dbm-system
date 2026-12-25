@@ -7,7 +7,9 @@
  * - a page that never draws its content, or that draws Storybook's error or "no preview" screen;
  * - a page with no heading (`h1`);
  * - an uncaught error or a `console.error` while it loads;
- * - a request to the Storybook's own origin that fails (a missing image, script or stylesheet);
+ * - a request to the site's own origin that fails (a missing image, script or stylesheet). Storybook is served under `/storybook/`, as on
+ *   the site, so an address from the root (`/photo.jpg`) that only works in development fails, and each page is scrolled to its end, so a
+ *   picture that loads late is asked for too;
  * - a page that scrolls sideways at 320px (WCAG 1.4.10): a wide table or preview scrolls in its own box.
  *
  * It also reads the manager's `index.html` as a crawler that runs no script would: a static title (not Storybook's default), a
@@ -50,7 +52,7 @@ if (shellProblems.length > 0) {
   process.exit(1);
 }
 
-const { origin, close } = await serveFolder(storybookDir);
+const { origin, close } = await serveFolder(root);
 const browser = await chromium.launch();
 const problems = [];
 const queue = [...pages];
@@ -66,13 +68,21 @@ async function check(page, entry) {
   page.on("response", (response) => {
     if (response.status() >= 400 && response.url().startsWith(origin)) found.push(`a failed request (${response.status()}): ${response.url().slice(origin.length)}`);
   });
-  await page.goto(`${origin}/iframe.html?id=${encodeURIComponent(entry.id)}&viewMode=docs`, { waitUntil: "load" });
+  await page.goto(`${origin}/storybook/iframe.html?id=${encodeURIComponent(entry.id)}&viewMode=docs`, { waitUntil: "load" });
   const drawn = await page
     .waitForSelector(".sbdocs-content", { timeout: 30_000 })
     .then(() => true)
     .catch(() => false);
   if (!drawn) found.push("never drew its content");
   else {
+    await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((done) => setTimeout(done, 30));
+      }
+      window.scrollTo(0, 0);
+    });
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
     const state = await page.evaluate(() => ({
       error: document.body.classList.contains("sb-show-errordisplay"),

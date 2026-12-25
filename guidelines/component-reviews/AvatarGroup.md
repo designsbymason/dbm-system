@@ -68,3 +68,9 @@ Declared Finalized by the user after the final review above. Left open, as recor
 
 ## Post-Finalization follow-up (2026-10-21, at explicit direction) — Label in Name
 No change to the component: its avatar buttons are `Avatar`'s, whose name now holds the initials they show, so one test's query is "Jane Doe, JD". See [ADR-0112](../adr/0112-an-interactive-controls-accessible-name-holds-its-visible-text-as-whole-words-in-order-over-a-name-that-only-means-the-same.md). A fix to a defect in a finalized component, not a change of preference, so it **stays finalized**.
+
+## Audit finding 066: Docs pictures came from another site (2026-12-25, approved; stays Finalized)
+**Found:** the "Images and status" example loaded two photos from a photo service, which received the visitor's IP address. The Privacy Policy says no third party is contacted.
+**Changed:** the story only: it uses the two local pictures recorded in [Avatar.md](./Avatar.md). No code, prop or look of the component changed.
+**Verified:** `check-privacy` now opens every Docs page to its end and reads every story's source, and fails on a request to another host. It failed on the old site, naming this page, and passes on the new one.
+**Not verified:** nothing left open.

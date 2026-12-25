@@ -145,3 +145,39 @@ export function agentsProblems(text: string, manifest: Manifest, tokenNames: Rea
   }
   return problems;
 }
+
+const SIZE_STEPS = ["xs", "sm", "md", "lg", "xl"];
+
+/** The bullet of the hand-written text that starts with `lead`, up to the next line. */
+const bullet = (text: string, lead: string): string | undefined => text.split("\n").find((line) => line.startsWith(lead));
+
+/**
+ * What the two general rules in `AGENTS.md` ("State: …" and "`size` is usually …") leave out: a component or part in the manifest that
+ * breaks a rule and is not named in that rule's bullet, itself or by its component's name.
+ *   - Size: a `size` whose allowed values are not `xs` to `xl`, or whose default is a step other than `md`. A size with no listed values is
+ *     judged by its default alone, and a default that is not a step (`undefined`, `inherited`) comes from the surroundings, so it passes.
+ *   - State: a `defaultValue` or `defaultChecked` with no `onValueChange`, and a `defaultOpen` or `onOpenChange` without all three of `open`, `defaultOpen` and `onOpenChange`.
+ */
+export function agentsRuleProblems(text: string, manifest: Manifest): string[] {
+  const size = bullet(text, "- `size` ");
+  const state = bullet(text, "- State:");
+  if (size === undefined || state === undefined) return ["the rules for `size` and for state must each be one bullet, starting \"- `size` \" and \"- State:\""];
+  const names = (rule: string, name: string) => rule.includes(`\`${name}\``) || rule.includes(`\`${name.split(".")[0]}\``);
+  const problems: string[] = [];
+  for (const item of [...manifest.components, ...manifest.helpers].flatMap((component) => [component, ...component.parts])) {
+    const has = (prop: string) => item.props.some((candidate) => candidate.name === prop);
+    const sizeProp = item.props.find((prop) => prop.name === "size");
+    if (sizeProp && !names(size, item.name)) {
+      const values = sizeProp.values ?? [];
+      const step = sizeProp.default?.replace(/^['"]|['"]$/g, "") ?? "";
+      const otherSteps = values.length > 0 && (values.length !== SIZE_STEPS.length || !SIZE_STEPS.every((value) => values.includes(value)));
+      const otherDefault = step !== "md" && [...SIZE_STEPS, ...values].includes(step);
+      if (otherSteps) problems.push(`the \`size\` rule does not hold for \`${item.name}\` (${values.join(", ")}): name it as an exception`);
+      else if (otherDefault) problems.push(`the \`size\` rule does not hold for \`${item.name}\` (its default is ${step}): name it as an exception`);
+    }
+    if (names(state, item.name)) continue;
+    if ((has("defaultValue") || has("defaultChecked")) && !has("onValueChange")) problems.push(`the state rule does not hold for \`${item.name}\` (it has no onValueChange): name it as an exception`);
+    if ((has("defaultOpen") || has("onOpenChange")) && !["open", "defaultOpen", "onOpenChange"].every(has)) problems.push(`the state rule does not hold for \`${item.name}\` (it does not have all of open, defaultOpen and onOpenChange): name it as an exception`);
+  }
+  return problems;
+}

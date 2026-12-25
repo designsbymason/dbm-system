@@ -220,7 +220,7 @@ export const WithImage: Story = {
     },
   },
   args: {
-    src: "https://i.pravatar.cc/128?img=5",
+    src: "placeholder-avatar-1.jpg",
   },
 };
 
@@ -230,12 +230,13 @@ export const BrokenImage: Story = {
     docs: {
       source: {
         type: "dynamic",
-        transform: (_code: string, context: StoryContext) => avatarPlaygroundSnippet(context.args),
+        transform: (_code: string, context: StoryContext) => avatarPlaygroundSnippet(context.args.src === "data:," ? { ...context.args, src: "/missing.jpg" } : context.args),
       },
     },
   },
   args: {
-    src: "https://example.com/does-not-exist.jpg",
+    // Holds no image, so it fails to load without a request to any host (the site's Privacy Policy) or a 404 in the console.
+    src: "data:,",
   },
 };
 

@@ -442,3 +442,6 @@ All corrections of defects or documentation gaps, so the component stays Finaliz
 - **`aria-labelledby`** is redeclared, so the Properties table lists it.
 
 Hidden checks for forced colours and right to left are in `Indicators.checks.stories.tsx`; both fail with their fix removed. A screen reader, Safari and Firefox were not tried.
+
+## Follow-up to audit finding 066: a missing picture in the Docs (2026-12-25)
+The related `Image` card's picture was missing on the published site, for the reason recorded in [Image.md](./Image.md). The Docs page now uses a relative address. The component did not change.

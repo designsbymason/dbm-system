@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AGENTS_END, AGENTS_START, CLAUDE_INDEX_END, CLAUDE_INDEX_START, agentsProblems, renderAgentsList, updateAgentsBlock, updateClaudeIndex } from "./agents";
+import { AGENTS_END, AGENTS_START, CLAUDE_INDEX_END, CLAUDE_INDEX_START, agentsProblems, agentsRuleProblems, renderAgentsList, updateAgentsBlock, updateClaudeIndex } from "./agents";
 import type { Manifest, ManifestComponent } from "./types";
 
 const component = (name: string, tier: ManifestComponent["tier"], category: string): ManifestComponent => ({
@@ -136,5 +136,47 @@ describe("agentsProblems", () => {
   });
   it("does not check plain lower-case words", () => {
     expect(check("`size` is `xs`, `light` or `ref`")).toEqual([]);
+  });
+});
+
+describe("agentsRuleProblems", () => {
+  type Prop = ManifestComponent["props"][number];
+  const prop = (name: string, more: Partial<Prop> = {}): Prop => ({ name, type: "string", required: false, description: "x", ...more });
+  const steps = ["xs", "sm", "md", "lg", "xl"];
+  const withProps = (name: string, props: Prop[], parts: { name: string; props: Prop[] }[] = []): ManifestComponent => ({
+    ...component(name, "atom", "Inputs"),
+    props,
+    parts: parts.map((part) => ({ ...part, summary: "x", extends: [] })),
+  });
+  const check = (components: ManifestComponent[], size = "", state = "") => agentsRuleProblems(`- State: a rule. ${state}\n- \`size\` is usually \`md\`. ${size}`, { ...manifest, components, helpers: [] });
+
+  it("accepts components that follow both rules, and a default that comes from the surroundings", () => {
+    expect(
+      check([
+        withProps("Button", [prop("size", { values: steps, default: "'md'" })]),
+        withProps("RadioGroup", [prop("size", { values: steps, default: "undefined" }), prop("value"), prop("defaultValue"), prop("onValueChange")]),
+        withProps("Dialog", [prop("open"), prop("defaultOpen"), prop("onOpenChange")]),
+        withProps("Backdrop", [prop("open")]),
+      ]),
+    ).toEqual([]);
+  });
+  it("names a component with other steps or another default, until the size rule does", () => {
+    const odd = [withProps("PageHeader", [prop("size", { values: ["sm", "md", "lg"], default: "md" })]), withProps("CommandPalette", [prop("size", { values: steps, default: "lg" })])];
+    expect(check(odd)).toEqual([expect.stringContaining("`PageHeader` (sm, md, lg)"), expect.stringContaining("`CommandPalette` (its default is lg)")]);
+    expect(check(odd, "Not `PageHeader` or `CommandPalette`.")).toEqual([]);
+    expect(check(odd, "", "Not `PageHeader` or `CommandPalette`.")).toHaveLength(2);
+  });
+  it("names a component that holds a value or opens in another way, until the state rule does", () => {
+    const odd = [withProps("Input", [prop("value"), prop("defaultValue")]), withProps("Switch", [prop("defaultChecked")]), withProps("Menu", [], [{ name: "Menu.Sub", props: [prop("open"), prop("onOpenChange")] }])];
+    expect(check(odd)).toEqual([expect.stringContaining("`Input`"), expect.stringContaining("`Switch`"), expect.stringContaining("`Menu.Sub`")]);
+    expect(check(odd, "", "Not `Input`, `Switch` or `Menu.Sub`.")).toEqual([]);
+  });
+  it("counts a part as named when its component is", () => {
+    const odd = [withProps("Navbar", [], [{ name: "Navbar.Row", props: [prop("size", { values: ["sm"], default: "undefined" })] }])];
+    expect(check(odd)).toHaveLength(1);
+    expect(check(odd, "Not `Navbar`.")).toEqual([]);
+  });
+  it("says so when a rule's bullet is missing", () => {
+    expect(agentsRuleProblems("# No rules", manifest)).toHaveLength(1);
   });
 });

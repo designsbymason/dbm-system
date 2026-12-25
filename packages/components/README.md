@@ -4,7 +4,8 @@ An agentic React component library for building web and enterprise applications 
 
 - Atoms, molecules, organisms and page shells, built on Radix UI Primitives
 - Token-driven: two brands (purple, emerald), each in light and dark
-- Accessible to WCAG 2.2 AA, responsive across the full breakpoint scale
+- Built to meet WCAG 2.2 AA, with known exceptions listed in the [Accessibility guide](https://dbm-system.com/storybook/?path=/docs/guides-accessibility--docs)
+- Responsive across the full breakpoint scale
 - Pre-1.0: the API can still change between minor versions, and each change is described in the changelog
 
 ## Install

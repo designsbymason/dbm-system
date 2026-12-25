@@ -18,7 +18,7 @@ isn't there. The files below ship inside the packages, so they always match the 
 ## Where an agent should start
 
 Point it at `AGENTS.md` at the root of `@dbm-system/components`. It is the short guide for an agent: where to
-look, how to set up, the rules that hold across every component, and every public name. A prompt to start from:
+look, how to set up, the rules that hold across most components and their exceptions, and every public name. A prompt to start from:
 
 ```text
 We use DBM System (@dbm-system/components). Before writing UI code, read
@@ -30,7 +30,7 @@ semantic tokens (var(--dbm-…)), never literal values.
 ## The manifest
 
 Every component, prop, part, hook and function, as JSON, generated from the components' types and documentation
-on every build. The build fails if a prop is undocumented, so the manifest can't drift from the code.
+on every build. The build fails if a prop is undocumented, which keeps the manifest close to the code.
 
 <FileTable
   label="The manifest files"
