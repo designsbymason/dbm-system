@@ -17,10 +17,10 @@ import type { TooltipProviderProps } from "./TooltipProvider.types";
  * <TooltipProvider>
  *   <Toolbar>
  *     <Tooltip content="Bold">
- *       <IconButton icon={BoldIcon} aria-label="Bold" />
+ *       <IconButton icon={TextBIcon} aria-label="Bold" />
  *     </Tooltip>
  *     <Tooltip content="Italic">
- *       <IconButton icon={ItalicIcon} aria-label="Italic" />
+ *       <IconButton icon={TextItalicIcon} aria-label="Italic" />
  *     </Tooltip>
  *   </Toolbar>
  * </TooltipProvider>

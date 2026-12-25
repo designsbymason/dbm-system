@@ -47,10 +47,13 @@ export interface TreeNode {
 export interface TreeRowState {
   /** How deep the row is, from `1` for a top-level row. */
   level: number;
+  /** Whether the rows under it are shown. */
   expanded: boolean;
+  /** Whether it is selected. */
   selected: boolean;
   /** `true`, `false` or `"indeterminate"` (some of the rows under it are checked). Always `false` when the tree is not `checkable`. */
   checked: boolean | "indeterminate";
+  /** Whether it is disabled. */
   disabled: boolean;
   /** Whether the row can be expanded (it has children, or `hasChildren`). */
   hasChildren: boolean;

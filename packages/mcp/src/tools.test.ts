@@ -93,6 +93,12 @@ describe("the tools", () => {
       expect(inputs.data?.components.some((row: { kind: string }) => row.kind === "helper")).toBe(false);
     });
 
+    it("names the categories when one is wrong", async () => {
+      const bad = await call("dbm_list_components", { category: "Form" });
+      expect(bad.result.isError).toBe(true);
+      for (const category of new Set(data.index().components.map((row) => row.category))) expect(bad.text).toContain(`'${category}'`);
+    });
+
     it("returns an empty page past the end instead of failing", async () => {
       const page = await call("dbm_list_components", { offset: 5000 });
       expect(page.result.isError).toBeFalsy();
@@ -124,6 +130,43 @@ describe("the tools", () => {
       const short = await call("dbm_get_component", { name: "Navbar", part: "link" });
       expect(full.data?.part.name).toBe("Navbar.Link");
       expect(short.data?.part).toEqual(full.data?.part);
+    });
+
+    it("takes a part's full name as the name", async () => {
+      const dotted = await call("dbm_get_component", { name: "Navbar.Link" });
+      expect(dotted.data?.component).toBe("Navbar");
+      expect(dotted.data?.part.name).toBe("Navbar.Link");
+      const wrong = await call("dbm_get_component", { name: "Navbar.Lnk" });
+      expect(wrong.result.isError).toBe(true);
+      expect(wrong.text).toContain("Navbar.Link");
+    });
+
+    it("gives the values of a responsive prop, and says when values are numbers", async () => {
+      const prop = async (name: string, wanted: string) => (await call("dbm_get_component", { name, include: ["props"] })).data?.component.props.find((entry: { name: string }) => entry.name === wanted);
+      expect((await prop("Stack", "justify")).values).toContain("between");
+      expect(await prop("Heading", "level")).toMatchObject({ valueType: "number", values: ["1", "2", "3", "4", "5", "6"] });
+      expect((await prop("Stack", "justify")).valueType).toBeUndefined();
+    });
+
+    it("defines the types a prop names, whole when asked for one, wherever it is held", async () => {
+      const column = await call("dbm_get_component", { name: "DataTable", type: "datatablecolumn" });
+      expect(column.data?.type.properties.map((field: { name: string }) => field.name)).toEqual(expect.arrayContaining(["id", "header", "headerLabel"]));
+      const direction = await call("dbm_get_component", { name: "DataTable", type: "DataTableSortDirection" });
+      expect(direction.data?.type.values).toEqual(["ascending", "descending"]);
+      // LabelsProvider's entry points at Dialog's for the dialog's labels; one call still answers.
+      const labels = await call("dbm_get_component", { name: "LabelsProvider", type: "DialogLabels" });
+      expect(labels.data?.type.properties.length).toBeGreaterThan(0);
+      const table = await call("dbm_get_component", { name: "DataTable" });
+      expect(table.text).toContain("DataTableColumn");
+    });
+
+    it("answers an unknown type, and a type asked for as a component, with a way forward", async () => {
+      const bad = await call("dbm_get_component", { name: "DataTable", type: "DataTableColum" });
+      expect(bad.result.isError).toBe(true);
+      expect(bad.text).toContain("'DataTableColumn'");
+      expect((await call("dbm_get_component", { name: "Center", type: "x" })).result.isError).toBe(true);
+      const asComponent = await call("dbm_get_component", { name: "DataTableColumn" });
+      expect(asComponent.text).toContain("name='DataTable' and type='DataTableColumn'");
     });
 
     it("answers an unknown component or part with a way forward", async () => {
@@ -181,6 +224,37 @@ describe("the tools", () => {
       expect(page.data?.next_offset).toBe(page.data?.count);
     });
 
+    it("names the groups, or the components, when one is wrong", async () => {
+      const group = await call("dbm_get_tokens", { group: "colour" });
+      expect(group.result.isError).toBe(true);
+      expect(group.text).toContain("'bg'");
+      expect((await call("dbm_get_tokens", { group: "BG" })).data?.total).toBeGreaterThan(0);
+      const user = await call("dbm_get_tokens", { used_by: "Nope" });
+      expect(user.result.isError).toBe(true);
+      expect(user.text).toContain("'Button'");
+    });
+
+    it("says why a component that exists has no tokens", async () => {
+      const users = new Set(data.tokens().tokens.flatMap((token) => token.usedBy ?? []));
+      const without = data.index().components.find((row) => !users.has(row.name));
+      expect(without).toBeDefined();
+      const none = await call("dbm_get_tokens", { used_by: without?.name });
+      expect(none.data?.total).toBe(0);
+      expect(none.data?.note).toContain("no stylesheet that uses a token");
+    });
+
+    it("takes a token's name in the form its source uses, and says so when no name matches", async () => {
+      const dotted = await call("dbm_get_tokens", { name_contains: "color.bg.brand" });
+      expect(dotted.data?.tokens.map((token: { name: string }) => token.name)).toContain("--dbm-bg-brand");
+      // A primitive's name does start with "color", so it is not dropped.
+      const primitive = await call("dbm_get_tokens", { name_contains: "color.purple.600" });
+      expect(primitive.data?.tokens.map((token: { name: string }) => token.name)).toEqual(["--dbm-color-purple-600"]);
+      const none = await call("dbm_get_tokens", { name_contains: "zzz" });
+      expect(none.data?.note).toContain("dbm_search");
+      const apart = await call("dbm_get_tokens", { group: "bg", layer: "primitive" });
+      expect(apart.data?.note).toContain("none matches them all");
+    });
+
     it("names the themes when one is wrong", async () => {
       const bad = await call("dbm_get_tokens", { theme: "blue" });
       expect(bad.result.isError).toBe(true);
@@ -209,10 +283,50 @@ describe("the tools", () => {
       expect(exact.data?.note).toBeUndefined();
     });
 
+    // The everyday words that found nothing, or only other things, each with the component a person means by it.
+    it.each([
+      ["snackbar", "Toast"],
+      ["popup", "Popover"],
+      ["autocomplete", "Combobox"],
+      ["textbox", "Input"],
+      ["dropzone", "FileUpload"],
+      ["loader", "Spinner"],
+      ["sheet", "Drawer"],
+      ["kpi", "Stat"],
+      ["statistic", "Stat"],
+      ["rtl", "DirectionProvider"],
+      ["notification", "Toast"],
+      ["modal", "Dialog"],
+      ["typeahead", "Combobox"],
+      ["chip", "Tag"],
+      ["breadcrumbs", "Breadcrumb"],
+      ["row", "Stack"],
+      ["dark mode", "ThemeProvider"],
+      ["search box", "SearchInput"],
+      ["data grid", "DataTable"],
+      ["Snackbars", "Toast"],
+    ])("finds, for %s, %s first", async (query, component) => {
+      const { data: body } = await call("dbm_search", { query });
+      expect(body?.results[0]).toMatchObject({ kind: "component", name: component });
+    });
+
+    it("finds a component by its own name first", async () => {
+      for (const { name } of data.index().components) {
+        expect((await call("dbm_search", { query: name })).data?.results[0].name, name).toBe(name);
+      }
+    });
+
+    it("finds a type, and says which component to ask for it", async () => {
+      const { data: body } = await call("dbm_search", { query: "DataTableColumn" });
+      expect(body?.results[0]).toMatchObject({ kind: "type", name: "DataTableColumn" });
+      expect(body?.results[0].used_by).toContain("DataTable");
+    });
+
     it("returns nothing, not an error, when nothing matches", async () => {
       const none = await call("dbm_search", { query: "zzzxqj" });
       expect(none.result.isError).toBeFalsy();
       expect(none.data?.total).toBe(0);
+      expect(none.data?.note).toContain("dbm_list_components");
     });
   });
 

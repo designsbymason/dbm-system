@@ -146,6 +146,20 @@
         "refElement": {
           "type": "string",
           "description": "The element type a ref gives (`HTMLButtonElement`), when it forwards one."
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/type"
+          },
+          "description": "Every type of this system that the props, the parts' props and these types themselves name, sorted by name. Added without raising schemaVersion: a manifest without it is still valid."
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other words people use for it (`snackbar` for `Toast`), for a search. Added without raising schemaVersion: a manifest without it is still valid."
         }
       }
     },
@@ -220,11 +234,18 @@
           "items": {
             "type": "string"
           },
-          "description": "The allowed values when the type is a union of literals."
+          "description": "The allowed values when the type is a union of literals, or `Responsive<\u2026>` of one. Always written as text; `valueType` says when they are not strings."
         },
         "deprecated": {
           "type": "string",
           "description": "Present when the prop is deprecated; the text says what to use instead."
+        },
+        "valueType": {
+          "enum": [
+            "number",
+            "mixed"
+          ],
+          "description": "Present when the `values` are not all strings: `number` when each is a number (`level={2}`, not `level=\"2\"`), `mixed` when some are. Added without raising schemaVersion: a manifest without it is still valid."
         }
       }
     },
@@ -323,6 +344,13 @@
           "items": {
             "$ref": "#/$defs/example"
           }
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/type"
+          },
+          "description": "Every type of this system that the parameters and the return type name, sorted by name. Added without raising schemaVersion: a manifest without it is still valid."
         }
       }
     },
@@ -428,6 +456,13 @@
         "file": {
           "type": "string",
           "description": "The component's own file, relative to the manifest folder (`components/Button.json`); it holds the same object as `component`."
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other words people use for it, for a search. Added without raising schemaVersion: a manifest without it is still valid."
         }
       }
     },
@@ -588,6 +623,20 @@
         "helperOf": {
           "type": "string",
           "description": "The component whose folder it is written in and which it supports (Tooltip)."
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/type"
+          },
+          "description": "Every type of this system that the props, the parts' props and these types themselves name, sorted by name. Added without raising schemaVersion: a manifest without it is still valid."
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other words people use for it (`snackbar` for `Toast`), for a search. Added without raising schemaVersion: a manifest without it is still valid."
         }
       },
       "description": "One exported component that supports another and has no page of its own (TooltipProvider supports Tooltip): described in full like a component, listed apart."
@@ -614,6 +663,71 @@
         },
         "file": {
           "type": "string"
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": [
+        "name",
+        "description"
+      ],
+      "additionalProperties": false,
+      "description": "One type of this system that props name. One of propsOf, definedIn, properties, values or type describes it.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name as the props write it: `DataTableColumn`, or `PaginationProps[\"labels\"]` for one prop of another type."
+        },
+        "description": {
+          "type": "string"
+        },
+        "typeParameters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Its type parameters, as written (`TRow`)."
+        },
+        "propsOf": {
+          "type": "string",
+          "description": "Present when it is the props of a component or part the manifest describes (`AlertDialog.Action`); look there."
+        },
+        "definedIn": {
+          "type": "string",
+          "description": "Present when another component's entry holds the definition, in its `types` (`Dialog`)."
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prop"
+          },
+          "description": "The fields of an object type, sorted by name."
+        },
+        "extends": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The library types an object type also takes its fields from, by name."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The allowed values when it is a union of literals."
+        },
+        "valueType": {
+          "enum": [
+            "number",
+            "mixed"
+          ],
+          "description": "Present when the `values` are not all strings: `number` when each is a number (`level={2}`, not `level=\"2\"`), `mixed` when some are. Added without raising schemaVersion: a manifest without it is still valid."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type as written, for any other type (a function, a union of objects)."
         }
       }
     }

@@ -197,3 +197,8 @@ Found with real keys in Chromium, in a 420px window (`06` §9 "A control the per
 
 ## The sheet's Clear and `LabelsProvider` (2026-12-25)
 A filter's section in the `TableToolbar.Filters` sheet read its "Clear" from the filter's `labels` or wrote it in English, past the `LabelsProvider`. It now takes the word from where the filter's own panel does (`filterLabels.ts`): the filter's `labels`, the provider, English.
+
+## Audit finding 022: its JSDoc example was broken (2026-12-25, approved; stays Finalized)
+**Found:** the example did not compile as written.
+**Changed:** the example. The component is unchanged.
+**Verified:** `check-manifest-code` typechecks every example, and fails on the old one.

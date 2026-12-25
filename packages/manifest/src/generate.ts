@@ -3,9 +3,10 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { withCustomConfig } from "react-docgen-typescript";
 import type { ComponentDoc, PropItem } from "react-docgen-typescript";
 import ts from "typescript";
-import { describeProp, parseExamples, splitDescription, unquote } from "./jsdoc";
+import { describeProp, splitDescription, unquote } from "./jsdoc";
+import { createTypeReader } from "./typeReader";
 import { placementOf, readCatalog } from "./catalog";
-import type { Manifest, ManifestComponent, ManifestConstant, ManifestParameter, ManifestPart, ManifestProp, ManifestUtility } from "./types";
+import type { Manifest, ManifestComponent, ManifestConstant, ManifestParameter, ManifestPart, ManifestProp, ManifestType, ManifestUtility } from "./types";
 
 /** One finding about the source: an error means the manifest entry is incomplete, a warning means it is thinner than it should be. */
 export interface ManifestDiagnostic {
@@ -134,6 +135,31 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
   const docs = new Map<string, ComponentDoc>();
   for (const doc of parser.parse([...files].filter(Boolean).sort())) docs.set(`${doc.filePath}::${doc.displayName}`, doc);
 
+  // The members of a component's props type, by name, with those only some members of a union have.
+  const propsTypeOf = (symbol: ts.Symbol): ts.Type | undefined => {
+    const parameter = typeOf(symbol)?.getCallSignatures()[0]?.getParameters()[0];
+    const declaration = parameter && declarationOf(parameter);
+    return parameter && declaration && checker.getTypeOfSymbolAtLocation(parameter, declaration);
+  };
+  const membersOf = (symbol: ts.Symbol): Map<string, ts.Symbol> => {
+    const type = propsTypeOf(symbol);
+    const members = new Map<string, ts.Symbol>();
+    for (const part of type ? [type, ...(type.isUnion() ? type.types : [])] : []) for (const member of checker.getPropertiesOfType(part)) if (!members.has(member.name)) members.set(member.name, member);
+    return members;
+  };
+
+  // Whose props each `…Props` declaration is, so a type that names one (`AlertDialogActionProps`) points at that entry and is not written out again.
+  const owners = new Map<ts.Declaration, string>();
+  for (const { name, symbol, parts } of compounds) {
+    for (const [owner, from] of [[name, symbol], ...parts.map((part) => [`${name}.${part.key}`, part.symbol] as const)] as const) {
+      const propsName = `${from.name}Props`;
+      const propsSymbol = checker.resolveName(propsName, declarationOf(from), ts.SymbolFlags.Type, false);
+      const declaration = propsSymbol && resolveAlias(propsSymbol).declarations?.[0];
+      if (declaration && !owners.has(declaration)) owners.set(declaration, owner);
+    }
+  }
+  const reader = createTypeReader({ checker, isExternal, propsOwner: (declaration) => owners.get(declaration) });
+
   // A compound component is `Object.assign(Root, { ...parts })`, and its JSDoc is written on the root it is built from.
   const rootOf = (symbol: ts.Symbol): ts.Symbol | undefined => {
     const declaration = declarationOf(symbol);
@@ -145,10 +171,7 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
   const jsdocOf = (symbol: ts.Symbol) => {
     const read = (from: ts.Symbol) => ({
       text: ts.displayPartsToString(from.getDocumentationComment(checker)),
-      examples: from
-        .getJsDocTags(checker)
-        .filter((tag) => tag.name === "example")
-        .flatMap((tag) => parseExamples(ts.displayPartsToString(tag.text))),
+      examples: reader.examplesOf(from),
     });
     const own = read(symbol);
     const root = rootOf(symbol);
@@ -156,17 +179,24 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
     return { ...splitDescription(own.text.trim() === "" && fromRoot ? fromRoot.text : own.text), examples: own.examples.length === 0 && fromRoot ? fromRoot.examples : own.examples };
   };
 
-  const toProp = (prop: PropItem): ManifestProp => {
+  const toProp = (members: Map<string, ts.Symbol>) => (prop: PropItem): ManifestProp => {
     const type = prop.type as { name: string; raw?: string; value?: { value: string }[] };
     const values = type.name === "enum" && Array.isArray(type.value) ? type.value.map((entry) => unquote(entry.value)).filter((value) => value !== "undefined") : undefined;
+    const member = members.get(prop.name);
+    const source = member && reader.typeNodeOf(member);
+    const node = source && reader.meaningOf(source);
+    const literals = node && reader.literalsOf(node);
     const tags = (prop as PropItem & { tags?: Record<string, string> }).tags;
     return {
       name: prop.name,
-      type: type.raw ?? type.name,
+      // As written, so the name is the one the entry's `types` define (the parser prints an alias's own target). A type taken from another
+      // one (`DialogContentProps["size"]`) says more as the parser resolves it, but a CSS one (`CSSProperties["maxHeight"]`) says less.
+      type: node && !/(?<!\bCSSProperties)(?<=[\w>])\["/.test(reader.textOf(node)) ? reader.textOf(node) : (type.raw ?? type.name),
       required: prop.required,
       ...(prop.defaultValue ? { default: String(prop.defaultValue.value) } : {}),
       description: describeProp(prop.description),
-      ...(values && values.length > 0 ? { values } : {}),
+      ...(values && values.length > 0 ? { values } : literals ? { values: literals.values } : {}),
+      ...(literals?.valueType ? { valueType: literals.valueType } : {}),
       ...(tags?.deprecated !== undefined ? { deprecated: describeProp(tags.deprecated) || "deprecated" } : {}),
     };
   };
@@ -213,31 +243,12 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
   // A part that its file does not export is invisible to react-docgen-typescript, so its props are read from the checker the same way:
   // what the props type declares in this repository, with the JSDoc description and `@default`, and none of the library's own.
   const readPropsFromChecker = (symbol: ts.Symbol): { props: ManifestProp[]; extends: string[] } => {
-    const signature = typeOf(symbol)?.getCallSignatures()[0];
-    const parameter = signature?.getParameters()[0];
-    const declaration = parameter && declarationOf(parameter);
-    const propsType = parameter && declaration && checker.getTypeOfSymbolAtLocation(parameter, declaration);
+    const propsType = propsTypeOf(symbol);
     const props: ManifestProp[] = [];
     for (const member of propsType ? checker.getPropertiesOfType(propsType) : []) {
       const memberDeclaration = declarationOf(member);
       if (!memberDeclaration || isExternal(memberDeclaration.getSourceFile().fileName) || member.name === "ref") continue;
-      const memberType = checker.getTypeOfSymbolAtLocation(member, memberDeclaration);
-      const written = ts.isPropertySignature(memberDeclaration) && memberDeclaration.type ? memberDeclaration.type.getText().replace(/\s+/g, " ") : checker.typeToString(memberType);
-      const tags = member.getJsDocTags(checker);
-      const tag = (name: string) => tags.find((entry) => entry.name === name);
-      const members = memberType.isUnion() ? memberType.types.filter((part) => !(part.flags & ts.TypeFlags.Undefined)) : [];
-      const values = members.length > 0 && members.every((part) => part.isStringLiteral() || part.isNumberLiteral()) ? members.map((part) => String((part as ts.LiteralType).value)) : undefined;
-      const defaultTag = tag("default");
-      const deprecatedTag = tag("deprecated");
-      props.push({
-        name: member.name,
-        type: written,
-        required: !(member.flags & ts.SymbolFlags.Optional),
-        ...(defaultTag ? { default: ts.displayPartsToString(defaultTag.text).trim() } : {}),
-        description: describeProp(ts.displayPartsToString(member.getDocumentationComment(checker))),
-        ...(values ? { values } : {}),
-        ...(deprecatedTag ? { deprecated: describeProp(ts.displayPartsToString(deprecatedTag.text)) || "deprecated" } : {}),
-      });
+      props.push(reader.toProp(member));
     }
     // The props type is the second type argument of `forwardRef<Element, Props>(...)` when the part is built that way.
     let bases: string[] = [];
@@ -252,6 +263,13 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
     return { props, extends: bases };
   };
 
+  const checkDescribed = (subject: string, types: readonly ManifestType[]): void => {
+    for (const type of types) {
+      if (type.description === "") diagnostics.push({ level: "error", subject: `${subject}: ${type.name}`, message: "type has no description" });
+      for (const field of type.properties ?? []) if (field.description === "") diagnostics.push({ level: "error", subject: `${subject}: ${type.name}.${field.name}`, message: "field has no description" });
+    }
+  };
+
   // 4. The manifest.
   const manifest: Manifest = { schemaVersion: 1, package: "@dbm-system/components", version: pkg.version, components: [], helpers: [], utilities: [], constants: [] };
   const catalog = readCatalog(root);
@@ -264,7 +282,7 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
     const { summary, description, examples } = jsdocOf(symbol);
     if (summary === "") diagnostics.push({ level: "warning", subject: name, message: "no description in the JSDoc" });
     if (examples.length === 0) diagnostics.push({ level: "warning", subject: name, message: "no @example in the JSDoc" });
-    const props = byName((doc ? Object.values(doc.props) : []).filter((prop) => prop.name !== "ref").map(toProp));
+    const props = byName((doc ? Object.values(doc.props) : []).filter((prop) => prop.name !== "ref").map(toProp(membersOf(symbol))));
     for (const prop of props) if (prop.description === "") diagnostics.push({ level: "error", subject: `${name}.${prop.name}`, message: "prop has no description" });
 
     const partEntries: ManifestPart[] = [];
@@ -272,13 +290,27 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
       const partName = `${name}.${part.key}`;
       const partFile = sourceOf(part.symbol);
       const partDoc = docs.get(`${partFile}::${part.symbol.name}`);
-      const read = partDoc ? { props: Object.values(partDoc.props).filter((prop) => prop.name !== "ref").map(toProp), extends: externalBases(partDoc) } : readPropsFromChecker(part.symbol);
+      const read = partDoc ? { props: Object.values(partDoc.props).filter((prop) => prop.name !== "ref").map(toProp(membersOf(part.symbol))), extends: externalBases(partDoc) } : readPropsFromChecker(part.symbol);
       const partSummary = jsdocOf(part.symbol).summary;
       if (partSummary === "") diagnostics.push({ level: "warning", subject: partName, message: "no description in the JSDoc" });
       const partProps = byName(read.props);
       for (const prop of partProps) if (prop.description === "") diagnostics.push({ level: "error", subject: `${partName}.${prop.name}`, message: "prop has no description" });
       partEntries.push({ name: partName, summary: partSummary, ...refInfo(part.symbol), extends: read.extends, props: partProps });
     }
+
+    const named = [{ symbol, listed: props }, ...parts.map((part) => ({ symbol: part.symbol, listed: partEntries.find((found) => found.name === `${name}.${part.key}`)?.props ?? [] }))].flatMap(({ symbol: from, listed }) => {
+      const members = membersOf(from);
+      return listed.flatMap((prop) => {
+        const member = members.get(prop.name);
+        return member ? reader.namedBy(member) : [];
+      });
+    });
+    const ownFolder = basename(dirname(file));
+    const types = reader.typesNamedIn(named, (declaration) => {
+      const holder = basename(dirname(declaration.getSourceFile().fileName));
+      return holder !== ownFolder && components.some((component) => component.name === holder) ? holder : undefined;
+    });
+    checkDescribed(name, types);
 
     const entry = {
       name,
@@ -294,6 +326,8 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
       extends: doc ? externalBases(doc) : [],
       props,
       parts: byName(partEntries),
+      ...(types.length > 0 ? { types } : {}),
+      ...(placement?.keywords && basename(dirname(file)) === name ? { keywords: placement.keywords } : {}),
       examples,
     } satisfies ManifestComponent;
     // A component written in another component's folder (`TooltipProvider` in `Tooltip/`) supports it and has no page of its own.
@@ -306,6 +340,13 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
   for (const helper of manifest.helpers) {
     if (!manifest.components.some((component) => component.name === helper.helperOf)) {
       diagnostics.push({ level: "error", subject: helper.name, message: `it is written in the folder of ${helper.helperOf}, which is not a component` });
+    }
+  }
+
+  for (const component of [...manifest.components, ...manifest.helpers]) {
+    for (const type of component.types ?? []) {
+      const holder = type.definedIn && manifest.components.find((entry) => entry.name === type.definedIn)?.types?.find((entry) => entry.name === type.name);
+      if (type.definedIn && (!holder || holder.definedIn)) diagnostics.push({ level: "error", subject: `${component.name}: ${type.name}`, message: `it is said to be defined in ${type.definedIn}, whose entry does not define it` });
     }
   }
 
@@ -323,6 +364,9 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
       const written = declaration && ts.isParameter(declaration) && declaration.type ? declaration.type.getText().replace(/\s+/g, " ") : checker.typeToString(declaration ? checker.getTypeOfSymbolAtLocation(parameter, declaration) : checker.getAnyType());
       return { name: parameter.name, type: written, required: !optional, description: describeProp(ts.displayPartsToString(parameter.getDocumentationComment(checker))) };
     });
+    const written = signature.getDeclaration();
+    const types = reader.typesNamedIn([...written.parameters.flatMap((parameter) => (parameter.type ? [parameter.type] : [])), ...(written.type ? [written.type] : [])]);
+    checkDescribed(exported.name, types);
     const file = sourceOf(symbol);
     const local = file !== "" && !isExternal(file) && !relative(root, file).startsWith("..");
     manifest.utilities.push({
@@ -333,6 +377,7 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
       signature: checker.signatureToString(signature, undefined, ts.TypeFormatFlags.NoTruncation),
       params,
       returns: checker.typeToString(signature.getReturnType(), undefined, ts.TypeFormatFlags.NoTruncation),
+      ...(types.length > 0 ? { types } : {}),
       ...(local ? { source: relative(root, file) } : {}),
       examples,
     } satisfies ManifestUtility);

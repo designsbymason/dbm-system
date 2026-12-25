@@ -72,3 +72,8 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Changed:** focus goes to the page, so Tab starts from the top ([ADR-0281](../adr/0281-an-overlay-with-nothing-to-return-focus-to-gives-it-to-the-page-over-doing-nothing-or-guessing-an-element.md)).
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, with Escape and then Tab, for `Tour` and `Dialog`; unit tests for `Tour`, `Dialog` and `Drawer`.
 **Checked with VoiceOver** in Safari (the maintainer, 2026-12-25): opened with the page and closed with Escape, Tab goes to the page's first controls.
+
+## Audit finding 063: its Figma map named values the code does not take (2026-12-25, approved; stays Finalized)
+**Found:** `showMore` mapped to `dismissals: "later"`, which takes a list, and three content areas mapped to `children`, which `Tour` does not take.
+**Changed:** the map says `["later"]` and `steps`. The drawing and the component are unchanged.
+**Verified:** `check-figma-map` now reports both mistakes, and fails on the old map.

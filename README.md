@@ -80,7 +80,7 @@ The packages are published under the `@dbm-system` npm scope and share one versi
 
 [`@dbm-system/mcp`](./packages/mcp) is the MCP server: your coding agent runs it with `npx`, and an app does not install it. [`@dbm-system/utils`](./packages/utils) is published because the components depend on it; an app does not install it. The manifest generator, the ESLint config and the TypeScript config are private tools of this repository.
 
-The API is pre-1.0: a breaking change before `1.0.0` bumps the minor version, and the changelog of each package says how to migrate.
+The API is pre-1.0: a breaking change before `1.0.0` bumps the minor version, and the changelog of each package (its `CHANGELOG.md`, which ships in the package, and the [Changelog page](https://dbm-system.com/storybook/?path=/docs/resources-changelog--docs)) says how to migrate.
 
 ## Documentation
 

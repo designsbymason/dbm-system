@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 import type { InputLabels, InputSize } from "../../atoms/Input";
 
+/** The text `PasswordInput` supplies itself, translatable through its `labels` prop: the visibility toggle's names, and those of `Input`. */
 export interface PasswordInputLabels extends InputLabels {
   /** The toggle's accessible name while the password is hidden. @default "Show password" */
   show: string;

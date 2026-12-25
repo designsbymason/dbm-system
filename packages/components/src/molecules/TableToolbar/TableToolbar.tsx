@@ -69,7 +69,10 @@ const smallerButton: Record<TableToolbarSize, ButtonSize> = { xs: "xs", sm: "xs"
  *     <Toolbar aria-label="Filters" variant="secondary">
  *       <Toolbar.Item>
  *         <TableToolbar.Filter label="Status" count={statuses.length} onClear={clearStatuses}>
- *           <CheckboxGroup aria-label="Status" …>…</CheckboxGroup>
+ *           <CheckboxGroup aria-label="Status" value={statuses} onValueChange={setStatuses}>
+ *             <Checkbox value="open">Open</Checkbox>
+ *             <Checkbox value="shipped">Shipped</Checkbox>
+ *           </CheckboxGroup>
  *         </TableToolbar.Filter>
  *       </Toolbar.Item>
  *     </Toolbar>

@@ -80,6 +80,10 @@ jobs:
       - name: Check the component manifest
         run: pnpm check-manifest
 
+      # Typechecks what the built manifest tells an agent to write: every example and every listed value, and that each type named is defined (ADR-0286).
+      - name: Check the manifest's code
+        run: pnpm --filter @dbm-system/components check-manifest-code
+
       # The map from each drawn Figma component to the code (guidelines/figma/component-map.json, ADR-0240) against the manifest just built.
       - name: Check the Figma component map
         run: pnpm check-figma-map
@@ -109,6 +113,17 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # The MCP server's `engines` field promises this version (packages/mcp/package.json), older than the one the repository is built with:
+      # its built program answers every tool on it. Last in the job, since it changes the Node the steps after it would run on.
+      - name: Setup the lowest Node the MCP server supports
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.0.0"
+
+      - name: Check the MCP server on it
+        working-directory: packages/mcp
+        run: node scripts/smoke.mjs
 
   # Named for both jobs it runs, not just the original visual-regression one
   # — @storybook/addon-vitest's "storybook" test project (added 2026-08-16)

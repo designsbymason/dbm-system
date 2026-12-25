@@ -5,7 +5,8 @@
  *
  * - every component in the map is in the catalog, with the same tier and category, and its Storybook id is the one in its stories file;
  * - every code prop a Figma property maps to is a prop in the built manifest (a slot maps to one of its parts, `Card.Header`, or to the prop that holds its content as data, Combobox's `options`), and every literal value is one the prop's type allows
- *   (a prop a consumer supplies, a node or a handler, is written `"<provided>"`);
+ *   (a prop a consumer supplies, a node or a handler, is written `"<provided>"`; a prop that takes a list has its value written as one, `["later"]`);
+ * - a property that maps to `children` is on a component that takes them (Tour does not: its content is in `steps`);
  * - a Figma property's default maps to the code's default (a property drawn at one value is `fixed`, not a Figma property, ADR-0253), and for an enumerated property (a size, a tone) the drawn values and the `undrawn` ones, each with a recipe, add up to every value the code's type allows (ADR-0242);
  * - a set of more than 250 variants has a recorded `coverage.exception`;
  * - every prop in the manifest is mapped by a Figma property or named in `notModelled`, and nothing is both (a part's props are checked too when the entry lists the part in `partProps`, and are written `Part.prop`);
@@ -77,8 +78,12 @@ export function validateEntry(name, entry, ctx) {
   if (!["drawn", "reviewed", "approved"].includes(state)) fail(`status.state is ${state}; it must be drawn, reviewed or approved`);
   if ((state === "approved") !== Boolean(entry.status?.approved)) fail("status.approved is a date exactly when the state is approved");
   const mapped = new Set();
+  // Declared by the component, or left in the native props it takes (`ComponentPropsWithoutRef<"button">`, but not one that omits them).
+  const takesChildren = props.has("children") || (ctx.manifest.extends ?? []).some((base) => !/Omit<.*"children"/.test(base));
+  const isList = (type) => /\[\]$|^(?:Readonly)?Array<|^readonly \[/.test(type.trim());
   const checkProp = (prop, value, where) => {
     if (prop === "children") {
+      if (!takesChildren) fail(`${where}: maps to children, which the component does not take`);
       mapped.add("children");
       return;
     }
@@ -90,8 +95,12 @@ export function validateEntry(name, entry, ctx) {
       if (p.type === "boolean" || lits) fail(`${where}: ${prop} is ${p.type}; write its value, not ${PROVIDED}`);
     } else if (typeof value === "boolean") {
       if (!/\bboolean\b/.test(p.type)) fail(`${where}: ${prop} is ${p.type}, not boolean`);
+    } else if (Array.isArray(value)) {
+      if (!isList(p.type)) fail(`${where}: ${prop} is ${p.type}, which takes one value, not a list`);
+      else for (const item of value) if (!lits?.includes(item)) fail(`${where}: ${JSON.stringify(item)} is not a value of ${prop} (${lits?.join(", ") ?? p.type})`);
     } else if (typeof value === "string") {
-      if (!lits) fail(`${where}: ${prop} (${p.type}) has no literal values; write ${PROVIDED}`);
+      if (isList(p.type)) fail(`${where}: ${prop} is ${p.type}; write its value as a list, ${JSON.stringify([value])}`);
+      else if (!lits) fail(`${where}: ${prop} (${p.type}) has no literal values; write ${PROVIDED}`);
       else if (!lits.includes(value)) fail(`${where}: "${value}" is not a value of ${prop} (${lits.join(", ")})`);
     } else fail(`${where}: unsupported value ${JSON.stringify(value)}`);
   };
@@ -143,6 +152,7 @@ export function validateEntry(name, entry, ctx) {
       const parts = new Set((ctx.manifest.parts ?? []).map((p) => p.name));
       // A slot that is the render prop itself (FormField's control) has no part: it maps to `children`. A slot drawn for content the
       // code takes as data (Combobox's `options`, an array, ADR-0078) maps to that prop.
+      if (prop.maps === "children" && !takesChildren) fail(`${where}: maps to children, which the component does not take`);
       if (prop.maps !== "children" && !parts.has(prop.maps) && !props.has(prop.maps)) fail(`${where}: "${prop.maps}" is not a part or a prop in the manifest (${[...parts].join(", ") || "no parts"})`);
       if (props.has(prop.maps)) mapped.add(prop.maps);
     } else if (prop.kind === "exposed") {
@@ -157,7 +167,7 @@ export function validateEntry(name, entry, ctx) {
       else mapped.add(a);
     }
   }
-  if (Object.values(entry.properties ?? {}).some((p) => p.kind === "slot")) mapped.add("children");
+  if (takesChildren && Object.values(entry.properties ?? {}).some((p) => p.kind === "slot")) mapped.add("children");
   const notModelled = new Set(entry.notModelled ?? []);
   for (const n of notModelled) {
     if (!props.has(n)) fail(`notModelled "${n}" is not a prop in the manifest`);

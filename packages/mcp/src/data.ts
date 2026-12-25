@@ -12,6 +12,24 @@ export interface IndexRow {
   category?: string;
   /** For a helper, the component it supports. */
   helperOf?: string;
+  /** Other words people use for it. A components package older than the release that added them has none. */
+  keywords?: string[];
+}
+
+/** One type a component's or a function's entry defines, in its `types`. */
+export interface TypeEntry {
+  name: string;
+  description: string;
+  propsOf?: string;
+  definedIn?: string;
+  [key: string]: unknown;
+}
+
+/** A type by name, with the components and functions whose entries define it. */
+export interface TypeRow {
+  name: string;
+  description: string;
+  usedBy: string[];
 }
 
 /** One hook or function row of `manifest/index.json`. */
@@ -34,7 +52,7 @@ export interface ManifestIndex {
 /** `manifest/utilities.json`: every hook, function and constant, in full. */
 export interface UtilitiesFile {
   schemaVersion: number;
-  utilities: Array<{ name: string; kind?: string; summary?: string } & Record<string, unknown>>;
+  utilities: Array<{ name: string; kind?: string; summary?: string; types?: TypeEntry[] } & Record<string, unknown>>;
   constants: Array<{ name: string } & Record<string, unknown>>;
 }
 
@@ -102,6 +120,8 @@ export interface DbmData {
   /** One component's or helper's manifest entry, found by name without regard to case, or `undefined` when there is none. */
   component(name: string): { row: IndexRow; entry: unknown } | undefined;
   utilities(): UtilitiesFile;
+  /** Every type an entry defines, by name. Empty for a components package older than the release that added them. */
+  types(): TypeRow[];
   tokens(): TokenIndex;
   /** The map from each component drawn in the Figma library to the code; throws a `SourceError` when the installed package is older than the release that ships it. */
   figmaMap(): FigmaMap;
@@ -158,6 +178,16 @@ export function openData(startDirs: string | readonly string[], warnings: readon
       return found;
     });
 
+  const entryOf = (row: IndexRow) => once(`entry:${row.file}`, () => readJson<{ name: string; types?: TypeEntry[] }>(join(components().resolveExport("manifest/index.json"), "..", row.file)));
+  const utilities = () =>
+    once("utilities", () => {
+      const found = readJson<UtilitiesFile>(components().resolveExport("manifest/utilities.json"));
+      if (found.schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
+        throw new SourceError(`The installed utilities file has schema version ${found.schemaVersion}, and this server reads version ${SUPPORTED_SCHEMA_VERSION}. Update @dbm-system/mcp.`);
+      }
+      return found;
+    });
+
   return {
     info: () => ({
       components: { name: components().name, version: components().version, origin: components().origin },
@@ -181,16 +211,22 @@ export function openData(startDirs: string | readonly string[], warnings: readon
       // The file to open comes from the index row, never from the caller's text, so a name cannot reach another path.
       const row = [...rows, ...helpers].find((candidate) => candidate.name.toLowerCase() === wanted);
       if (!row) return undefined;
-      const manifestFolder = join(components().resolveExport("manifest/index.json"), "..");
-      return { row, entry: readJson<unknown>(join(manifestFolder, row.file)) };
+      return { row, entry: entryOf(row) };
     },
-    utilities: () =>
-      once("utilities", () => {
-        const found = readJson<UtilitiesFile>(components().resolveExport("manifest/utilities.json"));
-        if (found.schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
-          throw new SourceError(`The installed utilities file has schema version ${found.schemaVersion}, and this server reads version ${SUPPORTED_SCHEMA_VERSION}. Update @dbm-system/mcp.`);
+    utilities,
+    types: () =>
+      once("types", () => {
+        const rows = new Map<string, TypeRow>();
+        for (const { name: owner, types } of [...[...index().components, ...index().helpers].map(entryOf), ...utilities().utilities]) {
+          for (const type of types ?? []) {
+            // An entry that only points elsewhere, and one prop of another type, are not what a search for a type name is after.
+            if (type.definedIn || type.propsOf || type.name.includes("[")) continue;
+            const row = rows.get(type.name) ?? { name: type.name, description: type.description, usedBy: [] };
+            row.usedBy.push(owner);
+            rows.set(type.name, row);
+          }
         }
-        return found;
+        return [...rows.values()];
       }),
     tokens: () => once("tokens", () => readJson<TokenIndex>(tokens().resolveExport("tokens.json"))),
     figmaMap: () =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeProp, parseExamples, splitDescription, unquote } from "./jsdoc";
+import { describeProp, parseExamples, readExampleTags, splitDescription, unquote } from "./jsdoc";
 
 describe("splitDescription", () => {
   it("takes the first paragraph as the summary and joins its lines", () => {
@@ -25,6 +25,17 @@ describe("parseExamples", () => {
   });
   it("drops an empty block", () => {
     expect(parseExamples("```tsx\n\n```")).toEqual([]);
+  });
+});
+
+describe("readExampleTags", () => {
+  it("keeps an @ inside the code, which TypeScript takes for a new tag", () => {
+    const comment = '/**\n * A block.\n *\n * @example\n * ```tsx\n * <Code code="pnpm add @scope/name" />\n * @decorated\n * <B />\n * ```\n * @see other\n */';
+    expect(readExampleTags(comment)).toEqual([{ code: '<Code code="pnpm add @scope/name" />\n@decorated\n<B />' }]);
+  });
+  it("reads each example tag, a title after the tag and bare code included, and keeps the indentation", () => {
+    expect(readExampleTags("/**\n * @example Fluid\n * ```tsx\n * <A>\n *   <B />\n * </A>\n * ```\n * @example\n * <C />\n */")).toEqual([{ code: "<A>\n  <B />\n</A>" }, { code: "<C />" }]);
+    expect(readExampleTags("/** Nothing here. */")).toEqual([]);
   });
 });
 

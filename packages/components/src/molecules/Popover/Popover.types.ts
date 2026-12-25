@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 
 type PopoverPrimitiveContentProps = ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>;
 
+/** The side of the trigger the panel opens on. */
 export type PopoverSide = "top" | "right" | "bottom" | "left";
 export type PopoverAlign = "start" | "center" | "end";
 

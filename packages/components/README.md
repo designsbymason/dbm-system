@@ -6,7 +6,7 @@ An agentic React component library for building web and enterprise applications 
 - Token-driven: two brands (purple, emerald), each in light and dark
 - Built to meet WCAG 2.2 AA, with known exceptions listed in the [Accessibility guide](https://dbm-system.com/storybook/?path=/docs/guides-accessibility--docs)
 - Responsive across the full breakpoint scale
-- Pre-1.0: the API can still change between minor versions, and each change is described in the changelog
+- Pre-1.0: the API can still change between minor versions, and each change, with how to migrate, is in `CHANGELOG.md` in this package and on the [Changelog page](https://dbm-system.com/storybook/?path=/docs/resources-changelog--docs)
 
 ## Install
 
@@ -111,12 +111,12 @@ import "@dbm-system/tokens/css/purple-dark.css";
 
 ## For AI agents
 
-The package ships a machine-readable index of every component, its props and parts, and its hooks and functions. It is 1.8 MB in one file, so it is also split:
+The package ships a machine-readable index of every component, its props and parts, and its hooks and functions. It is 2.4 MB in one file, so it is also split:
 
 | File | What it holds |
 |---|---|
-| `@dbm-system/components/manifest/index.json` | Every component and helper (name, tier, category, one sentence) and the path of its file; read this first, about 35 KB |
-| `@dbm-system/components/manifest/components/<Name>.json` | One component in full: its props, parts and examples |
+| `@dbm-system/components/manifest/index.json` | Every component and helper (name, tier, category, one sentence, other words people use for it) and the path of its file; read this first, about 38 KB |
+| `@dbm-system/components/manifest/components/<Name>.json` | One component in full: its props, parts, the types they name and examples |
 | `@dbm-system/components/manifest/helpers/<Name>.json` | One helper in full (a component that supports another, such as `TooltipProvider`; `helperOf` names it) |
 | `@dbm-system/components/manifest/utilities.json` | Every hook, function and constant |
 | `@dbm-system/components/manifest.json` | All of the above in one file |

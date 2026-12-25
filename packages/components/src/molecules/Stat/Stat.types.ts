@@ -67,11 +67,11 @@ export type StatTrendGoodDirection = "increase" | "decrease";
  * by default; pass your own to translate them.
  */
 export interface StatTrendLabels {
-  /** @default (formatted) => `Increased by ${formatted}` */
+  /** What is read out for a rise, from the formatted number and the raw one. @default (formatted) => `Increased by ${formatted}` */
   increase: (formatted: string, value: number) => string;
-  /** @default (formatted) => `Decreased by ${formatted}` */
+  /** What is read out for a fall, from the formatted number and the raw one. @default (formatted) => `Decreased by ${formatted}` */
   decrease: (formatted: string, value: number) => string;
-  /** @default () => "No change" */
+  /** What is read out when nothing changed. @default () => "No change" */
   flat: (formatted: string, value: number) => string;
 }
 

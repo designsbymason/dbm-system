@@ -754,4 +754,11 @@ describe("Slider: a surrounding fieldset", () => {
     );
     expect(screen.getByRole("slider")).not.toHaveAttribute("data-disabled");
   });
+
+  it("puts id and data-testid on the thumb, the element with the slider role, as their descriptions say", () => {
+    render(<Slider aria-label="Volume" id="volume" data-testid="volume-slider" defaultValue={20} />);
+    const thumb = screen.getByRole("slider", { name: "Volume" });
+    expect(thumb).toHaveAttribute("id", "volume");
+    expect(screen.getByTestId("volume-slider")).toBe(thumb);
+  });
 });

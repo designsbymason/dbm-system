@@ -29,6 +29,28 @@ export function parseExamples(tagText: string): ManifestExample[] {
   return blocks.map((code) => code.replace(/\s+$/, "").replace(/^\n+/, "")).filter((code) => code.trim() !== "").map((code) => ({ code }));
 }
 
+/**
+ * The examples in a whole JSDoc comment, read from its text. TypeScript takes an `@` that follows a space for a new tag even inside
+ * a code block (`pnpm add @dbm-system/components`), which cuts the example there; here a tag starts only at the beginning of a line and
+ * outside a fenced block.
+ */
+export function readExampleTags(comment: string): ManifestExample[] {
+  const lines = comment
+    .replace(/^\/\*\*/, "")
+    .replace(/\*\/$/, "")
+    .split("\n")
+    .map((line) => line.replace(/^\s*\* ?/, ""));
+  const tags: { name: string; lines: string[] }[] = [];
+  let fenced = false;
+  for (const line of lines) {
+    const tag = fenced ? null : /^\s*@(\w+)\s?(.*)$/.exec(line);
+    if (tag) tags.push({ name: tag[1] ?? "", lines: tag[2] ? [tag[2]] : [] });
+    else tags[tags.length - 1]?.lines.push(line);
+    if (/^\s*```/.test(tag ? (tag[2] ?? "") : line)) fenced = !fenced;
+  }
+  return tags.filter((tag) => tag.name === "example").flatMap((tag) => parseExamples(tag.lines.join("\n")));
+}
+
 /** `"primary"` or `'primary'` as `primary`; anything else as it is written. */
 export function unquote(value: string): string {
   const match = /^(["'])(.*)\1$/.exec(value.trim());

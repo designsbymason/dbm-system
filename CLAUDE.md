@@ -51,7 +51,7 @@ scripts/            Repo-level checks CI runs from the root: `check-publish` (pu
                      Radix package in the lockfile, and no Radix range in a published package) `check-manifest` (the component manifest builds,
                      nothing is undocumented, what the build shipped matches the source, and
                      the generated lists in packages/components/AGENTS.md and below in this file are
-                     current and what AGENTS.md's text names exists; `sync-agents` rewrites them) and
+                     current and what AGENTS.md's text names exists; `sync-agents` rewrites them; the components package's own `check-manifest-code` typechecks every example and listed value in it, ADR-0286) and
                      `check-fresh-app` (the packed packages install into an empty app and style a
                      component, bundled with esbuild and webpack, and a Next.js App Router server page
                      imports them with icons and hydrates, `require()` and the `nodenext` types work, an Astro page builds, the Testing guide's setup passes in jsdom, `base.css` paints the page and the first theme does not fade in, one version of each Radix package is installed, pickers work in a dialog, and the MCP server started from that app reads what is installed there; also run weekly by fresh-install.yml; needs Chromium and the network)

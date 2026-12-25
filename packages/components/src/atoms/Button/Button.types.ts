@@ -12,7 +12,9 @@ export type ButtonTone = "brand" | "neutral";
 
 export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   /**
-   * Visual style, signaling emphasis/hierarchy.
+   * Visual style, signaling emphasis/hierarchy, from most to least: `primary` (a solid fill) for the one main action,
+   * `secondary` (an outline), `ghost` (a tinted fill) and `tertiary` (no fill or border until hovered), the quietest. `destructive` is
+   * for an action that deletes or can't be undone.
    * @default 'primary'
    */
   variant?: ButtonVariant;

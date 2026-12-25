@@ -273,3 +273,7 @@ GitHub's code scanning (CodeQL 2.27.1) opened alert #1 on 2026-09-26, `js/polyno
 
 The "Found by measurement (a probe timing each hostile family until one stuck)" step above used `zz-hl.test.ts`, an ad-hoc timing script (no assertions — it just measured `parseHighlightLines` against ten hostile input families and appended the timings to a file) written straight into `CodeBlock/` instead of a scratchpad. Unlike the Java/Go/Rust comparison the same day ("The scratch comparison was then deleted"), this one wasn't deleted before the commit — it was still there, `OUT` hardcoded to a path under a specific local session's scratchpad directory (`/private/tmp/claude-501/.../<session-id>/scratchpad/hl-times.txt`), which exists on no other machine or CI runner. Every push to `main` since that commit failed CI's `Test` job on this file's `ENOENT`, unnoticed until the next unrelated push surfaced it. Deleted outright, not fixed in place — it held no real test coverage to preserve, and a probe's job ends when the fix it measured is confirmed. Re-verified: the whole package's unit suite passes with the file gone (`CodeBlock/`: 1,246 tests, unchanged from before its removal — it contributed no coverage to lose), lint and both typechecks pass.
 
+## Audit finding 022: its JSDoc example was broken (2026-12-25, approved; stays Finalized)
+**Found:** the example was cut short in the manifest at an `@` inside its code.
+**Changed:** the generator reads the whole example.
+**Verified:** `check-manifest-code` typechecks every example, and fails on the old one.

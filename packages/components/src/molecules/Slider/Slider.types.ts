@@ -212,7 +212,8 @@ export interface SliderProps
    */
   "aria-valuetext"?: string;
   /**
-   * Standard DOM id, applied to the slider's own root element — needed
+   * Standard DOM id, applied to the thumb, the element with
+   * `role="slider"` that takes focus, and not to the root — needed
    * whenever another element's `aria-labelledby`/`aria-describedby` must
    * point at it, or a test/router needs a stable anchor.
    */
@@ -232,8 +233,9 @@ export interface SliderProps
   /**
    * Test identifier for automated testing (e.g. Testing Library's
    * `getByTestId`, Playwright/Cypress selectors). Rendered as the DOM
-   * `data-testid` attribute on the slider's own root element; has no
-   * visual or behavioral effect.
+   * `data-testid` attribute on the thumb, the element with
+   * `role="slider"`, and not on the root; has no visual or behavioral
+   * effect.
    */
   "data-testid"?: string;
 }

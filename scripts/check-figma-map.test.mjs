@@ -108,6 +108,28 @@ describe("validateEntry", () => {
     assert.match(validateEntry("X", big, ctx).join("\n"), /over the budget/);
     assert.deepEqual(validateEntry("X", { ...big, coverage: { exception: "every state at every size" } }, ctx), []);
   });
+  it("wants a list for a prop that takes one, with values it allows, and one value for a prop that takes one", () => {
+    const m = { props: [...manifest.props, { name: "sizes", type: "Size[]", default: "None" }] };
+    const withList = (value) => {
+      const e = structuredClone(good);
+      e.properties.more = { kind: "boolean", default: false, on: { props: { sizes: value } } };
+      return validateEntry("X", e, { ...ctx, manifest: m }).join("\n");
+    };
+    assert.equal(withList(["sm"]), "");
+    assert.match(withList("sm"), /write its value as a list, \["sm"\]/);
+    assert.match(withList(["huge"]), /"huge" is not a value of sizes/);
+    const one = structuredClone(good);
+    one.properties.size.values.sm.props = { size: ["sm"] };
+    assert.match(validateEntry("X", one, ctx).join("\n"), /takes one value, not a list/);
+  });
+  it("flags children on a component that does not take them", () => {
+    const e = structuredClone(good);
+    e.properties.media = { kind: "slot", maps: "children" };
+    e.properties.label = { kind: "text", default: "Label", maps: "children" };
+    const errors = validateEntry("X", e, { ...ctx, manifest: { ...manifest, extends: ['Omit<ComponentPropsWithoutRef<"div">, "children" | "title">'] } });
+    assert.equal(errors.filter((error) => /maps to children, which the component does not take/.test(error)).length, 2);
+    assert.deepEqual(validateEntry("X", e, { ...ctx, manifest: { ...manifest, extends: ['ComponentPropsWithoutRef<"div">'] } }), []);
+  });
   it("checks that a slot maps to a part in the manifest", () => {
     const withSlot = structuredClone(good);
     withSlot.properties.header = { kind: "slot", maps: "X.Header" };

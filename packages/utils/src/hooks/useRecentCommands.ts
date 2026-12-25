@@ -2,6 +2,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { readStored, removeStored, subscribeToStorage, writeStored } from "./persistentStorage";
 import type { PersistentStorage } from "./persistentStorage";
 
+/** Where `useRecentCommands` remembers, and how many. */
 export interface UseRecentCommandsOptions {
   /**
    * Where to remember the list: `"local"` survives closing the browser, `"session"` lasts for this tab only.
@@ -15,6 +16,7 @@ export interface UseRecentCommandsOptions {
   max?: number;
 }
 
+/** What `useRecentCommands` returns: the remembered commands, and the calls that change them. */
 export interface RecentCommands {
   /**
    * Whether the browser has been asked yet. `false` on the server and on the first render while a server-rendered

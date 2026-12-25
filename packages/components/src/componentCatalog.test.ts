@@ -12,6 +12,8 @@ type Tier = "atom" | "molecule" | "organism" | "template";
 interface Entry {
   tier: Tier;
   category: string;
+  /** Other words people use for it, for a search. */
+  keywords?: string[];
 }
 
 const catalog = JSON.parse(readFileSync(join(root, "componentCatalog.json"), "utf8")) as Record<string, Entry>;
@@ -81,5 +83,17 @@ describe("component catalog", () => {
       if (title !== `Components/${name}`) wrong.push(`${name}: titled "${title}", not "Components/${name}"`);
     }
     expect(wrong).toEqual([]);
+  });
+
+  it("writes keywords in lower case, each once, and none that is the component's own name", () => {
+    for (const [name, { keywords }] of Object.entries(catalog)) {
+      if (!keywords) continue;
+      expect(keywords.length, name).toBeGreaterThan(0);
+      expect(new Set(keywords).size, name).toBe(keywords.length);
+      for (const keyword of keywords) {
+        expect(keyword, name).toMatch(/^[a-z0-9]+(?:[ -][a-z0-9]+)*$/);
+        expect(keyword.replace(/[ -]/g, ""), name).not.toBe(name.toLowerCase());
+      }
+    }
   });
 });

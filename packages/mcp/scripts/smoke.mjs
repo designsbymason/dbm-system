@@ -51,6 +51,12 @@ try {
   const search = await client.callTool({ name: "dbm_search", arguments: { query: "date range" } });
   assert.equal(search.structuredContent.results[0].name, "DateRangePicker");
 
+  // The tools the checks above and below leave out, so every one of them has answered on the Node version this runs on.
+  for (const [name, args] of [["dbm_list_utilities", {}], ["dbm_get_utility", { name: "useToast" }], ["dbm_get_figma_map", { name: "Button" }]]) {
+    const answer = await client.callTool({ name, arguments: args });
+    assert.ok(!answer.isError, `${name} failed: ${JSON.stringify(answer.content)}`);
+  }
+
   const guide = await client.callTool({ name: "dbm_get_agent_guide", arguments: {} });
   assert.ok(guide.content[0].text.length > 1000);
 

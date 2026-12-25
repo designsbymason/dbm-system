@@ -34,7 +34,8 @@
   "files": [
     "dist",
     "build/css",
-    "build/tokens.json"
+    "build/tokens.json",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "access": "public"

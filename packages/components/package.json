@@ -37,7 +37,8 @@
   },
   "files": [
     "dist",
-    "AGENTS.md"
+    "AGENTS.md",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "*.css"
@@ -66,6 +67,7 @@
     "test:visual:update": "playwright test --update-snapshots",
     "generate-logo": "node scripts/generate-logo.mjs",
     "check-logo": "node scripts/generate-logo.mjs --check",
+    "check-manifest-code": "node scripts/check-manifest-code.mjs",
     "check-snippets": "node scripts/check-snippets.mjs"
   },
   "peerDependencies": {

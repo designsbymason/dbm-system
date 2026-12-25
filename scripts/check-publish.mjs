@@ -26,8 +26,8 @@ const PACKAGES = ["components", "tokens", "utils", "icons", "mcp"];
 /** Packages that are programs, not libraries: a `bin` and no `exports` or types, so they are held to the bin rules and not to the library ones. */
 const PROGRAMS = ["mcp"];
 
-/** Files every library tarball must hold, and path patterns none may. A program holds the first three and its `bin` targets. */
-const REQUIRED = ["package.json", "README.md", "LICENSE", "dist/index.js", "dist/index.cjs", "dist/index.d.ts", "dist/index.d.cts"];
+/** Files every library tarball must hold, and path patterns none may. A program holds the first four and its `bin` targets. */
+const REQUIRED = ["package.json", "README.md", "LICENSE", "CHANGELOG.md", "dist/index.js", "dist/index.cjs", "dist/index.d.ts", "dist/index.d.cts"];
 /** Extra files a package must hold: the components package ships its stylesheet (ADR-0175), the page styles (ADR-0276), the manifest with its schema (ADR-0204), the Figma map (ADR-0244) and AGENTS.md (ADR-0208), the tokens package its token index (ADR-0210), the icons package the licence of the copy of Phosphor in its CommonJS file (ADR-0274). */
 const REQUIRED_EXTRA = { tokens: ["build/tokens.json"], icons: ["dist/phosphor-license.txt"], components: ["AGENTS.md", "dist/index.css", "dist/base.css", "dist/manifest.json", "dist/manifest.schema.json", "dist/manifest/index.json", "dist/manifest/utilities.json", "dist/figma-map.json"] };
 const FORBIDDEN = [/^src\//, /(^|\/)__tests__\//, /\.(test|spec|stories)\.[cm]?[jt]sx?$/, /^\.env/, /^\.local\//, /^tsconfig/, /^node_modules\//, /^storybook-static\//];
@@ -83,7 +83,7 @@ for (const name of PACKAGES) {
   const packed = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: dir, encoding: "utf8" }));
   const files = packed[0].files.map((file) => file.path);
   const bins = Object.values(pkg.bin ?? {}).map((target) => target.replace(/^\.\//, ""));
-  for (const required of program ? [...REQUIRED.slice(0, 3), ...bins] : [...REQUIRED, ...(REQUIRED_EXTRA[name] ?? [])]) if (!files.includes(required)) fail(pkg.name, `the tarball is missing ${required}`);
+  for (const required of program ? [...REQUIRED.slice(0, 4), ...bins] : [...REQUIRED, ...(REQUIRED_EXTRA[name] ?? [])]) if (!files.includes(required)) fail(pkg.name, `the tarball is missing ${required}`);
   if (program && bins.length === 0) fail(pkg.name, "has no bin, which a program needs");
   // A program's bin is run by name, so it must start with a shebang and be executable.
   for (const target of bins) {

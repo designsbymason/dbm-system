@@ -5,6 +5,7 @@ import type { PersistentStorage } from "./persistentStorage";
 /** Where the dismissal is remembered. */
 export type PersistentDismissStorage = PersistentStorage;
 
+/** Where and for how long `usePersistentDismiss` remembers. */
 export interface UsePersistentDismissOptions {
   /**
    * Where to remember it: `"local"` survives closing the browser, `"session"` lasts for this tab only.
@@ -18,6 +19,7 @@ export interface UsePersistentDismissOptions {
   expiresAfter?: number;
 }
 
+/** What `usePersistentDismiss` returns: whether to show the message, and the calls that dismiss it and bring it back. */
 export interface PersistentDismiss {
   /**
    * Whether the browser has been asked yet. `false` on the server and on the first render while a server-rendered

@@ -45,7 +45,7 @@ const meta: Meta<typeof IconButton> = {
       control: "select",
       options: ["primary", "secondary", "tertiary", "ghost", "destructive"],
       description:
-        "Visual style, signaling emphasis: primary for the one main action, down to ghost for the quietest, and destructive for an action that deletes or can't be undone. The same five styles Button has.",
+        "Visual style, signaling emphasis, from most to least: primary (a solid fill) for the one main action, secondary (an outline), ghost (a tinted fill) and tertiary (no fill or border until hovered), the quietest. destructive is for an action that deletes or can't be undone. The same five styles Button has.",
       table: { defaultValue: { summary: "primary" } },
     },
     tone: {

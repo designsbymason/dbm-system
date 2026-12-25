@@ -35,6 +35,7 @@ export function splitManifest(manifest: Manifest): SplitFiles {
         tier: component.tier,
         category: component.category,
         summary: firstSentence(component.summary),
+        ...(component.keywords ? { keywords: component.keywords } : {}),
         file: `components/${component.name}.json`,
       })),
       helpers: manifest.helpers.map((helper) => ({ name: helper.name, helperOf: helper.helperOf, summary: firstSentence(helper.summary), file: `helpers/${helper.name}.json` })),

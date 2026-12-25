@@ -14,6 +14,9 @@ export interface ManifestExample {
   code: string;
 }
 
+/** What a prop's `values` are when they are not strings. */
+export type ManifestValueType = "number" | "mixed";
+
 /** One prop a component declares or overrides. */
 export interface ManifestProp {
   /** The prop's name. */
@@ -26,10 +29,39 @@ export interface ManifestProp {
   default?: string;
   /** What the prop does. */
   description: string;
-  /** The allowed values when the type is a union of literals. */
+  /** The allowed values when the type is a union of literals, or `Responsive<…>` of one. Always written as text; `valueType` says when they are not strings. */
   values?: string[];
+  /** Present when the `values` are not all strings: `"number"` when each is a number (`level={2}`, not `level="2"`), `"mixed"` when some are. */
+  valueType?: ManifestValueType;
   /** Present when the prop is deprecated: what to use instead. */
   deprecated?: string;
+}
+
+/**
+ * One type of this system that a component's props name (`DataTableColumn`), so a prop can be used from the manifest alone. It is
+ * described by one of `propsOf`, `definedIn`, `properties`, `values` or `type`.
+ */
+export interface ManifestType {
+  /** The name as the props write it: `DataTableColumn`, or `PaginationProps["labels"]` for one prop of another type. */
+  name: string;
+  /** What it is, from its JSDoc. */
+  description: string;
+  /** Its type parameters, as written (`TRow`). */
+  typeParameters?: string[];
+  /** Present when it is the props of a component or part the manifest describes (`AlertDialog.Action`); look there. */
+  propsOf?: string;
+  /** Present when another component's entry holds the definition, in its `types` (`Dialog`). */
+  definedIn?: string;
+  /** The fields of an object type, sorted by name. */
+  properties?: ManifestProp[];
+  /** The library types an object type also takes its fields from, by name. */
+  extends?: string[];
+  /** The allowed values when it is a union of literals. */
+  values?: string[];
+  /** As on a prop. */
+  valueType?: ManifestValueType;
+  /** The type as written, for any other type (a function, a union of objects). */
+  type?: string;
 }
 
 /** One part of a compound component (`Menu.Item`). */
@@ -81,6 +113,10 @@ export interface ManifestComponent {
   props: ManifestProp[];
   /** The parts of a compound component, sorted by name. */
   parts: ManifestPart[];
+  /** Every type of this system that the props, the parts' props and these types themselves name, sorted by name. Left out when there are none. */
+  types?: ManifestType[];
+  /** Other words people use for it (`snackbar` for `Toast`), from the components package's catalog, for a search. Left out when there are none. */
+  keywords?: string[];
   /** Examples from the JSDoc. */
   examples: ManifestExample[];
 }
@@ -123,6 +159,8 @@ export interface ManifestUtility {
   params: ManifestParameter[];
   /** The type it returns. */
   returns: string;
+  /** Every type of this system that the parameters and the return type name, sorted by name. Left out when there are none. */
+  types?: ManifestType[];
   /** The file it is written in, as a path in the repository (see `ManifestComponent.source`); left out when it comes from another package. */
   source?: string;
   /** Examples from the JSDoc. */
@@ -169,6 +207,8 @@ export interface ManifestIndexComponent {
   category: string;
   /** The first sentence of the component's summary. */
   summary: string;
+  /** Other words people use for it, for a search. Left out when there are none. */
+  keywords?: string[];
   /** Where the whole entry is, relative to the `manifest` folder (`components/Button.json`). */
   file: string;
 }

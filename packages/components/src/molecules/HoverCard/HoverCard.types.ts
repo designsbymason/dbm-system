@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, CSSProperties, HTMLAttributeAnchorTarget
 
 type HoverCardPrimitiveContentProps = ComponentPropsWithoutRef<typeof HoverCardPrimitive.Content>;
 
+/** The side of the trigger the panel opens on. */
 export type HoverCardSide = "top" | "right" | "bottom" | "left";
 export type HoverCardAlign = "start" | "center" | "end";
 export type HoverCardSize = "xs" | "sm" | "md" | "lg" | "xl";

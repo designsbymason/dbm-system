@@ -21,7 +21,9 @@ export type {
 
 /** A point on the page, in CSS pixels from the top-left of the viewport (the coordinates of a pointer event). */
 export interface ContextMenuPoint {
+  /** The distance from the left edge. */
   x: number;
+  /** The distance from the top edge. */
   y: number;
 }
 

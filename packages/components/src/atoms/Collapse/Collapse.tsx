@@ -24,10 +24,10 @@ import type { CollapseProps } from "./Collapse.types";
  *   <Text>Driven by external state, no built-in trigger.</Text>
  * </Collapse>
  * <Collapse orientation="horizontal" open={isOpen}>
- *   <Sidebar />
+ *   <Text>Slides open sideways.</Text>
  * </Collapse>
  * <Collapse asChild open={isOpen}>
- *   <li>A collapsible list item, no extra wrapper <div>.</li>
+ *   <li>A collapsible list item, no extra wrapper element.</li>
  * </Collapse>
  * ```
  */

@@ -7,6 +7,7 @@ Helpers the DBM System components are built on: class-name and ref merging, resp
 ## Links
 
 - Documentation: https://dbm-system.com
+- What changed in each version: `CHANGELOG.md` in this package, or the [changelog](https://dbm-system.com/storybook/?path=/docs/resources-changelog--docs) for all of them
 - Issues: https://github.com/designsbymason/dbm-system/issues
 
 ## License

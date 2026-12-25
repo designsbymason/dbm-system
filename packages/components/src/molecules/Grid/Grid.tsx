@@ -133,25 +133,25 @@ const GridImpl = forwardRef<HTMLElement, GridProps<ElementType>>(function Grid(
  * @example
  * ```tsx
  * <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={4}>
- *   <GridItem colSpan={2}><Card /></GridItem>
- *   <GridItem><Card /></GridItem>
+ *   <GridItem colSpan={2}><Card>Revenue</Card></GridItem>
+ *   <GridItem><Card>Orders</Card></GridItem>
  * </Grid>
  * ```
  *
  * @example Fluid grid, no explicit breakpoints
  * ```tsx
  * <Grid minChildWidth="12rem" gap={4}>
- *   <Card />
- *   <Card />
+ *   <Card>Revenue</Card>
+ *   <Card>Orders</Card>
  * </Grid>
  * ```
  *
  * @example Centering short content within its cells
  * ```tsx
  * <Grid columns={3} gap={4} justifyItems="center" alignItems="center">
- *   <Icon size="lg" />
- *   <Icon size="lg" />
- *   <Icon size="lg" />
+ *   <Icon icon={BellIcon} size="lg" />
+ *   <Icon icon={GearIcon} size="lg" />
+ *   <Icon icon={UserIcon} size="lg" />
  * </Grid>
  * ```
  */

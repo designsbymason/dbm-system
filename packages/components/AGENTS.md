@@ -5,8 +5,10 @@ React components for web and enterprise apps. Every component, prop and part is 
 ## Find what you need
 
 1. Read `@dbm-system/components/manifest/index.json`: every component with its tier, category and a sentence, and the path of its file.
-2. Read `@dbm-system/components/manifest/components/<Name>.json` for each component you use: its `props` (type, required, default, allowed `values`, description), its `parts` (such as `Menu.Item`), the native props it also takes (`extends`) and its `examples`. A helper (a name under Helpers below, such as `TooltipProvider`) is read the same way from `manifest/helpers/<Name>.json`; its `helperOf` names the component it supports.
+2. Read `@dbm-system/components/manifest/components/<Name>.json` for each component you use: its `props` (type, required, default, allowed `values`, description), the `types` they name (each field of `DataTableColumn`), its `parts` (such as `Menu.Item`), the native props it also takes (`extends`) and its `examples`. A helper (a name under Helpers below, such as `TooltipProvider`) is read the same way from `manifest/helpers/<Name>.json`; its `helperOf` names the component it supports.
 3. Hooks, functions and constants are in `manifest/utilities.json`; `manifest.schema.json` describes each file. The manifest is for the installed version.
+4. `values` are always written as text. With `"valueType": "number"` pass numbers: `level={2}`, not `level="2"`. A type with `definedIn` or `propsOf` is written out in the entry that names.
+5. After an upgrade, read `CHANGELOG.md` at the root of this package: what changed in behaviour, and how to migrate.
 
 ## Ask instead of read
 

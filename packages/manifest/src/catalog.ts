@@ -6,6 +6,8 @@ import type { ManifestTier } from "./types";
 export interface Placement {
   tier: ManifestTier;
   category: string;
+  /** Other words people use for the component (`snackbar` for `Toast`), for a search. A word already in its name or summary needs no entry. */
+  keywords?: string[];
 }
 
 /** The catalog as written: each component's tier and category, by the name of its folder. */

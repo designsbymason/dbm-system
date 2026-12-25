@@ -12,12 +12,15 @@ export type TokenType =
   | "inserted"
   | "deleted";
 
+/** One piece of a highlighted line. */
 export interface Token {
   /** What the text is, or `undefined` for plain text. */
   type?: TokenType;
+  /** The characters, exactly as they are in the source. */
   text: string;
 }
 
+/** One line of highlighted code: its pieces, in order. */
 export type TokenLine = Token[];
 
 /** The languages built into the component. Any other is drawn as plain text unless it is registered. */

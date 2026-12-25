@@ -22,11 +22,11 @@ colour, and gets the answer from the files the packages already ship, instead of
 - **Over stdio.** The agent's tooling runs it as a local command. There is no hosted server to sign in to.
 
 Reading the files yourself works too: see [AI agents](?path=/docs/getting-started-ai-agents--docs) for what they
-are. The server is for an agent that would rather ask than read a 1.8 MB manifest.
+are. The server is for an agent that would rather ask than read a 2.4 MB manifest.
 
 ## What you need
 
-- Node 24 or later, which runs the server.
+- Node 22 or later, which runs the server.
 - `@dbm-system/components` (and `@dbm-system/tokens`) installed in the project the agent works on, as in
   [Installation](?path=/docs/getting-started-installation--docs). With neither installed, the server falls back to
   the copies it depends on, and says so in a note on its answers.
@@ -102,7 +102,7 @@ Three things to check if a client cannot start it:
 
 - **It must be able to run a local command.** A client that only connects to servers by web address cannot run this
   one: it has no hosted version.
-- **Node 24 or later must be installed, and the client must be able to find `npx`.** An app opened from a desktop icon
+- **Node 22 or later must be installed, and the client must be able to find `npx`.** An app opened from a desktop icon
   may not see the same `PATH` as your terminal. If so, give the full path to `npx` (`which npx` prints it).
 - **If the client can set the server's working folder,** set it to your project's root. Otherwise use
   `DBM_SYSTEM_PROJECT_DIR` or `--project`, as above.
@@ -121,11 +121,11 @@ All of them are read-only. A list takes `limit` and `offset` and says where the 
   columns={["Tool", "Use it to"]}
   rows={[
     ["`dbm_list_components`", "See what exists: every component and helper with its tier, category and a sentence, filtered by tier or category. “What form inputs are there?”"],
-    ["`dbm_get_component`", "Read one component's manifest entry: its props, parts and examples. Ask for one part, such as `Navbar.Link`, or one section. “What does Button's size accept?”"],
+    ["`dbm_get_component`", "Read one component's manifest entry: its props, parts, the types they name and examples. Ask for one part, such as `Navbar.Link`, one type, such as `DataTableColumn`, or one section. “What does Button's size accept?”"],
     ["`dbm_list_utilities`", "List the hooks and functions the components package exports. “Is there a hook for toasts?”"],
     ["`dbm_get_utility`", "Read one hook, function or constant in full, with its signature and examples."],
     ["`dbm_get_tokens`", "Look up design tokens by name, layer, group or the component that uses them, with one theme's value on request. “Which tokens does Button use?”"],
-    ["`dbm_search`", "Find components, hooks, functions, constants and tokens by what they do when you do not know the name. “Something to pick a date range.”"],
+    ["`dbm_search`", "Find components, hooks, functions, constants, types and tokens by what they do, or by another common name, when you do not know ours. “Something to pick a date range.”"],
     ["`dbm_get_figma_map`", "Read how the Figma component library maps to the code: which components are drawn, and for one, which Figma property and value is which prop and value. “A design has Button with tone Danger: which props?”"],
     ["`dbm_get_agent_guide`", "Read `AGENTS.md`, the guide that ships with the components package."],
   ]}
@@ -163,7 +163,7 @@ with the change in the release notes.
 - **A result's `note` says the answers come from the bundled copy:** the server did not find your packages from the
   folders it searched. Set `DBM_SYSTEM_PROJECT_DIR` to your project's root, as above, and check that
   `@dbm-system/components` is installed there.
-- **The server does not start:** check `node --version`. It needs Node 24 or later.
+- **The server does not start:** check `node --version`. It needs Node 22 or later.
 
 <RelatedLinks
   items={[

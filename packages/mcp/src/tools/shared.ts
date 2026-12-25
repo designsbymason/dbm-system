@@ -31,7 +31,7 @@ export const sourceShape = z.object({
 });
 
 /** The `note` field a result carries when its answers come from the bundled copy and not the project's (ADR-0232). */
-export const noteShape = z.string().optional().describe("Present when the answers come from the copy bundled with the server and not from your project, or, for a search, when no result contained every word. It says why and what to do.");
+export const noteShape = z.string().optional().describe("Present when the answers come from the copy bundled with the server and not from your project, or, for a search, when nothing matched or no result contained every word, or when a filter matched nothing. It says why and what to do.");
 
 /** `{ note }` when the data came from the bundled copy, and nothing otherwise, for spreading into a result. */
 export function sourceNote(data: DbmData, ...more: Array<string | undefined>): { note?: string } {

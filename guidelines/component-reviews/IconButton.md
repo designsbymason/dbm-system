@@ -82,3 +82,8 @@ At explicit direction, with `Button`'s review ([ADR-0271](../adr/0271-a-loading-
 ## Review fixes, 2026-12-13 (defect fixes; stays Finalized)
 
 At explicit direction. The loading spinner is the icon's size (it was 13px at every step, and changed a captioned button's height); forced colours gets an outline, a thicker highlight one when pressed, grey when disabled and a gap in the spinner's ring; `padding`, `text-decoration` and `box-sizing` are reset (a slotted link underlined its caption); the `aria-labelledby` comment no longer says to use it instead of the required `aria-label`; `IconButton.docs.test.ts` holds the token table to the stylesheet. Two new real-browser checks, seen to fail first. A captioned button no longer shrinks in a crowded flex row (`flex-shrink: 0`), so its caption stays inside; a third check, seen to fail first.
+
+## Audit finding 007: `ghost` was called the quietest variant (2026-12-25, approved; stays Finalized)
+**Found:** the description said `ghost` is the quietest. It has a tinted fill at rest; `tertiary` has none.
+**Changed:** the description and the Storybook control, with `Button`'s wording. Nothing was renamed and the look is unchanged.
+**Verified:** against the stylesheet.

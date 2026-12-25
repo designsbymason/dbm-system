@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 
 export type IndicatorsSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type IndicatorsOrientation = "horizontal" | "vertical";
+/** How the dots are drawn: filled dots, outlined ones, or bars that share the width. */
 export type IndicatorsVariant = "dots" | "outlined" | "bars";
 
 export interface IndicatorsProps

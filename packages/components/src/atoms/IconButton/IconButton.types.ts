@@ -22,8 +22,9 @@ export interface IconButtonProps extends Omit<
   /** The icon to render — a component reference, not a string name. Drawn inside the slotted element with `asChild`. */
   icon: PhosphorIcon;
   /**
-   * Visual style, signaling emphasis/hierarchy: `primary` for the one main action, down to `ghost` for the quietest, and
-   * `destructive` for an action that deletes or can't be undone. The same five styles `Button` has.
+   * Visual style, signaling emphasis/hierarchy, from most to least: `primary` (a solid fill) for the one main action,
+   * `secondary` (an outline), `ghost` (a tinted fill) and `tertiary` (no fill or border until hovered), the quietest. `destructive` is
+   * for an action that deletes or can't be undone. The same five styles `Button` has.
    * @default 'primary'
    */
   variant?: ButtonVariant;

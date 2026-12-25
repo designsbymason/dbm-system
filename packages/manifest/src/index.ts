@@ -19,6 +19,8 @@ export type {
   ManifestPart,
   ManifestProp,
   ManifestTier,
+  ManifestType,
   ManifestUtilitiesFile,
   ManifestUtility,
+  ManifestValueType,
 } from "./types";

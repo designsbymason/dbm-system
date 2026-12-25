@@ -72,3 +72,8 @@ At explicit direction, eight findings. Each new test and browser check failed on
 ## Spinner in forced colours, 2026-12-13 (defect fix; stays Finalized)
 
 At explicit direction, with `IconButton`'s review: the ring's transparent side was painted in forced colours, so the spinner looked still. It takes the button's face colour there.
+
+## Audit finding 007: the quietest variant was not named (2026-12-25, approved; stays Finalized)
+**Found:** `variant` had no order from loudest to quietest, and `ghost` is named as if it had no fill, though it has a tinted one ([ADR-0097](../adr/0097-button-and-iconbutton-take-a-tone-brand-or-neutral-that-destructive-ignores-and-buttongroup-hands-down.md)).
+**Changed:** the description gives the order: `primary`, `secondary`, `ghost`, `tertiary`. Nothing was renamed and the look is unchanged.
+**Verified:** against the stylesheet.

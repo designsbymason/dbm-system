@@ -45,6 +45,71 @@ describe("generateManifest on the components package", () => {
     expect(variant?.description).not.toBe("");
   });
 
+  it("lists the values inside Responsive, and says when values are numbers", () => {
+    const prop = (component: string, name: string) => result.manifest.components.find((entry) => entry.name === component)?.props.find((entry) => entry.name === name);
+    expect(prop("Stack", "justify")?.values).toEqual(["start", "center", "end", "between", "around", "evenly"]);
+    expect(prop("Stack", "justify")?.valueType).toBeUndefined();
+    expect(prop("Stack", "gap")).toMatchObject({ valueType: "number", values: expect.arrayContaining(["4", "32"]) });
+    expect(prop("Heading", "level")).toMatchObject({ valueType: "number", values: ["1", "2", "3", "4", "5", "6"] });
+    // `"1"` is a real string here: the marker of an ordered list.
+    expect(prop("List", "type")).toMatchObject({ values: expect.arrayContaining(["1"]) });
+    expect(prop("List", "type")?.valueType).toBeUndefined();
+    // A responsive number or boolean has no list of values.
+    expect(prop("Carousel", "slidesPerView")?.values).toBeUndefined();
+  });
+
+  it("defines the types the props name, and the ones those name", () => {
+    const typesOf = (name: string) => result.manifest.components.find((entry) => entry.name === name)?.types ?? [];
+    const type = (component: string, name: string) => typesOf(component).find((entry) => entry.name === name);
+    const column = type("DataTable", "DataTableColumn");
+    expect(column?.typeParameters).toHaveLength(1);
+    expect(column?.properties?.find((field) => field.name === "headerLabel")).toMatchObject({ required: false, description: expect.stringMatching(/\S/) });
+    expect(type("DataTable", "DataTableSortDirection")?.values).toEqual(["ascending", "descending"]);
+    expect(type("DataTable", "DataTableSortItem")?.properties?.map((field) => field.name)).toEqual(["columnId", "direction"]);
+    for (const [component, name] of [["Tree", "TreeNode"], ["Tour", "TourStep"], ["ImageViewer", "ImageViewerImage"], ["FileUpload", "FileUploadEntry"], ["FormField", "FormFieldControlProps"]] as const) expect(type(component, name)?.properties?.length, name).toBeGreaterThan(0);
+    // The props of another component are pointed at, and so is a type another entry holds, which must hold it.
+    expect(type("ConfirmDialog", "AlertDialogActionProps")).toMatchObject({ propsOf: "AlertDialog.Action" });
+    expect(type("LabelsProvider", "DialogLabels")).toMatchObject({ definedIn: "Dialog" });
+    expect(type("Dialog", "DialogLabels")?.properties?.length).toBeGreaterThan(0);
+    // A prop that takes one prop of another type has that one, not the whole type.
+    expect(type("Alert", 'ButtonProps["children"]')?.type).toBe("ReactNode");
+    expect(result.manifest.utilities.find((entry) => entry.name === "useToast")?.types?.length).toBeGreaterThan(0);
+  });
+
+  it("writes a type under the name a reader can import, and what a type parameter must be", () => {
+    const typeOf = (component: string, name: string) => result.manifest.components.find((entry) => entry.name === component)?.props.find((entry) => entry.name === name)?.type;
+    // The source imports `Icon` as `PhosphorIcon`, a name no package exports.
+    expect(typeOf("IconButton", "icon")).toBe("Icon");
+    expect(typeOf("Alert", "icon")).toBe("Icon | false");
+    expect(JSON.stringify(result.manifest)).not.toMatch(/"type":"[^"]*PhosphorIcon/);
+    expect(typeOf("Stack", "as")).toBe("ElementType");
+    expect(typeOf("DataTable", "data")).toBe("TRow[]");
+    expect(typeOf("CodeBlock", "maxHeight")).toBe('CSSProperties["maxHeight"]');
+    // `tabs: TTab[]`, where `TTab extends EditorTab`: what a tab is has to be there.
+    const tab = result.manifest.components.find((entry) => entry.name === "EditorTabs")?.types?.find((entry) => entry.name === "EditorTab");
+    expect(tab?.properties?.map((field) => field.name)).toContain("id");
+  });
+
+  it("describes every type in exactly one way", () => {
+    for (const entry of [...result.manifest.components, ...result.manifest.helpers, ...result.manifest.utilities]) {
+      for (const type of entry.types ?? []) {
+        const ways = [type.propsOf, type.definedIn, type.properties, type.values, type.type].filter((way) => way !== undefined);
+        expect(ways, `${entry.name}: ${type.name}`).toHaveLength(1);
+        expect(type.description, `${entry.name}: ${type.name}`).not.toBe("");
+      }
+    }
+  });
+
+  it("carries the catalog's keywords to the entry and the index", () => {
+    expect(result.manifest.components.find((entry) => entry.name === "Toast")?.keywords).toContain("snackbar");
+    const index = splitManifest(result.manifest)["index.json"] as { components: { name: string; keywords?: string[] }[] };
+    expect(index.components.find((entry) => entry.name === "Toast")?.keywords).toContain("snackbar");
+  });
+
+  it("keeps an example whole when its code has an @ in it", () => {
+    expect(result.manifest.components.find((entry) => entry.name === "CodeBlock")?.examples[0]?.code).toContain("pnpm add @dbm-system/components");
+  });
+
   it("says whether a ref reaches an element, and which", () => {
     const find = (name: string) => result.manifest.components.find((component) => component.name === name);
     expect(find("Button")).toMatchObject({ forwardsRef: true, refElement: "HTMLButtonElement" });

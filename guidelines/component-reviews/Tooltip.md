@@ -252,3 +252,8 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
 **Changed:** the text breaks inside a long word.
 **Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.
+
+## Audit finding 022: its JSDoc example was broken (2026-12-25, approved; stays Finalized)
+**Found:** `TooltipProvider`'s example did not compile as written.
+**Changed:** the example. The component is unchanged.
+**Verified:** `check-manifest-code` typechecks every example, and fails on the old one.

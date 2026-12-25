@@ -12550,7 +12550,7 @@
           "default": false,
           "on": {
             "props": {
-              "dismissals": "later"
+              "dismissals": ["later"]
             },
             "note": "the more icon button after Skip that opens the menu of dismissals (later, never or both)"
           }
@@ -12602,17 +12602,17 @@
         },
         "media": {
           "kind": "slot",
-          "maps": "children",
+          "maps": "steps",
           "note": "steps[].media: a placeholder frame by default, hidden; preferred Image"
         },
         "footer": {
           "kind": "slot",
-          "maps": "children",
+          "maps": "steps",
           "note": "steps[].footer: a line of Body/Regular/xs text by default, hidden; preferred Checkbox and Link"
         },
         "actions": {
           "kind": "slot",
-          "maps": "children",
+          "maps": "steps",
           "note": "steps[].actions, in place of Back and Next: a secondary sm Back and a primary sm Next by default; preferred Button"
         }
       },

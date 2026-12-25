@@ -581,3 +581,8 @@ Second pass, full re-review (2026-12-17), fixed at explicit direction (stays Fin
 **Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
 **Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
 **Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.
+
+## Audit finding 032: the docs put `id` and `data-testid` on the root (2026-12-25, approved; stays Finalized)
+**Found:** the JSDoc said both land on the slider's own root element. They land on the thumb, the element with `role="slider"`.
+**Changed:** the wording. Where they land is unchanged.
+**Verified:** by a unit test.

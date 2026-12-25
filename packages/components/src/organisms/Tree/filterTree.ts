@@ -1,5 +1,6 @@
 import type { TreeNode } from "./Tree.types";
 
+/** What `filterTree` looks for, and what it keeps around a match. */
 export interface FilterTreeOptions {
   /** Text to find in each node's `label`, ignoring case. Nothing is filtered while it is empty. */
   query?: string;
@@ -12,6 +13,7 @@ export interface FilterTreeOptions {
   keepDescendants?: boolean;
 }
 
+/** What `filterTree` returns: the nodes to show, and the rows to open so the matches can be seen. */
 export interface FilteredTree {
   /** The rows that match, the rows above them, and (with `keepDescendants`) everything under a match. Pass it as `nodes`. */
   nodes: TreeNode[];

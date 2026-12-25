@@ -132,7 +132,7 @@ const StackImpl = forwardRef<HTMLElement, StackProps<ElementType>>(
  * @example
  * ```tsx
  * <Stack direction={{ base: "column", md: "row" }} gap={4} align="center" divider={<Divider />}>
- *   <Icon />
+ *   <Icon icon={BellIcon} />
  *   <Text>Label</Text>
  * </Stack>
  * ```

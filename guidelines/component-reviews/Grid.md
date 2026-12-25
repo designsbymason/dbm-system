@@ -646,3 +646,8 @@ docs-only, no component code, props, or tokens touched.
 **Changed:** `.root` clears its own breakpoint variables ([ADR-0275](../adr/0275-a-component-clears-its-own-breakpoint-variables-on-its-root-class-over-registering-them-as-not-inherited-or-writing-every-step-inline.md)). No prop changed, and the component on its own looks the same.
 **Verified:** in Chromium, Firefox and WebKit, before (failing) and after: the component alone and nested compute the same styles. `ResponsiveNesting.checks.stories.tsx` holds it to that in Chromium, and `responsiveVariables.test.ts` holds the stylesheet to the rule. Both fail on the old code.
 **Not verified:** a real phone, and Safari itself.
+
+## Audit finding 022: its JSDoc example was broken (2026-12-25, approved; stays Finalized)
+**Found:** the example did not compile as written.
+**Changed:** the example. The component is unchanged.
+**Verified:** `check-manifest-code` typechecks every example, and fails on the old one.
