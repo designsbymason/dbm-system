@@ -16,7 +16,7 @@ function Shell(props: PageShellProps) {
     <PageShell data-testid="shell" {...props}>
       <PageShell.SkipLink />
       <Navbar>
-        <Navbar.Brand href="/">Acme</Navbar.Brand>
+        <Navbar.Brand href="/">dbM</Navbar.Brand>
         <Navbar.Links aria-label="Main">
           <Navbar.Link href="/" current>
             Home
@@ -645,8 +645,8 @@ describe("PageShell", () => {
     });
 
     it("builds the title with a function", () => {
-      render(<Shell pageKey="/a" pageTitle="Projects" documentTitle={(title) => `${title} · Acme`} />);
-      expect(document.title).toBe("Projects · Acme");
+      render(<Shell pageKey="/a" pageTitle="Projects" documentTitle={(title) => `${title} · dbM`} />);
+      expect(document.title).toBe("Projects · dbM");
     });
 
     it("leaves the title alone while it is off or pageTitle is left out", () => {

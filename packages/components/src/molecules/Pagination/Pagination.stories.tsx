@@ -911,7 +911,7 @@ export const OnAPhone: Story = {
 
 const allInvoices = Array.from({ length: 47 }, (_, index) => ({
   id: `INV-${String(index + 1).padStart(3, "0")}`,
-  customer: ["Acme Corp", "Globex", "Initech", "Umbrella", "Hooli"][index % 5]!,
+  customer: ["Larkfield Supply", "Tarnbrook Foods", "Quillmere Books", "Bramhollow Tools", "Pellwright Freight"][index % 5]!,
   amount: `$${(120 + index * 13.5).toFixed(2)}`,
 }));
 

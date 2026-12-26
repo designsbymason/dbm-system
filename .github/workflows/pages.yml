@@ -69,6 +69,15 @@ jobs:
         working-directory: apps/docs
         run: pnpm generate-agent-files _artifact
 
+      # The licenses of the other projects whose code and fonts the site contains (ADR-0295).
+      - name: Write the third-party license file
+        working-directory: apps/docs
+        run: pnpm generate-licenses _artifact
+
+      - name: Check the third-party license file
+        working-directory: apps/docs
+        run: pnpm check-licenses _artifact
+
       - name: Check the links
         working-directory: apps/docs
         run: pnpm check-links _artifact
@@ -124,6 +133,8 @@ jobs:
           else
             cp -R .github/pages/. _site/
             cp -R packages/components/storybook-static _site/storybook
+            rm _site/storybook/third-party-modules.json
+            cp apps/docs/_artifact/third-party-licenses.txt _site/
             # The placeholder root has no home page to list, but Storybook's pages are indexed (ADR-0221).
             node apps/docs/scripts/assemble-seo.mjs _site
             # The agent files are published either way: they are about Storybook's pages, not the home page.

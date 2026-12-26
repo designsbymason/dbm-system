@@ -21,7 +21,7 @@ const inline = { hidden: true } as const;
 function Basic(props: Partial<React.ComponentProps<typeof Navbar>>) {
   return (
     <Navbar {...props}>
-      <Navbar.Brand href="/">Acme</Navbar.Brand>
+      <Navbar.Brand href="/">dbM</Navbar.Brand>
       <Navbar.Links>
         <Navbar.Link href="/products" current>
           Products
@@ -50,7 +50,7 @@ describe("Navbar", () => {
     expect(nav).toHaveAttribute("aria-label", "Main");
     const list = within(nav).getByRole("list", inline);
     expect(within(list).getAllByRole("listitem", inline)).toHaveLength(3);
-    expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "dbM" })).toHaveAttribute("href", "/");
   });
 
   it("marks the current page and no other", () => {
@@ -127,7 +127,7 @@ describe("Navbar", () => {
     expect(button).toHaveAttribute("aria-expanded", "false");
     rerender(
       <Navbar>
-        <Navbar.Brand href="/">Acme</Navbar.Brand>
+        <Navbar.Brand href="/">dbM</Navbar.Brand>
       </Navbar>,
     );
     expect(screen.queryByRole("button", { name: "Menu" })).not.toBeInTheDocument();
@@ -215,7 +215,7 @@ describe("Navbar", () => {
     const user = userEvent.setup();
     render(<Basic collapseBelow="never" />);
     await user.tab();
-    expect(screen.getByRole("link", { name: "Acme" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "dbM" })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("link", { name: "Products" })).toHaveFocus();
     await user.tab();
@@ -354,7 +354,7 @@ describe("Navbar", () => {
       const { container } = render(
         <Navbar>
           <Navbar.Brand asChild>
-            <a href="/">Acme</a>
+            <a href="/">dbM</a>
           </Navbar.Brand>
           <Navbar.Links>
             <Navbar.Link asChild current>
@@ -1206,7 +1206,7 @@ describe("Navbar.Links hideBelow", () => {
   function Hidden(props: { hideBelow?: "lg"; collapseBelow?: "never" | "md" }) {
     return (
       <Navbar collapseBelow={props.collapseBelow}>
-        <Navbar.Brand href="/">Acme</Navbar.Brand>
+        <Navbar.Brand href="/">dbM</Navbar.Brand>
         <Navbar.Links aria-label="Site" hideBelow={props.hideBelow}>
           <Navbar.Link href="/products" current>
             Products
@@ -2101,7 +2101,7 @@ describe("a second row of links", () => {
     return (
       <Navbar {...bar}>
         <Navbar.Row>
-          <Navbar.Brand href="/">Acme</Navbar.Brand>
+          <Navbar.Brand href="/">dbM</Navbar.Brand>
           <Navbar.Links aria-label="Main">
             <Navbar.Link href="/a" current>
               Products
@@ -2154,7 +2154,7 @@ describe("a second row of links", () => {
     it("draws no menu button and no panel for a bar whose only links scroll", () => {
       render(
         <Navbar>
-          <Navbar.Brand href="/">Acme</Navbar.Brand>
+          <Navbar.Brand href="/">dbM</Navbar.Brand>
           <Navbar.Links aria-label="Sections" scroll>
             <Navbar.Link href="/s1">Overview</Navbar.Link>
           </Navbar.Links>
@@ -2227,7 +2227,7 @@ describe("a second row of links", () => {
       const wrapper = second.closest("[data-navbar-trailing]") as HTMLElement;
       expect(wrapper).not.toBeNull();
       expect(wrapper.previousElementSibling).toBe(banner.closest("[data-stuck], header") ?? banner);
-      expect(banner).toHaveTextContent("Acme");
+      expect(banner).toHaveTextContent("dbM");
       expect(banner).not.toHaveTextContent("Overview");
     });
 

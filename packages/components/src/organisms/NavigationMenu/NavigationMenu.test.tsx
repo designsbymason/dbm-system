@@ -385,7 +385,7 @@ describe("NavigationMenu", () => {
     function InBar({ closeMenuOnNavigate = true }: { closeMenuOnNavigate?: boolean }) {
       return (
         <Navbar closeMenuOnNavigate={closeMenuOnNavigate} currentVariant="solid" rounded>
-          <Navbar.Brand>Acme</Navbar.Brand>
+          <Navbar.Brand>dbM</Navbar.Brand>
           <Navbar.Links aria-label="Primary">
             <NavigationMenu>
               <NavigationMenu.List>

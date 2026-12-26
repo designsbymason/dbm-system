@@ -268,7 +268,7 @@ ${sidebar("defaultCollapsed peek")}`,
     </Sidebar.Account>
   </Sidebar.Header>
   <Sidebar.Footer>
-    <Sidebar.Account name="John Doe" description="john@acme.com">
+    <Sidebar.Account name="John Doe" description="john@example.com">
       <Menu.Item icon={UsersIcon}>Profile</Menu.Item>
       <Menu.Item icon={GearIcon}>Settings</Menu.Item>
       <Menu.Separator />

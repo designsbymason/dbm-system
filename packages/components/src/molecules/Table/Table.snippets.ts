@@ -10,9 +10,9 @@
 import type { TableSize, TableTone, TableVariant } from "./Table.types";
 
 const invoiceRows = [
-  { id: "INV-001", customer: "Acme Corp", tone: "success", status: "Paid", amount: "$250.00" },
-  { id: "INV-002", customer: "Globex", tone: "warning", status: "Pending", amount: "$150.00" },
-  { id: "INV-003", customer: "Initech", tone: "danger", status: "Overdue", amount: "$350.00" },
+  { id: "INV-001", customer: "Larkfield Supply", tone: "success", status: "Paid", amount: "$250.00" },
+  { id: "INV-002", customer: "Tarnbrook Foods", tone: "warning", status: "Pending", amount: "$150.00" },
+  { id: "INV-003", customer: "Quillmere Books", tone: "danger", status: "Overdue", amount: "$350.00" },
 ] as const;
 
 interface InvoiceTableOptions {
@@ -84,16 +84,16 @@ function wideTable(attributes: string): string {
   <Table.Body>
     <Table.Row>
       <Table.HeaderCell scope="row">INV-001</Table.HeaderCell>
-      <Table.Cell>Acme Corp</Table.Cell>
-      <Table.Cell>billing@acme.example</Table.Cell>
+      <Table.Cell>Larkfield Supply</Table.Cell>
+      <Table.Cell>billing@larkfield.example</Table.Cell>
       <Table.Cell>Enterprise annual</Table.Cell>
       <Table.Cell>Jan 15, 2027</Table.Cell>
       <Table.Cell numeric>$2,500.00</Table.Cell>
     </Table.Row>
     <Table.Row>
       <Table.HeaderCell scope="row">INV-002</Table.HeaderCell>
-      <Table.Cell>Globex</Table.Cell>
-      <Table.Cell>accounts@globex.example</Table.Cell>
+      <Table.Cell>Tarnbrook Foods</Table.Cell>
+      <Table.Cell>accounts@tarnbrook.example</Table.Cell>
       <Table.Cell>Team monthly</Table.Cell>
       <Table.Cell>Oct 2, 2026</Table.Cell>
       <Table.Cell numeric>$150.00</Table.Cell>
@@ -295,8 +295,8 @@ ${wideTable('stickyHeader stickyFirstColumn maxHeight="13rem" tone="info" stripe
     <Table.Body>
       <Table.Row>
         <Table.HeaderCell scope="row">INV-001</Table.HeaderCell>
-        <Table.Cell>Acme Corp</Table.Cell>
-        <Table.Cell>billing@acme.example</Table.Cell>
+        <Table.Cell>Larkfield Supply</Table.Cell>
+        <Table.Cell>billing@larkfield.example</Table.Cell>
         <Table.Cell>Enterprise annual</Table.Cell>
         <Table.Cell>January 15, 2027</Table.Cell>
         <Table.Cell align="end">$2,500.00</Table.Cell>

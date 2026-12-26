@@ -1490,10 +1490,10 @@ describe("Playground snippets for the eight typography atoms", () => {
     expect(problemsIn(blockquotePlaygroundSnippet(args as never))).toEqual([]);
   });
 
-  it("Blockquote writes only what differs, and swaps the stories' own source URL for a neutral one", () => {
+  it("Blockquote writes only what differs", () => {
     expect(blockquotePlaygroundSnippet({ children: "Quote", variant: "default", attribution: undefined, cite: undefined })).toBe("<Blockquote>\n  Quote\n</Blockquote>");
-    expect(blockquotePlaygroundSnippet({ children: "Q", variant: "pull-quote", attribution: "Steve Jobs", cite: "https://en.wikiquote.org/wiki/Steve_Jobs" })).toBe(
-      '<Blockquote variant="pull-quote" attribution="Steve Jobs" cite="https://example.com/quotes/design">\n  Q\n</Blockquote>',
+    expect(blockquotePlaygroundSnippet({ children: "Q", variant: "pull-quote", attribution: "Jane Doe", cite: "https://example.com/quotes/forms" })).toBe(
+      '<Blockquote variant="pull-quote" attribution="Jane Doe" cite="https://example.com/quotes/forms">\n  Q\n</Blockquote>',
     );
     expect(blockquotePlaygroundSnippet({ children: "Q", cite: "https://example.org/mine" })).toContain('cite="https://example.org/mine"');
   });

@@ -90,7 +90,7 @@ export interface PageShellProps extends Omit<ComponentPropsWithoutRef<"div">, "d
   pageTitle?: string;
   /**
    * Keeps the browser tab's title (`document.title`) in step with `pageTitle`, so a router does not have to. `true` sets it to `pageTitle`; a
-   * function builds the whole title from it (`(title) => `${title} · Acme``). The title the document had is put back when the shell unmounts.
+   * function builds the whole title from it (`(title) => `${title} · dbM``). The title the document had is put back when the shell unmounts.
    * Nothing happens while `pageTitle` is left out.
    * @default false
    */

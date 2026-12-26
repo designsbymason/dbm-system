@@ -4013,12 +4013,12 @@
         },
         "quote": {
           "kind": "text",
-          "default": "Design is not just what it looks like — design is how it works.",
+          "default": "We stopped explaining the form once every field explained itself.",
           "maps": "children"
         },
         "attribution": {
           "kind": "text",
-          "default": "Jane Doe, CEO of Acme",
+          "default": "Jane Doe, CEO of Larkfield Supply",
           "maps": "attribution"
         }
       },

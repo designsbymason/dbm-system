@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import remarkGfm from "remark-gfm";
 import type { StorybookConfig } from "@storybook/react-vite";
+import { thirdPartyModules } from "../../../scripts/third-party-modules.mjs";
 
 // The manager's head, for the bridge to the docs website (ADR-0214). Built here, in Node, so the colours come from the
 // token index rather than being typed in.
@@ -134,8 +136,13 @@ const config: StorybookConfig = {
   // One copy of React for the preview and for every package it loads. The dev server's dependency pre-bundle can end up with two
   // (`02-tech-stack-and-structure.md`, "Adding a dependency while Storybook is running": an "Invalid hook call" from the new package
   // while the real-browser tests pass); resolving `react` and `react-dom` to a single copy rules that out.
+  // The published build also lists the other projects whose code it contains, for the website's licence file (ADR-0295).
   viteFinal: (viteConfig) => ({
     ...viteConfig,
+    plugins: [
+      ...(viteConfig.plugins ?? []),
+      ...(process.env.STORYBOOK_PUBLIC_BUILD ? [thirdPartyModules(fileURLToPath(new URL("../storybook-static/third-party-modules.json", import.meta.url)))] : []),
+    ],
     resolve: { ...viteConfig.resolve, dedupe: [...(viteConfig.resolve?.dedupe ?? []), "react", "react-dom"] },
   }),
   // esbuild's local-css loader (see tsup.config.ts) is a build-time-only concern;

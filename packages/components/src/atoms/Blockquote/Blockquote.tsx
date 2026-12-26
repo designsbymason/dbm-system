@@ -17,12 +17,12 @@ const variantClass = {
  *
  * @example
  * ```tsx
- * <Blockquote>Design is not just what it looks like — design is how it works.</Blockquote>
- * <Blockquote cite="https://example.com" attribution="Steve Jobs">
- *   Design is not just what it looks like — design is how it works.
+ * <Blockquote>We stopped explaining the form once every field explained itself.</Blockquote>
+ * <Blockquote cite="https://example.com" attribution="Jane Doe, CEO of Larkfield Supply">
+ *   We stopped explaining the form once every field explained itself.
  * </Blockquote>
- * <Blockquote variant="pull-quote" attribution="Steve Jobs">
- *   Design is not just what it looks like — design is how it works.
+ * <Blockquote variant="pull-quote" attribution="Jane Doe, CEO of Larkfield Supply">
+ *   We stopped explaining the form once every field explained itself.
  * </Blockquote>
  * ```
  */

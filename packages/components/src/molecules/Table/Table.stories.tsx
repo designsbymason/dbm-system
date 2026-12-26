@@ -46,18 +46,18 @@ interface Invoice {
 }
 
 const invoices: Invoice[] = [
-  { id: "INV-001", customer: "Acme Corp", status: "Paid", amount: 250 },
-  { id: "INV-002", customer: "Globex", status: "Pending", amount: 150 },
-  { id: "INV-003", customer: "Initech", status: "Overdue", amount: 350 },
-  { id: "INV-004", customer: "Umbrella Ltd", status: "Paid", amount: 450 },
-  { id: "INV-005", customer: "Hooli", status: "Draft", amount: 550 },
-  { id: "INV-006", customer: "Stark Industries", status: "Paid", amount: 120 },
-  { id: "INV-007", customer: "Wayne Enterprises", status: "Pending", amount: 980 },
-  { id: "INV-008", customer: "Wonka Industries", status: "Overdue", amount: 75 },
-  { id: "INV-009", customer: "Cyberdyne", status: "Paid", amount: 640 },
-  { id: "INV-010", customer: "Soylent Corp", status: "Draft", amount: 310 },
-  { id: "INV-011", customer: "Vandelay Imports", status: "Paid", amount: 205 },
-  { id: "INV-012", customer: "Massive Dynamic", status: "Pending", amount: 890 },
+  { id: "INV-001", customer: "Larkfield Supply", status: "Paid", amount: 250 },
+  { id: "INV-002", customer: "Tarnbrook Foods", status: "Pending", amount: 150 },
+  { id: "INV-003", customer: "Quillmere Books", status: "Overdue", amount: 350 },
+  { id: "INV-004", customer: "Bramhollow Tools", status: "Paid", amount: 450 },
+  { id: "INV-005", customer: "Pellwright Freight", status: "Draft", amount: 550 },
+  { id: "INV-006", customer: "Marrowby Textiles", status: "Paid", amount: 120 },
+  { id: "INV-007", customer: "Skerrow Marine", status: "Pending", amount: 980 },
+  { id: "INV-008", customer: "Hexley Orchards", status: "Overdue", amount: 75 },
+  { id: "INV-009", customer: "Dunmarrow Glass", status: "Paid", amount: 640 },
+  { id: "INV-010", customer: "Vintrose Clinics", status: "Draft", amount: 310 },
+  { id: "INV-011", customer: "Ostrelle Studio", status: "Paid", amount: 205 },
+  { id: "INV-012", customer: "Fernwick & Vale", status: "Pending", amount: 890 },
 ];
 
 const statusTone: Record<Invoice["status"], BadgeTone> = {
@@ -560,11 +560,11 @@ export const GroupedColumns: Story = {
 // A wide table — seven columns — for the sticky-first-column demo. Sits in a
 // deliberately narrow frame so the table overflows and scrolls sideways.
 const wideRows = [
-  { id: "INV-001", customer: "Acme Corp", email: "billing@acme.example", plan: "Enterprise annual", renewal: "Jan 15, 2027", status: "Paid", amount: 2500 },
-  { id: "INV-002", customer: "Globex", email: "accounts@globex.example", plan: "Team monthly", renewal: "Oct 2, 2026", status: "Pending", amount: 150 },
-  { id: "INV-003", customer: "Initech", email: "ap@initech.example", plan: "Business annual", renewal: "Mar 30, 2027", status: "Overdue", amount: 1200 },
-  { id: "INV-004", customer: "Umbrella Ltd", email: "finance@umbrella.example", plan: "Team monthly", renewal: "Nov 11, 2026", status: "Paid", amount: 450 },
-  { id: "INV-005", customer: "Hooli", email: "ar@hooli.example", plan: "Enterprise annual", renewal: "Jun 1, 2027", status: "Draft", amount: 3100 },
+  { id: "INV-001", customer: "Larkfield Supply", email: "billing@larkfield.example", plan: "Enterprise annual", renewal: "Jan 15, 2027", status: "Paid", amount: 2500 },
+  { id: "INV-002", customer: "Tarnbrook Foods", email: "accounts@tarnbrook.example", plan: "Team monthly", renewal: "Oct 2, 2026", status: "Pending", amount: 150 },
+  { id: "INV-003", customer: "Quillmere Books", email: "ap@quillmere.example", plan: "Business annual", renewal: "Mar 30, 2027", status: "Overdue", amount: 1200 },
+  { id: "INV-004", customer: "Bramhollow Tools", email: "finance@bramhollow.example", plan: "Team monthly", renewal: "Nov 11, 2026", status: "Paid", amount: 450 },
+  { id: "INV-005", customer: "Pellwright Freight", email: "ar@pellwright.example", plan: "Enterprise annual", renewal: "Jun 1, 2027", status: "Draft", amount: 3100 },
 ] as const;
 
 const WideTable = (props: Partial<Omit<TableProps, "children">>) => (
@@ -824,16 +824,16 @@ export const NarrowScroll: Story = {
         <Table.Body>
           <Table.Row>
             <Table.HeaderCell scope="row">INV-001</Table.HeaderCell>
-            <Table.Cell>Acme Corp</Table.Cell>
-            <Table.Cell>billing@acme.example</Table.Cell>
+            <Table.Cell>Larkfield Supply</Table.Cell>
+            <Table.Cell>billing@larkfield.example</Table.Cell>
             <Table.Cell>Enterprise annual</Table.Cell>
             <Table.Cell>January 15, 2027</Table.Cell>
             <Table.Cell align="end">$2,500.00</Table.Cell>
           </Table.Row>
           <Table.Row>
             <Table.HeaderCell scope="row">INV-002</Table.HeaderCell>
-            <Table.Cell>Globex</Table.Cell>
-            <Table.Cell>accounts@globex.example</Table.Cell>
+            <Table.Cell>Tarnbrook Foods</Table.Cell>
+            <Table.Cell>accounts@tarnbrook.example</Table.Cell>
             <Table.Cell>Team monthly</Table.Cell>
             <Table.Cell>October 2, 2026</Table.Cell>
             <Table.Cell align="end">$150.00</Table.Cell>

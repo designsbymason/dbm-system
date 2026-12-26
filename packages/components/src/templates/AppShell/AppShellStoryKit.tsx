@@ -24,18 +24,18 @@ import type { AppShellProps } from "./AppShell.types";
 // Storybook-only: the page every AppShell story fills the slots with. Built from the library's own components, no hardcoded values.
 
 const rowsEn = [
-  ["INV-1042", "Northwind Traders", "Paid", "$2,400.00"],
-  ["INV-1043", "Globex Corporation", "Pending", "$1,180.50"],
-  ["INV-1044", "Initech", "Paid", "$960.00"],
-  ["INV-1045", "Umbrella Group", "Overdue", "$3,725.25"],
-  ["INV-1046", "Stark Industries", "Paid", "$12,000.00"],
-  ["INV-1047", "Wayne Enterprises", "Pending", "$4,310.00"],
-  ["INV-1048", "Hooli", "Paid", "$780.00"],
-  ["INV-1049", "Soylent Corp", "Paid", "$1,950.00"],
-  ["INV-1050", "Vandelay Industries", "Overdue", "$615.75"],
-  ["INV-1051", "Pied Piper", "Pending", "$5,200.00"],
-  ["INV-1052", "Cyberdyne Systems", "Paid", "$8,640.00"],
-  ["INV-1053", "Massive Dynamic", "Paid", "$2,075.00"],
+  ["INV-1042", "Larkfield Supply", "Paid", "$2,400.00"],
+  ["INV-1043", "Tarnbrook Foods", "Pending", "$1,180.50"],
+  ["INV-1044", "Quillmere Books", "Paid", "$960.00"],
+  ["INV-1045", "Bramhollow Tools", "Overdue", "$3,725.25"],
+  ["INV-1046", "Marrowby Textiles", "Paid", "$12,000.00"],
+  ["INV-1047", "Skerrow Marine", "Pending", "$4,310.00"],
+  ["INV-1048", "Pellwright Freight", "Paid", "$780.00"],
+  ["INV-1049", "Vintrose Clinics", "Paid", "$1,950.00"],
+  ["INV-1050", "Ostrelle Studio", "Overdue", "$615.75"],
+  ["INV-1051", "Hexley Orchards", "Pending", "$5,200.00"],
+  ["INV-1052", "Dunmarrow Glass", "Paid", "$8,640.00"],
+  ["INV-1053", "Fernwick & Vale", "Paid", "$2,075.00"],
 ];
 
 /** Every word the demo shells draw. The brand ("dbM") is a name and stays as it is. */
@@ -58,7 +58,7 @@ export const demoCopy = {
     rows: rowsEn,
     orderTitle: "Order #1042",
     paid: "Paid",
-    orderCustomer: "Northwind Traders",
+    orderCustomer: "Larkfield Supply",
     orderText: "Two seats of the Team plan, billed monthly, renewing on the 1st.",
     updated: "Last updated by John Doe",
     orderDetails: "Order details",

@@ -18,7 +18,7 @@ import type { SidebarProps } from "./Sidebar.types";
 function Basic(props: SidebarProps) {
   return (
     <Sidebar collapseBelow="never" {...props}>
-      <Sidebar.Header>Acme</Sidebar.Header>
+      <Sidebar.Header>dbM</Sidebar.Header>
       <Sidebar.Content>
         <Sidebar.Nav>
           <Sidebar.Item href="/" icon={HouseIcon} current>
@@ -105,7 +105,7 @@ describe("Sidebar", () => {
     const ref = createRef<HTMLDivElement>();
     render(
       <Sidebar ref={ref} collapseBelow="never" id="side" className="mine" data-testid="sidebar" style={{ color: "red" }}>
-        <Sidebar.Header>Acme</Sidebar.Header>
+        <Sidebar.Header>dbM</Sidebar.Header>
       </Sidebar>,
     );
     expect(ref.current).toBe(screen.getByTestId("sidebar"));
@@ -1431,7 +1431,7 @@ describe("Sidebar.Account", () => {
     render(
       <Sidebar collapseBelow="never">
         <Sidebar.Footer>
-          <Sidebar.Account name="John Doe" description="john@acme.com">
+          <Sidebar.Account name="John Doe" description="john@example.com">
             <Menu.Item>Profile</Menu.Item>
             <Menu.Item>Sign out</Menu.Item>
           </Sidebar.Account>
@@ -1439,7 +1439,7 @@ describe("Sidebar.Account", () => {
       </Sidebar>,
     );
     const button = screen.getByRole("button", { name: /John Doe/ });
-    expect(button).toHaveTextContent("john@acme.com");
+    expect(button).toHaveTextContent("john@example.com");
     expect(button).toHaveAttribute("aria-haspopup", "menu");
     await user.click(button);
     expect(await screen.findByRole("menuitem", { name: "Profile" })).toBeInTheDocument();
@@ -1469,7 +1469,7 @@ describe("Sidebar.Account", () => {
     render(
       <Sidebar collapseBelow="never" defaultCollapsed>
         <Sidebar.Footer>
-          <Sidebar.Account name="John Doe" description="john@acme.com">
+          <Sidebar.Account name="John Doe" description="john@example.com">
             <Menu.Item>Profile</Menu.Item>
           </Sidebar.Account>
         </Sidebar.Footer>
@@ -1486,7 +1486,7 @@ describe("Sidebar.Account", () => {
     render(
       <Sidebar collapseBelow="never">
         <Sidebar.Footer>
-          <Sidebar.Account name="Acme" avatar={<span data-testid="logo">A</span>} />
+          <Sidebar.Account name="dbM" avatar={<span data-testid="logo">A</span>} />
         </Sidebar.Footer>
       </Sidebar>,
     );
@@ -1497,7 +1497,7 @@ describe("Sidebar.Account", () => {
     const { container } = render(
       <Sidebar collapseBelow="never">
         <Sidebar.Footer>
-          <Sidebar.Account name="John Doe" description="john@acme.com">
+          <Sidebar.Account name="John Doe" description="john@example.com">
             <Menu.Item>Profile</Menu.Item>
           </Sidebar.Account>
         </Sidebar.Footer>

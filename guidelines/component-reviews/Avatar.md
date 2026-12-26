@@ -33,7 +33,7 @@ A review pass found two items. **The attributes the avatar computes could be rep
 
 ## Audit finding 066: Docs pictures came from another site (2026-12-25, approved; stays Finalized)
 **Found:** the Docs page loaded a photo from a photo service, and its broken-image example asked a second host, so both received the visitor's IP address. The Privacy Policy says no third party is contacted.
-**Changed:** stories only. Two pictures supplied by the maintainer for this use, `placeholder-avatar-1.jpg` and `placeholder-avatar-2.jpg` (256 × 256), are in `.storybook/public`. They are used only in Storybook and are not in the package. The broken image is `data:,`, which fails to load without a request, and "Show code" shows `/missing.jpg`. No code, prop or look of the component changed.
+**Changed:** stories only. Two pictures supplied by the maintainer for this use, `placeholder-avatar-1.jpg` and `placeholder-avatar-2.jpg` (256 × 256), are in `.storybook/public`. They are AI-generated, and the maintainer has confirmed the right to publish them (2026-12-26). They are used only in Storybook and are not in the package. The broken image is `data:,`, which fails to load without a request, and "Show code" shows `/missing.jpg`. No code, prop or look of the component changed.
 **Verified:** `check-privacy` now opens every Docs page to its end and reads every story's source, and fails on a request to another host. It failed on the old site, naming this page, and passes on the new one.
 The initials show for `data:,` in Chromium, Firefox and WebKit.
 **Not verified:** nothing left open.

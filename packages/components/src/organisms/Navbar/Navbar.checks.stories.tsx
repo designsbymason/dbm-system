@@ -2107,7 +2107,7 @@ function PrintPage({ hideOnScroll }: { hideOnScroll: boolean }) {
   return (
     <div>
       <Navbar sticky hideOnScroll={hideOnScroll} aria-label="Printed bar">
-        <Navbar.Brand href="#">Acme</Navbar.Brand>
+        <Navbar.Brand href="#">dbM</Navbar.Brand>
         <Navbar.Links aria-label="Site">
           <Navbar.Link href="#">Products</Navbar.Link>
         </Navbar.Links>
@@ -2162,7 +2162,7 @@ export const LinksHiddenBelowAStepLeaveNoMenuButton: Story = {
   name: "Links with hideBelow lg are in the bar on a desktop, and on a phone the bar shows neither them nor a menu button of its own — layout test",
   render: () => (
     <Navbar collapseBelow="never">
-      <Navbar.Brand href="/">Acme</Navbar.Brand>
+      <Navbar.Brand href="/">dbM</Navbar.Brand>
       <Navbar.Links aria-label="Site" hideBelow="lg">
         <Navbar.Link href="/products" current>
           Products
@@ -2183,7 +2183,7 @@ export const LinksHiddenBelowAStepOnAPhone: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
   render: () => (
     <Navbar collapseBelow="never">
-      <Navbar.Brand href="/">Acme</Navbar.Brand>
+      <Navbar.Brand href="/">dbM</Navbar.Brand>
       <Navbar.Links aria-label="Site" hideBelow="lg">
         <Navbar.Link href="/products" current>
           Products

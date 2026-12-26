@@ -101,3 +101,8 @@ Same review as the molecules' and the earlier atoms' (standard: `07-storybook-an
 **Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
 **Changed:** the text breaks inside a long word.
 **Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.
+
+## Audit findings 065 and 071: the examples misquoted a real person (2026-12-26, approved; stays Finalized)
+**Found:** the examples gave two versions of a real person's words, and neither matched the page they cited. A long quotation from a second real person was in the stories, and the `attribution` description used a borrowed company name.
+**Changed:** examples, stories and descriptions only. The quotations and the people are invented, and the snippet builder no longer swaps the source URL, since the stories use a neutral one. No component code, style or prop changed.
+**Verified:** `sampleNames.test.ts` fails on the old examples and passes on the new. Figma: the set's default attribution and quote follow.

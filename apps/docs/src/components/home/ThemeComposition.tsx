@@ -16,7 +16,7 @@ export function ThemeComposition({ id }: { id: string }) {
       <Card.Body>
         <div style={{ display: "grid", gap: "var(--dbm-space-4)" }}>
           <FormField label="Work email" name={`email-${id}`}>
-            {(field) => <Input {...field} defaultValue="ada@northwind.example" />}
+            {(field) => <Input {...field} defaultValue="ada@example.com" />}
           </FormField>
           <Switch defaultChecked>Weekly summary</Switch>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--dbm-space-2)" }}>

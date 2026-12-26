@@ -38,7 +38,7 @@ const meta: Meta<typeof Sidebar.Account> = {
         "Test identifier for automated testing (e.g. Testing Library's getByTestId, Playwright/Cypress selectors). Rendered as the DOM data-testid attribute; has no visual or behavioral effect.",
     },
   },
-  args: { name: "John Doe", description: "john@acme.com" },
+  args: { name: "John Doe", description: "john@example.com" },
 };
 
 export default meta;

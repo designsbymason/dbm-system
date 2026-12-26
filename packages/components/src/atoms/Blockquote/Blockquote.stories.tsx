@@ -25,7 +25,7 @@ const meta: Meta<typeof Blockquote> = {
     attribution: {
       control: "text",
       description:
-        "Attribution rendered below the quote in a footer/cite (e.g. 'Jane Doe, CEO of Acme'), the semantic HTML pattern for quote attribution.",
+        "Attribution rendered below the quote in a footer/cite (e.g. 'Jane Doe, CEO of Larkfield Supply'), the semantic HTML pattern for quote attribution.",
     },
     cite: {
       control: "text",
@@ -57,10 +57,10 @@ const meta: Meta<typeof Blockquote> = {
   // guidelines/07-storybook-and-documentation-standards.md §5).
   args: {
     children:
-      "Design is not just what it looks like and feels like. Design is how it works.",
+      "We stopped explaining the form once every field explained itself.",
     variant: "default",
-    attribution: "Steve Jobs",
-    cite: "https://en.wikiquote.org/wiki/Steve_Jobs",
+    attribution: "Jane Doe, CEO of Larkfield Supply",
+    cite: "https://example.com/quotes/forms",
   },
 };
 
@@ -176,8 +176,8 @@ export const LongQuote: Story = {
   },
   args: {
     children:
-      "Good design is as little design as possible. Less, but better — because it concentrates on the essential aspects, and the products are not burdened with non-essentials. Back to purity, back to simplicity.",
-    attribution: "Dieter Rams",
+      "We used to send a handbook with every release. Then we wrote one clear sentence beside each setting, and nobody asked for the handbook again. The best instructions are the ones nobody notices they read.",
+    attribution: "John Doe, support lead at Quillmere Books",
     cite: undefined,
   },
 };

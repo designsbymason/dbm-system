@@ -19,7 +19,7 @@ function Shell(props: AppShellProps) {
       <AppShell.Header>
         <Navbar>
           <Navbar.SkipLink />
-          <Navbar.Brand href="/">Acme</Navbar.Brand>
+          <Navbar.Brand href="/">dbM</Navbar.Brand>
         </Navbar>
       </AppShell.Header>
       <AppShell.Sidebar data-testid="sidebar-slot">
@@ -62,13 +62,13 @@ describe("AppShell", () => {
       <AppShell collapseBelow="never">
         <AppShell.Sidebar {...props}>
           <Sidebar collapseBelow="never">
-            <Sidebar.Header>Acme</Sidebar.Header>
+            <Sidebar.Header>dbM</Sidebar.Header>
           </Sidebar>
         </AppShell.Sidebar>
       </AppShell>
     );
     const { rerender } = render(sidebar({}));
-    expect(within(screen.getByRole("region", { name: "Sidebar" })).getByText("Acme")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Sidebar" })).getByText("dbM")).toBeInTheDocument();
     rerender(sidebar({ labels: { region: "Seitenleiste" } }));
     expect(screen.getByRole("region", { name: "Seitenleiste" })).toBeInTheDocument();
     rerender(sidebar({ "aria-label": "Workspace" }));
@@ -134,7 +134,7 @@ describe("AppShell", () => {
         </AppShell.Sidebar>
         <AppShell.Header>
           <Navbar>
-            <Navbar.Brand href="/">Acme</Navbar.Brand>
+            <Navbar.Brand href="/">dbM</Navbar.Brand>
             <Navbar.Actions>
               <Sidebar.MenuButton />
             </Navbar.Actions>
@@ -1274,7 +1274,7 @@ describe("AppShell direction", () => {
     <AppShell collapseBelow="never" {...props}>
       <AppShell.Header>
         <Navbar data-testid="navbar">
-          <Navbar.Brand href="/">Acme</Navbar.Brand>
+          <Navbar.Brand href="/">dbM</Navbar.Brand>
         </Navbar>
       </AppShell.Header>
       <AppShell.Sidebar>
@@ -1301,7 +1301,7 @@ describe("AppShell direction", () => {
       <AppShell dir="rtl">
         <AppShell.Header>
           <Navbar dir="ltr" data-testid="navbar">
-            <Navbar.Brand href="/">Acme</Navbar.Brand>
+            <Navbar.Brand href="/">dbM</Navbar.Brand>
           </Navbar>
         </AppShell.Header>
         <AppShell.Main>x</AppShell.Main>
@@ -1427,7 +1427,7 @@ describe("AppShell with a router's link", () => {
         <AppShell pageKey={path} pageTitle={path === "/home" ? "Home" : "Billing"}>
           <AppShell.Header>
             <Navbar>
-              <Navbar.Brand href="/">Acme</Navbar.Brand>
+              <Navbar.Brand href="/">dbM</Navbar.Brand>
               <Navbar.Actions>
                 <Sidebar.MenuButton />
               </Navbar.Actions>

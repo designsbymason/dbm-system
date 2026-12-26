@@ -26,7 +26,7 @@ describe("AppShell on the server", () => {
           <AppShell.Header>
             <Navbar>
               <Navbar.SkipLink />
-              <Navbar.Brand href="/">Acme</Navbar.Brand>
+              <Navbar.Brand href="/">dbM</Navbar.Brand>
             </Navbar>
           </AppShell.Header>
           <AppShell.Sidebar>

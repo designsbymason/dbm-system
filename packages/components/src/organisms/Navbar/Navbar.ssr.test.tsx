@@ -24,7 +24,7 @@ function onTheServer<T>(render: () => T): T {
 function Tree(props: NavbarProps) {
   return (
     <Navbar {...props}>
-      <Navbar.Brand href="/">Acme</Navbar.Brand>
+      <Navbar.Brand href="/">dbM</Navbar.Brand>
       <Navbar.Links>
         <Navbar.Link href="/products" current>
           Products

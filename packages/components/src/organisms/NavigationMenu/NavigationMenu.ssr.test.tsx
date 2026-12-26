@@ -132,7 +132,7 @@ describe("NavigationMenu on the server", () => {
     const html = onTheServer(() =>
       renderToString(
         <Navbar>
-          <Navbar.Brand>Acme</Navbar.Brand>
+          <Navbar.Brand>dbM</Navbar.Brand>
           <Navbar.Links>
             <Tree />
           </Navbar.Links>

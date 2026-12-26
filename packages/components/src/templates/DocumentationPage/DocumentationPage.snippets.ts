@@ -7,7 +7,7 @@
 const header = `    <Navbar sticky collapseBelow="never">
       <Navbar.Row columns="balanced">
         <Sidebar.MenuButton variant="tertiary" tone="brand" size="sm" />
-        <Navbar.Brand href="/" column="center" className={styles.headerStart}>Acme Docs</Navbar.Brand>
+        <Navbar.Brand href="/" column="center" className={styles.headerStart}>dbM Docs</Navbar.Brand>
         <Navbar.Links aria-label="Main" align="center" hideBelow="lg">
           <Navbar.Link href="/docs">Docs</Navbar.Link>
           <Navbar.Link href="/components" current>Components</Navbar.Link>
@@ -90,7 +90,7 @@ const outline = (ids: string[]) => `      <PageShell.Aside aria-label="On this p
 
 const allSections = ["overview", "usage", "properties"];
 
-const footer = `    <PageShell.Footer>© Acme Docs</PageShell.Footer>
+const footer = `    <PageShell.Footer>© dbM Docs</PageShell.Footer>
     <BackToTop />`;
 
 const shell = (body: string[]) => `<Sidebar.Provider collapseBelow="lg">

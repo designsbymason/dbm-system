@@ -128,7 +128,7 @@ function toPixels(value: number | string | undefined, fallback: number): number 
  *   <AppShell.SkipLink />
  *   <AppShell.Header>
  *     <Navbar>
- *       <Navbar.Brand>Acme</Navbar.Brand>
+ *       <Navbar.Brand>dbM</Navbar.Brand>
  *       <Sidebar.MenuButton />
  *       <AppShell.AsideToggle />
  *     </Navbar>

@@ -1080,7 +1080,7 @@ export const AccountsAreAnItemWide: Story = {
                   </Sidebar.Nav>
                 </Sidebar.Content>
                 <Sidebar.Footer>
-                  <Sidebar.Account name={collapsed ? "Rail John" : "Open John"} description="john@acme.com">
+                  <Sidebar.Account name={collapsed ? "Rail John" : "Open John"} description="john@example.com">
                     <Menu.Item>Profile</Menu.Item>
                     <Menu.Item>Sign out</Menu.Item>
                   </Sidebar.Account>
@@ -1498,7 +1498,7 @@ export const AccountScalesWithSize: Story = {
             <SidebarFrame key={size} height="12rem" contentLabel="">
               <Sidebar collapseBelow="never" defaultCollapsed size={size} menuContainer={menuContainer}>
                 <Sidebar.Footer>
-                  <Sidebar.Account name={`Account ${size}`} description="john@acme.com">
+                  <Sidebar.Account name={`Account ${size}`} description="john@example.com">
                     <Menu.Item>Profile</Menu.Item>
                   </Sidebar.Account>
                 </Sidebar.Footer>

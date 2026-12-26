@@ -24,14 +24,14 @@ export interface Order {
 }
 
 export const orders: Order[] = [
-  { id: "#1042", customer: "Acme Corp", status: "Open", owner: "Jane", total: "$250.00" },
-  { id: "#1043", customer: "Globex", status: "Shipped", owner: "Marcus", total: "$150.00" },
-  { id: "#1044", customer: "Initech", status: "Delayed", owner: "Priya", total: "$350.00" },
-  { id: "#1045", customer: "Umbrella", status: "Open", owner: "Marcus", total: "$90.00" },
-  { id: "#1046", customer: "Hooli", status: "Shipped", owner: "Jane", total: "$410.00" },
-  { id: "#1047", customer: "Soylent", status: "Open", owner: "Priya", total: "$75.00" },
-  { id: "#1048", customer: "Stark Industries", status: "Delayed", owner: "Jane", total: "$1,200.00" },
-  { id: "#1049", customer: "Wayne Enterprises", status: "Shipped", owner: "Priya", total: "$640.00" },
+  { id: "#1042", customer: "Larkfield Supply", status: "Open", owner: "Jane", total: "$250.00" },
+  { id: "#1043", customer: "Tarnbrook Foods", status: "Shipped", owner: "Marcus", total: "$150.00" },
+  { id: "#1044", customer: "Quillmere Books", status: "Delayed", owner: "Priya", total: "$350.00" },
+  { id: "#1045", customer: "Bramhollow Tools", status: "Open", owner: "Marcus", total: "$90.00" },
+  { id: "#1046", customer: "Pellwright Freight", status: "Shipped", owner: "Jane", total: "$410.00" },
+  { id: "#1047", customer: "Vintrose Clinics", status: "Open", owner: "Priya", total: "$75.00" },
+  { id: "#1048", customer: "Marrowby Textiles", status: "Delayed", owner: "Jane", total: "$1,200.00" },
+  { id: "#1049", customer: "Skerrow Marine", status: "Shipped", owner: "Priya", total: "$640.00" },
 ];
 
 const statuses = ["Open", "Shipped", "Delayed"] as const;

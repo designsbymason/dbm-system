@@ -54,7 +54,7 @@ const widthSizes: Record<PageShellContentWidth, ContainerSize> = { reading: "md"
  * <PageShell pageKey={pathname} pageTitle="Projects">
  *   <PageShell.SkipLink />
  *   <Navbar sticky>
- *     <Navbar.Brand href="/">Acme</Navbar.Brand>
+ *     <Navbar.Brand href="/">dbM</Navbar.Brand>
  *     <Navbar.Links aria-label="Main">
  *       <Navbar.Link href="/projects" current>Projects</Navbar.Link>
  *     </Navbar.Links>
@@ -64,7 +64,7 @@ const widthSizes: Record<PageShellContentWidth, ContainerSize> = { reading: "md"
  *       <h1>Projects</h1>
  *     </PageShell.Content>
  *   </PageShell.Main>
- *   <PageShell.Footer>© Acme</PageShell.Footer>
+ *   <PageShell.Footer>© dbM</PageShell.Footer>
  * </PageShell>
  * ```
  */

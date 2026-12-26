@@ -25,7 +25,7 @@ function Tree({ defaultCollapsed, defaultMenuOpen, collapseBelow, ...props }: Si
     <Sidebar.Provider defaultCollapsed={defaultCollapsed} defaultMenuOpen={defaultMenuOpen} collapseBelow={collapseBelow}>
       <Sidebar.MenuButton />
       <Sidebar {...props}>
-        <Sidebar.Header>Acme</Sidebar.Header>
+        <Sidebar.Header>dbM</Sidebar.Header>
         <Sidebar.Content>
           <Sidebar.Nav>
             <Sidebar.Section label="Workspace" collapsible>
@@ -47,7 +47,7 @@ function Tree({ defaultCollapsed, defaultMenuOpen, collapseBelow, ...props }: Si
           </Sidebar.Nav>
         </Sidebar.Content>
         <Sidebar.Footer>
-          <Sidebar.Account name="John Doe" description="john@acme.com">
+          <Sidebar.Account name="John Doe" description="john@example.com">
             <Menu.Item>Profile</Menu.Item>
           </Sidebar.Account>
           <Sidebar.Toggle />
