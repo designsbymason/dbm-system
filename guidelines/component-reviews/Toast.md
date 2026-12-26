@@ -91,3 +91,6 @@ Also corrected: a Docs example that drew an empty toast (`title` is the native a
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after, by watching the live region: the message arrives with no dialog on the page and stays for a second. Unit tests cover a dialog that closes, one that stays and one that never leaves. VoiceOver in Safari reads the toast raised as a dialog closes (the maintainer, 2026-12-25).
 **Found by that check:** a toast raised over a dialog that stays open was not read, because its live region was outside the dialog. The region now goes inside it.
 VoiceOver then read it (the maintainer, 2026-12-25).
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

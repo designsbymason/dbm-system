@@ -91,7 +91,7 @@ function DemoCustomHeader({ scrollContainerRef }: { scrollContainerRef?: React.R
           paddingInline: "var(--dbm-space-4)",
           background: "var(--dbm-bg-surface)",
           borderBlockEnd: "var(--dbm-border-width-1) solid var(--dbm-border-default)",
-          boxShadow: stuck ? "var(--dbm-shadow-light-md)" : undefined,
+          boxShadow: stuck ? "var(--dbm-shadow-md)" : undefined,
         }}
       >
         <Text weight="bold">{copy.brand}</Text>

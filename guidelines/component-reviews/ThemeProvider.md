@@ -331,3 +331,8 @@ On load with the system set to dark, `mode="system"` faded the page from white t
 - Page background sampled every frame in Chromium, Firefox and WebKit: 13 to 24 colours on load before, two after (light, then dark), and one with `data-theme` set by a script in the page's head, which the Installation, Theming and Frameworks pages now show.
 - Two unit tests and `check-fresh-app` (the quick start's page, system dark) fail on the old code.
 - Not tried: a real phone, Safari itself.
+
+## Audit findings 002 and 045: a brand of your own, and nested providers (2026-12-25, approved; stays Finalized)
+**Found:** `brand` rejected any name but the two shipped ones. With one provider inside another, the outer theme won when both mounted together or when it changed later, and removing the inner one put back an old theme. A light provider inside a dark one gave a `Card` a dark shadow.
+**Changed:** `brand` takes any name ([ADR-0288](../adr/0288-a-custom-brand-builds-on-a-shipped-base-stylesheet-over-copying-a-whole-theme-file.md)). Mounted providers share one list and the innermost one's theme is shown. The fade runs only when the page's theme changes.
+**Verified:** five unit tests (together, StrictMode, added later, outer changed, removed) and `foundations/CustomTheme.checks.stories.tsx`; the nesting ones fail on the old code. `check-fresh-app` builds the guide's own brand.

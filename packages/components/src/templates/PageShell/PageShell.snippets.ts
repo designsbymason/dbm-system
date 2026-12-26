@@ -65,7 +65,7 @@ ${shell("", [skipLink, header(subNav, "sticky hideOnScroll"), main(), footer])}`
       style={{
         background: "var(--dbm-bg-surface)",
         paddingBlockStart: "var(--page-shell-safe-top)",
-        boxShadow: stuck ? "var(--dbm-shadow-light-md)" : undefined,
+        boxShadow: stuck ? "var(--dbm-shadow-md)" : undefined,
       }}
     >
       <nav aria-label="Main">

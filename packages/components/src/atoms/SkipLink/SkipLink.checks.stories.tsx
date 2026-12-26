@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
+import { ThemeProvider } from "../ThemeProvider";
 import { SkipLink } from "./SkipLink";
 
 // Hidden real-browser checks (guidelines/adr/0013): what jsdom can't do — the link's hiding, its place in the corner, its ring, forced colours,
@@ -25,9 +26,9 @@ async function press(key: "Tab" | "Enter", windowsVirtualKeyCode: number, text?:
 }
 
 /** The page the link skips to, with some content before it, so the link is the first tab stop and sits over something. */
-function Page({ dir, theme, label }: { dir?: "rtl"; theme?: string; label?: string }) {
+function Page({ dir, label }: { dir?: "rtl"; label?: string }) {
   return (
-    <div dir={dir} data-theme={theme} style={{ minBlockSize: "100dvh" }}>
+    <div dir={dir} style={{ minBlockSize: "100dvh" }}>
       {/* A router's click handler stands in for the browser's hash navigation, which would close the test page. */}
       <SkipLink
         onClick={(event) => {
@@ -38,7 +39,7 @@ function Page({ dir, theme, label }: { dir?: "rtl"; theme?: string; label?: stri
         {label}
       </SkipLink>
       <header style={{ padding: "var(--dbm-space-4)", background: "var(--dbm-bg-preview)" }}>
-        <a href="#header-link">A link in the header</a>
+        <a href="#header-link" style={{ color: "var(--dbm-text-link)" }}>A link in the header</a>
       </header>
       <main id="main" tabIndex={-1} style={{ padding: "var(--dbm-space-4)" }}>
         The page
@@ -130,7 +131,12 @@ export const LongLabelStaysInTheWindow: Story = {
 
 export const DarkShadow: Story = {
   name: "In a dark theme the link's shadow is the dark elevation — theme test",
-  render: () => <Page theme="purple-dark" />,
+  // The theme is the page's: `data-theme` on any other element is not read (ADR-0287).
+  render: () => (
+    <ThemeProvider brand="purple" mode="dark">
+      <Page />
+    </ThemeProvider>
+  ),
   play: async ({ canvasElement }) => {
     const skip = link(canvasElement);
     await reveal(canvasElement);

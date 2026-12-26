@@ -103,6 +103,8 @@ const base = (token, type, scopes) => ({
 // Figma's own screen and not through the plugin API, so the Semantic payloads skip them (and fail if they are missing) and the
 // check compares them. They sit after `bg/scrim`, where the order puts them.
 const OVERLAY_OPACITIES = [20, 40, 60, 80];
+/** How the build writes the primitive that draws nothing; Figma takes it as a colour with no opacity. */
+const TRANSPARENT = "rgba(0, 0, 0, 0)";
 for (const token of tokens) {
   if (token.layer === "semantic" && token.name === `${PREFIX}bg-overlay`) {
     for (const o of OVERLAY_OPACITIES) {
@@ -116,6 +118,9 @@ for (const token of tokens) {
     }
     continue;
   }
+  // A theme's own shadows and its light-or-dark word are not Figma variables: a shadow is an effect style, one per scale, and
+  // cannot switch with a mode (05-deviations.md), and nothing in Figma reads the word (ADR-0287).
+  if (token.layer === "semantic" && !SEMANTIC_SCOPES[token.group]) continue;
   if (token.layer === "semantic") {
     add("Semantic", {
       ...base(token, "COLOR", SEMANTIC_SCOPES[token.group]),
@@ -142,7 +147,7 @@ for (const token of tokens) {
     const scopes = PRIMITIVE_SCOPES[token.group];
     if (!scopes) throw new Error(`No scopes for primitive group ${token.group}`);
     let item;
-    if (token.type === "color") item = { ...base(token, "COLOR", scopes), v: { Value: token.value } };
+    if (token.type === "color") item = { ...base(token, "COLOR", scopes), v: { Value: token.value === TRANSPARENT ? "#00000000" : token.value } };
     else if (token.type === "fontFamily") {
       const first = token.value.split(",")[0].trim().replace(/['"]/g, "");
       item = { ...base(token, "STRING", scopes), v: { Value: first } };
@@ -192,6 +197,7 @@ function sortKey(collection, name) {
   const [group, ...parts] = name.split("/");
   const rest = parts.join("/");
   if (collection === "Primitives") {
+    if (name === "color/neutral/transparent") return [GROUPS.length]; // added after the collection was drawn, so it sits at its end
     const g = rankIn(GROUPS, group);
     if (group === "color") {
       const [hue, step] = parts;
@@ -211,6 +217,7 @@ function sortKey(collection, name) {
   // The stronger text steps for highlighted rows and cards (ADR-0267) were added after the collection was drawn, so they sit at its end:
   // the link's first, then each tone's. Moving them in Figma would mean recreating bound variables.
   if (group === "text" && rest.endsWith("-strong")) return [4, ["link", ...TONES].indexOf(rest.slice(0, -"-strong".length))];
+  if (name === "border/raised") return [5, 0]; // added after the collection was drawn too (ADR-0287)
   // Semantic: a few general tokens first, then each tone with its variants, then the specialised ones.
   const spec = SEMANTIC[group];
   const g = ["bg", "text", "border", "icon"].indexOf(group);
@@ -239,7 +246,7 @@ for (const [name, collection] of Object.entries(collections)) {
 // ---- Payload text -------------------------------------------------------------------------------------------------
 
 const RUNTIME = `
-const hex = (h) => { const n = parseInt(h.slice(1, 7), 16); return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 }; };
+const hex = (h) => { const n = parseInt(h.slice(1, 7), 16); return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255, ...(h.length === 9 ? { a: parseInt(h.slice(7), 16) / 255 } : {}) }; };
 const all = await figma.variables.getLocalVariablesAsync();
 const colls = await figma.variables.getLocalVariableCollectionsAsync();
 let col = colls.find((c) => c.name === D.collection) ?? figma.variables.createVariableCollection(D.collection);
@@ -826,7 +833,7 @@ written.push(`95-reorder.js (${orderPayload.length} characters)`);
 const expected = Object.fromEntries(
   Object.entries(collections).map(([name, { modes, items }]) => [
     name,
-    { m: modes, x: Object.fromEntries(items.map((e) => [e.n, modes.map((mode) => e.v[mode])])) },
+    { m: modes, x: Object.fromEntries(items.map((e) => [e.n, modes.map((mode) => (e.v[mode] === TRANSPARENT ? "#00000000" : e.v[mode]))])) },
   ]),
 );
 // The styles are checked by name too: every text, effect and grid style must exist under the name the script gives it (a text style
@@ -848,7 +855,7 @@ const PS = ${JSON.stringify(expectedPaint)};
 const all = await figma.variables.getLocalVariablesAsync();
 const colls = await figma.variables.getLocalVariableCollectionsAsync();
 const byId = new Map(all.map((v) => [v.id, v]));
-const hexOf = (c) => "#" + [c.r, c.g, c.b].map((n) => Math.round(n * 255).toString(16).padStart(2, "0")).join("");
+const hexOf = (c) => "#" + [c.r, c.g, c.b, ...((c.a ?? 1) < 1 ? [c.a] : [])].map((n) => Math.round(n * 255).toString(16).padStart(2, "0")).join("");
 const finalValue = (v, modeId) => {
   let val = v.valuesByMode[modeId];
   if (val && val.color) val = val.color;

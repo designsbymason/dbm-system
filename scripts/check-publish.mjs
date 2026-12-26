@@ -184,7 +184,7 @@ for (const name of PACKAGES) {
 }
 
 // 5. The consumer guide (ADR-0175): what it tells an app to import and set must exist.
-const GUIDE_FILES = [...PACKAGES.map((name) => join("packages", name, "README.md")), join("packages", "components", "AGENTS.md"), ...["Installation", "QuickStart", "Frameworks", "Theming", "Testing"].map((page) => join("packages", "components", "src", "guides", `${page}.mdx`))];
+const GUIDE_FILES = [...PACKAGES.map((name) => join("packages", name, "README.md")), join("packages", "components", "AGENTS.md"), ...["Installation", "QuickStart", "Frameworks", "Theming", "CustomTheme", "Testing"].map((page) => join("packages", "components", "src", "guides", `${page}.mdx`))];
 
 /** The file in `directory` that `exports` maps `subpath` (`./css/purple-light.bundled.css`) to, or `undefined` when it does not. */
 function resolveExport(directory, exportsMap, subpath) {
@@ -209,6 +209,8 @@ for (const guide of GUIDE_FILES) {
     else if (!existsSync(target)) fail(guide, `imports "@dbm-system/${pkgName}/${subpath}", but ${target.replace(`${root}/`, "")} does not exist (run \`pnpm build\`?)`);
   }
   for (const [, theme] of text.matchAll(/data-theme="([a-z]+-(?:light|dark))"/g)) {
+    // A theme the same file writes out, as the guide to making one does, is the reader's own.
+    if (text.includes(`:root[data-theme="${theme}"] {`)) continue;
     if (!existsSync(join(root, "packages", "tokens", "build", "css", `${theme}.bundled.css`))) fail(guide, `shows data-theme="${theme}", which has no bundled token file`);
   }
 }

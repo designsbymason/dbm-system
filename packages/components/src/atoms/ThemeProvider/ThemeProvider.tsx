@@ -1,6 +1,8 @@
 import { cx } from "@dbm-system/utils";
-import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ThemeContext } from "./ThemeContext";
+import { forwardRef, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { mountTheme, shownTheme } from "./mountedThemes";
+import type { MountedTheme } from "./mountedThemes";
+import { ThemeContext, ThemeDepthContext } from "./ThemeContext";
 import styles from "./ThemeProvider.module.css";
 import type { ThemeProviderProps } from "./ThemeProvider.types";
 
@@ -34,9 +36,9 @@ function getThemeTransitionDurationMs(): number {
  * `document.body`) inherits the theme correctly. The component still renders
  * a `display: contents` wrapper around `children` so it has a DOM node to
  * forward its ref to, per this system's component conventions. Nesting is
- * supported: an inner `ThemeProvider` restores whatever value was on
- * `document.documentElement` before it mounted when it unmounts, so control
- * correctly hands back to an outer provider instead of leaving a stale value.
+ * supported: the page shows the theme of the innermost mounted `ThemeProvider`,
+ * and when that one unmounts, the current theme of the next one out. When the
+ * last one unmounts, `data-theme` goes back to what it was before the first.
  *
  * `mode="system"` always renders `light` on the very first render (matching
  * what a server render produces) and corrects to the real OS preference in a
@@ -69,6 +71,8 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(
   ({ brand = "purple", mode = "system", className, children, ...props }, ref) => {
     const [systemMode, setSystemMode] = useState<"light" | "dark">("light");
     const hasPaintedRef = useRef(false);
+    const mountedRef = useRef<MountedTheme | undefined>(undefined);
+    const depth = useContext(ThemeDepthContext);
 
     useIsomorphicLayoutEffect(() => {
       if (mode !== "system") return undefined;
@@ -87,17 +91,10 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(
     const theme = `${brand}-${resolvedMode}`;
 
     useIsomorphicLayoutEffect(() => {
-      const root = document.documentElement;
-      const previousTheme = root.dataset.theme;
-      root.dataset.theme = theme;
-      return () => {
-        if (previousTheme === undefined) {
-          delete root.dataset.theme;
-        } else {
-          root.dataset.theme = previousTheme;
-        }
-      };
-    }, [theme]);
+      const entry = { depth, theme };
+      mountedRef.current = entry;
+      return mountTheme(entry);
+    }, [depth, theme]);
 
     // A theme change fades only once a first theme has been on screen. Counting effect runs instead would fade the `system` correction,
     // which is the second run and still comes before the first paint (as does StrictMode's repeated run in development).
@@ -110,6 +107,8 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(
 
     useIsomorphicLayoutEffect(() => {
       if (!hasPaintedRef.current) return undefined;
+      // An inner provider is the one on show, so nothing on the page changed.
+      if (shownTheme() !== mountedRef.current) return undefined;
 
       const root = document.documentElement;
       // Non-null: `.themeTransition` is a literal class this component's own
@@ -135,7 +134,7 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(
             can never silently win over the computed value that actually
             drives this component's own theming contract. */}
         <div {...props} ref={ref} className={cx(styles.root, className)} data-theme={theme}>
-          {children}
+          <ThemeDepthContext.Provider value={depth + 1}>{children}</ThemeDepthContext.Provider>
         </div>
       </ThemeContext.Provider>
     );

@@ -108,3 +108,6 @@ Figma (same day, approved): `Menu.SubTrigger` took `description`, `showDescripti
 **Changed:** a click that comes alone toggles the menu. A mouse, a finger and the keyboard open it once, as before. The fault is in Radix, and has not been reported there.
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after: `click()`, a real click, Enter and Space, twice each.
 **Checked with VoiceOver** in Safari (the maintainer, 2026-12-25): VO+Space opens the menu and its first item is read.
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

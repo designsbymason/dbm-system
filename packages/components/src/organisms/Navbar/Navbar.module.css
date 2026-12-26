@@ -25,7 +25,7 @@
 /* `sticky`: a surface behind the bar so what scrolls beneath it doesn't show through (a filled bar sets its own, below), and a
    shadow while it is stuck (`Affix` puts `data-stuck` on this element). `Affix` puts a 1px marker in front of a sticky element
    to tell when it is stuck, which would leave a hairline of page above the bar; pulling the bar up by the marker's height
-   cancels it. Shadows aren't a reactive semantic token, so the light/dark pair is swapped per theme, as `Card` and `Toolbar` do. */
+   cancels it. */
 .sticky {
   background-color: var(--dbm-bg-surface);
   margin-block-start: calc(var(--dbm-space-px) * -1);
@@ -35,12 +35,7 @@
    pixel), so such a bar (`hasLeading`) is stuck by the bar's own measure (`data-navbar-stuck`). */
 .sticky[data-stuck]:not(.hasLeading),
 .sticky.hasLeading[data-navbar-stuck] {
-  box-shadow: var(--dbm-shadow-light-md);
-}
-
-[data-theme$="-dark"] .sticky[data-stuck]:not(.hasLeading),
-[data-theme$="-dark"] .sticky.hasLeading[data-navbar-stuck] {
-  box-shadow: var(--dbm-shadow-dark-md);
+  box-shadow: var(--dbm-shadow-md);
 }
 
 /* `filled`: the plain surface with no line under it. The fill is the row's, not the `<header>`'s, so a different one is a `style` on the

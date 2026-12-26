@@ -34,11 +34,7 @@
   text-decoration: none;
   outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);
   outline-offset: var(--dbm-space-1);
-  box-shadow: var(--dbm-shadow-light-md);
-}
-
-[data-theme$="-dark"] .skipLink:focus-visible {
-  box-shadow: var(--dbm-shadow-dark-md);
+  box-shadow: var(--dbm-shadow-md);
 }
 
 /* Printed, the page is its content: no skip link. */

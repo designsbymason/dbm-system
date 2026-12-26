@@ -77,3 +77,6 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Found:** `showMore` mapped to `dismissals: "later"`, which takes a list, and three content areas mapped to `children`, which `Tour` does not take.
 **Changed:** the map says `["later"]` and `steps`. The drawing and the component are unchanged.
 **Verified:** `check-figma-map` now reports both mistakes, and fails on the old map.
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

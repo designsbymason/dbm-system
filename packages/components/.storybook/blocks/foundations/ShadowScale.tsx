@@ -6,7 +6,7 @@ import { primitives } from "@dbm-system/tokens";
  * matches what each set is designed for (light shadows on a light
  * surface, dark shadows on a dark one — dark shadows on white would look
  * like nothing, since they're calibrated for a dark canvas). Sourced live
- * from `primitives.shadow`. Not part of the published package.
+ * from `primitives.shadow`, the scales each theme's own `shadow.*` points at. Not part of the published package.
  */
 export function ShadowScale({ mode }: { mode: "light" | "dark" }) {
   const entries = Object.entries(primitives.shadow[mode]);

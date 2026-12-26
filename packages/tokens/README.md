@@ -26,16 +26,28 @@ import "@dbm-system/tokens/css/purple-light.bundled.css";
 
 | File | Holds |
 |---|---|
-| `<brand>-<mode>.bundled.css` (four) | The primitives, the component tokens and that theme's semantic tokens, in one self-contained file, about 19 KB |
-| `primitives.css` | The raw scales (colour, spacing, type, radius, motion), the same in every theme |
+| `<brand>-<mode>.bundled.css` (four) | The primitives, the component tokens and that theme's semantic tokens, in one self-contained file, about 21 KB |
+| `primitives.css` | The raw scales (colour, spacing, type, radius, motion), and a fallback for each theme token added since an older theme was written |
 | `component-tokens.css` | Tokens specific to a component, the same in every theme |
 | `<brand>-<mode>.css` (four) | The semantic tokens of one theme, scoped to `:root[data-theme="…"]` |
+| `custom-theme.css` | The base for a brand of your own: the two shared files and a default for every semantic token, light and dark, about 28 KB |
 
 An app that offers several themes imports `primitives.css` and `component-tokens.css` once and one theme file per theme, or one bundled file per theme and accepts the repeated declarations. Every shipped CSS file is free of the token descriptions, which live in the package's source and in the Storybook Foundations pages.
 
 The tokens don't paint the page: give `body` the background `--dbm-bg-surface` and the text colour `--dbm-text-primary`, or import `@dbm-system/components/base.css`, which does it.
 
 The package ships no fonts. The tokens name `Nunito` and `Lora`, which the app loads; the components package's README has the snippets.
+
+## A brand of your own
+
+Import `custom-theme.css`, then one CSS file that sets the tokens that differ:
+
+```css
+:root[data-theme="harbor-light"] { --dbm-bg-brand: #0b6b66; /* … */ }
+:root[data-theme="harbor-dark"] { --dbm-bg-brand: #6fdccf; /* … */ }
+```
+
+The [guide](https://dbm-system.com/storybook/?path=/docs/guides-create-your-own-theme--docs) has the whole list, a complete example and the contrast to check. A token added in a later version arrives with a default.
 
 ## Token index
 

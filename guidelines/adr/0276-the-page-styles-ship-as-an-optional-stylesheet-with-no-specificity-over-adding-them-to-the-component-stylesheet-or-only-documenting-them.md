@@ -9,7 +9,7 @@ The component stylesheet draws components and never touches the page. In a dark 
 - `@dbm-system/components/base.css` styles the page: no margin, and the theme's background (`bg.surface`), text colour and primary font on `body`. An app imports it once, beside `styles.css` ([ADR-0175](./0175-a-consumer-imports-an-explicit-stylesheet-and-one-bundled-theme-file-and-supplies-the-fonts-over-implicit-css-or-shipped-fonts.md)). Every setup guide does.
 - It is optional. `styles.css` does not change, so an app that updates sees no difference until it adds the import.
 - Every rule sits in `:where()`, which has no specificity, so whatever the app writes for `body` or `:root` wins in any import order.
-- It sets `color-scheme: dark` for a dark theme, so the browser's scrollbars and native controls follow. It knows a dark theme by a name that ends in `-dark`, the rule the components' own dark styles use. When that rule changes, this file changes with it.
+- It sets `color-scheme: dark` for a dark theme, so the browser's scrollbars and native controls follow. It reads the theme's own `color-scheme` token, so a dark theme can have any name ([ADR-0287](./0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)).
 - `check-fresh-app` holds the page's colours, margin and `color-scheme` in light and dark, and that an app's own rule wins.
 
 ## Alternatives considered

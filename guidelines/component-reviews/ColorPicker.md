@@ -91,3 +91,6 @@ A disabled inline picker's area is dimmed; a read-only one is not.
 **Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
 **Changed:** the ref's `focus()` goes to its first control ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

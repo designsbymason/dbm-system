@@ -1,7 +1,7 @@
 /* The card's surface, driven by a handful of local custom properties so each
    variant, tone, and interactive state only *sets values* rather than repeating
-   the whole rule. Every value is a semantic token (or a shadow primitive pair,
-   swapped per theme below — shadows aren't a reactive semantic token).
+   the whole rule. Every value is a semantic token, the shadows included, so
+   nothing here depends on which theme is active (ADR-0287).
 
    `overflow: hidden` clips `Card.Media` to the rounded corners. It never clips
    the card's own shadow (drawn outside the box) or its focus ring (an outline). */
@@ -44,25 +44,17 @@
 
 /* --- Variants. `outlined` is the base above and needs no class. --- */
 
-/* A soft shadow instead of a border. The border stays (transparent) so every
-   variant has the same box size; in dark mode a hairline border comes back,
-   since a shadow alone barely reads on a dark surface. */
+/* A soft shadow instead of a border. The border stays so every variant
+   has the same box size: `border.raised` draws nothing in a light theme and a
+   hairline in a dark one, where a shadow alone barely reads. */
 .elevated {
   --card-bg-hover: var(--dbm-bg-surface);
   --card-bg-active: var(--dbm-bg-surface);
-  --card-border: transparent;
-  --card-border-hover: transparent;
-  --card-shadow: var(--dbm-shadow-light-sm);
-  --card-shadow-hover: var(--dbm-shadow-light-md);
-  --card-shadow-active: var(--dbm-shadow-light-xs);
-}
-
-[data-theme$="-dark"] .elevated {
-  --card-border: var(--dbm-border-default);
-  --card-border-hover: var(--dbm-border-default);
-  --card-shadow: var(--dbm-shadow-dark-sm);
-  --card-shadow-hover: var(--dbm-shadow-dark-md);
-  --card-shadow-active: var(--dbm-shadow-dark-xs);
+  --card-border: var(--dbm-border-raised);
+  --card-border-hover: var(--dbm-border-raised);
+  --card-shadow: var(--dbm-shadow-sm);
+  --card-shadow-hover: var(--dbm-shadow-md);
+  --card-shadow-active: var(--dbm-shadow-xs);
 }
 
 .filled {

@@ -220,14 +220,14 @@
 }
 
 /* The floating panel. The same elevated surface as `Popover`'s and `Combobox`'s panels, portaled outside this component's tree,
-   so it sets its own font-family; shadows are a fixed light/dark primitive pair. On the `popover` step, so it sits above
+   so it sets its own font-family. On the `popover` step, so it sits above
    a `Dialog`'s scrim and panel when the field is inside one. Wide enough for the calendar inside it, and no wider than the
    room the screen has (Radix's own measure of it). */
 .panel {
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-md);
+  box-shadow: var(--dbm-shadow-md);
   color: var(--dbm-text-primary);
   display: flex;
   flex-direction: column;
@@ -247,10 +247,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--dbm-space-2);
-}
-
-[data-theme$="-dark"] .panel {
-  box-shadow: var(--dbm-shadow-dark-md);
 }
 
 .panel[data-state="open"] {

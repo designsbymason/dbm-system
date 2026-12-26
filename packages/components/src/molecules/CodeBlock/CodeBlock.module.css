@@ -135,7 +135,9 @@
   outline-offset: calc(-1 * var(--dbm-border-width-2));
 }
 
+/* `font-family`: every browser gives `pre` a font of its own, which beats the one it would inherit from the frame. */
 .pre {
+  font-family: inherit;
   margin: 0;
   padding-block: var(--code-block-top, var(--code-block-pad)) var(--code-block-pad);
 }

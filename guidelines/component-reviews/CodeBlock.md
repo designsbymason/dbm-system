@@ -277,3 +277,8 @@ The "Found by measurement (a probe timing each hostile family until one stuck)" 
 **Found:** the example was cut short in the manifest at an `@` inside its code.
 **Changed:** the generator reads the whole example.
 **Verified:** `check-manifest-code` typechecks every example, and fails on the old one.
+
+## Audit finding 048: the code ignored the mono font token (2026-12-25, approved; stays Finalized)
+**Found:** the browser's own `monospace` on `pre` hid the font set on the block, so a theme's mono font reached `Code` and `Kbd` and not a code block.
+**Changed:** `pre` inherits the block's font. On a machine whose `ui-monospace` differs from its `monospace`, the default look changes to match `Code`.
+**Verified:** a real-browser check that fails on the old code.

@@ -60,11 +60,11 @@ StyleDictionary.registerPreprocessor({
   },
 });
 
-// The four semantic-layer categories (bg/text/border/icon) are the only tokens that
-// belong in a theme's CSS/TS output — primitive tokens are emitted once, separately,
-// and the theme files reference them via CSS var() / already-resolved TS values.
-const SEMANTIC_GROUPS = ['bg', 'text', 'border', 'icon'];
-const isSemanticToken = (token) => SEMANTIC_GROUPS.includes(token.path[0]);
+// Only the semantic layer (packages/tokens/src/semantic/*.json) belongs in a theme's CSS/TS
+// output — primitive tokens are emitted once, separately, and the theme files reference them
+// via CSS var() / already-resolved TS values. The file decides, not the group: `shadow` is in
+// both layers (`shadow.dark.md` is a primitive, `shadow.md` the theme's own, ADR-0287).
+const isSemanticToken = (token) => token.filePath?.includes(`${SRC_DIR}/semantic/`) ?? false;
 
 // Component-layer tokens (packages/tokens/src/component/*.json) are theme-independent
 // (dimensions, not colors) and self-namespaced by their own top-level key (e.g. "avatar"),
@@ -251,6 +251,43 @@ async function buildTheme(theme) {
   await sd.buildAllPlatforms();
 }
 
+// Fallbacks (ADR-0287). A theme written outside this repository names every token it knew of when it was written, so a semantic token added
+// later has no value in it. `src/theme-fallbacks.json` gives each such token one, in terms of tokens every theme already has, and they are
+// added to primitives.css, which every app loads. `:where()` has no specificity, so any theme that sets the token wins, in any import order.
+// A dark theme is told from its name here and in custom-theme.css only: an older theme has no other way to say it.
+const DARK_BY_NAME = '[data-theme$="-dark"]';
+const block = (selector, declarations) => `${selector} {\n${declarations.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}\n`;
+function appendFallbacks() {
+  const { light, dark } = JSON.parse(readFileSync(join(SRC_DIR, 'theme-fallbacks.json'), 'utf8'));
+  const file = join(BUILD_DIR, 'css', 'primitives.css');
+  const css = [block(':where(:root)', Object.entries(light)), block(`:where(:root${DARK_BY_NAME})`, Object.entries(dark))].join('\n');
+  writeFileSync(file, `${readFileSync(file, 'utf8').trimEnd()}\n\n${css}`);
+}
+
+// The base of a brand of your own (ADR-0288): the shared files, then every semantic token with a neutral-plus-purple default for light and
+// for dark, so a theme sets only what differs and never lacks a token. `:root` alone is weaker than a theme's `:root[data-theme="…"]`
+// and stronger than the fallbacks above, whichever file is imported last.
+function writeCustomThemeBase() {
+  const cssDir = join(BUILD_DIR, 'css');
+  const read = (file) => readFileSync(join(cssDir, file), 'utf8').replace(GENERATED_HEADER, '').trimEnd();
+  const css = [
+    '/**',
+    ' * Do not edit directly, this file was auto-generated.',
+    ' * The base for a theme of your own: the primitives, the component tokens and a default for every theme token, light and dark.',
+    ' */',
+    '',
+    read('primitives.css'),
+    '',
+    read('component-tokens.css'),
+    '',
+    read('purple-light.css').replace(':root[data-theme="purple-light"]', ':root'),
+    '',
+    read('purple-dark.css').replace(':root[data-theme="purple-dark"]', `:root:where(${DARK_BY_NAME})`),
+    '',
+  ].join('\n');
+  writeFileSync(join(cssDir, 'custom-theme.css'), css);
+}
+
 // One file per brand and mode (ADR-0175, ADR-0207): the primitives, the component tokens and that theme's semantic tokens, in that order,
 // under their own selectors. Each source file starts with the same generated-file header, which is kept once at the top.
 const GENERATED_HEADER = /^\/\*\*\n \* Do not edit directly, this file was auto-generated\.\n \*\/\n\n/;
@@ -372,11 +409,13 @@ async function writeIndex() {
 
 async function buildAll() {
   await buildPrimitives();
+  appendFallbacks();
   await buildComponents();
   for (const theme of THEMES) {
     await buildTheme(theme);
   }
   writeBundles();
+  writeCustomThemeBase();
   writeTsBarrel();
   await writeIndex();
 }

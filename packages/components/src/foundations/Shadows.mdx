@@ -11,9 +11,9 @@ import { VisuallyHidden } from "../atoms/VisuallyHidden";
 
 # Shadows
 
-Five elevation steps (`xs`–`xl`), each with **separate light- and dark-mode values** — dark-mode
-shadows are higher-opacity black, not a naive inversion of the light set, since a soft, low-opacity
-shadow that reads clearly on a white surface all but disappears on a dark one.
+Five elevation steps, `shadow.xs` to `shadow.xl`. Each theme sets its own, so a component uses one name and gets the
+shadow that suits the page. The values come from two scales, one for light and one for dark: a dark theme's shadows are
+higher-opacity black, since a soft shadow that reads clearly on white all but disappears on a dark surface.
 
 ## Light mode
 
@@ -21,30 +21,17 @@ shadow that reads clearly on a white surface all but disappears on a dark one.
 
 ## Dark mode
 
-<div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-4)" }}>
 <ShadowScale mode="dark" />
-
-<Callout tone="info" title="Not yet consumed by any shipped component">
-
-No component currently references `shadow.*` — these tokens exist and are fully defined, but
-nothing in the library has needed elevation yet (candidates: `Card`, `Dialog`, `Popover`, once
-built). When a component does start using them, it will need its own light/dark selection logic
-(e.g. a `[data-theme*="dark"]` CSS selector switching which shadow custom property applies) —
-there's no automatic semantic indirection for shadows the way there is for color, since `shadow.*`
-sits at the primitive layer only. Revisit this note once a real consumer exists, and consider
-whether a semantic `shadow.raised`/`shadow.overlay` layer (mirroring the color architecture) is
-worth adding at that point.
-
-</Callout>
-</div>
 
 ## Usage guidelines
 
 <div className="dbm-do-dont-grid">
 <Callout tone="success" title="Do">
 
-- Pair a raised shadow with `bg.surface` and a subtle border in dark mode — dark-mode
-  shadows alone read weakly against a dark canvas; a hairline border helps define the edge.
+- Use the theme's own shadow, `var(--dbm-shadow-md)`, not `--dbm-shadow-light-md` or `--dbm-shadow-dark-md`,
+  which do not follow the theme.
+- Pair a raised shadow with `bg.surface` and `border.raised`, which draws nothing in light and a hairline in dark,
+  where a shadow alone barely shows.
 - Match elevation to genuine z-axis meaning — `xs`/`sm` for barely-raised surfaces (cards), `lg`/
   `xl` for content that floats above everything else (modals, popovers).
 

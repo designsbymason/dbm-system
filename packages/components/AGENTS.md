@@ -102,15 +102,17 @@ Known exceptions are listed in the [Accessibility guide](https://dbm-system.com/
 
 Tokens are CSS custom properties that all start with `--dbm-`, in three layers:
 
-- Semantic tokens change with the theme: `--dbm-bg-*` for backgrounds (`--dbm-bg-surface`, `--dbm-bg-brand`), `--dbm-text-*` (`--dbm-text-primary`), `--dbm-border-*` (`--dbm-border-default`) and `--dbm-icon-*` (`--dbm-icon-brand`). Use these for every colour.
-- Primitive tokens are the raw scales and are the same in every theme: `--dbm-space-4`, `--dbm-radius-md`, and the font, motion, shadow, z-index and breakpoint scales. Use them for every non-colour value. The colour scales (`--dbm-color-purple-600`) are what the semantic tokens are made from; do not use them, or they will not follow the theme.
+- Semantic tokens change with the theme: `--dbm-bg-*` for backgrounds (`--dbm-bg-surface`, `--dbm-bg-brand`), `--dbm-text-*` (`--dbm-text-primary`), `--dbm-border-*` (`--dbm-border-default`), `--dbm-icon-*` (`--dbm-icon-brand`) and `--dbm-shadow-xs` to `--dbm-shadow-xl`. Use these for every colour and shadow.
+- Primitive tokens are the raw scales: `--dbm-space-4`, `--dbm-radius-md`, and the font, motion, z-index and breakpoint scales. Use them for every other value. The shipped themes share them; a theme of your own may set the font families and the radius steps. The colour scales (`--dbm-color-purple-600`) and the light and dark shadow scales (`--dbm-shadow-light-md`) are what the semantic tokens are made from; do not use them, or they will not follow the theme.
 - Component tokens belong to one component (`--dbm-avatar-size-md`). Do not use them.
 
 `@dbm-system/tokens/tokens.json` lists every token with its layer, type, value in each theme, the primitive it aliases, the components that use it (`usedBy`) and, where the source has a clean one, a one-sentence `purpose`. Read it instead of the CSS to choose a token.
 
 Never write a colour, a spacing value or a duration as a literal. The same values are typed constants in `@dbm-system/tokens` for code that needs a number or a string instead of CSS (`primitives`, `componentTokens`, `purpleLight`, `purpleDark`, `emeraldLight`, `emeraldDark`, for example `purpleLight.bg.brand`).
 
-To switch themes at runtime, set `data-theme` yourself, or wrap the app in `ThemeProvider` (`brand` is `purple` or `emerald`, `mode` is `light`, `dark` or `system`) and read it with `useTheme`.
+To switch themes at runtime, set `data-theme` yourself, or wrap the app in `ThemeProvider` (`brand` is `purple`, `emerald` or the name of your own, `mode` is `light`, `dark` or `system`) and read it with `useTheme`.
+
+For a brand of your own, import `@dbm-system/tokens/css/custom-theme.css` (the shared tokens and a default for every theme token) and then one CSS file that sets the tokens that differ, under `:root[data-theme="<brand>-light"]` and `:root[data-theme="<brand>-dark"]`: `--dbm-bg-brand`, `--dbm-bg-brand-hover`, `--dbm-bg-brand-subtle`, `--dbm-bg-brand-subtle-hover`, `--dbm-bg-skeleton`, `--dbm-text-brand`, `--dbm-text-brand-strong`, `--dbm-text-on-brand`, `--dbm-border-focus`, `--dbm-border-brand`, `--dbm-border-brand-subtle`, `--dbm-icon-brand` and `--dbm-icon-on-brand`. Keep both name endings and check the contrast: 3:1 for `--dbm-bg-brand` against `--dbm-bg-surface`, 4.5:1 for text. The [full guide](https://dbm-system.com/storybook/?path=/docs/guides-create-your-own-theme--docs) has an example.
 
 ## Components, helpers, hooks and functions
 

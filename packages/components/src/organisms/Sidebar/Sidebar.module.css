@@ -98,11 +98,7 @@
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-lg);
-  box-shadow: var(--dbm-shadow-light-sm);
-}
-
-[data-theme$="-dark"] .floating {
-  box-shadow: var(--dbm-shadow-dark-sm);
+  box-shadow: var(--dbm-shadow-sm);
 }
 
 /* `sticky`: the column sticks below the offset (the height of a sticky `Navbar`) and takes the rest of the window, so its content scrolls
@@ -721,11 +717,7 @@ button.toggleBox {
 .peekable.floating::before {
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-lg);
-  box-shadow: var(--dbm-shadow-light-sm);
-}
-
-[data-theme$="-dark"] .peekable.floating::before {
-  box-shadow: var(--dbm-shadow-dark-sm);
+  box-shadow: var(--dbm-shadow-sm);
 }
 
 .peekable.outlined::before {
@@ -744,12 +736,7 @@ button.toggleBox {
 .peeking::before,
 .peekable.floating.peeking::before {
   inline-size: var(--sidebar-width, var(--dbm-sidebar-width));
-  box-shadow: var(--dbm-shadow-light-lg);
-}
-
-[data-theme$="-dark"] .peeking::before,
-[data-theme$="-dark"] .peekable.floating.peeking::before {
-  box-shadow: var(--dbm-shadow-dark-lg);
+  box-shadow: var(--dbm-shadow-lg);
 }
 
 .peeking > * {

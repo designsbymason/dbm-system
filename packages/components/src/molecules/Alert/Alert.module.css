@@ -405,14 +405,9 @@
   outline-offset: var(--dbm-space-1);
 }
 
-/* A sticky alert (`Affix` puts `data-stuck` on the wrapper) lifts with a shadow while it is stuck. Shadows aren't a
-   reactive semantic token, so the light/dark pair is swapped per theme, as `Card` does. */
+/* A sticky alert (`Affix` puts `data-stuck` on the wrapper) lifts with a shadow while it is stuck. */
 .wrapper[data-stuck] .root {
-  box-shadow: var(--dbm-shadow-light-md);
-}
-
-[data-theme$="-dark"] .wrapper[data-stuck] .root {
-  box-shadow: var(--dbm-shadow-dark-md);
+  box-shadow: var(--dbm-shadow-md);
 }
 
 /* --- Alert.Action: a `Button` that takes its colours from the alert. ---

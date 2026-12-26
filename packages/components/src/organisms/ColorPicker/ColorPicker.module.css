@@ -243,12 +243,12 @@
 }
 
 /* The floating panel: the same elevated surface as `Popover`'s and `DatePicker`'s panels, portaled outside this component's tree, so it sets
-   its own font-family; shadows are a fixed light/dark primitive pair. On the `popover` step, so it sits above a `Dialog`'s scrim. */
+   its own font-family. On the `popover` step, so it sits above a `Dialog`'s scrim. */
 .panel {
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-md);
+  box-shadow: var(--dbm-shadow-md);
   box-sizing: border-box;
   color: var(--dbm-text-primary);
   font-family: var(--dbm-font-family-primary);
@@ -259,10 +259,6 @@
   overflow-y: auto;
   padding: var(--dbm-space-3);
   z-index: var(--dbm-z-index-popover);
-}
-
-[data-theme$="-dark"] .panel {
-  box-shadow: var(--dbm-shadow-dark-md);
 }
 
 .panel[data-state="open"] {

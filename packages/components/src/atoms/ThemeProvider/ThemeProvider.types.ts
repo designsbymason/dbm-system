@@ -1,17 +1,23 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 
-/** A v1 brand palette. */
+/** A brand palette that ships with the tokens. */
 export type Brand = "purple" | "emerald";
+
+/** A shipped brand, or the name of a brand of your own. */
+export type BrandName = Brand | (string & Record<never, never>);
 
 /** A color mode. `'system'` follows the OS preference via `prefers-color-scheme`. */
 export type ColorMode = "light" | "dark" | "system";
 
 export interface ThemeProviderProps extends ComponentPropsWithoutRef<"div"> {
   /**
-   * Which brand palette to apply.
+   * Which brand palette to apply: `purple`, `emerald`, or the name of a
+   * brand of your own, whose themes are named `<brand>-light` and
+   * `<brand>-dark`. Import the stylesheet of each theme the app uses; a name
+   * with no stylesheet leaves the page without its colors.
    * @default 'purple'
    */
-  brand?: Brand;
+  brand?: BrandName;
   /**
    * Which color mode to apply. `'system'` follows `prefers-color-scheme` and
    * updates live if the OS preference changes while mounted.

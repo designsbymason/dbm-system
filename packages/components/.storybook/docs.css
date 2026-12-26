@@ -934,25 +934,9 @@
   }
 }
 
-/* Overview page's "Shadows" card pictogram (2026-08-09) — box-shadow has
-   no reactive semantic token: shadows are a fixed light/dark primitive
-   pair by design (`shadow.light.*`/`shadow.dark.*`, see `ShadowScale.tsx`'s
-   own comment and guidelines/03-token-system-spec.md), unlike every other
-   pictogram on this same card grid, which are built from genuinely
-   reactive `bg.*`/`text.*`/`border.*`/`icon.*` tokens that already follow
-   the active Mode toggle. A plain `var(--dbm-shadow-light-md)` inline
-   never adapted — confirmed via computed `box-shadow`, byte-identical in
-   both light and dark mode before this fix (a light-calibrated shadow
-   also reads as nearly invisible against the card's own now-dark
-   `bg.surface`, compounding the problem). Switched here on the same
-   `[data-theme]` attribute `ThemeSync` already sets on every Foundations
-   page, rather than adding a one-off React hook for a single pictogram. */
+/* Overview page's "Shadows" card pictogram. */
 .dbm-overview-shadow-icon {
-  box-shadow: var(--dbm-shadow-light-md);
-}
-
-[data-theme$="-dark"] .dbm-overview-shadow-icon {
-  box-shadow: var(--dbm-shadow-dark-md);
+  box-shadow: var(--dbm-shadow-md);
 }
 
 /* Getting started page: the Components and Templates sections. Each section title is a plain docs h2, the intro is

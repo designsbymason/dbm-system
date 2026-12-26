@@ -232,7 +232,7 @@
 }
 
 /* The shared panel area takes the size of the open panel (Radix measures it into these two properties) and is the panel's surface:
-   its border, corners and shadow. Shadows are a fixed light/dark pair, so the dark one is chosen by the theme attribute below. */
+   its border, corners and shadow. */
 .viewport {
   position: relative;
   /* A flex item of the frame, which is only as wide as the menu: it must keep the width the primitive measured, not shrink to it. The
@@ -247,18 +247,13 @@
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-lg);
+  box-shadow: var(--dbm-shadow-lg);
   color: var(--dbm-text-primary);
   font-family: var(--dbm-font-family-primary);
   transform-origin: top center;
   transition:
     inline-size var(--dbm-motion-duration-moderate) var(--dbm-motion-easing-emphasized),
     block-size var(--dbm-motion-duration-moderate) var(--dbm-motion-easing-emphasized);
-}
-
-[data-theme$="-dark"] .viewport,
-[data-theme$="-dark"] .contentOwn {
-  box-shadow: var(--dbm-shadow-dark-lg);
 }
 
 .viewport[data-state="open"] {
@@ -341,7 +336,7 @@
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-lg);
+  box-shadow: var(--dbm-shadow-lg);
   font-family: var(--dbm-font-family-primary);
 }
 

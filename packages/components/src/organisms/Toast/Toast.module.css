@@ -281,7 +281,7 @@
   background-color: var(--toast-bg);
   border: var(--dbm-border-width-1) solid var(--toast-border);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-lg);
+  box-shadow: var(--dbm-shadow-lg);
   box-sizing: border-box;
   color: var(--toast-text);
   display: flex;
@@ -297,11 +297,6 @@
      dialog's scrim (the toast step of the z-index scale), so it must answer a press like one raised afterwards does. */
   pointer-events: auto !important;
   position: relative;
-}
-
-/* Shadows aren't a reactive semantic token, so the light/dark pair is swapped per theme, as `Card` and `Alert` do. */
-[data-theme$="-dark"] .root {
-  box-shadow: var(--dbm-shadow-dark-lg);
 }
 
 /* A toast takes focus from the keyboard only (the region, then Tab): the ring is the standard one, in a colour that

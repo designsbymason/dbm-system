@@ -1,0 +1,27 @@
+{
+  "light": {
+    "--dbm-bg-preview": "var(--dbm-bg-neutral-subtle)",
+    "--dbm-text-brand-strong": "var(--dbm-text-brand)",
+    "--dbm-text-danger-strong": "var(--dbm-text-danger)",
+    "--dbm-text-info-strong": "var(--dbm-text-info)",
+    "--dbm-text-link-strong": "var(--dbm-text-link)",
+    "--dbm-text-success-strong": "var(--dbm-text-success)",
+    "--dbm-text-warning-strong": "var(--dbm-text-warning)",
+    "--dbm-border-raised": "transparent",
+    "--dbm-shadow-xs": "var(--dbm-shadow-light-xs)",
+    "--dbm-shadow-sm": "var(--dbm-shadow-light-sm)",
+    "--dbm-shadow-md": "var(--dbm-shadow-light-md)",
+    "--dbm-shadow-lg": "var(--dbm-shadow-light-lg)",
+    "--dbm-shadow-xl": "var(--dbm-shadow-light-xl)",
+    "--dbm-color-scheme": "light"
+  },
+  "dark": {
+    "--dbm-border-raised": "var(--dbm-border-default)",
+    "--dbm-shadow-xs": "var(--dbm-shadow-dark-xs)",
+    "--dbm-shadow-sm": "var(--dbm-shadow-dark-sm)",
+    "--dbm-shadow-md": "var(--dbm-shadow-dark-md)",
+    "--dbm-shadow-lg": "var(--dbm-shadow-dark-lg)",
+    "--dbm-shadow-xl": "var(--dbm-shadow-dark-xl)",
+    "--dbm-color-scheme": "dark"
+  }
+}

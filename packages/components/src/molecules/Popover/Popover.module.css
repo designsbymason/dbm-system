@@ -27,17 +27,14 @@
    explicitly for the same reason Select's own comment documents (a
    `Portal` renders outside this component's own tree, so it doesn't pick
    up page-level font styling the way an inline element incidentally
-   would). Shadows are a fixed light/dark primitive pair, not a reactive
-   semantic token (see guidelines/03-token-system-spec.md), selected via
-   the same `[data-theme$="-dark"]` attribute-selector pattern used
-   elsewhere in this codebase. */
+   would). */
 .content {
   /* A word longer than the line breaks rather than overflowing (WCAG 1.4.10). */
   overflow-wrap: break-word;
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-md);
+  box-shadow: var(--dbm-shadow-md);
   font-family: var(--dbm-font-family-primary);
   /* `min()` against Radix's own live `--radix-popper-available-width` — found
      live, mobile-width stress test with long content (2026-09-17): a fixed
@@ -69,10 +66,6 @@
 
 .content[data-scrolls] > span:has(> [data-panel-arrow]) {
   display: none;
-}
-
-[data-theme$="-dark"] .content {
-  box-shadow: var(--dbm-shadow-dark-md);
 }
 
 /* Reserves room for `.closeButton`'s own footprint — found user-reported,

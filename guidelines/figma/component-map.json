@@ -763,7 +763,7 @@
       ],
       "deviations": [
         "layout is one Figma property for orientation, mediaPosition and whether Card.Media is used; a card without media looks the same in both orientations",
-        "an elevated card is drawn with the light elevation styles; effect styles cannot switch with a theme, so a dark theme applies Elevation/dark/* and border/default by hand",
+        "an elevated card is drawn with the light elevation styles; effect styles cannot switch with a theme, so a dark theme applies Elevation/dark/* by hand; its edge is border/raised, which does switch",
         "the variants are 320 px wide by default (560 px beside the media) with a height that hugs the content, and a minimum width (240 px, 420 px beside the media); the code is as wide as its container, and the dividers fill the card",
         "orientation can change by breakpoint in code; Figma draws each layout and the designer picks one per frame",
         "Card.Footer's align and the other part props are layout inside the slot content, not modelled",

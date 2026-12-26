@@ -586,3 +586,6 @@ Second pass, full re-review (2026-12-17), fixed at explicit direction (stays Fin
 **Found:** the JSDoc said both land on the slider's own root element. They land on the thumb, the element with `role="slider"`.
 **Changed:** the wording. Where they land is unchanged.
 **Verified:** by a unit test.
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

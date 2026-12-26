@@ -269,17 +269,12 @@
   padding: var(--dbm-space-2);
 }
 
-/* Dropdown content — shadows are a fixed light/dark primitive pair, not a
-   reactive semantic token (see guidelines/03-token-system-spec.md and
-   ShadowScale.tsx's own comment), so the dark variant is selected via the
-   same `[data-theme$="-dark"]` attribute-selector pattern already used
-   elsewhere in this codebase (e.g. the Foundations Overview page's
-   Shadows-card icon) rather than a token that doesn't exist. */
+/* Dropdown content. */
 .content {
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-md);
+  box-shadow: var(--dbm-shadow-md);
   /* Radix renders this in a `Portal` appended to `document.body`, outside
      `.trigger`'s own tree — so it doesn't inherit font-family from
      anywhere a consuming app happens to set it, unlike `.trigger` itself,
@@ -314,10 +309,6 @@
   /* On the `popover` step, not `dropdown`: a list opened from inside a `Dialog` has to be above the dialog's scrim
      (`overlay`) and panel (`modal`), and a floating panel portaled from a Radix primitive belongs with `Popover`'s. */
   z-index: var(--dbm-z-index-popover);
-}
-
-[data-theme$="-dark"] .content {
-  box-shadow: var(--dbm-shadow-dark-md);
 }
 
 .viewport {

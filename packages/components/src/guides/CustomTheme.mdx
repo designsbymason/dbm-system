@@ -1,0 +1,168 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Callout, ReferenceTable, RelatedLinks } from "../../.storybook/blocks";
+import { ThemeSync } from "../../.storybook/blocks/foundations";
+import { VisuallyHidden } from "../atoms/VisuallyHidden";
+
+<Meta title="Guides/Create your own theme" />
+
+<ThemeSync />
+
+<VisuallyHidden asChild><h2>Intro</h2></VisuallyHidden>
+
+# Create your own theme
+
+A brand of your own is one CSS file. You set the tokens that carry your brand, about a dozen for light and fewer for
+dark, and every other token keeps a default that ships with the package. No component changes, and nothing is built.
+
+## Write the theme
+
+Name the two themes `<brand>-light` and `<brand>-dark`. This one is called `harbor`:
+
+```css
+/* harbor.css */
+:root[data-theme="harbor-light"] {
+  --dbm-bg-brand: #0b6b66;
+  --dbm-bg-brand-hover: #08524e;
+  --dbm-bg-brand-subtle: #eefaf8;
+  --dbm-bg-brand-subtle-hover: #d3f1ec;
+  --dbm-bg-skeleton: #a5ddd5;
+  --dbm-text-brand: #0b6b66;
+  --dbm-text-brand-strong: #08524e;
+  --dbm-text-on-brand: #ffffff;
+  --dbm-border-focus: #138a83;
+  --dbm-border-brand: #0b6b66;
+  --dbm-border-brand-subtle: #d3f1ec;
+  --dbm-icon-brand: #0b6b66;
+  --dbm-icon-on-brand: #ffffff;
+}
+
+:root[data-theme="harbor-dark"] {
+  --dbm-bg-brand: #6fdccf;
+  --dbm-bg-brand-hover: #9beadf;
+  --dbm-text-brand: #6fdccf;
+  --dbm-text-brand-strong: #9beadf;
+  --dbm-text-on-brand: #0a2e2b;
+  --dbm-border-focus: #3fbfb1;
+  --dbm-border-brand: #6fdccf;
+  --dbm-border-brand-subtle: #0f4a45;
+  --dbm-icon-brand: #6fdccf;
+  --dbm-icon-on-brand: #0a2e2b;
+}
+```
+
+- **Keep `:root` in the selector.** It is what makes your values win over the defaults, whichever file loads last.
+- **Set the whole light list.** A token you leave out takes Purple's value, so a missing one shows as a purple part in
+  your brand.
+- **You can set any other theme token too**, such as `--dbm-bg-surface` for a tinted page. The package's
+  `tokens.json` lists them all, with what each is for.
+
+## Load it
+
+Import `custom-theme.css` once, then your file. It holds the shared tokens and the defaults, so you need no other file
+from the tokens package:
+
+```tsx
+import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css";
+import "@dbm-system/tokens/css/custom-theme.css";
+import "./harbor.css";
+import { createRoot } from "react-dom/client";
+import { Button, ThemeProvider } from "@dbm-system/components";
+
+createRoot(document.getElementById("root")!).render(
+  <ThemeProvider brand="harbor" mode="system">
+    <Button>Save</Button>
+  </ThemeProvider>,
+);
+```
+
+`ThemeProvider` puts your brand and the mode together into the theme's name, which is why the two endings matter.
+`brand` takes any name and does not check it, so a typing mistake shows as a page in Purple. To offer one of the shipped
+brands beside yours, import its bundled file as well.
+
+## Check the contrast
+
+The shipped brands are checked; yours is up to you. Measure these pairs in light and in dark:
+
+<ReferenceTable
+  columns={["This", "Against", "At least"]}
+  rows={[
+    ["`--dbm-bg-brand`", "`--dbm-bg-surface`", "3:1"],
+    ["`--dbm-text-on-brand`", "`--dbm-bg-brand` and `--dbm-bg-brand-hover`", "4.5:1"],
+    ["`--dbm-icon-on-brand`", "`--dbm-bg-brand` and `--dbm-bg-brand-hover`", "3:1"],
+    ["`--dbm-text-brand`", "`--dbm-bg-surface` and `--dbm-bg-brand-subtle`", "4.5:1"],
+    ["`--dbm-text-brand-strong`", "`--dbm-bg-brand-subtle-hover`", "4.5:1"],
+    ["`--dbm-text-primary`", "`--dbm-bg-brand-subtle` and `--dbm-bg-brand-subtle-hover`", "4.5:1"],
+    ["`--dbm-border-focus`, `--dbm-border-brand`, `--dbm-icon-brand`", "`--dbm-bg-surface`", "3:1"],
+  ]}
+/>
+
+The first row is the one a light brand colour fails. `Switch`, `Slider`, `ProgressBar` and the selected tab show their
+state with the brand colour alone, so a pale yellow on white leaves nobody sure what is on. Use a deeper shade for
+`--dbm-bg-brand` in light, and keep the pale one for `--dbm-bg-brand-subtle`.
+
+## Fonts and corners
+
+A theme may also set these. They are the same in every shipped theme, and supported for yours:
+
+<ReferenceTable
+  columns={["Tokens", "What they change"]}
+  rows={[
+    ["`--dbm-font-family-primary`", "Body text and controls"],
+    ["`--dbm-font-family-secondary`", "Text, headings and quotes set in the secondary font"],
+    ["`--dbm-font-family-mono`", "`Code`, `Kbd` and `CodeBlock`"],
+    ["`--dbm-radius-xs` to `--dbm-radius-3xl`", "Corners, from the smallest part to the largest panel"],
+    ["`--dbm-shadow-xs` to `--dbm-shadow-xl`, `--dbm-border-raised`", "The shadow of a raised surface, and its edge"],
+  ]}
+/>
+
+```css
+:root[data-theme^="harbor-"] {
+  --dbm-font-family-primary: "Figtree", system-ui, sans-serif;
+  --dbm-radius-md: 2px;
+}
+```
+
+- **Load the font yourself**, as with the shipped ones.
+- **Leave `--dbm-radius-none` and `--dbm-radius-full` alone.** Pills, avatars and round thumbs need them.
+- **`Heading`'s `trim` prop** uses offsets measured for Nunito and Lora in browsers without `text-box-trim`. If you use
+  `trim` with another font and support those browsers, set `--dbm-heading-trim-primary-start` and
+  `--dbm-heading-trim-primary-end` (or the `secondary` pair) to match it.
+
+The other scales (spacing, type sizes, motion, layers) are not meant to change with a theme.
+
+## When you upgrade
+
+A new version can add theme tokens. With `custom-theme.css` they arrive with a default, so there is nothing to do.
+
+If you have a theme made earlier by copying a whole shipped file, it keeps working: a token it does not know falls back
+to one it sets. The fallback is close but not always the exact shade, so compare your file with the changelog, or keep only the
+tokens you changed and import `custom-theme.css`.
+
+A dark theme whose name does not end in `-dark` gets the light fallbacks, so add `--dbm-color-scheme: dark`,
+`--dbm-border-raised` and the five `--dbm-shadow-*` tokens to it.
+
+<Callout tone="info" title="A theme with another name">
+
+The `-light` and `-dark` endings are needed by `ThemeProvider`, by the defaults in `custom-theme.css` and by the fallbacks for an older theme.
+A theme that sets every theme token itself, `--dbm-color-scheme: dark` included, can have any name: set it with
+`data-theme` on the root element.
+
+</Callout>
+
+## Related pages
+
+<RelatedLinks
+  items={[
+    {
+      name: "Theming",
+      description: "How themes work, and switching brand and mode.",
+      href: "/?path=/docs/guides-theming--docs",
+    },
+    {
+      name: "Foundations: Color",
+      description: "Every theme colour, with what it is for.",
+      href: "/?path=/docs/foundations-color--docs",
+    },
+  ]}
+/>

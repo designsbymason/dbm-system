@@ -14,11 +14,11 @@ Status/neutral tokens (red, amber, green, blue, gray) are **shared across both b
 
 | File | Contents |
 |---|---|
-| `color.json` | 11-step (50–950) scales for `purple`, `emerald`, `gray`, `red`, `amber`, `yellow`, `green`, `blue`, plus `neutral.white`/`neutral.black` |
+| `color.json` | 11-step (50–950) scales for `purple`, `emerald`, `gray`, `red`, `amber`, `yellow`, `green`, `blue`, plus `neutral.white`/`neutral.black`/`neutral.transparent` |
 | `typography.json` | Font families (Nunito primary, Lora secondary, mono system stack for Code/Kbd, which loads no extra font), weights, fluid font-size scale, line-heights, letter-spacing |
 | `spacing.json` | 4px-base numeric scale, `0` through `32` (=128px) |
 | `radius.json` | Steps in line with `spacing.json` rather than following its own curve: `none`(0) → `xs`(2) → `sm`(4) → `md`(8) → `lg`(12) → `xl`(16) → `2xl`(24) → `3xl`(32) → `full`(9999, pills/circles, deliberately outside the linear ladder) |
-| `shadow.json` | Layered elevation shadows, **separate light/dark values** — dark-mode shadows are higher-opacity black, not a naive inversion, and should pair with a subtle border on raised surfaces |
+| `shadow.json` | Layered elevation shadows, **separate light/dark values** — dark-mode shadows are higher-opacity black, not a naive inversion, and pair with `border.raised` on raised surfaces. The two scales are what each theme's `shadow.*` points at; a component never uses them directly |
 | `breakpoint.json` | `sm`(640) → `3xl`(1920, for enterprise dashboard monitors) |
 | `motion.json` | Duration scale (`instant` at 0ms through 600ms), a scale (`96` and `98`: the size a small floating surface or a large panel starts from as it enters; `102`: how far a panel swells at the peak of an attention pulse), + 5 easing curves — `standard`/`decelerate`/`accelerate`, an "emphasized" expo-out curve for premium micro-interactions, and `linear` (a cubicBezier token equal to the CSS `linear` keyword, so a constant-rate curve goes through the same build pipeline as the others instead of being hardcoded) |
 | `other.json` | Icon sizes (paired with Phosphor, 12–48px), border widths, opacity scale (`0`/`5`/`10`/`20`/`40`/`50`/`60`/`80`/`90`/`100`), z-index layering scale |
@@ -199,6 +199,16 @@ Dark mode's representative background, `bg.surface`, and several dependent token
 
 See [ADR-0011](adr/0011-darker-dark-mode-representative-background.md) for the decision behind the dark-mode figures above.
 
+### `shadow.*`, `border.raised` and `color-scheme`
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `shadow.xs` to `shadow.xl` | `shadow.light.*` | `shadow.dark.*` | The shadow of every raised surface |
+| `border.raised` | `neutral.transparent` | `gray.800` | The edge of a surface raised by a shadow. Decorative, 1.40:1 against `bg.surface` in dark |
+| `color-scheme` | `light` | `dark` | The browser's own scrollbars and controls, read by `base.css` |
+
+A component stylesheet never reads the theme's name ([ADR-0287](adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md), checked by `themeSelectors.test.ts`).
+
 ### `icon.*`
 
 | Token | Light | Dark | Verified against | Status |
@@ -232,7 +242,11 @@ See [ADR-0011](adr/0011-darker-dark-mode-representative-background.md) for the d
 
 ## Multi-theme structure going forward
 
-Adding a third brand theme later = one more pair of semantic JSON files (`{brand}-light.json`, `{brand}-dark.json`) referencing a new primitive color scale, following the exact same token names as the existing two. No changes needed to component code, since components should only ever reference semantic tokens, never primitives directly.
+A consumer's own brand builds on `custom-theme.css`, which holds the shared tokens and a default for every semantic token, and sets only what differs ([ADR-0288](adr/0288-a-custom-brand-builds-on-a-shipped-base-stylesheet-over-copying-a-whole-theme-file.md); the guide "Create your own theme"). It may also set the font families, the radius steps (except `none` and `full`), the shadows and the `Heading` trim offsets.
+
+A third shipped brand = one more pair of semantic JSON files (`{brand}-light.json`, `{brand}-dark.json`) referencing a new primitive colour scale, with the same token names as the existing two. No component changes.
+
+**A new semantic token needs a value in every theme file and a fallback in `theme-fallbacks.json`**, so a theme written before it still works. `check-css` fails without one; `scripts/theme-baseline.json` lists the tokens that existed before the rule and is not added to.
 
 ## Component-layer tokens
 
@@ -317,11 +331,12 @@ packages/tokens/src/
 │   ├── purple-dark.json
 │   ├── emerald-light.json
 │   └── emerald-dark.json
+├── theme-fallbacks.json  # a fallback for each semantic token added since ADR-0287
 └── component/            # one file per component that needs one — see the table above
 ```
 
 ## Open questions
 
-- **The page:** the token files and `styles.css` never style `body`. `@dbm-system/components/base.css` does (margin, `bg.surface`, `text.primary`, the primary font, and `color-scheme` in a dark theme); it is optional and any rule of the app's wins over it ([ADR-0276](adr/0276-the-page-styles-ship-as-an-optional-stylesheet-with-no-specificity-over-adding-them-to-the-component-stylesheet-or-only-documenting-them.md)).
+- **The page:** the token files and `styles.css` never style `body`. `@dbm-system/components/base.css` does (margin, `bg.surface`, `text.primary`, the primary font, and the theme's `color-scheme`); it is optional and any rule of the app's wins over it ([ADR-0276](adr/0276-the-page-styles-ship-as-an-optional-stylesheet-with-no-specificity-over-adding-them-to-the-component-stylesheet-or-only-documenting-them.md)).
 - **Fonts:** the app supplies `Nunito` and `Lora`, with a Google Fonts link and a self-hosting `@font-face` snippet in the components README and the Getting started page ([ADR-0175](adr/0175-a-consumer-imports-an-explicit-stylesheet-and-one-bundled-theme-file-and-supplies-the-fonts-over-implicit-css-or-shipped-fonts.md)); the Storybook preview loads the same link from `.storybook/preview-head.html`.
 - **Component tokens:** none pending; the layer grows only as a component's review finds a gap (see its rules above).

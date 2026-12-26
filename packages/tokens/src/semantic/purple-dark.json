@@ -545,6 +545,11 @@
       "$type": "color",
       "$value": "{color.neutral.black}",
       "$description": "Black in all 4 themes and both modes, the dark half of a two-tone ring drawn on a color the system does not choose (ColorPicker's thumb: a border.white ring inside this one is separable from any fill, since one of the two has at least 3:1 against it). Shares the reasoning of border.white: it does not flip with the mode. Not for a border on a themed surface: use border.default or border.focus there. Like border.white, no fixed WCAG pairing (the fill behind it is arbitrary)."
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "{color.gray.800}",
+      "$description": "The edge of a surface raised by a shadow: nothing in a light theme, a hairline in a dark one, where a shadow alone barely shows."
     }
   },
   "icon": {
@@ -631,5 +636,37 @@
       "$value": "{color.neutral.white}",
       "$description": "Renamed from icon.on-overlay (2026-09-05, at explicit direction — see the light file's own description for the full naming-exception reasoning). Dark counterpart to icon.white (light), except the value doesn't change: unlike every other icon.on-* pair, this one deliberately stays white in dark mode too, since bg.overlay itself stays neutral.black in dark mode (it doesn't lighten the way bg.neutral/bg.brand/etc. do)."
     }
+  },
+  "shadow": {
+    "xs": {
+      "$type": "shadow",
+      "$value": "{shadow.dark.xs}",
+      "$description": "The shadow of a barely raised surface, such as a pressed card."
+    },
+    "sm": {
+      "$type": "shadow",
+      "$value": "{shadow.dark.sm}",
+      "$description": "The shadow of a resting raised surface, such as an elevated card."
+    },
+    "md": {
+      "$type": "shadow",
+      "$value": "{shadow.dark.md}",
+      "$description": "The shadow of a floating panel or a bar that is stuck, such as a menu or a sticky header."
+    },
+    "lg": {
+      "$type": "shadow",
+      "$value": "{shadow.dark.lg}",
+      "$description": "The shadow of a surface above the page, such as a dialog, a drawer or a toast."
+    },
+    "xl": {
+      "$type": "shadow",
+      "$value": "{shadow.dark.xl}",
+      "$description": "The deepest shadow, for a surface above everything else."
+    }
+  },
+  "color-scheme": {
+    "$type": "string",
+    "$value": "dark",
+    "$description": "Whether the theme is light or dark, for the browser's own parts (scrollbars, native controls)."
   }
 }

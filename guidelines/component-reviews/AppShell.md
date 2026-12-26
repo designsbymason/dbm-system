@@ -147,3 +147,6 @@ Eleven findings, all fixed with the maintainer's go-ahead:
 **Changed:** the column is a `region` named "Sidebar" (`labels.region`), and neither while it is empty on a phone ([ADR-0278](../adr/0278-appshell-puts-its-sidebar-column-in-a-named-region-over-an-aside-or-leaving-it-outside-the-landmarks.md)).
 **Verified:** with axe in the packed app, a unit test for the name and its overrides, and a phone layout check.
 **Not verified:** a screen reader.
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

@@ -74,6 +74,74 @@ describe("ThemeProvider", () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
+  // Audit finding 045. React runs a child's effects before its parent's, and the outer theme can change while the inner one is
+  // mounted, so neither "last to write" nor "put back what was there" gives the innermost provider's theme.
+  describe("nested", () => {
+    const pageTheme = () => document.documentElement.dataset.theme;
+    const Nested = ({ inner, outerMode = "dark" }: { inner: boolean; outerMode?: "light" | "dark" }) => (
+      <ThemeProvider brand="purple" mode={outerMode}>
+        {inner ? (
+          <ThemeProvider brand="emerald" mode="light">
+            <div />
+          </ThemeProvider>
+        ) : null}
+      </ThemeProvider>
+    );
+
+    it("shows the innermost theme when both mount together", () => {
+      render(<Nested inner />);
+      expect(pageTheme()).toBe("emerald-light");
+    });
+
+    it("shows the innermost theme when both mount together in StrictMode", () => {
+      const { unmount } = render(
+        <StrictMode>
+          <Nested inner />
+        </StrictMode>,
+      );
+      expect(pageTheme()).toBe("emerald-light");
+      unmount();
+      expect(pageTheme()).toBeUndefined();
+    });
+
+    it("shows an inner theme added later, and keeps it while the outer one changes, without a fade", () => {
+      vi.useFakeTimers();
+      const { rerender } = render(<Nested inner={false} />);
+      expect(pageTheme()).toBe("purple-dark");
+      rerender(<Nested inner />);
+      expect(pageTheme()).toBe("emerald-light");
+      vi.advanceTimersToNextFrame();
+      rerender(<Nested inner outerMode="light" />);
+      expect(pageTheme()).toBe("emerald-light");
+      expect(document.documentElement.className).toBe("");
+      vi.useRealTimers();
+    });
+
+    it("hands back the outer provider's current theme, not the one it had when the inner one mounted", () => {
+      const { rerender, unmount } = render(<Nested inner />);
+      rerender(<Nested inner outerMode="light" />);
+      rerender(<Nested inner={false} outerMode="light" />);
+      expect(pageTheme()).toBe("purple-light");
+      unmount();
+      expect(pageTheme()).toBeUndefined();
+    });
+  });
+
+  it("takes the name of a brand of your own", () => {
+    let brand: string | undefined;
+    const Consumer = () => {
+      brand = useTheme().brand;
+      return null;
+    };
+    render(
+      <ThemeProvider brand="harbor" mode="dark">
+        <Consumer />
+      </ThemeProvider>,
+    );
+    expect(document.documentElement.dataset.theme).toBe("harbor-dark");
+    expect(brand).toBe("harbor");
+  });
+
   it("forwards className and native div props", () => {
     render(
       <ThemeProvider brand="purple" mode="light" className="custom" data-testid="provider">

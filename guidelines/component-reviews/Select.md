@@ -686,3 +686,6 @@ Fixed: a disabled `fieldset` closes the list.
 **Changed:** every Radix dependency is an exact version ([ADR-0273](../adr/0273-every-radix-package-is-asked-for-by-one-exact-version-over-pinning-only-the-overlay-packages-or-leaving-ranges-to-the-lockfile.md)). No code, prop or look changed.
 **Verified:** from the packed packages in an empty app with no lockfile, in Chromium, Firefox and WebKit, before (failing) and after: chosen with the mouse, chosen with the keyboard, and closed with Escape alone, inside both a `Dialog` and a `Drawer`. `check-fresh-app` now uses a `Combobox` and a `Select` in a `Dialog` in a new install, on every push and weekly.
 **Not verified:** a real iPhone or Android phone, and a screen reader.
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

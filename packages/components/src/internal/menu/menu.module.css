@@ -52,15 +52,13 @@
 }
 
 /* The panel (and a submenu's). Rendered in a portal on `document.body`, outside the trigger's own tree, so it
-   sets its own `font-family`: nothing above `body` in a consuming app is guaranteed to. Shadows are a fixed
-   light/dark primitive pair, not a reactive semantic token, so the dark one is selected by the
-   `[data-theme$="-dark"]` attribute below. `z-index` is the `popover` step, not `dropdown`: a menu opened from
+   sets its own `font-family`: nothing above `body` in a consuming app is guaranteed to. `z-index` is the `popover` step, not `dropdown`: a menu opened from
    inside a `Dialog` has to sit above the dialog's scrim and panel. */
 .content {
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-md);
+  box-shadow: var(--dbm-shadow-md);
   box-sizing: border-box;
   color: var(--dbm-text-primary);
   font-family: var(--dbm-font-family-primary);
@@ -79,10 +77,6 @@
   transform-origin: var(--radix-popper-transform-origin);
   will-change: transform, opacity;
   z-index: var(--dbm-z-index-popover);
-}
-
-[data-theme$="-dark"] .content {
-  box-shadow: var(--dbm-shadow-dark-md);
 }
 
 /* The scrolling part of the panel: the panel's padding is its own, so the items clear the panel's edge as they did
@@ -147,7 +141,7 @@
   border-end-start-radius: 0;
   border-start-end-radius: var(--dbm-radius-xl);
   border-start-start-radius: var(--dbm-radius-xl);
-  box-shadow: var(--dbm-shadow-light-lg);
+  box-shadow: var(--dbm-shadow-lg);
   /* Under the top of the screen by a row's height, so the page behind still shows above it; the items scroll inside. */
   max-block-size: calc(100dvh - var(--dbm-space-12));
   max-inline-size: none;
@@ -155,10 +149,6 @@
   /* Clear of a device's home indicator. */
   padding-block-end: env(safe-area-inset-bottom);
   transform-origin: bottom center;
-}
-
-[data-theme$="-dark"] .sheet {
-  box-shadow: var(--dbm-shadow-dark-lg);
 }
 
 .sheet[data-state="open"] {

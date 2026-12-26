@@ -22,13 +22,12 @@
 /* The floating panel — the same "elevated surface" chrome as Popover's and
    Select's portaled panels (background/border/radius/shadow); font-family
    is set explicitly because a `Portal` renders outside this component's
-   own tree. Shadows are a fixed light/dark primitive pair selected via the
-   `[data-theme$="-dark"]` attribute-selector pattern used elsewhere. */
+   own tree. */
 .content {
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-md);
+  box-shadow: var(--dbm-shadow-md);
   color: var(--dbm-text-primary);
   font-family: var(--dbm-font-family-primary);
   /* `min()` against Radix's live available width, for the reason
@@ -116,10 +115,6 @@
   block-size: auto;
   display: block;
   inline-size: 100%;
-}
-
-[data-theme$="-dark"] .content {
-  box-shadow: var(--dbm-shadow-dark-md);
 }
 
 .content[data-state="open"] {

@@ -3,7 +3,7 @@
 An agentic React component library for building web and enterprise applications quickly, consistently and accessibly. Every component is typed with TypeScript, documented with JSDoc and driven by design tokens, so people and AI coding agents work against the same predictable API.
 
 - Atoms, molecules, organisms and page shells, built on Radix UI Primitives
-- Token-driven: two brands (purple, emerald), each in light and dark
+- Token-driven: two brands (purple, emerald), each in light and dark, or [a brand of your own](https://dbm-system.com/storybook/?path=/docs/guides-create-your-own-theme--docs) in one CSS file
 - Built to meet WCAG 2.2 AA, with known exceptions listed in the [Accessibility guide](https://dbm-system.com/storybook/?path=/docs/guides-accessibility--docs)
 - Responsive across the full breakpoint scale
 - Pre-1.0: the API can still change between minor versions, and each change, with how to migrate, is in `CHANGELOG.md` in this package and on the [Changelog page](https://dbm-system.com/storybook/?path=/docs/resources-changelog--docs)

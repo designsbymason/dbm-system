@@ -28,7 +28,7 @@
   border-inline-start-width: var(--drawer-border-inline-start);
   border-start-end-radius: var(--drawer-radius-start-end);
   border-start-start-radius: var(--drawer-radius-start-start);
-  box-shadow: var(--dbm-shadow-light-lg);
+  box-shadow: var(--dbm-shadow-lg);
   box-sizing: border-box;
   color: var(--dbm-text-primary);
   display: flex;
@@ -57,10 +57,6 @@
   transform: translate(var(--drawer-drag-x, var(--dbm-space-0)), var(--drawer-drag-y, var(--dbm-space-0)));
   will-change: transform, opacity;
   z-index: var(--dbm-z-index-modal);
-}
-
-[data-theme$="-dark"] .content {
-  box-shadow: var(--dbm-shadow-dark-lg);
 }
 
 /* --- Swipe to dismiss. While a finger holds the panel it follows it with no entrance in the way; let go short of

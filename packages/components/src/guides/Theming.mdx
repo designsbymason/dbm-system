@@ -29,7 +29,9 @@ document element, so switching the attribute switches every component at once.
     ["text", "Text colours", "`--dbm-text-primary`, `--dbm-text-link`", "Yes"],
     ["border", "Borders and focus rings", "`--dbm-border-default`, `--dbm-border-focus`", "Yes"],
     ["icon", "Icon colours", "`--dbm-icon-default`, `--dbm-icon-brand`", "Yes"],
-    ["space, radius, font, motion", "The raw scales: spacing, corner radius, type, durations", "`--dbm-space-4`, `--dbm-radius-md`", "No"],
+    ["shadow", "The shadow of a raised surface", "`--dbm-shadow-sm`, `--dbm-shadow-lg`", "Yes"],
+    ["font, radius", "Type and corner radius", "`--dbm-font-family-primary`, `--dbm-radius-md`", "Not between the shipped themes; yours may set them"],
+    ["space, motion", "Spacing and durations", "`--dbm-space-4`, `--dbm-motion-duration-base`", "No"],
   ]}
 />
 
@@ -59,7 +61,7 @@ export function App() {
   rows={[
     {
       name: "brand",
-      options: ["purple", "emerald"],
+      options: ["purple", "emerald", "the name of your own"],
       description: "Which brand palette to apply.",
       defaultValue: "purple",
     },
@@ -75,8 +77,8 @@ export function App() {
 - **The theme is document-wide**, not scoped to the provider's own element. A dialog, tooltip or
   toast that mounts on `document.body` therefore picks it up too. It also means a page shows **one
   theme at a time**: there is no way to theme one section differently.
-- **Providers nest, but do not scope.** An inner provider takes over the document's theme while it is
-  mounted and hands it back to the outer one when it unmounts.
+- **Providers nest, but do not scope.** The innermost provider's theme is the one the page shows. When it
+  unmounts, the page takes the current theme of the provider around it.
 - **Changing the brand or mode after the first render fades** the themed colours over
   `motion.duration.base`, and is skipped under `prefers-reduced-motion: reduce`. A theme set before the
   first paint never fades, `mode="system"` correcting itself to dark included.
@@ -145,9 +147,10 @@ and one file per theme in use:
 <ReferenceTable
   columns={["File", "Holds"]}
   rows={[
-    ["primitives.css", "The raw scales (colour, spacing, type, radius, motion); the same in every theme"],
+    ["primitives.css", "The raw scales (colour, spacing, type, radius, motion), and a fallback for each theme token added since an older theme was written"],
     ["component-tokens.css", "Tokens specific to a component"],
     ["purple-light.css, purple-dark.css, emerald-light.css, emerald-dark.css", "The semantic tokens, scoped to `:root[data-theme=\"…\"]`"],
+    ["custom-theme.css", "The base for a brand of your own: the two shared files and a default for every theme token"],
   ]}
 />
 
@@ -185,12 +188,11 @@ has the imports, the root attribute and the font snippets.
 </Callout>
 </div>
 
-## Adding another brand
+## A brand of your own
 
-The architecture allows a third brand, but none is built until a concrete need exists. It would take a
-new primitive colour scale, one semantic token file per mode (the same keys as the existing ones), a
-rebuild of the token CSS, a new value for the `brand` type, and a contrast check of every pairing in
-both modes. No component changes.
+Your brand is one CSS file that sets the tokens that differ, on top of a base that ships with the package.
+[Create your own theme](?path=/docs/guides-create-your-own-theme--docs) has a complete example, the contrast to check, and the
+fonts and corners a theme may change.
 
 ## Related pages
 

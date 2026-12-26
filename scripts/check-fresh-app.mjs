@@ -25,6 +25,8 @@
  *      `data-theme` changes to dark;
  *   5a. loads the quick start's own page with the system set to dark: it has its `h1`, `ThemeProvider` turns it dark with no fade, and
  *      with the guide's head script it is dark in every frame;
+ *   5c. loads the "Create your own theme" guide's own brand, built from its code blocks: the brand's colours reach a button in light and
+ *      dark, the page keeps the defaults for the rest, and the page is dark with the system (ADR-0288);
  *   5b. opens a `Combobox` and a `Select` inside a `Dialog`, chooses with the mouse and with the keyboard, and requires Escape to close only
  *      the list. Two copies of Radix's layer or focus package break exactly this, with no error (ADR-0052).
  * Needs the packages built, a Chromium for Playwright and the network (`pnpm install` of React, webpack, Next.js and the packages' dependencies; the two build tools are in the temporary app only). Nothing is
@@ -205,8 +207,11 @@ note();
 createRoot(document.getElementById("root")).render(<ThemeProvider mode="system"><App /></ThemeProvider>);
 `,
   );
+  // The page for 5c: the guide's own brand and its own entry file.
+  writeFileSync(join(app, "harbor.css"), guideCode("CustomTheme", "/* harbor.css */"));
+  writeFileSync(join(app, "brand.tsx"), guideCode("CustomTheme", "custom-theme.css"));
   await build({
-    entryPoints: [{ in: join(app, "start.jsx"), out: "start" }, { in: join(app, "entry.jsx"), out: "app" }, { in: join(app, "dialog.jsx"), out: "dialog" }],
+    entryPoints: [{ in: join(app, "brand.tsx"), out: "brand" }, { in: join(app, "start.jsx"), out: "start" }, { in: join(app, "entry.jsx"), out: "app" }, { in: join(app, "dialog.jsx"), out: "dialog" }],
     absWorkingDir: app,
     bundle: true,
     format: "iife",
@@ -528,6 +533,24 @@ it("renders an Affix", () => void render(<Affix>Help</Affix>));
       await start.close();
     }
     console.log("  the quick start has its heading, and turns dark with the system without a fade");
+
+    // 5c. A brand of your own, from the guide.
+    writeFileSync(join(app, "out", "brand.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>My brand</title><link rel="stylesheet" href="brand.css"></head><body><div id="root"></div><script src="brand.js"></script></body></html>`);
+    const harbor = guideCode("CustomTheme", "/* harbor.css */");
+    const brandColours = [...harbor.matchAll(/--dbm-bg-brand: #(\w\w)(\w\w)(\w\w);/g)].map(([, ...hex]) => `rgb(${hex.map((part) => Number.parseInt(part, 16)).join(", ")})`);
+    for (const [index, mode] of ["light", "dark"].entries()) {
+      const brandPage = await browser.newPage({ colorScheme: mode });
+      await brandPage.goto(pathToFileURL(join(app, "out", "brand.html")).href);
+      await brandPage.waitForSelector("button");
+      await brandPage.waitForTimeout(400);
+      const drawn = await brandPage.evaluate(() => ({ theme: document.documentElement.dataset.theme, button: getComputedStyle(document.querySelector("button")).backgroundColor, page: getComputedStyle(document.body).backgroundColor, scheme: getComputedStyle(document.documentElement).colorScheme }));
+      if (drawn.theme !== `harbor-${mode}`) fail(`custom brand: the theme is ${drawn.theme}, not harbor-${mode}`);
+      if (drawn.button !== brandColours[index]) fail(`custom brand, ${mode}: the button is ${drawn.button}, not the guide's ${brandColours[index]}`);
+      if (drawn.page !== seen[mode].surface) fail(`custom brand, ${mode}: the page is ${drawn.page}, not the default ${seen[mode].surface}`);
+      if (drawn.scheme !== mode) fail(`custom brand, ${mode}: color-scheme is ${drawn.scheme}`);
+      await brandPage.close();
+    }
+    console.log("  the guide's own brand reaches the button in light and dark, on the defaults for the rest");
 
     // 5b. Pickers in a dialog. Each step reports on its own, so one failure does not hide the next; each starts from a fresh page.
     const openDialog = async () => {

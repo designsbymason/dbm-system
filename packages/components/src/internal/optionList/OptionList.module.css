@@ -1,12 +1,12 @@
 /* The floating list that `Combobox` and `MultiSelect` share: the panel, its rows and its notes. */
 /* The floating list. The same elevated surface as `Select`'s and `Popover`'s panels. Portaled outside this
-   component's tree, so it sets its own font-family; shadows are a fixed light/dark primitive pair. On the `popover`
+   component's tree, so it sets its own font-family. On the `popover`
    step so it sits above a `Dialog`'s scrim and panel when opened inside one. */
 .content {
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-md);
+  box-shadow: var(--dbm-shadow-md);
   color: var(--dbm-text-primary);
   display: flex;
   flex-direction: column;
@@ -27,10 +27,6 @@
 .fullWidth {
   max-block-size: min(var(--dbm-combobox-list-max-height), var(--combobox-room, var(--radix-popper-available-height)));
   max-inline-size: none;
-}
-
-[data-theme$="-dark"] .content {
-  box-shadow: var(--dbm-shadow-dark-md);
 }
 
 .content[data-state="open"] {

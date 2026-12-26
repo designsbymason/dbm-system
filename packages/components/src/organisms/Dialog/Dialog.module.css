@@ -30,7 +30,7 @@
   background-color: var(--dbm-bg-surface);
   border: var(--dialog-border-width) solid var(--dbm-border-default);
   border-radius: var(--dialog-radius);
-  box-shadow: var(--dbm-shadow-light-lg);
+  box-shadow: var(--dbm-shadow-lg);
   box-sizing: border-box;
   color: var(--dbm-text-primary);
   display: flex;
@@ -53,10 +53,6 @@
   position: relative;
   will-change: transform, opacity;
   z-index: var(--dbm-z-index-modal);
-}
-
-[data-theme$="-dark"] .content {
-  box-shadow: var(--dbm-shadow-dark-lg);
 }
 
 /* A non-modal dialog has no scrim to centre it, so it sits in the middle of the viewport itself: inset on all

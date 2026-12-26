@@ -10,7 +10,7 @@
   font-family: var(--dbm-font-family-primary);
 }
 
-/* The browser's own parts (scrollbars, native controls) follow the theme. Dark is read from the theme's name, as the components do. */
-:where(:root[data-theme$="-dark"]) {
-  color-scheme: dark;
+/* The browser's own parts (scrollbars, native controls) follow the theme, which says whether it is light or dark. */
+:where(:root[data-theme]) {
+  color-scheme: var(--dbm-color-scheme);
 }

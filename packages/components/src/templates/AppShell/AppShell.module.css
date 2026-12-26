@@ -234,11 +234,7 @@
 /* While the content is scrolled down from its top the header casts a shadow on it (it is on a layer above the main area and the sidebar). While
    there is more below the footer shows a line. */
 .root[data-scrolled-edge][data-scrolled] .header {
-  box-shadow: var(--dbm-shadow-light-md);
-}
-
-[data-theme$="-dark"] .root[data-scrolled-edge][data-scrolled] .header {
-  box-shadow: var(--dbm-shadow-dark-md);
+  box-shadow: var(--dbm-shadow-md);
 }
 
 .root[data-scrolled-edge][data-more-below] .footer {

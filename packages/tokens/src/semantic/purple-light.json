@@ -543,6 +543,11 @@
       "$type": "color",
       "$value": "{color.neutral.black}",
       "$description": "Black in all 4 themes and both modes, the dark half of a two-tone ring drawn on a color the system does not choose (ColorPicker's thumb: a border.white ring inside this one is separable from any fill, since one of the two has at least 3:1 against it). Shares the reasoning of border.white: it does not flip with the mode. Not for a border on a themed surface: use border.default or border.focus there. Like border.white, no fixed WCAG pairing (the fill behind it is arbitrary)."
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "{color.neutral.transparent}",
+      "$description": "The edge of a surface raised by a shadow: nothing in a light theme, a hairline in a dark one, where a shadow alone barely shows."
     }
   },
   "icon": {
@@ -629,5 +634,37 @@
       "$value": "{color.neutral.white}",
       "$description": "Renamed from icon.on-overlay (2026-09-05, at explicit direction) — a deliberate exception to this system's usual semantic-over-primitive token naming, since the value is white in all 4 themes and isn't expected to change. Original purpose unchanged: found reviewing Backdrop's own 'content on the scrim' feature (its With-content story's Spinner had no tone set, silently inheriting the browser's default black text color, functionally invisible against the dimming scrim). For an icon/spinner sitting directly on bg.overlay, distinct from every other icon.on-* token: those pair with a bg.* that gets lighter in dark mode (so the on- token flips to a dark color to match), but bg.overlay is neutral.black in all 4 themes (brand/mode-agnostic, see that token's own description) — a token that also flipped dark in dark mode would go dark-on-black, invisible. Shared across all 4 themes for the same reason bg.overlay itself is. White on bg.overlay at its default opacity.60 = 21:1 (max possible); like bg.overlay itself, not a fixed WCAG pairing at every opacity/background combination, since what's behind the scrim is arbitrary by design."
     }
+  },
+  "shadow": {
+    "xs": {
+      "$type": "shadow",
+      "$value": "{shadow.light.xs}",
+      "$description": "The shadow of a barely raised surface, such as a pressed card."
+    },
+    "sm": {
+      "$type": "shadow",
+      "$value": "{shadow.light.sm}",
+      "$description": "The shadow of a resting raised surface, such as an elevated card."
+    },
+    "md": {
+      "$type": "shadow",
+      "$value": "{shadow.light.md}",
+      "$description": "The shadow of a floating panel or a bar that is stuck, such as a menu or a sticky header."
+    },
+    "lg": {
+      "$type": "shadow",
+      "$value": "{shadow.light.lg}",
+      "$description": "The shadow of a surface above the page, such as a dialog, a drawer or a toast."
+    },
+    "xl": {
+      "$type": "shadow",
+      "$value": "{shadow.light.xl}",
+      "$description": "The deepest shadow, for a surface above everything else."
+    }
+  },
+  "color-scheme": {
+    "$type": "string",
+    "$value": "light",
+    "$description": "Whether the theme is light or dark, for the browser's own parts (scrollbars, native controls)."
   }
 }

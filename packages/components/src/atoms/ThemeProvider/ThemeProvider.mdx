@@ -29,7 +29,8 @@ on `document.documentElement` — matching the `:root[data-theme="..."]`-scoped 
 own DOM subtree, so portaled content (dialogs, tooltips, toasts mounted on `document.body`) inherits
 the theme correctly too. `mode="system"` follows `prefers-color-scheme` and updates live if the OS
 preference changes while mounted. Descendants can read the resolved brand/mode reactively via
-`useTheme()` instead of reaching into the DOM directly.
+`useTheme()` instead of reaching into the DOM directly. `brand` also takes the name of a brand of your own:
+see [Create your own theme](?path=/docs/guides-create-your-own-theme--docs).
 
 <Callout tone="info" title="Live demos live on their own standalone story pages, not embedded here" />
 
@@ -88,9 +89,9 @@ Each brand/mode combination is its own standalone story:
 <Callout tone="danger" title="Don't">
 
 - Don't nest a second `ThemeProvider` inside the first expecting a scoped sub-theme — theming
-  applies document-wide regardless of where in the tree a `ThemeProvider` sits, so an inner one
-  simply takes over the *whole* document for as long as it's mounted, then hands control back to
-  the outer one's own value on unmount (useful for test/Storybook isolation, not for theming one
+  applies document-wide regardless of where in the tree a `ThemeProvider` sits, so the innermost
+  one sets the theme of the *whole* document for as long as it's mounted, then the page takes the
+  current theme of the one around it (useful for test/Storybook isolation, not for theming one
   region of a page differently from the rest).
 - Don't call `useTheme()` outside a `ThemeProvider` — it throws
   (`useTheme must be used within a ThemeProvider`) rather than silently returning a default, so a

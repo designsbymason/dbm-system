@@ -65,7 +65,7 @@
   background-color: var(--dbm-bg-surface);
   border: var(--dbm-border-width-1) solid var(--dbm-border-default);
   border-radius: var(--dbm-radius-md);
-  box-shadow: var(--dbm-shadow-light-md);
+  box-shadow: var(--dbm-shadow-md);
   box-sizing: border-box;
   color: var(--dbm-text-primary);
   display: flex;
@@ -77,10 +77,6 @@
   pointer-events: auto;
   position: relative;
   z-index: var(--dbm-z-index-popover);
-}
-
-[data-theme$="-dark"] .card {
-  box-shadow: var(--dbm-shadow-dark-md);
 }
 
 /* It takes focus programmatically as a step opens, to be read out; a ring on a box nobody can operate adds nothing. */

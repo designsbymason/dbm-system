@@ -23,3 +23,6 @@ Found by a real click in Storybook and by reading the stories; all fixed.
 - **A long translated label ran off a phone's window.** `max-inline-size: calc(100% - 2 * space.4)` and wrapping; a phone check measures both edge gaps (broken once: it failed). A dark-theme check asserts the dark shadow (broken once: it failed).
 - **Smaller:** the demo uses the `Kbd` atom; the Playground's code omits the default words; a test whose name promised a spread order now says what it checks; the Docs gained an example of native attributes in a client router's app, a router note, and `labels`' default in the Properties table.
 - **Docs page looked at** (every section, no duplicate ids from the page, Properties and Show code as written, no horizontal overflow at 390px). **Not verified:** the Docs page and every theme in both brands by eye (the dark shadow is asserted by a check), a real screen reader, Safari and Firefox.
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

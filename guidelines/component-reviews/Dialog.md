@@ -114,3 +114,6 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 
 ## Safe areas in right-to-left (2026-12-25)
 In full screen the device's left and right insets were given to the start and end edges as they are, so in a right-to-left page a notch on the left was padded on the right. The panel now works out its start and end insets from `--_dbm-dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)), as `Drawer` does. Two checks give the browser a notch of 40px on the left and 10px on the right and read the padding in each direction; the right-to-left one fails on the old stylesheet. Left to right is unchanged.
+
+## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
+The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.

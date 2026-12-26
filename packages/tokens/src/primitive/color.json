@@ -377,6 +377,11 @@
     "black": {
       "$type": "color",
       "$value": "#0A0912"
+    },
+    "transparent": {
+      "$type": "color",
+      "$value": "transparent",
+      "$description": "No colour. For a semantic token that has nothing to draw in one theme and a colour in another, such as border.raised."
     }
   }
 }
