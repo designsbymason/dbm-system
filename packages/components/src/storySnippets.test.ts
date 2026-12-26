@@ -1116,7 +1116,7 @@ describe("Playground snippets for the eleven input and field atoms", () => {
 
   it("Switch writes only what differs, and thumb icons by name", async () => {
     const { MoonIcon, SunIcon } = await import("@dbm-system/icons");
-    expect(switchPlaygroundSnippet({ children: "Email", size: "md", defaultChecked: false, loading: false })).toBe("<Switch>Email</Switch>");
+    expect(switchPlaygroundSnippet({ children: "Email", size: "md", defaultChecked: false, isLoading: false })).toBe("<Switch>Email</Switch>");
     expect(switchPlaygroundSnippet({ children: "Dark mode", checkedIcon: MoonIcon, uncheckedIcon: SunIcon })).toBe(
       "<Switch checkedIcon={MoonIcon} uncheckedIcon={SunIcon}>Dark mode</Switch>",
     );
@@ -2146,8 +2146,8 @@ describe("Playground snippet for CommandPalette", () => {
     showHints: true,
     showCloseButton: true,
     scrimBlur: true,
-    loading: true,
-    error: true,
+    isLoading: true,
+    hasLoadError: true,
     dir: "rtl",
     highlightTone: "highlight",
     defaultQuery: 'say "hi"',
@@ -2164,9 +2164,9 @@ describe("Playground snippet for CommandPalette", () => {
   );
 
   it("writes only what differs from the defaults", () => {
-    const code = commandPalettePlaygroundSnippet({ hotkey: "mod+k", size: "lg", placement: "top", showHints: false, showCloseButton: false, scrimBlur: false, loading: false, error: false, dir: "ltr", highlightTone: "none" });
+    const code = commandPalettePlaygroundSnippet({ hotkey: "mod+k", size: "lg", placement: "top", showHints: false, showCloseButton: false, scrimBlur: false, isLoading: false, hasLoadError: false, dir: "ltr", highlightTone: "none" });
     expect(code).toContain("<CommandPalette");
-    for (const word of ["hotkey", "size", "placement", "showHints", "showCloseButton", "scrimBlur", "loading", "error", "dir", "highlightTone", "searchNested", "maxPerGroup"]) {
+    for (const word of ["hotkey", "size", "placement", "showHints", "showCloseButton", "scrimBlur", "isLoading", "hasLoadError", "dir", "highlightTone", "searchNested", "maxPerGroup"]) {
       expect(code).not.toContain(word);
     }
   });
@@ -2179,8 +2179,8 @@ describe("Playground snippet for CommandPalette", () => {
     expect(code).toContain("showHints");
     expect(code).toContain("showCloseButton");
     expect(code).toContain("scrimBlur");
-    expect(code).toContain("loading");
-    expect(code).toContain("error");
+    expect(code).toContain("isLoading");
+    expect(code).toContain("hasLoadError");
     expect(code).toContain('dir="rtl"');
     expect(code).toContain('highlightTone="highlight"');
     expect(code).toContain('defaultQuery={"say \\"hi\\""}');

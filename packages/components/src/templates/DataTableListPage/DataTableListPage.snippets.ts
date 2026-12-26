@@ -36,7 +36,7 @@ const table = (extra = "") => `    <DataTable
       pageSize={pageSize}
       onPageSizeChange={setPageSize}
       totalCount={matching}
-      loading={loading}
+      isLoading={loading}
       loadingRows={pageSize}
       selectionMode="multiple"
       selection={selection}
@@ -58,7 +58,7 @@ const table = (extra = "") => `    <DataTable
     >
       <DataTable.Toolbar aria-label="People table tools">
         <TableToolbar.Row>
-          <TableToolbar.Summary count={matching} loading={loading} />
+          <TableToolbar.Summary count={matching} isLoading={loading} />
           <TableToolbar.Search>
             <SearchInput aria-label="Search people" placeholder="Search" onSearch={setQuery} />
           </TableToolbar.Search>
@@ -124,7 +124,7 @@ ${page(everything)}`,
     no ids listed) and the bulk actions. Removing asks first, and focus goes to the heading afterwards. */}
 ${page(everything)}`,
 
-  loading: `{/* loading draws loadingRows placeholder rows of the table's own height, so the page does not jump when the rows arrive */}
+  loading: `{/* isLoading draws loadingRows placeholder rows of the table's own height, so the page does not jump when the rows arrive */}
 ${page(`${heading(english)}\n${table()}`)}`,
 
   empty: `{/* Nothing at all, and no filter in force: say what the page is for and offer the first step.

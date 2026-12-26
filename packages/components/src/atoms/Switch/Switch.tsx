@@ -5,6 +5,7 @@ import { Icon } from "../Icon";
 import { Spinner } from "../Spinner";
 import styles from "./Switch.module.css";
 import type { SwitchProps, SwitchSize } from "./Switch.types";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 const sizeClass: Record<SwitchSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -35,7 +36,7 @@ const iconSizeForSwitchSize: Record<SwitchSize, "xs" | "sm" | "md"> = {
  * <Switch checked={isDark} onCheckedChange={setIsDark} checkedIcon={MoonIcon} uncheckedIcon={SunIcon} />
  * <Switch aria-label="Airplane mode" />
  * <Switch hasError>Required setting</Switch>
- * <Switch loading>Saving…</Switch>
+ * <Switch isLoading>Saving…</Switch>
  * ```
  */
 export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
@@ -51,20 +52,21 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
       onCheckedChange,
       checkedIcon,
       uncheckedIcon,
-      loading = false,
+      isLoading = false,
       id,
       onClickCapture,
       ...props
     },
     ref,
   ) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("Switch", props, { loading: "isLoading" });
     const generatedId = useId();
     const switchId = id ?? generatedId;
     const iconSize = iconSizeForSwitchSize[size];
     // Unavailable either way, but only `disabled` is the native attribute: a
-    // switch that turns `loading` under the keyboard has to keep focus, so it
+    // switch that turns `isLoading` under the keyboard has to keep focus, so it
     // says `aria-disabled` and ignores presses instead.
-    const isDisabled = disabled || loading;
+    const isDisabled = disabled || isLoading;
 
     const hasWarnedNoAccessibleNameRef = useRef(false);
     if (process.env.NODE_ENV !== "production") {
@@ -101,16 +103,16 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
         defaultChecked={defaultChecked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
-        aria-disabled={loading || undefined}
+        aria-disabled={isLoading || undefined}
         onClickCapture={(event) => {
-          if (!loading) return onClickCapture?.(event);
+          if (!isLoading) return onClickCapture?.(event);
           // Radix leaves the state alone once the click is prevented, and a
           // natively disabled button would not have told anything above it.
           event.preventDefault();
           event.stopPropagation();
         }}
         aria-invalid={hasError || undefined}
-        aria-busy={loading || undefined}
+        aria-busy={isLoading || undefined}
         className={cx(
           styles.root,
           sizeClass[size],
@@ -119,7 +121,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
         )}
       >
         <SwitchPrimitive.Thumb className={styles.thumb}>
-          {loading ? (
+          {isLoading ? (
             <Spinner size={iconSize} tone="secondary" />
           ) : (
             <>

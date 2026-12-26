@@ -71,7 +71,7 @@ drives. This is what the page holds, and what it hands to `DataTable`.
   rows={[
     ["sortMode=\"manual\", sort, onSortChange", "The server sorts, so the table draws the rows as given and reports what was asked for."],
     ["page, onPageChange, pageSize, onPageSizeChange, pageSizeOptions, totalCount", "The server pages, so the table needs the total to draw the page numbers and the \"1–10 of 137\" range."],
-    ["loading, loadingRows", "Placeholder rows of the table's own height while a request is in flight, so nothing jumps when the rows arrive."],
+    ["isLoading, loadingRows", "Placeholder rows of the table's own height while a request is in flight, so nothing jumps when the rows arrive."],
     ["selectionMode=\"multiple\", selection, onSelectionChange, allSelected, onAllSelectedChange", "Chosen rows by id, and \"select all 137\" across pages without listing the ids."],
     ["rowActions", "The menu at the end of each row. Removing asks first."],
     ["emptyState", "What the table says when there is nothing to show, written differently for \"no one yet\" and \"no one matches\"."],
@@ -227,7 +227,7 @@ and error states use `h2`, so the heading order never skips a level.
   pageSize={pageSize}
   onPageSizeChange={setPageSize}
   totalCount={matching}
-  loading={loading}
+  isLoading={loading}
   loadingRows={pageSize}
   selectionMode="multiple"
   selection={selection}
@@ -240,7 +240,7 @@ and error states use `h2`, so the heading order never skips a level.
       <TableToolbar.Search>
         <SearchInput aria-label="Search people" onSearch={setQuery} />
       </TableToolbar.Search>
-      <TableToolbar.Summary count={matching} loading={loading} />
+      <TableToolbar.Summary count={matching} isLoading={loading} />
     </TableToolbar.Row>
   </DataTable.Toolbar>
 </DataTable>

@@ -215,19 +215,19 @@ const CardRoot = forwardRef<HTMLDivElement, CardProps>((cardProps, ref) => {
 CardRoot.displayName = "Card";
 
 /** The card's header — a row for a title (and description) with an optional action on the end. It adds no heading of its own, so put a `Heading` inside for the title. Tinted when the card has a non-neutral `tone`. */
-const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(({ className, ...props }, ref) => (
+export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.header, className)} />
 ));
 CardHeader.displayName = "Card.Header";
 
 /** The card's main content. Grows to fill spare height, so footers line up in a row of equal-height cards. */
-const CardBody = forwardRef<HTMLDivElement, CardBodyProps>(({ className, ...props }, ref) => (
+export const CardBody = forwardRef<HTMLDivElement, CardBodyProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.body, className)} />
 ));
 CardBody.displayName = "Card.Body";
 
 /** The card's footer — a row for actions or supporting meta, aligned per `align`. */
-const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
+export const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
   ({ align = "end", className, ...props }, ref) => (
     <div {...props} ref={ref} className={cx(styles.footer, footerAlignClass[align], className)} />
   ),
@@ -235,7 +235,7 @@ const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
 CardFooter.displayName = "Card.Footer";
 
 /** Edge-to-edge media (an image, a video, a chart), clipped to the card's rounded corners. Beside the content, filling the full height, in a horizontal card. */
-const CardMedia = forwardRef<HTMLDivElement, CardMediaProps>(({ className, ...props }, ref) => (
+export const CardMedia = forwardRef<HTMLDivElement, CardMediaProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.media, className)} />
 ));
 CardMedia.displayName = "Card.Media";

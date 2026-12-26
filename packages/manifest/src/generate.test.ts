@@ -137,12 +137,32 @@ describe("generateManifest on the components package", () => {
     expect(withRef).toEqual([]);
   });
 
+  it("gives every part a name of its own, says how to use it in a server file, and lists none as a component", () => {
+    const compounds = result.manifest.components.filter((component) => component.parts.length > 0);
+    expect(compounds.length).toBeGreaterThan(30);
+    for (const component of compounds) {
+      expect(component.serverFiles).toContain("Next.js server file");
+      for (const part of component.parts) expect(part.importName).toBe(part.name.replace(".", ""));
+    }
+    const names = new Set(compounds.flatMap((component) => component.parts.map((part) => part.importName)));
+    expect([...result.manifest.components, ...result.manifest.helpers].filter((component) => names.has(component.name))).toEqual([]);
+    expect(result.manifest.components.find((component) => component.name === "Button")?.serverFiles).toBeUndefined();
+  });
+
   it("finds a compound component's parts under their public names, including ones its file does not export", () => {
     const menu = result.manifest.components.find((component) => component.name === "Menu");
     expect(menu?.parts.map((part) => part.name)).toEqual(expect.arrayContaining(["Menu.Item", "Menu.Content", "Menu.Sub"]));
     const accordion = result.manifest.components.find((component) => component.name === "Accordion");
     const item = accordion?.parts.find((part) => part.name === "Accordion.Item");
     expect(item?.props.length).toBeGreaterThan(0);
+  });
+
+  it("reads a part whose props are a union by the main type, and leaves `| undefined` out of an optional prop's type", () => {
+    const part = (component: string, name: string) => result.manifest.components.find((entry) => entry.name === component)?.parts.find((entry) => entry.name === name);
+    const link = part("Breadcrumb", "Breadcrumb.Link");
+    expect(link?.extends).toEqual(['Omit<LinkProps, "underline">']);
+    expect(link?.props.find((prop) => prop.name === "href")?.required).toBe(false);
+    expect(part("PageHeader", "PageHeader.Title")?.props.find((prop) => prop.name === "data-testid")?.type).toBe("string");
   });
 
   it("reads the tier and category from the catalog, an application shell's included", () => {

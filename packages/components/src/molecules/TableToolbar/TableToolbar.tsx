@@ -30,6 +30,7 @@ import type {
   TableToolbarSummaryLabels,
   TableToolbarSummaryProps,
 } from "./TableToolbar.types";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 
 // A chip is a step smaller than a button of the same size, as `Tag` is wherever it sits beside one.
@@ -127,7 +128,7 @@ const TableToolbarRoot = forwardRef<HTMLDivElement, TableToolbarProps>(
 TableToolbarRoot.displayName = "TableToolbar";
 
 /** A wrapping row of the bar: what shares it moves to the next line when it doesn't fit. */
-const TableToolbarRow = forwardRef<HTMLDivElement, TableToolbarRowProps>(({ className, children, ...props }, ref) => (
+export const TableToolbarRow = forwardRef<HTMLDivElement, TableToolbarRowProps>(({ className, children, ...props }, ref) => (
   <div ref={ref} {...props} className={cx(styles.row, className)}>
     {children}
   </div>
@@ -138,7 +139,7 @@ TableToolbarRow.displayName = "TableToolbar.Row";
  * Sizes the search field: it wants a usable width before its row wraps, grows into spare room up to a measure, and never
  * shrinks to nothing. Put a `SearchInput` in it.
  */
-const TableToolbarSearch = forwardRef<HTMLDivElement, TableToolbarSearchProps>(({ className, children, ...props }, ref) => (
+export const TableToolbarSearch = forwardRef<HTMLDivElement, TableToolbarSearchProps>(({ className, children, ...props }, ref) => (
   <div ref={ref} {...props} className={cx(styles.search, className)}>
     {children}
   </div>
@@ -150,7 +151,7 @@ TableToolbarSearch.displayName = "TableToolbar.Search";
  * controls in the panel and their state are yours. Inside a `Toolbar`, wrap it in a `Toolbar.Item` so it joins the arrow-key
  * order: it hands every prop it is given to its button, so a `Select` or a popover trigger works the same way there.
  */
-const TableToolbarFilter = forwardRef<HTMLButtonElement, TableToolbarFilterProps>(
+export const TableToolbarFilter = forwardRef<HTMLButtonElement, TableToolbarFilterProps>(
   (
     {
       label,
@@ -269,7 +270,7 @@ const makeActiveFiltersLabels = (formatNumber: (value: number) => string): Table
  * appearance). Removing a chip from the keyboard moves focus to the next chip, or, if it was the last, to the nearest
  * control before it, so the keyboard user doesn't lose their place.
  */
-const TableToolbarActiveFilters = forwardRef<HTMLDivElement, TableToolbarActiveFiltersProps>(
+export const TableToolbarActiveFilters = forwardRef<HTMLDivElement, TableToolbarActiveFiltersProps>(
   (
     {
       items: itemsProp,
@@ -404,11 +405,12 @@ const makeSummaryLabels = (formatNumber: (value: number) => string): TableToolba
  * first count to appear is not (a `count` left `undefined` means it isn't known yet, so the one that arrives later is a first
  * appearance, not a change).
  */
-const TableToolbarSummary = forwardRef<HTMLDivElement, TableToolbarSummaryProps>(
+export const TableToolbarSummary = forwardRef<HTMLDivElement, TableToolbarSummaryProps>(
   (
-    { count, total, loading = false, size: sizeProp, announce = true, labels: ownLabels, formatNumber: ownFormatNumber, className, ...props },
+    { count, total, isLoading = false, size: sizeProp, announce = true, labels: ownLabels, formatNumber: ownFormatNumber, className, ...props },
     ref,
   ) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("TableToolbar.Summary", props, { loading: "isLoading" });
     const labelOverrides = useProvidedLabels("TableToolbarSummary", ownLabels);
     const formatNumber = useFormatNumber(ownFormatNumber);
     const bar = useContext(TableToolbarContext);
@@ -424,7 +426,7 @@ const TableToolbarSummary = forwardRef<HTMLDivElement, TableToolbarSummaryProps>
     useEffect(() => {
       // Loading: the count on screen is out of date or not there yet, so say nothing; what arrives afterwards is compared with
       // the last count announced (a change), or is a first appearance if there was none.
-      if (loading) return;
+      if (isLoading) return;
       // Nothing shown yet: forget the last text, so the one that arrives is a first appearance.
       if (shown === undefined) {
         previousText.current = undefined;
@@ -437,11 +439,11 @@ const TableToolbarSummary = forwardRef<HTMLDivElement, TableToolbarSummaryProps>
       if (previousText.current === text) return;
       previousText.current = text;
       if (announce) say(text);
-    }, [announce, say, loading, shown, text]);
+    }, [announce, say, isLoading, shown, text]);
 
     return (
       <>
-        {loading ? (
+        {isLoading ? (
           <div ref={ref} {...props} aria-busy="true" className={cx(styles.summary, styles.summaryLoading, textClass[size], className)}>
             <Skeleton variant="text" className={styles.summarySkeleton} />
             <VisuallyHidden>{labels.loading}</VisuallyHidden>
@@ -474,7 +476,7 @@ const makeSelectionLabels = (formatNumber: (value: number) => string): TableTool
  * shows only while something is selected. A change in the selection is announced (never the first appearance); when the
  * selection empties with keyboard focus inside the row, focus moves to the nearest control before it.
  */
-const TableToolbarSelection = forwardRef<HTMLDivElement, TableToolbarSelectionProps>(
+export const TableToolbarSelection = forwardRef<HTMLDivElement, TableToolbarSelectionProps>(
   (
     {
       count: countProp,

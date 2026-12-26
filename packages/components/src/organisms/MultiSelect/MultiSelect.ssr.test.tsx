@@ -31,7 +31,7 @@ const variants: Array<[string, Partial<MultiSelectProps>]> = [
   ["with chips", { defaultValue: ["a", "b"], clearable: true }],
   ["named and required", { name: "pick", required: true }],
   ["named with values", { name: "pick", defaultValue: ["a", "1"] }],
-  ["loading and in error", { defaultOpen: true, loading: true, error: true }],
+  ["loading and in error", { defaultOpen: true, isLoading: true, hasLoadError: true }],
   ["right to left", { defaultOpen: true, dir: "rtl", defaultValue: ["a"] }],
   ["full width", { defaultOpen: true, presentation: "full-width" }],
   ["a responsive presentation", { defaultOpen: true, presentation: { base: "full-width", sm: "anchored" } }],

@@ -330,7 +330,7 @@ export const FieldMatchesTagsInput: Story = {
           <TagsInput aria-label={`Tags empty ${size}`} size={size} />
           <MultiSelect aria-label={`Empty ${size}`} size={size} options={countries} />
           <TagsInput aria-label={`Tags chips ${size}`} size={size} defaultValue={["Canada"]} />
-          <MultiSelect aria-label={`Chips ${size}`} size={size} options={countries} defaultValue={["ca"]} loading />
+          <MultiSelect aria-label={`Chips ${size}`} size={size} options={countries} defaultValue={["ca"]} isLoading />
         </div>
       ))}
     </Page>

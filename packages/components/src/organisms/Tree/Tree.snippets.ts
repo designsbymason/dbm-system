@@ -125,10 +125,10 @@ ${tree("checkable\n  checkedIds={checked}\n  onCheckedChange={setChecked}\n  def
   empty={<Text color="secondary">Nothing matched.</Text>}
 />`,
 
-  loading: `{/* loading: placeholder rows. With no rows yet they stand in for the tree and the empty message; with rows they are
+  loading: `{/* isLoading: placeholder rows. With no rows yet they stand in for the tree and the empty message; with rows they are
     added after the last one. The tree is aria-busy meanwhile. loadingCount (default 3) is held between 0 and 20. */}
-<Tree aria-label="Project files" nodes={[]} loading />
-<Tree aria-label="Project files" nodes={files} loading loadingCount={2} />`,
+<Tree aria-label="Project files" nodes={[]} isLoading />
+<Tree aria-label="Project files" nodes={files} isLoading loadingCount={2} />`,
 
   rowMenu: `{/* onItemContextMenu: the tree says which row a right-click, the context-menu key or Shift+F10 was for, and where; it
     draws no menu. Wrap it in a ContextMenu (the trigger is a div round the tree, so a right-click and a long press open it) and
@@ -192,7 +192,7 @@ export interface TreePlaygroundSnippetArgs {
   maxHeight?: number | string;
   highlightQuery?: string;
   dir?: "ltr" | "rtl";
-  loading?: boolean;
+  isLoading?: boolean;
   loadingCount?: number;
   renamable?: boolean;
   "aria-label"?: string;
@@ -212,8 +212,8 @@ export function treePlaygroundSnippet(args: TreePlaygroundSnippetArgs): string {
   if (args.maxHeight !== undefined && args.maxHeight !== "") attributes.push(typeof args.maxHeight === "number" ? `maxHeight={${args.maxHeight}}` : `maxHeight=${quote(args.maxHeight)}`);
   if (args.highlightQuery) attributes.push(`highlightQuery=${quote(args.highlightQuery)}`);
   if (args.dir === "rtl") attributes.push('dir="rtl"');
-  if (args.loading) attributes.push("loading");
-  if (args.loading && args.loadingCount !== undefined && args.loadingCount !== 3) attributes.push(`loadingCount={${args.loadingCount}}`);
+  if (args.isLoading) attributes.push("isLoading");
+  if (args.isLoading && args.loadingCount !== undefined && args.loadingCount !== 3) attributes.push(`loadingCount={${args.loadingCount}}`);
   if (args.renamable) attributes.push("renamable");
   return `${icons}\n<Tree aria-label=${quote(args["aria-label"] || "Project files")} nodes={${rows}}${attributes.length ? ` ${attributes.join(" ")}` : ""} />`;
 }

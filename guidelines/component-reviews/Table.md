@@ -533,3 +533,7 @@ Found in the DataTable review: a browser leaves a partly visible control where i
 - Added: a Selected rows story and Docs section, `Table.docs.test.ts` for the token table, and a real-browser check for the above. The `loadingLabel` comment and Docs no longer say the text is announced.
 
 Not tried: a screen reader, a real phone, Safari, Firefox.
+
+## Audit finding 031: renamed props (2026-12-26, approved; stays Finalized)
+**Changed:** `loading` on `Table.Body` is now `isLoading` ([ADR-0293](../adr/0293-a-boolean-that-is-not-html-says-is-or-has-so-loading-becomes-isloading-and-a-list-that-failed-is-hasloaderror-over-keeping-both-names.md)). The behaviour and the look are unchanged. An old name is a type error, and a warning in development.
+**Verified:** by a test that gives each component its old name and its new one.

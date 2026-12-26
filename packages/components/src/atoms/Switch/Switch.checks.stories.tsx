@@ -40,14 +40,14 @@ export const RealKeys: Story = {
 function Saving() {
   const [loading, setLoading] = useState(false);
   return (
-    <Switch loading={loading} onCheckedChange={() => setLoading(true)}>
+    <Switch isLoading={loading} onCheckedChange={() => setLoading(true)}>
       Sync
     </Switch>
   );
 }
 
 export const LoadingKeepsFocus: Story = {
-  name: "Turning loading on under the keyboard keeps focus and ignores presses — keyboard test",
+  name: "Turning isLoading on under the keyboard keeps focus and ignores presses — keyboard test",
   render: () => <Saving />,
   play: async ({ canvasElement }) => {
     const toggle = within(canvasElement).getByRole("switch");

@@ -1,4 +1,7 @@
 export { Carousel } from "./Carousel";
+// Each part by its own name too, for a Next.js server file, where `Carousel.AutoPlayToggle` can't be read (ADR-0292).
+export { CarouselAutoPlayToggle, CarouselIndicators, CarouselNext, CarouselPrevious } from "./CarouselParts";
+export { CarouselSlide } from "./CarouselSlide";
 export type {
   CarouselAlign,
   CarouselAutoPlay,

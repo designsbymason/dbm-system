@@ -137,7 +137,7 @@ function HoverCardRoot({
  * instead. Give it an `href`: an `<a>` without one is not focusable, so the
  * card could not be opened from the keyboard.
  */
-const HoverCardTrigger = forwardRef<HTMLAnchorElement, HoverCardTriggerProps>(
+export const HoverCardTrigger = forwardRef<HTMLAnchorElement, HoverCardTriggerProps>(
   ({ asChild = false, className, href, tabIndex, onTouchStart, onFocus, ...props }, ref) => {
     // `asChild` can't be checked: the child may already be focusable.
     const isUnreachable = !asChild && href === undefined && tabIndex === undefined;
@@ -187,7 +187,7 @@ HoverCardTrigger.displayName = "HoverCard.Trigger";
  * `document.body` by default, outside the trigger's own tree. It has no
  * `role` and no accessible name: it is a preview, not a dialog.
  */
-const HoverCardContent = forwardRef<HTMLDivElement, HoverCardContentProps>(
+export const HoverCardContent = forwardRef<HTMLDivElement, HoverCardContentProps>(
   (
     {
       side = "top",
@@ -246,7 +246,7 @@ HoverCardContent.displayName = "HoverCard.Content";
  * through the content's padding to the card's edges and takes the card's
  * rounded top corners. Put it first inside `HoverCard.Content`.
  */
-const HoverCardMedia = forwardRef<HTMLDivElement, HoverCardMediaProps>(({ className, ...props }, ref) => (
+export const HoverCardMedia = forwardRef<HTMLDivElement, HoverCardMediaProps>(({ className, ...props }, ref) => (
   <div ref={ref} className={cx(styles.media, className)} {...props} />
 ));
 HoverCardMedia.displayName = "HoverCard.Media";

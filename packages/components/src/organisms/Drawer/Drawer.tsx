@@ -205,7 +205,7 @@ function DrawerRoot({
  * The element that opens the drawer on click. Renders an unstyled native `<button>` by default — pass `asChild`
  * to use one of this system's own interactive components (`Button`, `IconButton`) instead.
  */
-const DrawerTrigger = forwardRef<HTMLButtonElement, DrawerTriggerProps>(
+export const DrawerTrigger = forwardRef<HTMLButtonElement, DrawerTriggerProps>(
   ({ asChild = false, className, onClick, ...props }, ref) => {
     const drawer = useContext(DrawerContext);
     return (
@@ -229,7 +229,7 @@ DrawerTrigger.displayName = "Drawer.Trigger";
  * outside the trigger's own tree. A press on the scrim, Escape and the built-in close button all close it; see
  * `closeOnOutsideClick` and `closeOnEscape` to take any of them away.
  */
-const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
+export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
   (
     {
       size = "md",
@@ -413,7 +413,7 @@ const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
 DrawerContent.displayName = "Drawer.Content";
 
 /** The top section of the drawer: usually a `Drawer.Title` and optionally a `Drawer.Description`. */
-const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>((props, ref) => {
+export const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>((props, ref) => {
   // The header is where a touch can take hold of the panel to swipe it away (see `swipeToDismiss`), and says so only
   // while the gesture is available.
   const grabbable = useContext(DrawerGestureContext);
@@ -425,13 +425,13 @@ DrawerHeader.displayName = "Drawer.Header";
  * The drawer's name, announced when it opens, rendered as a heading. Every drawer should have one; use
  * `VisuallyHidden` around it when the design shows no heading.
  */
-const DrawerTitle = forwardRef<HTMLHeadingElement, DrawerTitleProps>((props, ref) => (
+export const DrawerTitle = forwardRef<HTMLHeadingElement, DrawerTitleProps>((props, ref) => (
   <OverlayTitle ref={ref} {...props} />
 ));
 DrawerTitle.displayName = "Drawer.Title";
 
 /** A sentence or two on what the drawer is for, read out after its title when it opens. */
-const DrawerDescription = forwardRef<HTMLParagraphElement, DrawerDescriptionProps>((props, ref) => (
+export const DrawerDescription = forwardRef<HTMLParagraphElement, DrawerDescriptionProps>((props, ref) => (
   <OverlayDescription ref={ref} {...props} />
 ));
 DrawerDescription.displayName = "Drawer.Description";
@@ -440,17 +440,17 @@ DrawerDescription.displayName = "Drawer.Description";
  * The main content, a scroll region that takes whatever height is left between the header and the footer, so
  * long content scrolls inside the drawer while they stay in view.
  */
-const DrawerBody = forwardRef<HTMLDivElement, DrawerBodyProps>((props, ref) => <OverlayBody ref={ref} {...props} />);
+export const DrawerBody = forwardRef<HTMLDivElement, DrawerBodyProps>((props, ref) => <OverlayBody ref={ref} {...props} />);
 DrawerBody.displayName = "Drawer.Body";
 
 /** The bottom section of the drawer: its actions, usually `Button`s. */
-const DrawerFooter = forwardRef<HTMLDivElement, DrawerFooterProps>((props, ref) => (
+export const DrawerFooter = forwardRef<HTMLDivElement, DrawerFooterProps>((props, ref) => (
   <OverlayFooter ref={ref} {...props} />
 ));
 DrawerFooter.displayName = "Drawer.Footer";
 
 /** An element that closes the drawer on click, placed anywhere inside `Drawer.Content`. */
-const DrawerClose = forwardRef<HTMLButtonElement, DrawerCloseProps>(
+export const DrawerClose = forwardRef<HTMLButtonElement, DrawerCloseProps>(
   ({ asChild = false, className, onClick, ...props }, ref) => {
     const drawer = useContext(DrawerContext);
     const busy = useContext(OverlayContentContext)?.busy ?? false;

@@ -36,7 +36,7 @@ const variants: Array<[string, Partial<CommandPaletteProps>]> = [
   ["with recent commands", { defaultOpen: true, recent: ["settings"] }],
   ["with a starting search", { defaultOpen: true, defaultQuery: "set" }],
   ["a controlled search", { defaultOpen: true, query: "file" }],
-  ["loading with an error", { defaultOpen: true, loading: true, error: true }],
+  ["loading with an error", { defaultOpen: true, isLoading: true, hasLoadError: true }],
   ["no commands", { defaultOpen: true, commands: [] }],
   ["searched by the caller", { defaultOpen: true, filter: false }],
   ["a custom hotkey, none of the hints", { defaultOpen: true, hotkey: "alt+p", showHints: false }],

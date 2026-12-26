@@ -24,8 +24,8 @@ export const switchSnippets = {
 {/* hasError marks the switch invalid — pair it with a FieldError that says what's wrong */}
 <Switch hasError>Error state</Switch>
 
-{/* loading shows a spinner and blocks changes while something is in flight */}
-<Switch loading>Loading</Switch>`,
+{/* isLoading shows a spinner and blocks changes while something is in flight */}
+<Switch isLoading>Loading</Switch>`,
 
   withThumbIcons: `{/* checkedIcon and uncheckedIcon put an icon on the thumb for each state. MoonIcon and SunIcon come from
     @dbm-system/icons. */}
@@ -59,7 +59,7 @@ export interface SwitchPlaygroundSnippetArgs {
   hasError?: boolean;
   disabled?: boolean;
   defaultChecked?: boolean;
-  loading?: boolean;
+  isLoading?: boolean;
   required?: boolean;
   name?: string;
   value?: string;
@@ -81,7 +81,7 @@ export function switchPlaygroundSnippet(args: SwitchPlaygroundSnippetArgs): stri
   const unchecked = iconName(args.uncheckedIcon);
   if (checked) attributes.push(`checkedIcon={${checked}}`);
   if (unchecked) attributes.push(`uncheckedIcon={${unchecked}}`);
-  if (args.loading) attributes.push("loading");
+  if (args.isLoading) attributes.push("isLoading");
   if (args.hasError) attributes.push("hasError");
   if (args.required) attributes.push("required");
   if (args.name) attributes.push(`name="${args.name}"`);

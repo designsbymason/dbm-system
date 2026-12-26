@@ -116,3 +116,8 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
 **Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
 **Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.
+
+## Audit finding 011: its parts in a Next.js server file (2026-12-26, approved; stays Finalized)
+**Found:** `Stepper` could not be used with its parts in a server file, and with the parts imported by name it was drawn differently there from a client file.
+**Changed:** each part has a name of its own, and `Stepper` recognises its parts through one shared helper ([ADR-0292](../adr/0292-every-part-has-a-name-of-its-own-and-a-parent-recognises-it-through-one-helper-over-dotted-names-only-or-a-server-build.md)). The look and the props are unchanged.
+**Verified:** `check-fresh-app` compares the HTML of the two files with Turbopack and webpack in Chromium, and fails on the old code.

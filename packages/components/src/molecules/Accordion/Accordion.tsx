@@ -195,7 +195,7 @@ const AccordionRoot = forwardRef<HTMLDivElement, AccordionProps>((props, ref) =>
 AccordionRoot.displayName = "Accordion";
 
 /** A single disclosure section within an `Accordion` — an `Accordion.Trigger` and `Accordion.Content` pair. */
-const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
+export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
   ({ value, disabled, asChild = false, className, children, ...props }, ref) => (
     <AccordionPrimitive.Item
       {...props}
@@ -218,7 +218,7 @@ AccordionItem.displayName = "Accordion.Item";
  * `Header` is folded in here rather than exposed as its own sub-part, since
  * it's a semantic-only wrapper with no visible styling of its own.
  */
-const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
+export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
   (triggerProps, ref) => {
     const { asChild = false, icon = CaretDownIcon, hideIcon = false, className, children, ...props } = triggerProps;
     const headingLevel = useContext(AccordionHeadingLevelContext);
@@ -267,7 +267,7 @@ const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
 AccordionTrigger.displayName = "Accordion.Trigger";
 
 /** The panel revealed/hidden as its item's own open state toggles. */
-const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps>(
+export const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps>(
   ({ className, children, ...props }, ref) => {
     const size = useContext(AccordionSizeContext);
     return (

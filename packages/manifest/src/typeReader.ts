@@ -126,10 +126,12 @@ export function createTypeReader({ checker, isExternal, propsOwner }: TypeReader
     const type = declaration ? checker.getTypeOfSymbolAtLocation(member, declaration) : undefined;
     const literals = node ? literalsOf(node) : type && literalsIn(type);
     const written = node ? textOf(node) : declaration && ts.isMethodSignature(declaration) ? textOf(declaration).replace(/^[^(<]*/, "").replace(/\)\s*:\s*([^:]*);?$/, ") => $1") : type ? checker.typeToString(checker.getNonNullableType(type)) : "unknown";
+    const isOptional = Boolean(member.flags & ts.SymbolFlags.Optional);
     return {
       name: member.name,
-      type: written,
-      required: !(member.flags & ts.SymbolFlags.Optional),
+      // Optional already says it can be left out; `| undefined` is there for `exactOptionalPropertyTypes` and tells a reader nothing more.
+      type: isOptional ? written.replace(/ \| undefined$/, "") : written,
+      required: !isOptional,
       ...(defaultTag ? { default: ts.displayPartsToString(defaultTag.text).trim() } : {}),
       description: describeProp(ts.displayPartsToString(member.getDocumentationComment(checker))),
       ...literals,

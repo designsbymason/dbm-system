@@ -63,6 +63,7 @@ import type {
   SidebarToggleProps,
 } from "./Sidebar.types";
 import { useSidebarState } from "./useSidebarState";
+import { isElementOf } from "../../internal/partType";
 
 
 /** How many groups may nest before the development warning: deeper than this is a tree, and `Tree` is its own component. */
@@ -199,7 +200,7 @@ function isWideCount(content: ReactNode, max: number | undefined): boolean {
  */
 function renderBadge(badge: ReactNode, rail: boolean, onSolidFill: boolean): ReactNode {
   if (badge === undefined || badge === null) return null;
-  const own = isValidElement(badge) && badge.type === Badge;
+  const own = isElementOf(badge, Badge);
   const props = own ? (badge as ReactElement<BadgeProps>).props : undefined;
   const max = own ? props?.max : rail && typeof badge === "number" ? RAIL_COUNT_MAX : undefined;
   const wide = rail && isWideCount(own ? props?.children : badge, max);
@@ -593,7 +594,7 @@ SidebarRoot.displayName = "Sidebar";
  * `Navbar`) acts on it. Optional: a `Sidebar` with no provider holds its own. Wrap the page shell in it, and read the state in your own
  * parts with `useSidebar()`.
  */
-function SidebarProvider({ children, collapseBelow = "md", labels: ownLabels, ...stateProps }: SidebarProviderProps) {
+export function SidebarProvider({ children, collapseBelow = "md", labels: ownLabels, ...stateProps }: SidebarProviderProps) {
   const labels = useProvidedLabels("Sidebar", ownLabels);
   const { state, changeMenu, menuButtonRef } = useSidebarState(stateProps);
   const resolvedLabels = mergeDefined(defaultLabels, labels);
@@ -619,7 +620,7 @@ function SidebarProvider({ children, collapseBelow = "md", labels: ownLabels, ..
 SidebarProvider.displayName = "Sidebar.Provider";
 
 /** The top of the sidebar: a brand, a workspace switcher. It stays in view above the scrolling content. */
-const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(({ className, ...props }, ref) => (
+export const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.header, className)} />
 ));
 SidebarHeader.displayName = "Sidebar.Header";
@@ -630,14 +631,14 @@ SidebarHeader.displayName = "Sidebar.Header";
  * tab stop of its own, and a label can be cut with an ellipsis against the region's real width. In the phone panel the panel's body
  * scrolls instead.
  */
-const SidebarContent = forwardRef<HTMLDivElement, SidebarContentProps>(({ className, ...props }, ref) => {
+export const SidebarContent = forwardRef<HTMLDivElement, SidebarContentProps>(({ className, ...props }, ref) => {
   const inPanel = useContext(SidebarPanelContext);
   return <div {...props} ref={ref} className={cx(styles.content, inPanel && styles.panelContent, className)} />;
 });
 SidebarContent.displayName = "Sidebar.Content";
 
 /** The bottom of the sidebar, which stays in view below the scrolling content: an account menu, a help link, the toggle. */
-const SidebarFooter = forwardRef<HTMLDivElement, SidebarFooterProps>(({ className, ...props }, ref) => (
+export const SidebarFooter = forwardRef<HTMLDivElement, SidebarFooterProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.footer, className)} />
 ));
 SidebarFooter.displayName = "Sidebar.Footer";
@@ -646,7 +647,7 @@ SidebarFooter.displayName = "Sidebar.Footer";
  * A navigation: a named `<nav>` holding a list of `Sidebar.Item`s, `Sidebar.Group`s, `Sidebar.Section`s and `Sidebar.Separator`s. A
  * sidebar can hold several (a main one and a settings one); give each its own `aria-label` so they are told apart.
  */
-const SidebarNav = forwardRef<HTMLElement, SidebarNavProps>(
+export const SidebarNav = forwardRef<HTMLElement, SidebarNavProps>(
   ({ children, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
     const { labels } = useSidebarStateContext("Sidebar.Nav");
     const name = ariaLabelledBy === undefined ? (ariaLabel ?? labels.navigation) : ariaLabel;
@@ -667,7 +668,7 @@ SidebarNav.displayName = "Sidebar.Nav";
  * A heading over a list of items. In the rail the heading is hidden (it still names the list) and a line sets the section apart from the
  * one before it.
  */
-const SidebarSection = forwardRef<HTMLLIElement, SidebarSectionProps>(
+export const SidebarSection = forwardRef<HTMLLIElement, SidebarSectionProps>(
   ({ label, action, collapsible = false, open: openProp, defaultOpen = true, onOpenChange, value, children, className, ...props }, ref) => {
     const headingId = useId();
     const listId = useId();
@@ -729,7 +730,7 @@ const SidebarSection = forwardRef<HTMLLIElement, SidebarSectionProps>(
 SidebarSection.displayName = "Sidebar.Section";
 
 /** A line between two parts of a list. Decorative: it is not announced. */
-const SidebarSeparator = forwardRef<HTMLLIElement, SidebarSeparatorProps>(({ className, ...props }, ref) => (
+export const SidebarSeparator = forwardRef<HTMLLIElement, SidebarSeparatorProps>(({ className, ...props }, ref) => (
   <li {...props} ref={ref} aria-hidden="true" className={cx(styles.separator, className)} />
 ));
 SidebarSeparator.displayName = "Sidebar.Separator";
@@ -741,7 +742,7 @@ const SKELETON_WIDTHS = ["72%", "56%", "84%", "64%", "48%"];
  * pulse. It goes where the items will, inside a `Sidebar.Nav` or a `Sidebar.Section`, and is replaced by them when they arrive. It is hidden from
  * assistive technology except for one polite "Loading" status (the `loading` label), and is busy. In the rail only the icons are drawn.
  */
-const SidebarSkeleton = forwardRef<HTMLLIElement, SidebarSkeletonProps>(({ rows = 5, animated = true, className, ...props }, ref) => {
+export const SidebarSkeleton = forwardRef<HTMLLIElement, SidebarSkeletonProps>(({ rows = 5, animated = true, className, ...props }, ref) => {
   const { railed } = useSidebarContext("Sidebar.Skeleton");
   const { labels } = useSidebarStateContext("Sidebar.Skeleton");
   const animation = animated ? "pulse" : "none";
@@ -769,7 +770,7 @@ SidebarSkeleton.displayName = "Sidebar.Skeleton";
  * `href`). With `asChild` all of these are drawn inside the router's link, around its own content. In the rail its text moves to a
  * tooltip and stays its accessible name. Inside a rail group's floating menu it is an item of that menu.
  */
-const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(
+export const SidebarItem = forwardRef<HTMLElement, SidebarItemProps>(
   (
     {
       current: currentProp,
@@ -961,7 +962,7 @@ function hasNodeContent(node: ReactNode): boolean {
  * (arrow keys, typeahead, `Escape`), a nested group in it a submenu. Give it a `label` and `Sidebar.Item` children; a group is a button
  * only, so a page that is also a parent is the group's first item.
  */
-const SidebarGroup = forwardRef<HTMLButtonElement, SidebarGroupProps>(
+export const SidebarGroup = forwardRef<HTMLButtonElement, SidebarGroupProps>(
   (
     {
       label,
@@ -1144,7 +1145,7 @@ const accountAvatarStyle = { "--avatar-dimension-base": "var(--sidebar-item-box)
  * it is the avatar alone, with the name as its tooltip and its accessible name, and the menu opens beside the rail. With no children it is a
  * plain button for your own `onClick`.
  */
-const SidebarAccount = forwardRef<HTMLButtonElement, SidebarAccountProps>(
+export const SidebarAccount = forwardRef<HTMLButtonElement, SidebarAccountProps>(
   ({ name, description, avatar, src, menuSide, children, className, ...props }, ref) => {
     const { railed, dir, menuContainer } = useSidebarContext("Sidebar.Account");
     const outward = useOutwardSide();
@@ -1200,7 +1201,7 @@ SidebarAccount.displayName = "Sidebar.Account";
  * sidebar sits against while it is open. It is hidden below the `collapseBelow` width, where the sidebar is a panel and has no rail, and
  * in the panel itself. Put it in the header or the footer, or outside the sidebar inside a `Sidebar.Provider`.
  */
-const SidebarToggle = forwardRef<HTMLButtonElement, SidebarToggleProps>(
+export const SidebarToggle = forwardRef<HTMLButtonElement, SidebarToggleProps>(
   ({ collapseIcon, expandIcon, variant: ownVariant, tone = "neutral", size: ownSize, className, onClick, "aria-label": ariaLabel, ...props }, ref) => {
     const { state, labels, collapseBelow } = useSidebarStateContext("Sidebar.Toggle");
     const sidebar = useContext(SidebarContext);
@@ -1239,7 +1240,7 @@ SidebarToggle.displayName = "Sidebar.Toggle";
  * the page. It sits outside the sidebar (in a `Navbar`, a page header) inside a `Sidebar.Provider`, and the panel gives focus back to it
  * when it closes.
  */
-const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
+export const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
   ({ icon = ListIcon, variant: ownVariant, tone, size: ownSize, className, onClick, "aria-label": ariaLabel, ...props }, ref) => {
     const { state, labels, collapseBelow, menuButtonRef } = useSidebarStateContext("Sidebar.MenuButton");
     const sidebar = useContext(SidebarContext);

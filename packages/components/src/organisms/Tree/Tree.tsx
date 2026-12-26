@@ -36,6 +36,7 @@ import { useTreeList } from "./useTreeList";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useHoldEscape } from "../../internal/useHoldEscape";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 const sizeClass: Record<TreeSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -59,7 +60,7 @@ const MENU_KEY_ECHO_MS = 500;
 // How many rows Page Up and Page Down move when the box that scrolls has no measured height (a tree that does not scroll).
 const PAGE_FALLBACK_ROWS = 10;
 
-// The shape of the placeholder rows `loading` draws: a few levels and a few widths, repeated, so it reads as a small tree.
+// The shape of the placeholder rows `isLoading` draws: a few levels and a few widths, repeated, so it reads as a small tree.
 const PLACEHOLDER_LEVELS = [1, 2, 2, 1] as const;
 const PLACEHOLDER_WIDTHS = ["55%", "40%", "65%", "50%"] as const;
 const MAX_PLACEHOLDERS = 20;
@@ -129,7 +130,7 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
       defaultExpandedIds,
       defaultExpandAll = false,
       onExpandedChange,
-      loading = false,
+      isLoading = false,
       loadingCount = DEFAULT_PLACEHOLDERS,
       loadingIds,
       errorIds,
@@ -158,6 +159,7 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
     },
     ref,
   ) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("Tree", props, { loading: "isLoading" });
     const labelsProp = useProvidedLabels("Tree", ownLabels);
     const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
@@ -709,7 +711,7 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
       />
     ));
 
-    const placeholders = loading ? normalizeLoadingCount(loadingCount) : 0;
+    const placeholders = isLoading ? normalizeLoadingCount(loadingCount) : 0;
     // Placeholders follow the last row, so they are drawn with the last window of a long tree.
     const placeholderRows =
       placeholders > 0 && end >= rows.length
@@ -737,10 +739,10 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
             id={id}
             data-testid={dataTestId}
             role="group"
-            aria-busy={loading || undefined}
-            className={cx(styles.root, loading ? undefined : styles.emptyRoot)}
+            aria-busy={isLoading || undefined}
+            className={cx(styles.root, isLoading ? undefined : styles.emptyRoot)}
           >
-            {loading ? (
+            {isLoading ? (
               <>
                 {placeholderRows}
                 <VisuallyHidden>{labels.loading}</VisuallyHidden>
@@ -758,7 +760,7 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(
             data-testid={dataTestId}
             role="tree"
             aria-multiselectable={multiselectable || undefined}
-            aria-busy={loading || undefined}
+            aria-busy={isLoading || undefined}
             tabIndex={activeDrawn ? -1 : 0}
             className={styles.root}
             style={treeStyle}

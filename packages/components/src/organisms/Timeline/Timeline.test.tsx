@@ -621,7 +621,7 @@ describe("Timeline — loading more, loading and empty", () => {
     const { rerender, container } = render(<Basic onLoadMore={onLoadMore} />);
     await user.click(screen.getByRole("button", { name: "Load more" }));
     expect(onLoadMore).toHaveBeenCalledTimes(1);
-    rerender(<Basic onLoadMore={onLoadMore} loading />);
+    rerender(<Basic onLoadMore={onLoadMore} isLoading />);
     expect(screen.getByRole("button", { name: "Loading…" })).toHaveAttribute("aria-disabled", "true");
     expect(container.querySelector("ol")).toHaveAttribute("aria-busy", "true");
   });
@@ -639,21 +639,21 @@ describe("Timeline — loading more, loading and empty", () => {
     const user = userEvent.setup();
     const { rerender } = render(<Basic onLoadMore={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Load more" }));
-    rerender(<Basic onLoadMore={() => {}} loading />);
+    rerender(<Basic onLoadMore={() => {}} isLoading />);
     (document.activeElement as HTMLElement | null)?.blur();
     rerender(<Basic onLoadMore={() => {}} />);
     expect(screen.getByRole("button", { name: "Load more" })).toHaveFocus();
   });
 
   it("draws placeholder events while loading, hidden from assistive technology, the count given", () => {
-    const { container, rerender } = render(<Basic loading />);
+    const { container, rerender } = render(<Basic isLoading />);
     expect(container.querySelectorAll("li[aria-hidden='true']")).toHaveLength(3);
-    rerender(<Basic loading loadingCount={5} />);
+    rerender(<Basic isLoading loadingCount={5} />);
     expect(container.querySelectorAll("li[aria-hidden='true']")).toHaveLength(5);
   });
 
   it("stands the placeholders in for the list when there are no events yet, with no empty message", () => {
-    render(<Timeline aria-label="x" loading>{[]}</Timeline>);
+    render(<Timeline aria-label="x" isLoading>{[]}</Timeline>);
     expect(screen.queryByText("No events yet")).toBeNull();
   });
 
@@ -762,15 +762,15 @@ describe("Timeline — orientation, alternate and the position of each event", (
 
 describe("Timeline — the review's fixes", () => {
   it("clamps loadingCount: a finite count to 0–20, and Infinity or NaN to the default", () => {
-    const { container, rerender } = render(<Basic loading loadingCount={Number.POSITIVE_INFINITY} />);
+    const { container, rerender } = render(<Basic isLoading loadingCount={Number.POSITIVE_INFINITY} />);
     expect(container.querySelectorAll("li[aria-hidden='true']")).toHaveLength(3);
-    rerender(<Basic loading loadingCount={Number.NaN} />);
+    rerender(<Basic isLoading loadingCount={Number.NaN} />);
     expect(container.querySelectorAll("li[aria-hidden='true']")).toHaveLength(3);
-    rerender(<Basic loading loadingCount={1000} />);
+    rerender(<Basic isLoading loadingCount={1000} />);
     expect(container.querySelectorAll("li[aria-hidden='true']")).toHaveLength(20);
-    rerender(<Basic loading loadingCount={-4} />);
+    rerender(<Basic isLoading loadingCount={-4} />);
     expect(container.querySelectorAll("li[aria-hidden='true']")).toHaveLength(0);
-    rerender(<Basic loading loadingCount={2.9} />);
+    rerender(<Basic isLoading loadingCount={2.9} />);
     expect(container.querySelectorAll("li[aria-hidden='true']")).toHaveLength(2);
   });
 
@@ -783,7 +783,7 @@ describe("Timeline — the review's fixes", () => {
     );
     await user.click(screen.getByRole("button", { name: "Load more" }));
     rerender(
-      <Timeline aria-label="x" onLoadMore={() => {}} loading>
+      <Timeline aria-label="x" onLoadMore={() => {}} isLoading>
         <Timeline.Item title="A" />
       </Timeline>,
     );
@@ -808,7 +808,7 @@ describe("Timeline — the review's fixes", () => {
     );
     await user.click(screen.getByRole("button", { name: "Load more" }));
     rerender(
-      <Timeline aria-label="x" maxVisible={1} defaultExpanded onLoadMore={() => {}} loading>
+      <Timeline aria-label="x" maxVisible={1} defaultExpanded onLoadMore={() => {}} isLoading>
         {items(3)}
       </Timeline>,
     );
@@ -835,7 +835,7 @@ describe("Timeline — the review's fixes", () => {
     rerender(
       <>
         <button type="button">elsewhere</button>
-        <Timeline aria-label="x" onLoadMore={() => {}} loading>
+        <Timeline aria-label="x" onLoadMore={() => {}} isLoading>
           <Timeline.Item title="A" />
         </Timeline>
       </>,
@@ -938,7 +938,7 @@ describe("Timeline — the words of the cap and of loading, from labels", () => 
     const { rerender } = render(<Basic maxVisible={2} labels={labels} onLoadMore={() => {}} />);
     await user.click(screen.getByRole("button", { name: "x-showMore 3" }));
     expect(screen.getByRole("button", { name: "x-showLess" })).toBeInTheDocument();
-    rerender(<Basic maxVisible={2} labels={labels} onLoadMore={() => {}} loading />);
+    rerender(<Basic maxVisible={2} labels={labels} onLoadMore={() => {}} isLoading />);
     expect(screen.getByRole("button", { name: "x-loadingMore" })).toBeInTheDocument();
   });
 

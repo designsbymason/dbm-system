@@ -75,7 +75,7 @@ export interface TimelineLabels {
   details: string;
   /** The button that asks the page for more events (`onLoadMore`). @default 'Load more' */
   loadMore: string;
-  /** What the "load more" button says while `loading`. @default 'Loading…' */
+  /** What the "load more" button says while `isLoading`. @default 'Loading…' */
   loadingMore: string;
   /** What a timeline with no events says, unless `empty` replaces it. @default 'No events yet' */
   empty: string;
@@ -163,9 +163,9 @@ export interface TimelineProps extends Omit<ComponentPropsWithoutRef<"ol">, "chi
    * and a busy "load more" button. With no events yet, the placeholders stand in for the list.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /**
-   * How many placeholder events `loading` draws, from 0 to 20 (more is drawn as 20, and a value that is not a finite
+   * How many placeholder events `isLoading` draws, from 0 to 20 (more is drawn as 20, and a value that is not a finite
    * number as the default).
    * @default 3
    */
@@ -181,7 +181,7 @@ export interface TimelineProps extends Omit<ComponentPropsWithoutRef<"ol">, "chi
    */
   hasMore?: boolean;
   /**
-   * What to draw when there are no events and it is not `loading`, in place of `labels.empty`: any content (an
+   * What to draw when there are no events and it is not `isLoading`, in place of `labels.empty`: any content (an
    * `EmptyState`). `false` draws nothing.
    */
   empty?: ReactNode;

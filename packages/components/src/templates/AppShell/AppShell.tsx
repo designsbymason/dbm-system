@@ -35,6 +35,7 @@ import type {
   AppShellSkipLinkProps,
   AppShellStateProps,
 } from "./AppShell.types";
+import { elementType } from "../../internal/partType";
 
 const defaultAsideLabels: AppShellAsideLabels = { title: "Details", close: "Close" };
 const defaultSidebarLabels: AppShellSidebarLabels = {
@@ -374,8 +375,8 @@ const AppShellRoot = forwardRef<HTMLDivElement, AppShellProps>(
     useEffect(() => {
       if (process.env.NODE_ENV === "production") return;
       const slots = Children.toArray(children).filter(isValidElement);
-      const header = slots.findIndex((slot) => slot.type === AppShellHeader);
-      const sidebar = slots.findIndex((slot) => slot.type === AppShellSidebar);
+      const header = slots.findIndex((slot) => elementType(slot) === AppShellHeader);
+      const sidebar = slots.findIndex((slot) => elementType(slot) === AppShellSidebar);
       if (header !== -1 && sidebar !== -1 && sidebar < header) {
         console.warn(
           "AppShell: `AppShell.Sidebar` comes before `AppShell.Header` in the markup. The layout is the same, but the keyboard follows the markup, so the sidebar's links come before the skip link. Put `AppShell.Header` first.",
@@ -438,7 +439,7 @@ AppShellRoot.displayName = "AppShell";
  * The column that holds the `Sidebar`. It takes the width of the sidebar and none at all while the sidebar is in its phone panel. With
  * `resizable` the reader can drag its inner edge, or use the arrow keys, to set the width.
  */
-const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
+export const AppShellSidebar = forwardRef<HTMLDivElement, AppShellSidebarProps>(
   ({ resizable = false, minWidth, maxWidth, labels: ownLabels, className, style, children, ...props }, ref) => {
     const labelsProp = useProvidedLabels("AppShellSidebar", ownLabels);
     const { sidebarWidth, setSidebarWidth, collapsed, dir, sidebarSide } = useAppShellContext();
@@ -632,7 +633,7 @@ AppShellSidebar.displayName = "AppShell.Sidebar";
  * A strip above everything, the header included: an announcement, a maintenance notice, a trial reminder (usually an `Alert` with `banner`, which draws edge to edge). It holds any content. It scrolls away
  * with the page unless it is `sticky`, in which case the header sticks below it. With `scroll="content"` it is always in view.
  */
-const AppShellBanner = forwardRef<HTMLDivElement, AppShellBannerProps>(({ sticky = false, className, ...props }, ref) => {
+export const AppShellBanner = forwardRef<HTMLDivElement, AppShellBannerProps>(({ sticky = false, className, ...props }, ref) => {
   const { scroll, setBannerHeight, setBannerSticky } = useAppShellContext();
   const innerRef = useRef<HTMLDivElement>(null);
   useElementHeight(scroll === "page" && sticky, innerRef, setBannerHeight);
@@ -648,7 +649,7 @@ AppShellBanner.displayName = "AppShell.Banner";
  * The band above the main area, for the `Navbar`. It does not scroll with the main area. A `div` unless `as="header"`, since a `Navbar` draws the
  * page's `<header>` banner itself.
  */
-const AppShellHeader = forwardRef<HTMLElement, AppShellHeaderProps>(({ as: Element = "div", className, ...props }, ref) => {
+export const AppShellHeader = forwardRef<HTMLElement, AppShellHeaderProps>(({ as: Element = "div", className, ...props }, ref) => {
   const { scroll, setHeaderHeight } = useAppShellContext();
   const innerRef = useRef<HTMLElement>(null);
   useElementHeight(scroll === "page", innerRef, setHeaderHeight);
@@ -660,7 +661,7 @@ AppShellHeader.displayName = "AppShell.Header";
  * The page's one `<main>`. It scrolls on its own when the shell is `scroll="content"`, and is the skip link's target. `busy` marks it as loading:
  * `aria-busy`, a thin bar along its top edge and a polite announcement, without hiding what is already there.
  */
-const AppShellMain = forwardRef<HTMLElement, AppShellMainProps>(({ id = "main", busy, labels: ownLabels, className, children, ...props }, ref) => {
+export const AppShellMain = forwardRef<HTMLElement, AppShellMainProps>(({ id = "main", busy, labels: ownLabels, className, children, ...props }, ref) => {
   const labelsProp = useProvidedLabels("AppShellMain", ownLabels);
   const { scroll, mainRef } = useAppShellContext();
   const labels = mergeDefined(defaultMainLabels, labelsProp);
@@ -691,7 +692,7 @@ AppShellMain.displayName = "AppShell.Main";
  * the page; the sidebar, the header and the rest of the shell stay. It is an `EmptyState` filling and centring the main area; an error is in the
  * danger tone and is announced to a screen reader when it appears.
  */
-const AppShellState = forwardRef<HTMLDivElement, AppShellStateProps>(
+export const AppShellState = forwardRef<HTMLDivElement, AppShellStateProps>(
   ({ kind = "empty", title, description, icon, actions, level = 1, className, ...props }, ref) => (
     <div {...props} ref={ref} data-kind={kind} className={cx(styles.state, className)}>
       <EmptyState size="lg" tone={kind === "error" ? "danger" : "neutral"} announce={kind === "error"}>
@@ -709,7 +710,7 @@ AppShellState.displayName = "AppShell.State";
  * A link, out of sight until it takes keyboard focus, that skips the header and the sidebar to the main area. Put it first in the shell, before
  * `AppShell.Header`, so it is the first tab stop. Use it when the header has no `Navbar` (a `Navbar` has its own `Navbar.SkipLink`).
  */
-const AppShellSkipLink = forwardRef<HTMLAnchorElement, AppShellSkipLinkProps>(
+export const AppShellSkipLink = forwardRef<HTMLAnchorElement, AppShellSkipLinkProps>(
   (props, ref) => <SkipLink {...props} ref={ref} />,
 );
 AppShellSkipLink.displayName = "AppShell.SkipLink";
@@ -719,7 +720,7 @@ AppShellSkipLink.displayName = "AppShell.SkipLink";
  * name it. Below the shell's `asideCollapseBelow` it leaves the page, and (unless `asideCollapseTo="hidden"`) its children are drawn in a
  * `Drawer` that `AppShell.AsideToggle` opens. While the shell is `scroll="content"` it scrolls on its own.
  */
-const AppShellAside = forwardRef<HTMLElement, AppShellAsideProps>(
+export const AppShellAside = forwardRef<HTMLElement, AppShellAsideProps>(
   ({ children, width, labels: ownLabels, drawerContainer, className, style, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
     const labelsProp = useProvidedLabels("AppShellAside", ownLabels);
     const { scroll, dir, asideCollapseBelow, asideCollapseTo, asideOpen, setAsideOpen, asideToggleRef } = useAppShellContext();
@@ -768,7 +769,7 @@ AppShellAside.displayName = "AppShell.Aside";
  * The button that opens the aside's drawer below `asideCollapseBelow`: an `IconButton` that sits outside the aside (in the `Navbar`, a page
  * header). Gone while the aside is on the page, and always gone with `asideCollapseTo="hidden"`.
  */
-const AppShellAsideToggle = forwardRef<HTMLButtonElement, AppShellAsideToggleProps>(({ className, ...props }, ref) => {
+export const AppShellAsideToggle = forwardRef<HTMLButtonElement, AppShellAsideToggleProps>(({ className, ...props }, ref) => {
   const { asideOpen, setAsideOpen, asideToggleRef } = useAppShellContext();
   return (
     <AsideToggleButton
@@ -788,7 +789,7 @@ AppShellAsideToggle.displayName = "AppShell.AsideToggle";
  * The band below the main area, outside its scrolling. With `sticky` it stays at the bottom of the window while the page scrolls
  * (`scroll="page"`), for a bar of actions that must stay in reach.
  */
-const AppShellFooter = forwardRef<HTMLElement, AppShellFooterProps>(({ sticky = false, className, ...props }, ref) => {
+export const AppShellFooter = forwardRef<HTMLElement, AppShellFooterProps>(({ sticky = false, className, ...props }, ref) => {
   const { scroll, setFooterHeight } = useAppShellContext();
   const innerRef = useRef<HTMLElement>(null);
   useElementHeight(scroll === "page" && sticky, innerRef, setFooterHeight);
@@ -800,7 +801,7 @@ AppShellFooter.displayName = "AppShell.Footer";
  * The page's content in the main area, kept to a readable width and padded on the spacing scale: a `Container` with padding above and below
  * as well. Put it inside `AppShell.Main`, which adds none of its own.
  */
-const AppShellContent = forwardRef<HTMLDivElement, AppShellContentProps>(
+export const AppShellContent = forwardRef<HTMLDivElement, AppShellContentProps>(
   ({ size = "full", paddingInline = { base: 4, md: 6, lg: 8 }, paddingBlock = 6, style, ...props }, ref) => (
     <Container
       {...props}

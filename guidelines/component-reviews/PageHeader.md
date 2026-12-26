@@ -40,3 +40,13 @@ Six findings, all fixed.
 ## Reflow fixes, 2026-12-13 (defect fixes; stays Finalized)
 
 At explicit direction. Three ways the header widened a narrow screen: a long unbroken title or description (since `Heading` and `Text` break words only when they must, which replaced the header's inherited `anywhere`; the text column's track is now `minmax(0, 1fr)`), a long word in `.Meta` (its children may now shrink), and several actions (`.Actions` may now shrink and wrap). One check existed and was failing; two added, all seen to fail first. Docs: an `aria-label` example on a role-less `div` removed, one token-row wording.
+
+## Audit finding 011: its parts in a Next.js server file (2026-12-26, approved; stays Finalized)
+**Found:** `PageHeader` could not be used with its parts in a server file, and with the parts imported by name it was drawn differently there from a client file.
+**Changed:** each part has a name of its own, and `PageHeader` recognises its parts through one shared helper ([ADR-0292](../adr/0292-every-part-has-a-name-of-its-own-and-a-parent-recognises-it-through-one-helper-over-dotted-names-only-or-a-server-build.md)). The look and the props are unchanged.
+**Verified:** `check-fresh-app` compares the HTML of the two files with Turbopack and webpack in Chromium, and fails on the old code.
+
+## Audit finding 025: types under the strictest settings (2026-12-26, approved; stays Finalized)
+**Found:** the package's own type files failed in an app with `exactOptionalPropertyTypes` that also checks its libraries.
+**Changed:** `id`, `className`, `style` and `data-testid` on the parts say they take `undefined`, as React's own types do. Nothing else changed.
+**Verified:** `check-fresh-app` checks the packed types with those settings, and fails on the old ones.

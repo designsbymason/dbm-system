@@ -26,7 +26,7 @@ const isPlainText = (value: unknown) => value === undefined || typeof value === 
  * that something else will update.
  */
 function isMergeable(options: ToastOptions): boolean {
-  return options.id === undefined && !options.loading && isPlainText(options.title) && isPlainText(options.description);
+  return options.id === undefined && !options.isLoading && isPlainText(options.title) && isPlainText(options.description);
 }
 
 const sameAction = (a: ToastActionOptions | undefined, b: ToastActionOptions | undefined) =>

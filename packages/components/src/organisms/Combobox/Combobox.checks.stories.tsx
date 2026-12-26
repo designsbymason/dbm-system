@@ -479,7 +479,7 @@ export const FieldMatchesInput: Story = {
         <div key={size} data-size={size} style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-2)" }}>
           <Input aria-label={`Input ${size}`} size={size} defaultValue="x" />
           <Combobox aria-label={`Plain ${size}`} size={size} options={countries} />
-          <Combobox aria-label={`Full ${size}`} size={size} options={countries} defaultValue="ca" clearable loading />
+          <Combobox aria-label={`Full ${size}`} size={size} options={countries} defaultValue="ca" clearable isLoading />
         </div>
       ))}
     </Page>

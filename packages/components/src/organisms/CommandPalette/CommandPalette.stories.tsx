@@ -32,8 +32,8 @@ const noControls = {
   showHints: { control: false },
   showCloseButton: { control: false },
   scrimBlur: { control: false },
-  loading: { control: false },
-  error: { control: false },
+  isLoading: { control: false },
+  hasLoadError: { control: false },
   dir: { control: false },
   highlightTone: { control: false },
   defaultQuery: { control: false },
@@ -134,12 +134,12 @@ const meta: Meta<PlaygroundArgs> = {
       description:
         "The values of commands to list first, under a heading of their own, while the search is empty. A command shows once. The palette remembers nothing.",
     },
-    loading: {
+    isLoading: {
       control: "boolean",
       description: "Shows that the commands are on their way: a spinner in the search row, and a note in place of \"No results\" while there are none.",
       table: { defaultValue: { summary: "false" } },
     },
-    error: {
+    hasLoadError: {
       control: "boolean",
       description: "Shows an error note under the list (labels.error) and announces it.",
       table: { defaultValue: { summary: "false" } },
@@ -254,8 +254,8 @@ const meta: Meta<PlaygroundArgs> = {
     defaultQuery: "",
     searchNested: true,
     maxPerGroup: 0,
-    loading: false,
-    error: false,
+    isLoading: false,
+    hasLoadError: false,
     showHints: false,
     size: "lg",
     placement: "top",
@@ -477,7 +477,7 @@ function SearchByTheCallerExample({ container }: { container: HTMLElement | null
       filter={false}
       query={query}
       onQueryChange={search}
-      loading={loading}
+      isLoading={loading}
       commands={found}
       labels={{ placeholder: "Search fruit…", noResults: query.trim() === "" ? "Type to search" : "No results" }}
     />
@@ -492,7 +492,7 @@ export const SearchByTheCaller: Story = {
   render: () => <PaletteStage>{(container) => <SearchByTheCallerExample container={container} />}</PaletteStage>,
 };
 
-/** `loading` and `error` show what is happening to the list. */
+/** `isLoading` and `hasLoadError` show what is happening to the list. */
 export const LoadingAndError: Story = {
   name: "Loading and error",
   parameters: { docs: { source: { code: commandPaletteSnippets.loadingAndError } } },
@@ -501,13 +501,13 @@ export const LoadingAndError: Story = {
     <PaletteStage>
       {(container) => (
         <Stack direction="row" gap={3}>
-          <CommandPalette container={container} hotkey={false} trigger={<Button variant="secondary">Loading</Button>} commands={[]} loading />
+          <CommandPalette container={container} hotkey={false} trigger={<Button variant="secondary">Loading</Button>} commands={[]} isLoading />
           <CommandPalette
             container={container}
             hotkey={false}
             trigger={<Button variant="secondary">Error</Button>}
             commands={sampleCommands.slice(0, 3)}
-            error
+            hasLoadError
           />
         </Stack>
       )}

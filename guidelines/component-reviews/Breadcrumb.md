@@ -111,3 +111,8 @@ At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own
 **Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
 **Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). With `dir="auto"` the trail reads the direction the browser worked out and sets the variable itself. The look is unchanged.
 **Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.
+
+## Audit finding 038: the address with `asChild` (2026-12-26, approved; stays Finalized)
+**Found:** `<Breadcrumb.Link asChild>` around a router's link needed an `href` it had no use for.
+**Changed:** `href` can be left out with `asChild`, and only then. An external address is found from the element inside. The look is unchanged.
+**Verified:** by unit tests, and from the packed packages in an app outside the repository.

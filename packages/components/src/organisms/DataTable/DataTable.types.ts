@@ -348,7 +348,7 @@ export interface DataTableProps<TRow>
    * Shows placeholder rows in place of the data while it loads.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /**
    * How many placeholder rows a loading table draws.
    * @default 5

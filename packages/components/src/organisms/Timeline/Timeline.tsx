@@ -24,6 +24,8 @@ import type {
   TimelineTimePlacement,
   TimelineVariant,
 } from "./Timeline.types";
+import { elementType } from "../../internal/partType";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 const sizeClass: Record<TimelineSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -42,9 +44,10 @@ type Part = ReactElement<{ children?: ReactNode }>;
 
 function kindOf(child: ReactNode): TimelineEntry<Part>["kind"] | null {
   if (!isValidElement(child)) return null;
-  if (child.type === TimelineItem) return "item";
-  if (child.type === TimelineGroup) return "group";
-  if (child.type === TimelineEnd) return "end";
+  const type = elementType(child);
+  if (type === TimelineItem) return "item";
+  if (type === TimelineGroup) return "group";
+  if (type === TimelineEnd) return "end";
   return null;
 }
 
@@ -66,7 +69,7 @@ function kindOf(child: ReactNode): TimelineEntry<Part>["kind"] | null {
  * `href` or `onPress` is a link or a button; and `detail` keeps more of it behind a button.
  *
  * `maxVisible` shows only the first events and a button for the rest (`expanded` makes that controlled). `onLoadMore`
- * draws a "load more" button for a history you page yourself, `loading` draws placeholders while a page arrives, and
+ * draws a "load more" button for a history you page yourself, `isLoading` draws placeholders while a page arrives, and
  * `empty` says what an empty one shows. `announce` says "N new events" when events are added. Text the component writes
  * itself is in `labels`, and `formatNumber` writes its digits. Give the list a name with `aria-label` or `aria-labelledby`
  * when a page has more than one.
@@ -101,7 +104,7 @@ const TimelineRoot = forwardRef<HTMLOListElement, TimelineProps>(
       expanded: expandedProp,
       defaultExpanded = false,
       onExpandedChange,
-      loading = false,
+      isLoading = false,
       loadingCount = 3,
       onLoadMore,
       hasMore = true,
@@ -115,6 +118,7 @@ const TimelineRoot = forwardRef<HTMLOListElement, TimelineProps>(
     },
     ref,
   ) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("Timeline", props, { loading: "isLoading" });
     const labelsProp = useProvidedLabels("Timeline", ownLabels);
     const formatNumber = useFormatNumber(ownFormatNumber);
     const labels = mergeDefined(defaultLabelsFor(formatNumber), labelsProp);
@@ -177,7 +181,7 @@ const TimelineRoot = forwardRef<HTMLOListElement, TimelineProps>(
     const toggleRef = useRef<HTMLButtonElement>(null);
     const loadMorePressed = useRef(false);
     useEffect(() => {
-      if (loading || !loadMorePressed.current) return;
+      if (isLoading || !loadMorePressed.current) return;
       const active = document.activeElement;
       if (active && active !== document.body) {
         loadMorePressed.current = false;
@@ -194,7 +198,7 @@ const TimelineRoot = forwardRef<HTMLOListElement, TimelineProps>(
       list.setAttribute("tabindex", "-1");
       list.addEventListener("blur", () => list.removeAttribute("tabindex"), { once: true });
       list.focus({ preventScroll: true });
-    }, [loading, showLoadMore]);
+    }, [isLoading, showLoadMore]);
 
     // The side of the line each event's content is on in an `alternate` timeline: events and the end alternate, headings don't count.
     let position = 0;
@@ -207,9 +211,9 @@ const TimelineRoot = forwardRef<HTMLOListElement, TimelineProps>(
       );
     });
 
-    const showEmpty = eventCount === 0 && !loading && empty !== false;
+    const showEmpty = eventCount === 0 && !isLoading && empty !== false;
     const context: TimelineContextValue = { size, variant, tone, connector, timePlacement, labels };
-    const placeholders = loading ? normalizeLoadingCount(loadingCount) : 0;
+    const placeholders = isLoading ? normalizeLoadingCount(loadingCount) : 0;
     const buttonSize = buttonSizeForSize[size];
 
     return (
@@ -221,7 +225,7 @@ const TimelineRoot = forwardRef<HTMLOListElement, TimelineProps>(
           ref={mergeRefs(ref, listRef)}
           role="list"
           tabIndex={scrollerTabIndex}
-          aria-busy={loading || undefined}
+          aria-busy={isLoading || undefined}
           data-orientation={orientation}
           data-time-placement={timePlacement}
           className={cx(
@@ -274,7 +278,7 @@ const TimelineRoot = forwardRef<HTMLOListElement, TimelineProps>(
                     type="button"
                     variant="secondary"
                     size={buttonSize}
-                    isLoading={loading}
+                    isLoading={isLoading}
                     loadingText={labels.loadingMore}
                     onClick={() => {
                       loadMorePressed.current = true;

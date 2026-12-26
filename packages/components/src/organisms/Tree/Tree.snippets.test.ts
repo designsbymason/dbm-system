@@ -19,7 +19,7 @@ describe("the Playground's snippet", () => {
       maxHeight: 240,
       highlightQuery: "app",
       dir: "rtl",
-      loading: true,
+      isLoading: true,
       loadingCount: 5,
       renamable: true,
     });
@@ -29,8 +29,8 @@ describe("the Playground's snippet", () => {
   });
 
   it("writes loadingCount only for a loading tree that differs from the default, and nothing for a tree that is not loading", () => {
-    expect(treePlaygroundSnippet({ loading: true, loadingCount: 3 })).not.toContain("loadingCount");
-    expect(treePlaygroundSnippet({ loading: false, loadingCount: 5 })).not.toContain("loading");
+    expect(treePlaygroundSnippet({ isLoading: true, loadingCount: 3 })).not.toContain("loadingCount");
+    expect(treePlaygroundSnippet({ isLoading: false, loadingCount: 5 })).not.toMatch(/loading/i);
     expect(treePlaygroundSnippet({ renamable: false })).not.toContain("renamable");
   });
 

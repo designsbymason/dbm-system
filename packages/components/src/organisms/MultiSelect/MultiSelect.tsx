@@ -56,6 +56,7 @@ import { useFormReset } from "../../internal/useFormReset";
 import { isHeldEscape, useHoldEscape } from "../../internal/useHoldEscape";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 // How far the Page Up and Page Down keys move the highlight.
 const PAGE_STEP = 10;
@@ -218,8 +219,8 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
       validate,
       clearable = true,
       onClear,
-      loading = false,
-      error = false,
+      isLoading = false,
+      hasLoadError = false,
       emptyContent,
       highlightTone,
       onCreate,
@@ -267,6 +268,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
     },
     ref,
   ) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("MultiSelect", rest, { loading: "isLoading", error: "hasLoadError" });
     const labelOverrides = useProvidedLabels("MultiSelect", ownLabels);
     const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
@@ -464,16 +466,16 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
         lastAnnounced.current = "";
         return;
       }
-      const key = `${text}|${resultCount}|${loading}`;
+      const key = `${text}|${resultCount}|${isLoading}`;
       if (key === lastAnnounced.current) return;
       lastAnnounced.current = key;
-      if (!loading) announce(resultCount === 0 ? labels.noResults : labels.results(resultCount));
-    }, [open, typedText, text, resultCount, loading, labels, announce]);
+      if (!isLoading) announce(resultCount === 0 ? labels.noResults : labels.results(resultCount));
+    }, [open, typedText, text, resultCount, isLoading, labels, announce]);
     const lastError = useRef(false);
     useEffect(() => {
-      if (error && !lastError.current) announce(labels.error);
-      lastError.current = error;
-    }, [error, labels.error, announce]);
+      if (hasLoadError && !lastError.current) announce(labels.error);
+      lastError.current = hasLoadError;
+    }, [hasLoadError, labels.error, announce]);
 
     const isRtl = () => (boxRef.current ? getComputedStyle(boxRef.current).direction === "rtl" : false);
 
@@ -1143,10 +1145,10 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
                   />
                 </div>
               </div>
-              {(loading || showClear || canEdit) && (
+              {(isLoading || showClear || canEdit) && (
                 <div className={styles.trailing} data-reserve="true">
                   <Adornments>
-                    {loading ? <Spinner size={size} tone="default" /> : null}
+                    {isLoading ? <Spinner size={size} tone="default" /> : null}
                     {showClear ? (
                       <AdornmentButton icon={XIcon} size={size} label={labels.clear} onClick={clearAll} />
                     ) : null}
@@ -1231,15 +1233,15 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(
           renderOption={renderOption}
           // Nothing to choose from and nothing typed is an invitation; text that matches nothing is "no results".
           emptyMessage={
-            loading
+            isLoading
               ? labels.loading
               : typedText === "" && options.length === 0
                 ? labels.typeToSearch
                 : (emptyContent ?? labels.noResults)
           }
-          loading={loading}
+          loading={isLoading}
           loadingMessage={labels.loading}
-          errorMessage={error ? labels.error : undefined}
+          errorMessage={hasLoadError ? labels.error : undefined}
           footer={
             showFooter ? (
               <>

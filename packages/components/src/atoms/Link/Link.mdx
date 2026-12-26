@@ -133,9 +133,8 @@ whether the size is inherited or set.
 - Don't reach for `disabled` as a way to visually hide a link that shouldn't exist yet — it still
   renders (dimmed, `aria-disabled`, focusable) and communicates "temporarily unavailable," not "not
   here." Simply don't render the `Link` if it shouldn't be there at all.
-- Don't pass a literal `href` on `asChild`'s slotted child expecting it to win — `Link`'s own `href`
-  is what gets merged onto the child; a child-supplied `href` isn't the mechanism this pattern is
-  built around (see the asChild story's own source for the expected shape).
+- Don't write the address twice with `asChild`. Your element holds it (`to` on a router's link, or `href`), so `Link` needs no
+  `href` of its own, and two addresses can drift apart. If both have an `href`, your element's wins.
 
 </Callout>
 </div>
@@ -150,9 +149,9 @@ whether the size is inherited or set.
   unavailable, rather than it silently vanishing from the page.
 - Leave `size` out for a link inside a sentence, so it matches the words around it. Set it for a link that stands alone (a call to action,
   a footer link) or that should differ from its text. With `asChild`, `size` is a class on your element, so it needs no text of its own.
-- When composing `asChild` with a real router's Link component, that component's own props (e.g. a
-  router's `to`) still apply as usual — `Link`'s own `href`/`target`/`rel`/`aria-disabled`/`onClick`
-  merge on top via Radix `Slot`, they don't replace the router component's own navigation behavior.
+- With `asChild` and a router's link, the address goes on the router's link, in its own prop (`to`), and `Link` takes no `href`. The
+  router's props and its navigation work as usual. Whether the link is external is worked out from an `href` on your element; set
+  `external` yourself when the address is in another prop.
 
 ## Accessibility
 
@@ -192,7 +191,7 @@ whether the size is inherited or set.
 
 ```tsx
 // Composing with a router's own Link component
-<Link asChild href="/docs">
+<Link asChild>
   <RouterLink to="/docs">Docs</RouterLink>
 </Link>
 ```

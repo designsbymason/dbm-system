@@ -94,3 +94,7 @@ No changeset: stories, checks, Docs and whitespace only.
 **Changed:** every Radix dependency is an exact version ([ADR-0273](../adr/0273-every-radix-package-is-asked-for-by-one-exact-version-over-pinning-only-the-overlay-packages-or-leaving-ranges-to-the-lockfile.md)). No code, prop or look changed.
 **Verified:** from the packed packages in an empty app with no lockfile, in Chromium, Firefox and WebKit, before (failing) and after: chosen with the mouse, and closed with Escape alone, inside both a `Dialog` and a `Drawer`. `check-fresh-app` now uses a `Combobox` and a `Select` in a `Dialog` in a new install, on every push and weekly.
 **Not verified:** a real iPhone or Android phone, and a screen reader.
+
+## Audit finding 031: renamed props (2026-12-26, approved; stays Finalized)
+**Changed:** `loading` is now `isLoading`, and `error` is now `hasLoadError` ([ADR-0293](../adr/0293-a-boolean-that-is-not-html-says-is-or-has-so-loading-becomes-isloading-and-a-list-that-failed-is-hasloaderror-over-keeping-both-names.md)). The behaviour and the look are unchanged. An old name is a type error, and a warning in development.
+**Verified:** by a test that gives each component its old name and its new one.

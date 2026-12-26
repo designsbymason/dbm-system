@@ -85,13 +85,14 @@ function PopoverRoot({ children, open, defaultOpen, onOpenChange, modal = false 
     </PopoverPrimitive.Root>
   );
 }
+PopoverRoot.displayName = "Popover";
 
 /**
  * The element that opens/closes the popover on click. Renders an unstyled
  * native `<button>` by default — pass `asChild` to use one of this
  * system's own interactive components (`Button`, `IconButton`) instead.
  */
-const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
+export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
   ({ asChild = false, className, ...props }, ref) => (
     <PopoverPrimitive.Trigger
       ref={ref}
@@ -107,7 +108,7 @@ PopoverTrigger.displayName = "Popover.Trigger";
  * The floating panel itself — Radix renders it in a `Portal` appended to
  * `document.body` by default, outside the trigger's own tree.
  */
-const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
+export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
   (
     {
       side = "bottom",
@@ -196,7 +197,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
 PopoverContent.displayName = "Popover.Content";
 
 /** An element that closes the popover on click, placed anywhere inside `Popover.Content`. */
-const PopoverClose = forwardRef<HTMLButtonElement, PopoverCloseProps>(
+export const PopoverClose = forwardRef<HTMLButtonElement, PopoverCloseProps>(
   ({ asChild = false, className, ...props }, ref) => (
     <PopoverPrimitive.Close ref={ref} asChild={asChild} className={className} {...props} />
   ),

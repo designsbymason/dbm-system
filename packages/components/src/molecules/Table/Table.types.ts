@@ -192,7 +192,7 @@ export interface TableHeaderProps extends Omit<ComponentPropsWithoutRef<"thead">
 
 export interface TableBodyProps extends Omit<ComponentPropsWithoutRef<"tbody">, "children" | "className" | "style" | "id"> {
   /**
-   * One or more `Table.Row`s. Ignored while `loading` is set. For an empty
+   * One or more `Table.Row`s. Ignored while `isLoading` is set. For an empty
    * table, render a single `Table.Empty` here in place of rows.
    */
   children?: ReactNode;
@@ -204,14 +204,14 @@ export interface TableBodyProps extends Omit<ComponentPropsWithoutRef<"tbody">, 
    * first row (normally the header row), so a `Table.Header` should be present.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /**
-   * How many skeleton rows to show while `loading`.
+   * How many skeleton rows to show while `isLoading`.
    * @default 3
    */
   loadingRows?: number;
   /**
-   * What a screen reader reads in the first skeleton cell while `loading` —
+   * What a screen reader reads in the first skeleton cell while `isLoading` —
    * visually hidden, and not announced on its own. Pass a translated string for
    * a non-English interface.
    * @default 'Loading'

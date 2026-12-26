@@ -509,7 +509,7 @@ describe("loading and toast.promise()", () => {
     vi.useFakeTimers();
     render(<Provider duration={100} />);
     act(() => {
-      api.toast({ title: "Saving…", loading: true });
+      api.toast({ title: "Saving…", isLoading: true });
     });
     act(() => {
       vi.advanceTimersByTime(10000);
@@ -953,7 +953,7 @@ describe("a toast replaced under the same id", () => {
   it("is read again: a replaced toast announces its new text", async () => {
     render(<Provider />);
     act(() => {
-      api.toast({ id: "save", title: "Saving…", loading: true });
+      api.toast({ id: "save", title: "Saving…", isLoading: true });
     });
     await waitFor(() => expect(document.querySelector("[aria-live]")?.textContent).toContain("Saving"));
     act(() => {

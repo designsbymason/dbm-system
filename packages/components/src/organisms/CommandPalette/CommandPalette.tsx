@@ -13,6 +13,7 @@ import type {
 import { isApplePlatform, matchesHotkey, parseHotkey } from "../../internal/hotkey/hotkey";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 const NO_COMMANDS: CommandItem[] = [];
 
@@ -92,8 +93,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       suggested,
       onHighlightChange,
       recent,
-      loading,
-      error,
+      isLoading,
+      hasLoadError,
       emptyContent,
       onSelect,
       onSelectError,
@@ -118,6 +119,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     },
     ref,
   ) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("CommandPalette", contentProps, { loading: "isLoading", error: "hasLoadError" });
     const labelOverrides = useProvidedLabels("CommandPalette", ownLabels);
     const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
@@ -229,8 +231,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
               onHighlightChange={onHighlightChange}
               dir={dir}
               recent={recent}
-              loading={loading}
-              error={error}
+              isLoading={isLoading}
+              hasLoadError={hasLoadError}
               emptyContent={emptyContent}
               onSelect={onSelect}
               onSelectError={onSelectError}

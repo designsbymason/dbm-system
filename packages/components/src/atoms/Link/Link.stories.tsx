@@ -15,7 +15,7 @@ const meta: Meta<typeof Link> = {
   argTypes: {
     href: {
       control: "text",
-      description: "The link destination.",
+      description: "The link destination. With asChild the element inside can hold it instead.",
     },
     children: {
       control: "text",
@@ -199,14 +199,8 @@ export const AsChild: Story = {
   // browser just ignores the unrecognized attribute) but a misleading
   // example of what asChild is actually for.
   render: () => (
-    <Link asChild href="/docs" underline="none">
-      {/* eslint-disable-next-line jsx-a11y/anchor-is-valid -- this anchor
-      intentionally has no literal href in source; Radix Slot merges the
-      outer Link's own href onto it at render time (verified in
-      Link.test.tsx's own "merging href onto a real anchor" test) — adding
-      a hardcoded href here would fight that merge and misrepresent what
-      asChild actually does. */}
-      <a style={{ fontWeight: "var(--dbm-font-weight-semibold)" }}>
+    <Link asChild underline="none">
+      <a href="/docs" style={{ fontWeight: "var(--dbm-font-weight-semibold)" }}>
         Rendered as a real Link, styling merged onto this anchor
       </a>
     </Link>
@@ -228,9 +222,8 @@ export const AsChildExternal: Story = {
   // The external-link icon and the visually hidden "(opens in a new tab)" cue are drawn inside the slotted anchor,
   // after its own text, so a router's link that leaves the site keeps both.
   render: () => (
-    <Link asChild href="https://example.com/changelog">
-      {/* eslint-disable-next-line jsx-a11y/anchor-is-valid -- Radix Slot merges the outer Link's own href onto this anchor at render time (see the AsChild story). */}
-      <a>Read the changelog</a>
+    <Link asChild>
+      <a href="https://example.com/changelog">Read the changelog</a>
     </Link>
   ),
   play: async ({ canvasElement }) => {

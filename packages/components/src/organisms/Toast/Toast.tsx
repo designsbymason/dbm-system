@@ -57,6 +57,7 @@ import { ToastStore } from "./ToastStore";
 import type { ToastEntry } from "./ToastStore";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 const toneClass: Record<ToastTone, string | undefined> = {
   info: styles.toneInfo,
@@ -179,7 +180,9 @@ const noopToast = Object.assign(() => "", {
 const noopApi: ToastApi = { toast: noopToast, update: noop, dismiss: noop, dismissAll: noop };
 
 function normalise(options: string | ToastOptions): ToastOptions {
-  return typeof options === "string" ? { title: options } : options;
+  if (typeof options === "string") return { title: options };
+  if (process.env.NODE_ENV !== "production") warnRenamedProps("toast()", options, { loading: "isLoading" });
+  return options;
 }
 
 function createApi(store: ToastStore): ToastApi {
@@ -191,16 +194,16 @@ function createApi(store: ToastStore): ToastApi {
         duration: null,
         ...loading,
         id: options.id ?? loading.id,
-        loading: true,
+        isLoading: true,
       });
       void promise.then(
         (value) => {
           const next = typeof options.success === "function" ? options.success(value) : options.success;
-          store.add({ tone: "success", ...normalise(next), id, loading: false });
+          store.add({ tone: "success", ...normalise(next), id, isLoading: false });
         },
         (reason: unknown) => {
           const next = typeof options.error === "function" ? options.error(reason) : options.error;
-          store.add({ tone: "danger", ...normalise(next), id, loading: false });
+          store.add({ tone: "danger", ...normalise(next), id, isLoading: false });
         },
       );
       return promise;
@@ -208,7 +211,7 @@ function createApi(store: ToastStore): ToastApi {
   });
   return {
     toast,
-    update: (id, options) => store.update(id, options),
+    update: (id, options) => store.update(id, normalise(options)),
     dismiss: (id) => {
       store.close(id, "programmatic");
     },
@@ -258,7 +261,7 @@ export function useToast(): ToastApi {
 }
 
 /** The headline of the message, in a few words. */
-const ToastTitle = forwardRef<HTMLDivElement, ToastTitleProps>(({ className, children, ...props }, ref) => (
+export const ToastTitle = forwardRef<HTMLDivElement, ToastTitleProps>(({ className, children, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.title, className)}>
     {children}
   </div>
@@ -266,7 +269,7 @@ const ToastTitle = forwardRef<HTMLDivElement, ToastTitleProps>(({ className, chi
 ToastTitle.displayName = "Toast.Title";
 
 /** The message itself — text, or anything a message can hold, such as a link. */
-const ToastDescription = forwardRef<HTMLDivElement, ToastDescriptionProps>(({ className, children, ...props }, ref) => (
+export const ToastDescription = forwardRef<HTMLDivElement, ToastDescriptionProps>(({ className, children, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.description, className)}>
     {children}
   </div>
@@ -280,7 +283,7 @@ ToastDescription.displayName = "Toast.Description";
  * rejection keeps it open and goes to `onClickError`. A toast holding an action does not time out unless it is given a
  * `duration`. `altText` is required: a toast can be dismissed, so say how to do the same thing without it.
  */
-const ToastAction = forwardRef<HTMLButtonElement, ToastActionProps>(
+export const ToastAction = forwardRef<HTMLButtonElement, ToastActionProps>(
   ({ variant = "primary", altText, asChild = false, className, onClick, onClickError, onClickCapture, children, ...props }, ref) => {
     const item = useContext(ToastItemContext);
     const addAction = item?.addAction;
@@ -415,7 +418,7 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
       variant: variantProp,
       size: sizeProp,
       icon,
-      loading = false,
+      isLoading = false,
       dismissible = true,
       duration: durationProp,
       open: openProp,
@@ -429,6 +432,7 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
     },
     ref,
   ) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("Toast", props, { loading: "isLoading" });
     const system = useContext(ToastSystemContext);
     const variant = variantProp ?? system?.variant ?? "subtle";
     const size = sizeProp ?? system?.size ?? "md";
@@ -494,11 +498,11 @@ const ToastRoot = forwardRef<HTMLLIElement, ToastProps>(
       [close],
     );
 
-    const resolvedRole = role ?? (loading ? "status" : defaultRole[tone]);
+    const resolvedRole = role ?? (isLoading ? "status" : defaultRole[tone]);
     const glyph = icon === false ? undefined : (icon ?? toneIcon[tone]);
     const iconColour = variant === "solid" ? solidIconTone[tone] : iconTone[tone];
     let leading: ReactNode = null;
-    if (loading) leading = <Spinner size={spinnerSizeForSize[size]} tone={iconColour} />;
+    if (isLoading) leading = <Spinner size={spinnerSizeForSize[size]} tone={iconColour} />;
     else if (glyph) leading = <Icon icon={glyph} size={iconSizeForSize[size]} tone={iconColour} />;
 
     // `null` means "until dismissed", which Radix spells `Infinity`; a number is its own, and left out the provider's.
@@ -616,10 +620,10 @@ function ToastEntryView({ entry }: { entry: ToastEntry }) {
       variant={options.variant}
       size={options.size}
       icon={options.icon}
-      loading={options.loading}
+      isLoading={options.isLoading}
       dismissible={options.dismissible}
       // Known here before the first draw, so no timer is started at all.
-      duration={options.duration === undefined && (options.loading || action) ? null : options.duration}
+      duration={options.duration === undefined && (options.isLoading || action) ? null : options.duration}
       role={options.role}
       open={open}
       onOpenChange={handleOpenChange}
@@ -799,7 +803,7 @@ function swipeDirectionFor(placement: ToastPlacement, dir: "ltr" | "rtl"): "up" 
  * </Toast.Provider>
  * ```
  */
-const ToastProvider = forwardRef<HTMLOListElement, ToastProviderProps>(
+export const ToastProvider = forwardRef<HTMLOListElement, ToastProviderProps>(
   (
     {
       children,

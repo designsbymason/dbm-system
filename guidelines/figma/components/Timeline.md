@@ -2,7 +2,7 @@
 
 **What is drawn.** Four sets on the Data Display page: `Timeline` and its three public parts, `Timeline.Item`, `Timeline.Group` and `Timeline.End`. An open container ([ADR-0252](../../adr/0252-a-component-that-holds-other-components-in-the-users-own-arrangement-is-drawn-for-its-own-visuals-with-one-example-and-a-recipe-over-a-fixed-pre-composed-arrangement-or-no-drawing-at-all.md)). Size `md` and tone `brand` only.
 
-`Timeline` has 2 variants (`orientation`: `vertical`, `horizontal`), an `events` slot holding the parts, and booleans for the loading rows (`loading`), the Show more button (`showMore`) and the Load more button (`loadMore`). Its default content is a group, an icon event, a dot event, a pending event and an end bar.
+`Timeline` has 2 variants (`orientation`: `vertical`, `horizontal`), an `events` slot holding the parts, and booleans for the loading rows (`isLoading`), the Show more button (`showMore`) and the Load more button (`loadMore`). Its default content is a group, an icon event, a dot event, a pending event and an end bar.
 
 `Timeline.Item` has 36 variants: two looks (`variant`: `filled`, `outlined`), three markers (`marker`: `dot`, `icon`, `pending`) and four layouts (vertical with the time above (`top`) or beside (`side`), horizontal with the time under (`same`) or above (`opposite`) the marker) at the default state (24), plus `hover` and `focus` at the vertical `top` layout (12). The title, time and description are text properties; `showTime`, `showDescription`, `line`, `showBody`, `showDetail` and `open` are booleans; `body` and `detail` are slots; the marker's `Icon` and `Spinner` and the detail `Button` are exposed.
 
@@ -19,7 +19,7 @@ All were the plan's recommendations or the maintainer's choices, 2026-12-06.
 - **`Timeline.Item` carries its own line** to the next event and a gap under its text, both tied to the `line` boolean, so the last event has nothing after it.
 - **The hover title is underlined by a text style** (`Components/Timeline/base`, `Body/Strong/base` underlined), because text linked to a property takes one format in every variant.
 - **The dashed line is drawn on a pending event only;** `connector=dashed` on other events is a recipe.
-- **The placeholders are three rows** of a Skeleton circle and two lines, a hidden frame shown by `loading`; `loadingCount` is a recipe.
+- **The placeholders are three rows** of a Skeleton circle and two lines, a hidden frame shown by `isLoading`; `loadingCount` is a recipe.
 - **Interactions:** the six default vertical-`top` item variants change to `hover` while hovered.
 
 ## Differences from the code
@@ -50,3 +50,5 @@ Each has a recipe in the spec frame.
 Drawn and reviewed 2026-12-06; approved by the maintainer 2026-12-06. The review's two findings are fixed: every zero spacing is bound to `space/0`, and each variant has a minimum width (200 px for the `Timeline`, 160 px for the vertical parts; the horizontal item and end already had one). The horizontal `Timeline` hugs its content (maintainer) so the Show more and Load more rows show when turned on. Text contrast is at least 6.08:1 in all four modes.
 
 **Code Connect.** `Timeline` and its three parts are mapped to `packages/components/src/organisms/Timeline/Timeline.tsx` (names `Timeline`, `Timeline.Item`, `Timeline.Group` and `Timeline.End`), read back with `get_code_connect_map`. 32 of 61 props in code (on `Timeline`, `Timeline.Item`, `Timeline.Group` and `Timeline.End`) are not modelled, and each part's are named in the spec frame.
+
+2026-12-26 (approved by the maintainer, not a reopened review): the property `loading` is now `isLoading`, as in the code ([ADR-0293](../../adr/0293-a-boolean-that-is-not-html-says-is-or-has-so-loading-becomes-isloading-and-a-list-that-failed-is-hasloaderror-over-keeping-both-names.md)). Nothing drawn changed, and the instances in the file kept their values.

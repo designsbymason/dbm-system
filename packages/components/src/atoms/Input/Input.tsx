@@ -1,6 +1,6 @@
 import { XIcon } from "@dbm-system/icons";
 import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
-import { cloneElement, forwardRef, isValidElement, useId, useRef, useState } from "react";
+import { cloneElement, forwardRef, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ChangeEvent, MouseEvent as ReactMouseEvent } from "react";
 import { Icon } from "../Icon";
@@ -9,13 +9,14 @@ import { warnOnce } from "../../internal/warnOnce";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 import styles from "./Input.module.css";
 import type { InputLabels, InputProps, InputSize } from "./Input.types";
+import { isElementOf } from "../../internal/partType";
 
 const defaultLabels: InputLabels = { clear: "Clear" };
 
 // An `<Icon>` passed straight into `prefix`/`suffix` with no `size` of its own takes the step used for the clear icon (the same step as the input
 // (the clear icon's)), so it scales with `size`. An icon that sets a `size`, anything wrapped, and plain text are drawn as written.
 function sizeAffixIcon(affix: ReactNode, size: InputSize): ReactNode {
-  if (isValidElement<{ size?: string }>(affix) && affix.type === Icon && affix.props.size === undefined) {
+  if (isElementOf<{ size?: string }>(affix, Icon) && affix.props.size === undefined) {
     return cloneElement(affix, { size: clearIconSizeForInputSize[size] });
   }
   return affix;

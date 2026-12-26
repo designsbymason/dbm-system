@@ -109,9 +109,9 @@ ${provider('placement={{ base: "bottom", md: "top-end" }}', button("Save", 'toas
     changes some of it and keeps the rest. */}
 <Button
   onClick={() => {
-    toast({ id: "sync", tone: "info", title: "Syncing…", loading: true });
+    toast({ id: "sync", tone: "info", title: "Syncing…", isLoading: true });
     // when the work is done:
-    update("sync", { loading: false, tone: "success", title: "Up to date", duration: 3000 });
+    update("sync", { isLoading: false, tone: "success", title: "Up to date", duration: 3000 });
   }}
 >
   Sync
@@ -203,7 +203,7 @@ export interface ToastPlaygroundSnippetArgs {
   size?: ToastSize;
   /** `false`, a component, or the Playground control's option key (`"Default"`, `"None"`, `"Star"`, `"Heart"`). */
   icon?: unknown;
-  loading?: boolean;
+  isLoading?: boolean;
   showAction?: boolean;
   actionVariant?: "primary" | "secondary" | "tertiary";
   dismissible?: boolean;
@@ -270,7 +270,7 @@ export function toastPlaygroundSnippet(args: ToastPlaygroundSnippetArgs): string
   if (args.tone && args.tone !== "info") fields.push(`tone: "${args.tone}"`);
   if (iconKey === "None") fields.push("icon: false");
   else if (iconName) fields.push(`icon: ${iconName}`);
-  if (args.loading) fields.push("loading: true");
+  if (args.isLoading) fields.push("isLoading: true");
   if (args.showAction) {
     const variant = args.actionVariant && args.actionVariant !== "primary" ? `, variant: "${args.actionVariant}"` : "";
     fields.push(`action: { label: "Undo", altText: "Undo from the Edit menu", onClick: undo${variant} }`);

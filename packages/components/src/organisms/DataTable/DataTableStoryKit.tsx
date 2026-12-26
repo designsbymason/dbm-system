@@ -148,7 +148,7 @@ export function ServerDemo({
   data: _data,
   columns: _columns,
   sortMode: _sortMode,
-  loading: _loading,
+  isLoading: _loading,
   loadingRows: _loadingRows,
   totalCount: _totalCount,
   sort: _sort,
@@ -187,7 +187,7 @@ export function ServerDemo({
       data={rows}
       sortMode="manual"
       totalCount={SERVER_TOTAL}
-      loading={loading}
+      isLoading={loading}
       loadingRows={pageSize}
       sort={sort}
       onSortChange={(next) => {

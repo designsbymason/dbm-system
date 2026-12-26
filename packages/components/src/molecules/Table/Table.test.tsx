@@ -854,7 +854,7 @@ describe("Table", () => {
               <Table.HeaderCell>Two</Table.HeaderCell>
             </Table.Row>
           </Table.Header>
-          <Table.Body data-testid="loading-body" loading />
+          <Table.Body data-testid="loading-body" isLoading />
           <Table.Body data-testid="empty-body">
             <Table.Empty>Nothing</Table.Empty>
           </Table.Body>
@@ -960,7 +960,7 @@ describe("Table", () => {
     });
 
     it("replaces the rows with three skeleton rows by default, one cell per column", () => {
-      renderLoading({ loading: true });
+      renderLoading({ isLoading: true });
       const rows = screen.getByTestId("body").querySelectorAll("tr");
       expect(rows).toHaveLength(3);
       rows.forEach((row) => expect(row.querySelectorAll("td")).toHaveLength(3));
@@ -968,12 +968,12 @@ describe("Table", () => {
     });
 
     it("honours loadingRows", () => {
-      renderLoading({ loading: true, loadingRows: 5 });
+      renderLoading({ isLoading: true, loadingRows: 5 });
       expect(screen.getByTestId("body").querySelectorAll("tr")).toHaveLength(5);
     });
 
     it("marks the body busy while loading", () => {
-      renderLoading({ loading: true });
+      renderLoading({ isLoading: true });
       expect(screen.getByTestId("body")).toHaveAttribute("aria-busy", "true");
     });
 
@@ -983,25 +983,25 @@ describe("Table", () => {
     });
 
     it("announces a visually hidden 'Loading' once, in the first cell", () => {
-      renderLoading({ loading: true });
+      renderLoading({ isLoading: true });
       expect(screen.getAllByText("Loading")).toHaveLength(1);
       expect(screen.getByTestId("body").querySelector("td")).toContainElement(screen.getByText("Loading"));
     });
 
     it("announces a custom loadingLabel instead", () => {
-      renderLoading({ loading: true, loadingLabel: "Chargement" });
+      renderLoading({ isLoading: true, loadingLabel: "Chargement" });
       expect(screen.getByText("Chargement")).toBeInTheDocument();
       expect(screen.queryByText("Loading")).toBeNull();
     });
 
     it("renders decorative, aria-hidden skeletons", () => {
-      renderLoading({ loading: true });
+      renderLoading({ isLoading: true });
       const skeletons = screen.getByTestId("body").querySelectorAll('[aria-hidden="true"]');
       expect(skeletons).toHaveLength(9);
     });
 
     it("marks the rows as status rows so hover highlighting skips them", () => {
-      renderLoading({ loading: true, hoverable: true });
+      renderLoading({ isLoading: true, hoverable: true });
       screen
         .getByTestId("body")
         .querySelectorAll("tr")
@@ -1024,7 +1024,7 @@ describe("Table", () => {
               <Table.HeaderCell>Churned</Table.HeaderCell>
             </Table.Row>
           </Table.Header>
-          <Table.Body data-testid="body" loading loadingRows={1} />
+          <Table.Body data-testid="body" isLoading loadingRows={1} />
         </Table>,
       );
       expect(screen.getByTestId("body").querySelectorAll("td")).toHaveLength(5);
@@ -1033,7 +1033,7 @@ describe("Table", () => {
     it("falls back to a single column when there is no header to read", () => {
       render(
         <Table aria-label="No header">
-          <Table.Body data-testid="body" loading loadingRows={2} />
+          <Table.Body data-testid="body" isLoading loadingRows={2} />
         </Table>,
       );
       expect(screen.getByTestId("body").querySelectorAll("tr")).toHaveLength(2);
@@ -1064,7 +1064,7 @@ describe("Table", () => {
                       <Table.HeaderCell>D</Table.HeaderCell>
                     </Table.Row>
                   </Table.Header>
-                  <Table.Body data-testid="inner-body" loading loadingRows={1} />
+                  <Table.Body data-testid="inner-body" isLoading loadingRows={1} />
                 </Table>
               </Table.Cell>
             </Table.Row>
@@ -1075,7 +1075,7 @@ describe("Table", () => {
     });
 
     it("has no jest-axe violations while loading", async () => {
-      const { container } = renderLoading({ loading: true });
+      const { container } = renderLoading({ isLoading: true });
       expect(await axe(container)).toHaveNoViolations();
     });
   });

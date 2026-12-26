@@ -134,7 +134,7 @@ export const dataTableSnippets = {
   data={pageOfRows}
   sortMode="manual"
   totalCount={137}
-  loading={isFetching}
+  isLoading={isFetching}
   loadingRows={pageSize}
   selectionMode="multiple"
   getRowLabel={(row) => row.name}
@@ -165,8 +165,8 @@ export const dataTableSnippets = {
 </DataTable>`,
 
   loadingAndEmpty: `${columnsNote}
-{/* loading draws placeholder rows (and aria-busy); an empty table says emptyState, or "No results". */}
-<DataTable aria-label="Team" columns={columns} data={[]} loading loadingRows={4} />
+{/* isLoading draws placeholder rows (and aria-busy); an empty table says emptyState, or "No results". */}
+<DataTable aria-label="Team" columns={columns} data={[]} isLoading loadingRows={4} />
 <DataTable
   aria-label="Team"
   columns={columns}
@@ -311,7 +311,7 @@ export interface DataTablePlaygroundSnippetArgs {
   expandMode?: string;
   selectionColumnWidth?: string;
   actionsColumnWidth?: string;
-  loading?: boolean;
+  isLoading?: boolean;
   loadingRows?: number;
   virtualize?: string | boolean;
   maxHeight?: string;
@@ -347,8 +347,8 @@ export function dataTablePlaygroundSnippet(args: DataTablePlaygroundSnippetArgs)
   if (args.multiSort === false) props.push("multiSort={false}");
   if (args.virtualize === true || args.virtualize === "true") props.push("virtualize");
   else if (args.virtualize === false || args.virtualize === "false") props.push("virtualize={false}");
-  if (args.loading) props.push("loading");
-  if (args.loading && typeof args.loadingRows === "number" && args.loadingRows !== 5) props.push(`loadingRows={${args.loadingRows}}`);
+  if (args.isLoading) props.push("isLoading");
+  if (args.isLoading && typeof args.loadingRows === "number" && args.loadingRows !== 5) props.push(`loadingRows={${args.loadingRows}}`);
   return `${columnsNote}
 <DataTable
 ${props.map((prop) => `  ${prop}`).join("\n")}

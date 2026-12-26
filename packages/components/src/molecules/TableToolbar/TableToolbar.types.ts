@@ -212,7 +212,7 @@ export interface TableToolbarActiveFiltersProps extends Omit<ComponentPropsWitho
 
 /** The words `TableToolbar.Summary` supplies itself. */
 export interface TableToolbarSummaryLabels {
-  /** What a screen reader finds in place of the count while `loading`. */
+  /** What a screen reader finds in place of the count while `isLoading`. */
   loading: string;
   /** "128 results", "1 result", "No results". Takes the plain count. */
   results: (count: number) => string;
@@ -232,7 +232,7 @@ export interface TableToolbarSummaryProps extends Omit<ComponentPropsWithoutRef<
    * a first appearance (silent) if there was none.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /** The unfiltered total. Given, and larger than `count`, the text reads "12 of 128 results". */
   total?: number;
   /**

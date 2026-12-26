@@ -26,15 +26,15 @@ export const linkSnippets = {
 </Link>`,
 
   asChild: `{/* asChild puts Link's styling and behavior on your own element — a router's Link component, say —
-    instead of rendering an <a>. Link passes its href on to that element. */}
-<Link asChild href="/docs" underline="none">
-  <a>Rendered as a real Link, styling merged onto this anchor</a>
+    instead of rendering an <a>. The address goes on that element, so Link needs no href. */}
+<Link asChild underline="none">
+  <a href="/docs">Rendered as a real Link, styling merged onto this anchor</a>
 </Link>`,
 
   asChildExternal: `{/* With asChild, an external link's icon and its "(opens in a new tab)" cue are drawn inside your
     element, after its own text. */}
-<Link asChild href="https://example.com/changelog">
-  <a>Read the changelog</a>
+<Link asChild>
+  <a href="https://example.com/changelog">Read the changelog</a>
 </Link>`,
 
   disabled: `{/* disabled sets aria-disabled, blocks clicks and keyboard activation, and dims the link */}

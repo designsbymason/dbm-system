@@ -125,7 +125,8 @@ The components still render on the server for the first paint and hydrate on the
 component, so a server file has the limits any client component has, and a file that needs one of these starts with
 `"use client"` itself:
 
-- **A part of a compound** (`Card.Header`, `Tabs.List`) can't be read from a server file. Import it from a client file.
+- **A part with a dot** (`Card.Header`) can't be read in a server file: the page fails with "Element type is invalid".
+  Import the part by its own name instead, `CardHeader` ([below](#parts-in-a-server-file)).
 - **A function can't be passed as a prop**: an event handler such as `onClick`, or a render function such as
   `FormField`'s child. An icon is the exception: it is a component from a client entry, so `trailingIcon` works above.
 - **A hook** (`useTheme`, `useToast`) can't be called in a server file.
@@ -150,6 +151,34 @@ export function SettingsForm() {
 
 A server component renders `SettingsForm` as usual. A file that starts with `"use client"` uses the main import, as this one
 does.
+
+#### Parts in a server file
+
+Every part has two names. They are the same component:
+
+```tsx
+// In a server file: the name without the dot
+import { Card, CardBody, CardHeader } from "@dbm-system/components/Card";
+
+export default function Page() {
+  return (
+    <Card>
+      <CardHeader>Plan</CardHeader>
+      <CardBody>Team, 12 seats</CardBody>
+    </Card>
+  );
+}
+```
+
+```tsx
+// Everywhere else: the name with the dot
+import { Card } from "@dbm-system/components";
+
+<Card.Header>...</Card.Header>
+```
+
+The name is the component's and the part's together: `Navbar.Brand` is `NavbarBrand`, and `Tabs.List` is `TabsList`. Both
+work in a client file, so a file that uses the names without the dot can move between the two.
 
 #### Icons in server files
 

@@ -346,11 +346,11 @@ describe("CommandPalette", () => {
     });
 
     it("shows loading, and an error note", async () => {
-      const { rerender } = setup({ commands: [], loading: true });
+      const { rerender } = setup({ commands: [], isLoading: true });
       await screen.findByRole("dialog");
       expect(screen.getByRole("option")).toHaveTextContent("Loading…");
       expect(screen.getByRole("listbox")).toHaveAttribute("aria-busy", "true");
-      rerender(<CommandPalette defaultOpen commands={commands} error />);
+      rerender(<CommandPalette defaultOpen commands={commands} hasLoadError />);
       expect(screen.getByText("Something went wrong. Try again.")).toBeInTheDocument();
     });
 

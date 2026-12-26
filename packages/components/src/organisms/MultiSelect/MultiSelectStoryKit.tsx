@@ -54,7 +54,7 @@ export function SearchingMultiSelect(props: Partial<MultiSelectProps>) {
       {...props}
       options={results}
       filter={false}
-      loading={loading}
+      isLoading={loading}
       onInputValueChange={search}
     />
   );

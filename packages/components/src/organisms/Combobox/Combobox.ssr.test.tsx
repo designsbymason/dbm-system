@@ -29,7 +29,7 @@ const variants: Array<[string, Partial<ComboboxProps>]> = [
   ["controlled open", { open: true, defaultValue: "b" }],
   ["with a value", { defaultValue: "a", clearable: true }],
   ["named and required", { name: "pick", required: true }],
-  ["loading and in error", { defaultOpen: true, loading: true, error: true }],
+  ["loading and in error", { defaultOpen: true, isLoading: true, hasLoadError: true }],
   ["right to left", { defaultOpen: true, dir: "rtl" }],
   ["a custom value", { allowCustomValue: true, defaultValue: "free text", required: true, name: "place" }],
   ["full width", { defaultOpen: true, presentation: "full-width" }],

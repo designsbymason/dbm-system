@@ -144,7 +144,7 @@ export const multiSelectSnippets = {
   aria-label="Search countries"
   options={results}
   filter={false}
-  loading={loading}
+  isLoading={loading}
   onInputValueChange={(text, reason) => reason === "input" && search(text)}
 />`,
 
@@ -170,9 +170,9 @@ export const multiSelectSnippets = {
   closeOnSelect: `{/* The list closes after each choice. */}
 <MultiSelect aria-label="Countries" options={countries} closeOnSelect />`,
 
-  states: `{/* loading: shows a spinner and a "Loading…" row; error: a note under the options. */}
-<MultiSelect aria-label="Countries" options={countries} loading />
-<MultiSelect aria-label="Countries" options={countries} error />
+  states: `{/* isLoading: shows a spinner and a "Loading…" row; hasLoadError: a note under the options. */}
+<MultiSelect aria-label="Countries" options={countries} isLoading />
+<MultiSelect aria-label="Countries" options={countries} hasLoadError />
 <MultiSelect aria-label="Countries" options={countries} emptyContent="No country by that name" />`,
 
   longList: `{/* Only the rows in view are drawn, so thousands of options cost the same as dozens. */}
@@ -210,8 +210,8 @@ export interface MultiSelectPlaygroundSnippetArgs {
   footer?: boolean | Record<string, boolean>;
   clearable?: boolean;
   openOnFocus?: boolean;
-  loading?: boolean;
-  error?: boolean;
+  isLoading?: boolean;
+  hasLoadError?: boolean;
   required?: boolean;
   hasError?: boolean;
   disabled?: boolean;
@@ -252,8 +252,8 @@ export function multiSelectPlaygroundSnippet(args: MultiSelectPlaygroundSnippetA
   if (args.autoHighlight === true && args.allowCustomValue) attributes.push("autoHighlight");
   if (args.clearable === false) attributes.push("clearable={false}");
   if (args.openOnFocus) attributes.push("openOnFocus");
-  if (args.loading) attributes.push("loading");
-  if (args.error) attributes.push("error");
+  if (args.isLoading) attributes.push("isLoading");
+  if (args.hasLoadError) attributes.push("hasLoadError");
   if (args.highlightTone && args.highlightTone !== "none") attributes.push(`highlightTone="${args.highlightTone}"`);
   if (args.presentation && args.presentation !== "anchored") attributes.push(`presentation="${args.presentation}"`);
   if (args.side && args.side !== "bottom") attributes.push(`side="${args.side}"`);

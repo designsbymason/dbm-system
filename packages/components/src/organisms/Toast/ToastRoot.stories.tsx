@@ -34,7 +34,7 @@ const meta: Meta<typeof Toast> = {
       description:
         "The icon before the message, a component reference from @dbm-system/icons. Each tone has its own; pass another to replace it, or false for none.",
     },
-    loading: {
+    isLoading: {
       control: "boolean",
       description: "Shows a spinner in place of the icon.",
       table: { defaultValue: { summary: "false" } },

@@ -28,7 +28,7 @@ const featureTree = (
     aria-label="Letters"
     nodes={nodes}
     defaultExpandAll
-    loading
+    isLoading
     renamable
     onRename={() => undefined}
     validateRename={() => undefined}
@@ -89,7 +89,7 @@ describe("Tree — server render and hydration", () => {
     const html = renderToString(featureTree);
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain("Couldn&#x27;t load");
-    expect(renderToString(<Tree aria-label="None" nodes={[]} loading />)).toContain("Loading");
+    expect(renderToString(<Tree aria-label="None" nodes={[]} isLoading />)).toContain("Loading");
   });
 
   it("hydrates that tree with no recoverable error", async () => {

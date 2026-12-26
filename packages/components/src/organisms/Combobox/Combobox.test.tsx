@@ -449,11 +449,11 @@ describe("Combobox", () => {
 
     it("shows a loading row when there is nothing to show, and a footer when there is", async () => {
       const user = userEvent.setup();
-      const { rerender } = render(<Combobox aria-label="Country" options={[]} loading />);
+      const { rerender } = render(<Combobox aria-label="Country" options={[]} isLoading />);
       await user.click(field());
       expect(screen.getByRole("option", { name: "Loading…" })).toBeInTheDocument();
       expect(list()).toHaveAttribute("aria-busy", "true");
-      rerender(<Combobox aria-label="Country" options={countries} loading />);
+      rerender(<Combobox aria-label="Country" options={countries} isLoading />);
       expect(screen.getAllByRole("option")).toHaveLength(5);
       expect(screen.getByText("Loading…")).toBeInTheDocument();
     });
@@ -462,7 +462,7 @@ describe("Combobox", () => {
       const user = userEvent.setup();
       const { rerender } = setup();
       await user.click(field());
-      rerender(<Combobox aria-label="Country" options={countries} error />);
+      rerender(<Combobox aria-label="Country" options={countries} hasLoadError />);
       expect(screen.getByText("Something went wrong. Try again.")).toBeInTheDocument();
       await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong. Try again."));
     });
@@ -630,8 +630,8 @@ describe("Combobox", () => {
           aria-label="Country"
           options={[{ ...countries[0], group: "North" } as ComboboxOption, { ...countries[3], group: "North" } as ComboboxOption]}
           clearable
-          loading
-          error
+          isLoading
+          hasLoadError
         />,
       );
       expect(await axe(document.body, noLandmarks)).toHaveNoViolations();
@@ -913,7 +913,7 @@ describe("Combobox", () => {
       const { rerender } = render(<Combobox aria-label="Search" options={[]} labels={{ typeToSearch: "Start typing" }} />);
       await user.click(field());
       expect(screen.getByRole("option", { name: "Start typing" })).toBeInTheDocument();
-      rerender(<Combobox aria-label="Search" options={[]} labels={{ typeToSearch: "Start typing" }} loading />);
+      rerender(<Combobox aria-label="Search" options={[]} labels={{ typeToSearch: "Start typing" }} isLoading />);
       expect(screen.getByRole("option", { name: "Loading…" })).toBeInTheDocument();
     });
   });

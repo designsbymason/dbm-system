@@ -14,7 +14,6 @@ import {
   Children,
   createContext,
   forwardRef,
-  isValidElement,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -46,6 +45,7 @@ import type {
 } from "./Alert.types";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { useProvidedLabels } from "../../internal/useProvidedLabels";
+import { isElementOf } from "../../internal/partType";
 
 const toneClass: Record<AlertTone, string | undefined> = {
   info: styles.toneInfo,
@@ -148,7 +148,7 @@ function findNextFocusable(root: HTMLElement | null): HTMLElement | null {
  * The headline of the message, in a few words — a `<p>`, or with `asChild` your own element (a heading, where the
  * message belongs in the page's outline).
  */
-const AlertTitle = forwardRef<HTMLParagraphElement, AlertTitleProps>(
+export const AlertTitle = forwardRef<HTMLParagraphElement, AlertTitleProps>(
   ({ asChild = false, className, children, ...props }, ref) => {
     const Component = asChild ? Slot : "p";
     const leadingIcon = useContext(LeadingIconContext);
@@ -171,7 +171,7 @@ const AlertTitle = forwardRef<HTMLParagraphElement, AlertTitleProps>(
 AlertTitle.displayName = "Alert.Title";
 
 /** The message itself — text, or anything a message can hold, such as a link. */
-const AlertDescription = forwardRef<HTMLDivElement, AlertDescriptionProps>(({ className, children, ...props }, ref) => {
+export const AlertDescription = forwardRef<HTMLDivElement, AlertDescriptionProps>(({ className, children, ...props }, ref) => {
   const leadingIcon = useContext(LeadingIconContext);
   return (
     <div {...props} ref={ref} className={cx(styles.description, className)}>
@@ -183,7 +183,7 @@ const AlertDescription = forwardRef<HTMLDivElement, AlertDescriptionProps>(({ cl
 AlertDescription.displayName = "Alert.Description";
 
 /** What the reader can do about it — usually one or two buttons or links, wrapping onto more lines when short of room. */
-const AlertActions = forwardRef<HTMLDivElement, AlertActionsProps>(({ className, children, ...props }, ref) => (
+export const AlertActions = forwardRef<HTMLDivElement, AlertActionsProps>(({ className, children, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.actions, className)}>
     {children}
   </div>
@@ -196,7 +196,7 @@ AlertActions.displayName = "Alert.Actions";
  * everything `Button` takes (`asChild` for a link, `onClick`, `disabled`, `isLoading`, icons…) except its own `variant` and
  * `size`. `variant` is how prominent it is: `"primary"` (the default), `"secondary"` or `"tertiary"`.
  */
-const AlertAction = forwardRef<HTMLButtonElement, AlertActionProps>(
+export const AlertAction = forwardRef<HTMLButtonElement, AlertActionProps>(
   ({ variant = "primary", className, ...props }, ref) => {
     const { size } = useContext(AlertContext);
     // Only these three are drawn to read against the alert; anything else (a `Button` variant, say) is not one of them.
@@ -300,7 +300,7 @@ const AlertRoot = forwardRef<HTMLDivElement, AlertProps>(
     const labels: AlertLabels = mergeDefined(defaultLabels, labelOverrides);
     // `Alert.Actions` is set apart from the message, so it can sit beside it or below it.
     const parts = Children.toArray(children);
-    const isActions = (child: unknown) => isValidElement(child) && child.type === AlertActions;
+    const isActions = (child: ReactNode) => isElementOf(child, AlertActions);
     const actionChildren = parts.filter(isActions);
     const textChildren = parts.filter((child) => !isActions(child));
     // When centred, the icon belongs at the start of the first line of the message — a title, or a description — where it
@@ -309,8 +309,7 @@ const AlertRoot = forwardRef<HTMLDivElement, AlertProps>(
     const firstText = textChildren[0];
     const iconGoesInLine =
       align === "center" &&
-      isValidElement<{ asChild?: boolean }>(firstText) &&
-      ((firstText.type === AlertTitle && !firstText.props.asChild) || firstText.type === AlertDescription);
+      ((isElementOf<{ asChild?: boolean }>(firstText, AlertTitle) && !firstText.props.asChild) || isElementOf(firstText, AlertDescription));
     const resolvedRole = role ?? defaultRole[tone];
     const glyph = icon === false ? undefined : (icon ?? toneIcon[tone]);
 

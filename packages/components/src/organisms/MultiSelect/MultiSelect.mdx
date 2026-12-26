@@ -42,8 +42,8 @@ export const propOrder = [
   "footer",
   "clearable",
   "onClear",
-  "loading",
-  "error",
+  "isLoading",
+  "hasLoadError",
   "emptyContent",
   "highlightTone",
   "onCreate",
@@ -280,7 +280,7 @@ import { MultiSelect } from "@dbm-system/components";
 
 - Use it to choose any number of items from a list long enough that scanning it is slow: countries, people, labels.
 - Give it a name with `aria-label` or a `FormField`, so the field and its list both say what is being chosen.
-- Pass `filter={false}` and fetch the options yourself when the list lives on a server, and show `loading` while you wait.
+- Pass `filter={false}` and fetch the options yourself when the list lives on a server, and show `isLoading` while you wait.
 - Give each option a short, distinct `label`, since it is also the chip's text; put the detail in `description`, and the words people also search by in `keywords`.
 - Say why an option can't be chosen with `disabled="reason"`, rather than leaving it dimmed and unexplained.
 - Set `maxSelected` when the number is limited: the options left over say why they can't be chosen.
@@ -470,7 +470,7 @@ import { MultiSelect } from "@dbm-system/components";
   aria-label="Search countries"
   options={results}
   filter={false}
-  loading={isFetching}
+  isLoading={isFetching}
   onInputValueChange={(text, reason) => reason === "input" && search(text)}
 />
 

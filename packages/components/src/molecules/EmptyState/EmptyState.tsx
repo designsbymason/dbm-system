@@ -214,7 +214,7 @@ const EmptyStateRoot = forwardRef<HTMLDivElement, EmptyStateProps>((emptyStatePr
 EmptyStateRoot.displayName = "EmptyState";
 
 /** An illustration, kept within the empty state and the size step's cap — a larger image is scaled down, a smaller one keeps its size. */
-const EmptyStateMedia = forwardRef<HTMLDivElement, EmptyStateMediaProps>(
+export const EmptyStateMedia = forwardRef<HTMLDivElement, EmptyStateMediaProps>(
   ({ className, ...props }, ref) => (
     <div {...props} ref={ref} className={cx(styles.media, className)} />
   ),
@@ -222,7 +222,7 @@ const EmptyStateMedia = forwardRef<HTMLDivElement, EmptyStateMediaProps>(
 EmptyStateMedia.displayName = "EmptyState.Media";
 
 /** The icon, in a round badge tinted by the empty state's `tone`. Decorative unless given a `label`. */
-const EmptyStateIcon = forwardRef<HTMLDivElement, EmptyStateIconProps>(
+export const EmptyStateIcon = forwardRef<HTMLDivElement, EmptyStateIconProps>(
   ({ icon, label, className, ...props }, ref) => {
     const size = useContext(EmptyStateSizeContext);
     return (
@@ -235,7 +235,7 @@ const EmptyStateIcon = forwardRef<HTMLDivElement, EmptyStateIconProps>(
 EmptyStateIcon.displayName = "EmptyState.Icon";
 
 /** The title — a real heading (`<h3>` unless `level` says otherwise), sized to the empty state's `size`. */
-const EmptyStateTitle = forwardRef<HTMLHeadingElement, EmptyStateTitleProps>(
+export const EmptyStateTitle = forwardRef<HTMLHeadingElement, EmptyStateTitleProps>(
   ({ level = 3, className, ...props }, ref) => {
     const size = useContext(EmptyStateSizeContext);
     return (
@@ -253,7 +253,7 @@ const EmptyStateTitle = forwardRef<HTMLHeadingElement, EmptyStateTitleProps>(
 EmptyStateTitle.displayName = "EmptyState.Title";
 
 /** The supporting text, in the secondary text colour and held to a comfortable line length. */
-const EmptyStateDescription = forwardRef<HTMLParagraphElement, EmptyStateDescriptionProps>(
+export const EmptyStateDescription = forwardRef<HTMLParagraphElement, EmptyStateDescriptionProps>(
   ({ className, ...props }, ref) => {
     const size = useContext(EmptyStateSizeContext);
     return (
@@ -270,7 +270,7 @@ const EmptyStateDescription = forwardRef<HTMLParagraphElement, EmptyStateDescrip
 EmptyStateDescription.displayName = "EmptyState.Description";
 
 /** The next step — buttons or links in a row that wraps on a narrow screen (or, with `stackOnMobile`, a full-width column on a phone), aligned with the rest of the content. */
-const EmptyStateActions = forwardRef<HTMLDivElement, EmptyStateActionsProps>(
+export const EmptyStateActions = forwardRef<HTMLDivElement, EmptyStateActionsProps>(
   ({ stackOnMobile = false, className, ...props }, ref) => (
     <div
       {...props}

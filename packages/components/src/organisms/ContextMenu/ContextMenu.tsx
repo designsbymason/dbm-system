@@ -168,7 +168,7 @@ function ContextMenuRoot({
  * default; pass `asChild` to put the behaviour on a row, a card or a canvas of your own. While the menu is open it
  * carries `data-state="open"`, so the thing it was opened on can show it.
  */
-const ContextMenuTrigger = forwardRef<HTMLSpanElement, ContextMenuTriggerProps>(
+export const ContextMenuTrigger = forwardRef<HTMLSpanElement, ContextMenuTriggerProps>(
   ({ asChild = false, className, openOnKeys, onPointerDown, onKeyDown, onContextMenu, ...props }, ref) => {
     const { inputRef, triggerRef } = useContext(MenuRootContext);
     const controller = useContext(ContextMenuControllerContext) ?? INERT_CONTROLLER;
@@ -212,7 +212,7 @@ ContextMenuTrigger.displayName = "ContextMenu.Trigger";
  * The floating panel, rendered in a portal on the document body and placed at the point that was pressed. It scrolls
  * when taller than the room there is, and takes the row size for every item inside it.
  */
-const ContextMenuContent = forwardRef<HTMLDivElement, ContextMenuContentProps>(
+export const ContextMenuContent = forwardRef<HTMLDivElement, ContextMenuContentProps>(
   (
     {
       size = "md",

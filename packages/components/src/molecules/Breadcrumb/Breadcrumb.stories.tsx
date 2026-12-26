@@ -547,7 +547,7 @@ export const AsRouterLink: Story = {
     <div style={demoContainerStyle}>
       <Breadcrumb>
         <Breadcrumb.Item>
-          <Breadcrumb.Link asChild href="/" icon={HouseIcon}>
+          <Breadcrumb.Link asChild icon={HouseIcon}>
             {/* Stands in for a router's own link component. */}
             <a href="/" onClick={(event) => event.preventDefault()}>
               Home

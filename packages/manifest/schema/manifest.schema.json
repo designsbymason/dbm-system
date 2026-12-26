@@ -133,6 +133,10 @@
           },
           "description": "The parts of a compound component (`Menu.Item`), sorted by name."
         },
+        "serverFiles": {
+          "type": "string",
+          "description": "How to use the parts in a Next.js server file. Left out for a component with no parts."
+        },
         "examples": {
           "type": "array",
           "items": {
@@ -167,6 +171,7 @@
       "type": "object",
       "required": [
         "name",
+        "importName",
         "summary",
         "extends",
         "props"
@@ -176,6 +181,10 @@
         "name": {
           "type": "string",
           "description": "The public name (`Menu.Item`)."
+        },
+        "importName": {
+          "type": "string",
+          "description": "The part's own name (`MenuItem`), imported from the same place: the same component, and the only way to use it in a Next.js server file."
         },
         "summary": {
           "type": "string"
@@ -605,6 +614,10 @@
             "$ref": "#/$defs/part"
           },
           "description": "The parts of a compound component (`Menu.Item`), sorted by name."
+        },
+        "serverFiles": {
+          "type": "string",
+          "description": "How to use the parts in a Next.js server file. Left out for a component with no parts."
         },
         "examples": {
           "type": "array",

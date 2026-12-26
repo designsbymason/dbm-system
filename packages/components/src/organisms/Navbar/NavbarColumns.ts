@@ -2,6 +2,7 @@ import { createElement, Fragment } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { flattenParts } from "./collectParts";
 import type { NavbarColumn } from "./Navbar.types";
+import { elementName } from "../../internal/partType";
 
 /** The column each part belongs in when its row is drawn in columns and the part doesn't name one. */
 const defaultColumns: Record<string, NavbarColumn> = {
@@ -37,7 +38,7 @@ export function groupByColumn(children: ReactNode, leading: ReactNode): NavbarCo
   const parts: ReactElement[] = flattenParts(children);
   for (const part of parts) {
     const own = (part.props as { column?: NavbarColumn }).column;
-    const name = (part.type as { displayName?: string }).displayName;
+    const name = elementName(part);
     const fallback: NavbarColumn | undefined = name === undefined ? undefined : defaultColumns[name];
     const column: NavbarColumn = own ?? fallback ?? previous;
     groupOf(column).items.push(part);

@@ -46,3 +46,12 @@ Found by the §9 pass and fixed:
 **Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
 **Changed:** the text breaks inside a long word.
 **Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.
+
+## Audit finding 011: its parts in a Next.js server file (2026-12-26, approved; stays Finalized)
+**Found:** `Timeline` could not be used with its parts in a server file, and with the parts imported by name it was drawn differently there from a client file.
+**Changed:** each part has a name of its own, and `Timeline` recognises its parts through one shared helper ([ADR-0292](../adr/0292-every-part-has-a-name-of-its-own-and-a-parent-recognises-it-through-one-helper-over-dotted-names-only-or-a-server-build.md)). The look and the props are unchanged.
+**Verified:** `check-fresh-app` compares the HTML of the two files with Turbopack and webpack in Chromium, and fails on the old code.
+
+## Audit finding 031: renamed props (2026-12-26, approved; stays Finalized)
+**Changed:** `loading` is now `isLoading` ([ADR-0293](../adr/0293-a-boolean-that-is-not-html-says-is-or-has-so-loading-becomes-isloading-and-a-list-that-failed-is-hasloaderror-over-keeping-both-names.md)). The behaviour and the look are unchanged. An old name is a type error, and a warning in development.
+**Verified:** by a test that gives each component its old name and its new one.

@@ -138,7 +138,7 @@ function MenuRoot({
  * use `Button` or `IconButton` instead. Enter, Space and ArrowDown open it, ArrowDown or ArrowUp placing focus on
  * the first or last item.
  */
-const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
+export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
   ({ asChild = false, className, onClick, onKeyDown, onPointerDown, ...props }, ref) => {
     const { open, openToLast, toggle, inputRef, triggerRef } = useContext(MenuRootContext);
     const mergedRef = useMemo(() => mergeRefs(ref, triggerRef), [ref, triggerRef]);
@@ -184,7 +184,7 @@ export const MENU_SIDE_OFFSET = 4;
  * The floating panel, rendered in a portal on the document body. It scrolls when taller than the room there is, is
  * named after its trigger, and takes the row size for every item inside it.
  */
-const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(
+export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(
   (
     {
       size = "md",

@@ -169,7 +169,7 @@ export interface ToastOptions {
    * for its pending state.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /** One thing the person can do about it. See {@link ToastActionOptions}. */
   action?: ToastActionOptions;
   /**
@@ -376,7 +376,7 @@ export interface ToastProps extends Omit<ComponentPropsWithoutRef<"li">, "classN
    * Shows a spinner in place of the icon.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /**
    * Adds a button that dismisses it. A toast that waits for its action (an action and no `duration` of its own)
    * always has one.

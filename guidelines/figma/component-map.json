@@ -1496,7 +1496,7 @@
             },
             "loading": {
               "props": {
-                "loading": true
+                "isLoading": true
               },
               "note": "also marks the switch busy and aria-disabled; the thumb holds a Spinner"
             }
@@ -9286,7 +9286,7 @@
             },
             "loading": {
               "props": {
-                "TableToolbar.Summary.loading": true
+                "TableToolbar.Summary.isLoading": true
               },
               "note": "a Skeleton text bar 8 characters wide"
             }
@@ -9699,7 +9699,7 @@
         "Table.Body.className",
         "Table.Body.data-testid",
         "Table.Body.id",
-        "Table.Body.loading",
+        "Table.Body.isLoading",
         "Table.Body.loadingLabel",
         "Table.Body.loadingRows",
         "Table.Body.style",
@@ -12323,12 +12323,12 @@
             "note": "the tone icon; icon=false hides it, and another glyph is set on the exposed icon's Glyph"
           }
         },
-        "loading": {
+        "isLoading": {
           "kind": "boolean",
           "default": false,
           "on": {
             "props": {
-              "loading": true
+              "isLoading": true
             },
             "note": "a Spinner in the icon's tone shown in the icon box; turn icon off with it, since the code draws the spinner in place of the icon"
           }
@@ -12403,7 +12403,7 @@
         "the toast is drawn open and alone; the region, its placement, the list and the fanned stack belong to Toast.Provider and are shown as examples and recipes in the spec frame, and the entrance, exit, swipe and repeat swell are behaviour",
         "the toast is pre-composed with a tone icon, a hidden Spinner, an optional title and description, one action Button and a dismiss button, as Alert is: the icon, the action and the dismiss icon are exposed on the instance, and the code's Toast.Action recolouring is set on each variant",
         "the action is the brand-tone Button set with its fill and label colour overridden to the tone and variant (filled with the tone, inverted on solid); changing its variant on an instance does not recolour it, so the secondary and tertiary actions are recipes",
-        "loading is a boolean that shows the Spinner in the icon box; Figma cannot make one boolean hide another layer, so a loading toast also has icon turned off, and with both off the empty icon box keeps its gap (hide the Icon layer on the instance)",
+        "isLoading is a boolean that shows the Spinner in the icon box; Figma cannot make one boolean hide another layer, so a loading toast also has icon turned off, and with both off the empty icon box keeps its gap (hide the Icon layer on the instance)",
         "the Spinner on a solid neutral toast is on-brand, the same colour as the code's on-neutral in all four themes, which the Spinner set does not draw",
         "the dismiss button is a 24 px frame with Icon (X), built locally as in the code; the code's negative margin is not drawn, and hover and focus are recipes",
         "the solid toast's edge is the tone border colour, which equals its fill in all four themes, so it is a real bound stroke, as on Alert",
@@ -13759,7 +13759,7 @@
             }
           }
         },
-        "loading": {
+        "isLoading": {
           "kind": "variant",
           "default": "false",
           "values": {
@@ -13768,7 +13768,7 @@
             },
             "true": {
               "props": {
-                "loading": true
+                "isLoading": true
               },
               "note": "a Spinner at the field's size before the caret, in the Input's clear-button place; drawn at focus and open, filled; the open list adds the Loading… footer"
             }
@@ -13879,7 +13879,7 @@
         "dir",
         "emptyContent",
         "enterKeyHint",
-        "error",
+        "hasLoadError",
         "filter",
         "form",
         "formatNumber",
@@ -13910,7 +13910,7 @@
         "the Figma variants are 280 px wide by default with a minimum of 224 px, where the code takes the width of its container"
       ],
       "coverage": {
-        "exception": "Narrowed: loading is drawn only at focus and open with a value, where a search is fetched, which makes 48 field variants (3 sizes, six states and open, each empty and filled, and two loading); .Combobox.Option draws every state at every size with and without a description (30) and .Combobox.GroupLabel one per size (3), 81 in all. xs, xl, read-only, side, align and full-width are recipes."
+        "exception": "Narrowed: isLoading is drawn only at focus and open with a value, where a search is fetched, which makes 48 field variants (3 sizes, six states and open, each empty and filled, and two loading); .Combobox.Option draws every state at every size with and without a description (30) and .Combobox.GroupLabel one per size (3), 81 in all. xs, xl, read-only, side, align and full-width are recipes."
       }
     },
     "MultiSelect": {
@@ -14037,7 +14037,7 @@
             }
           }
         },
-        "loading": {
+        "isLoading": {
           "kind": "variant",
           "default": "false",
           "values": {
@@ -14046,7 +14046,7 @@
             },
             "true": {
               "props": {
-                "loading": true
+                "isLoading": true
               },
               "note": "a Spinner at the field's size before the clear button and the caret; drawn at focus and open, filled; the open list adds the Loading… row"
             }
@@ -14231,7 +14231,7 @@
         "dir",
         "emptyContent",
         "enterKeyHint",
-        "error",
+        "hasLoadError",
         "filter",
         "form",
         "formatNumber",
@@ -14340,13 +14340,13 @@
             },
             "loading": {
               "props": {
-                "loading": true
+                "isLoading": true
               },
               "note": "a Spinner at size sm at the end of the search row; with no commands yet the list shows a Loading… row, a starter example"
             },
             "error": {
               "props": {
-                "error": true
+                "hasLoadError": true
               },
               "note": "a note under the list (labels.error) with a border/default line above it"
             }
@@ -16059,12 +16059,12 @@
           "maps": "children",
           "note": "the events in the order to read them: Timeline.Group, Timeline.Item and Timeline.End instances; drawn with a group, three events and an end as the default content"
         },
-        "loading": {
+        "isLoading": {
           "kind": "boolean",
           "default": false,
           "on": {
             "props": {
-              "loading": true
+              "isLoading": true
             },
             "note": "three placeholder rows (a Skeleton circle and two Skeleton lines) after the events; loadingCount is drawn as 3"
           }
@@ -16815,12 +16815,12 @@
           "default": "No items",
           "maps": "empty"
         },
-        "loading": {
+        "isLoading": {
           "kind": "boolean",
           "default": false,
           "on": {
             "props": {
-              "loading": true
+              "isLoading": true
             },
             "note": "three placeholder rows after the rows (a Skeleton circle when checkable, and a Skeleton bar); loadingCount is drawn as 3"
           }
@@ -19165,7 +19165,7 @@
             },
             "loading": {
               "props": {
-                "loading": true
+                "isLoading": true
               },
               "note": "a Skeleton bar in the cell"
             },

@@ -3,7 +3,6 @@ import {
   Children,
   createContext,
   forwardRef,
-  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -15,6 +14,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactElement,
+  type ReactNode,
 } from "react";
 import styles from "./Splitter.module.css";
 import { useDirection } from "../../atoms/DirectionProvider";
@@ -41,6 +41,7 @@ import type {
   SplitterProps,
   SplitterSize,
 } from "./Splitter.types";
+import { isElementOf } from "../../internal/partType";
 
 interface PaneContextValue {
   id: string;
@@ -120,7 +121,7 @@ function startingLayout(panes: ReactElement<SplitterPaneProps>[], constraints: P
  * <Splitter.Pane defaultSize={25} minSize="12rem" collapsible>Sidebar</Splitter.Pane>
  * ```
  */
-const SplitterPane = forwardRef<HTMLDivElement, SplitterPaneProps>(
+export const SplitterPane = forwardRef<HTMLDivElement, SplitterPaneProps>(
   (
     {
       // The splitter reads these off the element; they are not DOM attributes.
@@ -187,8 +188,7 @@ const SplitterPane = forwardRef<HTMLDivElement, SplitterPaneProps>(
 );
 SplitterPane.displayName = "Splitter.Pane";
 
-const isPane = (child: unknown): child is ReactElement<SplitterPaneProps> =>
-  isValidElement(child) && child.type === SplitterPane;
+const isPane = (child: ReactNode): child is ReactElement<SplitterPaneProps> => isElementOf<SplitterPaneProps>(child, SplitterPane);
 
 const defaultLabels = (formatNumber: (value: number) => string): SplitterLabels => ({
   handle: (position, total, paneLabel) =>

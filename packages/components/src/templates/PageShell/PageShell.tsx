@@ -169,13 +169,13 @@ PageShellRoot.displayName = "PageShell";
  * A link, out of sight until it takes keyboard focus, that skips the header to the main area. Put it first in the shell, before the header, so it is
  * the first tab stop. It is the `SkipLink` atom. Use it when the header has no `Navbar` (a `Navbar` has its own `Navbar.SkipLink`).
  */
-const PageShellSkipLink = forwardRef<HTMLAnchorElement, PageShellSkipLinkProps>(
+export const PageShellSkipLink = forwardRef<HTMLAnchorElement, PageShellSkipLinkProps>(
   (props, ref) => <SkipLink {...props} ref={ref} />,
 );
 PageShellSkipLink.displayName = "PageShell.SkipLink";
 
 /** A notice above the header: an `Alert` with `banner`, or any content. It scrolls away with the page; it does not stick. */
-const PageShellBanner = forwardRef<HTMLDivElement, PageShellBannerProps>(({ className, ...props }, ref) => (
+export const PageShellBanner = forwardRef<HTMLDivElement, PageShellBannerProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.banner, className)} />
 ));
 PageShellBanner.displayName = "PageShell.Banner";
@@ -184,7 +184,7 @@ PageShellBanner.displayName = "PageShell.Banner";
  * The page's one `<main>`, and the skip link's target. It takes focus from the skip link and when the page changes (`tabindex="-1"`). `busy`
  * marks it as loading: `aria-busy`, a thin bar along its top edge and a polite announcement, without hiding what is already there.
  */
-const PageShellMain = forwardRef<HTMLElement, PageShellMainProps>(({ id = "main", busy, labels: ownLabels, className, children, ...props }, ref) => {
+export const PageShellMain = forwardRef<HTMLElement, PageShellMainProps>(({ id = "main", busy, labels: ownLabels, className, children, ...props }, ref) => {
   const labelsProp = useProvidedLabels("PageShellMain", ownLabels);
   const { mainRef } = usePageShellContext();
   const placement = useContext(PageShellPlacementContext);
@@ -211,7 +211,7 @@ PageShellMain.displayName = "PageShell.Main";
  * as well. Put it inside `PageShell.Main`, which adds none of its own. With `bleed` it is a band as wide as the main area (edge to edge) whose
  * content is still kept to the page's width, so it lines up; `as="section"` makes it a part of the page with a name.
  */
-const PageShellContent = forwardRef<HTMLElement, PageShellContentProps>(
+export const PageShellContent = forwardRef<HTMLElement, PageShellContentProps>(
   (
     { width, size: sizeProp, paddingInline = 4, paddingBlock = 6, bleed = false, as = "div", className, style, children, ...props },
     ref,
@@ -269,7 +269,7 @@ PageShellContent.displayName = "PageShell.Content";
  * `PageShell.Main` and `PageShell.Aside` as its children, in the order they read, so an aside written first is at the start. Use it in place of
  * `PageShell.Content` for a page with an aside: the aside is a landmark of its own and cannot be inside `<main>`, so the width lives around both.
  */
-const PageShellBody = forwardRef<HTMLDivElement, PageShellBodyProps>(
+export const PageShellBody = forwardRef<HTMLDivElement, PageShellBodyProps>(
   ({ width, size = width === undefined ? "xl" : widthSizes[width], paddingInline = 4, paddingBlock = 6, className, style, children, ...props }, ref) => (
     <Container
       {...props}
@@ -300,7 +300,7 @@ const collapseClass: Record<Exclude<PageShellAsideCollapseBelow, "never">, strin
  * the header. Below `collapseBelow` it drops under the page (`collapse="stack"`, the default) or leaves it for a drawer that `PageShell.AsideToggle`
  * opens (`collapse="drawer"`).
  */
-const PageShellAside = forwardRef<HTMLElement, PageShellAsideProps>(
+export const PageShellAside = forwardRef<HTMLElement, PageShellAsideProps>(
   (
     {
       children,
@@ -384,7 +384,7 @@ PageShellAside.displayName = "PageShell.Aside";
  * The button that opens the aside's drawer below `collapseBelow`: an `IconButton` you place anywhere in the page (next to a page header's actions, in a
  * `Navbar`). It shows only below the step and only for an aside with `collapse="drawer"`.
  */
-const PageShellAsideToggle = forwardRef<HTMLButtonElement, PageShellAsideToggleProps>(({ className, ...props }, ref) => {
+export const PageShellAsideToggle = forwardRef<HTMLButtonElement, PageShellAsideToggleProps>(({ className, ...props }, ref) => {
   const { asideOpen, setAsideOpen, asideToggleRef } = usePageShellContext();
   return (
     <AsideToggleButton
@@ -403,7 +403,7 @@ PageShellAsideToggle.displayName = "PageShell.AsideToggle";
 /**
  * The page's `contentinfo`. On a page too short to fill the window it sits at the bottom of the window, not under the content.
  */
-const PageShellFooter = forwardRef<HTMLElement, PageShellFooterProps>(({ className, ...props }, ref) => (
+export const PageShellFooter = forwardRef<HTMLElement, PageShellFooterProps>(({ className, ...props }, ref) => (
   <footer {...props} ref={ref} className={cx(styles.footer, className)} />
 ));
 PageShellFooter.displayName = "PageShell.Footer";

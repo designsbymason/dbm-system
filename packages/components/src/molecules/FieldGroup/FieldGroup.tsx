@@ -230,7 +230,7 @@ function hasNonPositiveSpan(span: number | undefined) {
  * </FieldGroup>
  * ```
  */
-const FieldGroupItem = forwardRef<HTMLDivElement, FieldGroupItemProps>(
+export const FieldGroupItem = forwardRef<HTMLDivElement, FieldGroupItemProps>(
   ({ span = 1, className, style, ...props }, ref) => {
     const columns = useFieldGroupColumns();
     const resolvedSpan = useResolvedResponsiveValue<number>(span, 1);

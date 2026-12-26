@@ -1,5 +1,5 @@
 import { cx, mergeDefined, mergeRefs, useResolvedResponsiveValue } from "@dbm-system/utils";
-import { Children, forwardRef, isValidElement, useEffect } from "react";
+import { Children, forwardRef, useEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { TooltipProvider } from "../../atoms/Tooltip";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
@@ -24,6 +24,7 @@ import type {
   StepperTone,
   StepperVariant,
 } from "./Stepper.types";
+import { isElementOf } from "../../internal/partType";
 
 const sizeClass: Record<StepperSize, string | undefined> = {
   xs: styles.sizeXs,
@@ -58,7 +59,7 @@ const compactClass: Record<StepperCompact, string | undefined> = {
 };
 
 function isStep(child: ReactNode): child is ReactElement<StepperStepProps> {
-  return isValidElement(child) && child.type === StepperStep;
+  return isElementOf<StepperStepProps>(child, StepperStep);
 }
 
 /**

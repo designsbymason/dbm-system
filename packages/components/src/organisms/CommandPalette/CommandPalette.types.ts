@@ -165,9 +165,9 @@ export interface CommandPaletteLabels {
   showMore: (count: number) => string;
   /** The note when nothing matches. @default 'No results' */
   noResults: string;
-  /** The note while `loading`. @default 'Loading…' */
+  /** The note while `isLoading`. @default 'Loading…' */
   loading: string;
-  /** The note under the list when `error` is set. @default 'Something went wrong. Try again.' */
+  /** The note under the list when `hasLoadError` is set. @default 'Something went wrong. Try again.' */
   error: string;
   /** Said when a command that returned a promise rejected. @default 'That didn’t work. Try again.' */
   failed: string;
@@ -230,7 +230,7 @@ export interface CommandPaletteProps
    * How commands are matched to the search. By default every word must be found in a command's label or `keywords`,
    * and the best matches are listed first within each group. A function keeps or drops each command and leaves the
    * order; `false` leaves the list as given, for a search the caller does itself (pass new `commands` as
-   * `onQueryChange` reports typing, and `loading` while they are on their way).
+   * `onQueryChange` reports typing, and `isLoading` while they are on their way).
    */
   filter?: false | ((item: CommandItem, query: string) => boolean);
   /**
@@ -275,12 +275,12 @@ export interface CommandPaletteProps
    * while there are none.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /**
    * Shows an error note under the list (`labels.error`) and announces it.
    * @default false
    */
-  error?: boolean;
+  hasLoadError?: boolean;
   /** What the list says when nothing matches, in place of `labels.noResults`. */
   emptyContent?: ReactNode;
   /**

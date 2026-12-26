@@ -469,7 +469,7 @@ export const HorizontalTimeOpposite: Story = {
 export const PlaceholderRowsAreClose: Story = {
   name: "The two lines of a placeholder event are one space-1 apart",
   render: () => (
-    <Timeline aria-label="loading" loading loadingCount={1}>
+    <Timeline aria-label="loading" isLoading loadingCount={1}>
       {[]}
     </Timeline>
   ),
@@ -517,7 +517,7 @@ export const LoadMoreButtonTarget: Story = {
       <Timeline aria-label="idle" size="xs" onLoadMore={() => {}}>
         <Timeline.Item title="A" />
       </Timeline>
-      <Timeline aria-label="busy" size="xs" onLoadMore={() => {}} loading>
+      <Timeline aria-label="busy" size="xs" onLoadMore={() => {}} isLoading>
         <Timeline.Item title="A" />
       </Timeline>
     </div>
@@ -559,7 +559,7 @@ export const FocusAfterTheLastPage: Story = {
       <div>
         <Timeline
           aria-label="paged"
-          loading={loading}
+          isLoading={loading}
           hasMore={count < 4}
           onLoadMore={() => {
             setLoading(true);

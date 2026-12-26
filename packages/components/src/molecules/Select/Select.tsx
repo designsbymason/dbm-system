@@ -381,7 +381,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
 SelectRoot.displayName = "Select";
 
 /** A single selectable option inside a `<Select>`. */
-const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
+export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
   ({ className, style, children, value, disabled, textValue, id, asChild = false, ...props }, ref) => {
     const hasWarnedAsChildWithoutTextValueRef = useRef(false);
     if (process.env.NODE_ENV !== "production") {

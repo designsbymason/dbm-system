@@ -36,6 +36,8 @@ import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLa
 import { headerState, idsBetween, setChosen } from "./DataTable.selection";
 import { directionOf, nextDirection, sortRows } from "./DataTable.sort";
 import type { DataTableColumn, DataTableLabels, DataTableProps, DataTableRowMenuContext, DataTableSort } from "./DataTable.types";
+import { isElementOf } from "../../internal/partType";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 /** Above this many rows an unpaged table with a `maxHeight` draws only the ones in view. */
 const WINDOW_THRESHOLD = 100;
@@ -172,7 +174,7 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
     pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
     totalCount,
     virtualize = "auto",
-    loading = false,
+    isLoading = false,
     loadingRows = 5,
     emptyState,
     rowActions,
@@ -206,6 +208,7 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
     style,
     ...tableProps
   } = props;
+  if (process.env.NODE_ENV !== "production") warnRenamedProps("DataTable", tableProps, { loading: "isLoading" });
   const labelOverrides = useProvidedLabels("DataTable", ownLabels);
   const formatNumber = useFormatNumber(ownFormatNumber);
 
@@ -234,7 +237,7 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
     const below: ReactNode[] = [];
     let found = false;
     Children.forEach(children, (child) => {
-      if (isValidElement(child) && child.type === DataTablePagination) {
+      if (isElementOf(child, DataTablePagination)) {
         found = true;
         below.push(child);
       } else if (child !== null && child !== undefined && typeof child !== "boolean") {
@@ -293,7 +296,7 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
   const columnCount = visibleColumns.length + (selecting ? 1 : 0) + (expandable ? 1 : 0) + (hasActions ? 1 : 0);
 
   const windowed =
-    !loading &&
+    !isLoading &&
     !hasWrap &&
     !expandable &&
     displayed.length > 0 &&
@@ -738,7 +741,7 @@ function DataTableInner<TRow>(props: DataTableProps<TRow>, ref: ForwardedRef<HTM
               )}
             </Table.Row>
           </Table.Header>
-          <Table.Body loading={loading} loadingRows={loadingRows} loadingLabel={labels.loading}>
+          <Table.Body isLoading={isLoading} loadingRows={loadingRows} loadingLabel={labels.loading}>
             {displayed.length === 0 ? (
               <Table.Empty colSpan={Math.max(1, columnCount)}>{emptyState ?? labels.empty}</Table.Empty>
             ) : (

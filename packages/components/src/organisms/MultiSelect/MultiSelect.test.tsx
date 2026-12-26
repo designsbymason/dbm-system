@@ -723,11 +723,11 @@ describe("MultiSelect", () => {
 
     it("shows a spinner and a message while loading, and an error note", async () => {
       const user = userEvent.setup();
-      const { rerender } = setup({ options: [], loading: true });
+      const { rerender } = setup({ options: [], isLoading: true });
       await user.click(field());
       expect(screen.getByRole("option", { name: "Loading…" })).toBeInTheDocument();
       expect(list()).toHaveAttribute("aria-busy", "true");
-      rerender(<MultiSelect aria-label="Countries" options={countries} loading error />);
+      rerender(<MultiSelect aria-label="Countries" options={countries} isLoading hasLoadError />);
       expect(screen.getAllByText("Loading…").length).toBeGreaterThan(0);
       expect(screen.getByText("Something went wrong. Try again.")).toBeInTheDocument();
     });
@@ -1817,8 +1817,8 @@ describe("MultiSelect", () => {
         <MultiSelect
           aria-label="Countries"
           options={countries.map((option) => ({ ...option, group: "North" }))}
-          loading
-          error
+          isLoading
+          hasLoadError
           maxVisible={1}
           defaultValue={["ca", "us"]}
         />,

@@ -424,7 +424,7 @@ ToolbarRoot.displayName = "Toolbar";
  * A `Button` in the toolbar's arrow-key order. Takes every `Button` prop; its `variant`, `size`, `rounded` and
  * `disabled` default to the toolbar's.
  */
-const ToolbarButton = forwardRef<HTMLButtonElement, ButtonProps & ToolbarPinnedProps>(({ pinned = false, ...props }, ref) => {
+export const ToolbarButton = forwardRef<HTMLButtonElement, ButtonProps & ToolbarPinnedProps>(({ pinned = false, ...props }, ref) => {
   const toolbar = useContext(ToolbarContext);
   const overflow = useContext(ToolbarOverflowContext);
   // A loading button keeps focus and its place in the arrow-key order; only the overflow menu draws it as unavailable.
@@ -450,7 +450,7 @@ ToolbarButton.displayName = "Toolbar.Button";
  * An `IconButton` in the toolbar's arrow-key order. Takes every `IconButton` prop, including `pressed` for a toggle
  * and `tooltip` for a hover and focus label; its `variant`, `size`, `rounded` and `disabled` default to the toolbar's.
  */
-const ToolbarIconButton = forwardRef<HTMLButtonElement, IconButtonProps & ToolbarPinnedProps>(({ pinned = false, ...props }, ref) => {
+export const ToolbarIconButton = forwardRef<HTMLButtonElement, IconButtonProps & ToolbarPinnedProps>(({ pinned = false, ...props }, ref) => {
   const toolbar = useContext(ToolbarContext);
   const overflow = useContext(ToolbarOverflowContext);
   const disabled = Boolean(props.disabled) || toolbar.disabled;
@@ -475,7 +475,7 @@ ToolbarIconButton.displayName = "Toolbar.IconButton";
  * Puts any one focusable element — a `Select`, a menu or popover trigger, a link, a `Button` wrapped in something — into
  * the toolbar's arrow-key order. It renders its only child, handing it the roving tab index and key handling.
  */
-const ToolbarItem = forwardRef<HTMLElement, ToolbarItemProps>(({ children, disabled = false }, ref) => {
+export const ToolbarItem = forwardRef<HTMLElement, ToolbarItemProps>(({ children, disabled = false }, ref) => {
   const toolbar = useContext(ToolbarContext);
   const overflow = useContext(ToolbarOverflowContext);
   return (
@@ -496,7 +496,7 @@ ToolbarItem.displayName = "Toolbar.Item";
  * A named `role="group"` of related items inside the toolbar, laid out as one cluster; `attached` fuses its buttons into a
  * segmented control (it then renders a `ButtonGroup`, whose settings it shares with the bar).
  */
-const ToolbarGroup = forwardRef<HTMLDivElement, ToolbarGroupProps>(
+export const ToolbarGroup = forwardRef<HTMLDivElement, ToolbarGroupProps>(
   ({ children, attached = false, pinned = false, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
     const toolbar = useContext(ToolbarContext);
     const overflow = useContext(ToolbarOverflowContext);
@@ -553,7 +553,7 @@ ToolbarGroup.displayName = "Toolbar.Group";
  * `disabled`, `orientation` and `dir` default to the toolbar's, and its `variant` to `subtle` (borderless, to sit quietly
  * among the bar's ghost items) rather than `ToggleGroup`'s own `outlined`.
  */
-const ToolbarToggleGroup = forwardRef<HTMLDivElement, ToolbarToggleGroupProps>(({ pinned = false, ...props }, ref) => {
+export const ToolbarToggleGroup = forwardRef<HTMLDivElement, ToolbarToggleGroupProps>(({ pinned = false, ...props }, ref) => {
   const toolbar = useContext(ToolbarContext);
   const overflow = useContext(ToolbarOverflowContext);
   const group = props as ToggleGroupProps;
@@ -587,7 +587,7 @@ const ToolbarToggleGroup = forwardRef<HTMLDivElement, ToolbarToggleGroupProps>((
 ToolbarToggleGroup.displayName = "Toolbar.ToggleGroup";
 
 /** One choice in a `Toolbar.ToggleGroup`, in the toolbar's arrow-key order. Takes every `ToggleGroup.Item` prop. */
-const ToolbarToggleItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>((props, ref) => {
+export const ToolbarToggleItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>((props, ref) => {
   const toolbar = useContext(ToolbarContext);
   const groupDisabled = useContext(ToggleGroupDisabledContext);
   const disabled = Boolean(props.disabled) || groupDisabled || toolbar.disabled;
@@ -609,7 +609,7 @@ const ToolbarToggleItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>((p
 ToolbarToggleItem.displayName = "Toolbar.ToggleItem";
 
 /** A line between items, across the toolbar's own direction (a vertical rule in a row). Announced as a separator. */
-const ToolbarSeparator = forwardRef<HTMLDivElement, ToolbarSeparatorProps>(({ className, ...props }, ref) => {
+export const ToolbarSeparator = forwardRef<HTMLDivElement, ToolbarSeparatorProps>(({ className, ...props }, ref) => {
   const toolbar = useContext(ToolbarContext);
   const overflow = useContext(ToolbarOverflowContext);
   // Across the bar's own direction. Radix computes this too, but before spreading whatever else it is given, so a
@@ -631,7 +631,7 @@ const ToolbarSeparator = forwardRef<HTMLDivElement, ToolbarSeparatorProps>(({ cl
 ToolbarSeparator.displayName = "Toolbar.Separator";
 
 /** Flexible empty space that pushes whatever follows it to the far end of the toolbar. Hidden from assistive tech. */
-const ToolbarSpacer = forwardRef<HTMLDivElement, ToolbarSpacerProps>((props, ref) => {
+export const ToolbarSpacer = forwardRef<HTMLDivElement, ToolbarSpacerProps>((props, ref) => {
   const overflow = useContext(ToolbarOverflowContext);
   return <Spacer ref={ref} {...props} {...overflowPartProps(overflow, "spacer")} />;
 });

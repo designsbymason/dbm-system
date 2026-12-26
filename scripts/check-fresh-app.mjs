@@ -16,9 +16,12 @@
  *      hydrate in Chromium without an error (ADR-0227, ADR-0274), with right-to-left styles that follow `dir` and not `lang` (ADR-0284);
  *      A second server page is the guide's own, and a third uses the three heaviest components: the guide's page must stay small, which it
  *      does only when it imports each component by its own path (ADR-0291);
+ *      Two more pages hold the same components with their parts by name, in a server file and in a client file, and must be drawn the same
+ *      (ADR-0292, `fresh-app-parts.mjs`);
  *      The first page has a form of a `Select`, a `Slider` and a `RangeSlider`, sent with JavaScript off and on: the same values, once each;
  *   4c. loads the components and the icons with `require()` from a CommonJS script, and type-checks a file that imports an icon under
- *      `nodenext`, which are the two ways into the packages that no bundler takes (ADR-0274). A component's own path is loaded and typed too;
+ *      `nodenext`, which are the two ways into the packages that no bundler takes (ADR-0274). A component's own path is loaded and typed too.
+ *      A second file is checked with `exactOptionalPropertyTypes` and the package's own type files checked;
  *   6. starts `@dbm-system/mcp` from the app, as an agent's tooling would, and requires it to read the installed packages and answer a tool call
  *      (`packages/mcp/scripts/check-installed.mjs`);
  *   4d. builds an Astro app from the Frameworks guide's own commands and page, and requires the button in its HTML and the page's
@@ -42,15 +45,15 @@
  *
  * Run from the repository root: `pnpm check-fresh-app`.
  */
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createServer as createHttpServer } from "node:http";
-import { createServer } from "node:net";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build, transform } from "esbuild";
+import { comparePartPages, PART_CASES, startNext, writePartPages } from "./fresh-app-parts.mjs";
 import { radixVersions } from "./radix-versions.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -77,8 +80,8 @@ const guideCode = (page, text) => {
   if (!found) throw new Error(`${page}.mdx has no code block with "${text}"`);
   return found;
 };
-/** The most browser code the Next.js page may have, React and Next.js included. It has about 930 KB; every icon would add 5 MB. */
-const NEXT_CLIENT_LIMIT_KB = 1500;
+/** The most browser code all the Next.js app's pages may have together, React and Next.js included. They have about 1,620 KB with webpack, which copies shared code between them; every icon would add 5 MB. */
+const NEXT_CLIENT_LIMIT_KB = 2000;
 /** The most the guide's server page may add to an empty one while another page uses heavy components. It adds about 15 KB, and 400 KB from the main entry. */
 const NEXT_PAGE_LIMIT_KB = 40;
 /** The most browser code the guide's Astro page may have, React included. It has about 230 KB, and 1,350 KB from the main entry. */
@@ -376,6 +379,7 @@ export default function Page() {
     mkdirSync(join(nextApp, "app", route), { recursive: true });
     writeFileSync(join(nextApp, "app", route, "page.jsx"), code);
   }
+  writePartPages(nextApp);
   const nextBin = join(app, "node_modules", "next", "dist", "bin", "next");
   const nextEnv = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", NODE_ENV: "production" };
   let nextOk = true;
@@ -407,37 +411,34 @@ export default function Page() {
     if (guideKb > NEXT_PAGE_LIMIT_KB) fail(`the guide's Next.js (${label}) server page adds ${guideKb} KB, over the ${NEXT_PAGE_LIMIT_KB} KB limit: it carries components that only another page uses`);
     else console.log(`  Next.js App Router (${label}): the guide's server page adds ${guideKb} KB beside a page that adds ${heavyKb} KB`);
     const clientKb = Math.round(readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".js")).reduce((total, path) => total + statSync(join(folder, path)).size, 0) / 1000);
-    if (clientKb > NEXT_CLIENT_LIMIT_KB) fail(`the Next.js (${label}) page has ${clientKb} KB of browser code, over the ${NEXT_CLIENT_LIMIT_KB} KB limit: is every icon in it?`);
+    if (clientKb > NEXT_CLIENT_LIMIT_KB) fail(`the Next.js (${label}) app has ${clientKb} KB of browser code, over the ${NEXT_CLIENT_LIMIT_KB} KB limit: is every icon in it?`);
     else console.log(`  Next.js App Router (${label}): ${clientKb} KB of browser code, without the unused icons`);
     // A build that aims at older browsers rewrites `:dir(rtl)` into a list of languages, so mirroring would follow `lang` and not `dir` (ADR-0284).
     const byLanguage = readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".css")).reduce((total, path) => total + readFileSync(join(folder, path), "utf8").split(":lang(").length - 1, 0);
     if (byLanguage > 0) fail(`the Next.js (${label}) stylesheet picks styles by language in ${byLanguage} places: right-to-left styles follow \`lang\` instead of \`dir\``);
     else console.log(`  Next.js App Router (${label}): no style depends on the page's language`);
+    const running = await startNext({ nextBin, nextApp, env: nextEnv });
+    const partsBrowser = await chromium.launch();
+    try {
+      const problems = await comparePartPages(partsBrowser, running.url);
+      if (problems.length > 0) fail(`parts by their own names in a Next.js (${label}) server file:\n  ${problems.join("\n  ")}`);
+      else console.log(`  Next.js App Router (${label}): ${Object.keys(PART_CASES).length} components are drawn the same from a server file and from a client file`);
+    } finally {
+      await partsBrowser.close();
+      running.stop();
+    }
   }
   if (nextOk) {
     // The last build is webpack's; run it and hydrate the page.
-    const port = await new Promise((resolve) => {
-      const probe = createServer().listen(0, () => {
-        const { port: free } = probe.address();
-        probe.close(() => resolve(free));
-      });
-    });
-    const server = spawn("node", [nextBin, "start", "-p", String(port)], { cwd: nextApp, env: nextEnv, stdio: "pipe" });
-    const output = [];
-    server.stdout.on("data", (chunk) => output.push(String(chunk)));
-    server.stderr.on("data", (chunk) => output.push(String(chunk)));
+    const { url, output, stop } = await startNext({ nextBin, nextApp, env: nextEnv });
     const browser = await chromium.launch();
     try {
-      for (let attempt = 0; attempt < 60; attempt += 1) {
-        if (await fetch(`http://127.0.0.1:${port}/`).then((response) => response.ok, () => false)) break;
-        await new Promise((resolve) => setTimeout(resolve, 500));
-      }
       // Dark, so the layout's script changes the attribute the server wrote, which React must not report.
       const page = await browser.newPage({ colorScheme: "dark" });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-      await page.goto(`http://127.0.0.1:${port}/`);
+      await page.goto(`${url}/`);
       await page.waitForSelector("button");
       // Hydration runs once the scripts have loaded; a mismatch or a client-reference error is reported through the console or as a page error.
       await page.waitForLoadState("networkidle");
@@ -460,7 +461,7 @@ export default function Page() {
       for (const javaScriptEnabled of [false, true]) {
         const context = await browser.newContext({ javaScriptEnabled });
         const formPage = await context.newPage();
-        await formPage.goto(`http://127.0.0.1:${port}/`);
+        await formPage.goto(`${url}/`);
         await formPage.waitForLoadState("networkidle");
         await formPage.getByRole("button", { name: "Send" }).click();
         const sent = await formPage.waitForURL(/\?/, { timeout: 5000 }).then(() => decodeURIComponent(new URL(formPage.url()).search.slice(1)), () => "nothing: the form was not sent");
@@ -474,7 +475,7 @@ export default function Page() {
       fail(`the Next.js page did not load: ${error instanceof Error ? error.message : String(error)}\n${output.join("").slice(-800)}`);
     } finally {
       await browser.close();
-      server.kill("SIGKILL");
+      stop();
     }
   }
 
@@ -530,6 +531,30 @@ export const badByPath = <ButtonByPath size="huge" />;
     if (typed.status !== 0) fail(`the packages' types fail under moduleResolution "${resolution}":\n${typed.stdout.slice(0, 600)}`);
     else console.log(`  the types resolve under moduleResolution "${resolution}"`);
   }
+
+  // The strictest settings an app can have: the package's own type files are checked too, and an optional prop does not take `undefined` unless
+  // its type says so. A link of one's own needs no address with `asChild`, and still needs one without.
+  writeFileSync(
+    join(app, "types-strict.tsx"),
+    `import { Breadcrumb, BreadcrumbLink, Link, NavbarBrand } from "@dbm-system/components";
+import { NavbarLink } from "@dbm-system/components/Navbar";
+import "@dbm-system/icons";
+
+const RouterLink = ({ to }: { to: string }) => <a href={to}>Orders</a>;
+export const good = [
+  <Link key="1" asChild><RouterLink to="/orders" /></Link>,
+  <Breadcrumb.Link key="2" asChild><RouterLink to="/orders" /></Breadcrumb.Link>,
+  <BreadcrumbLink key="3" href="/orders">Orders</BreadcrumbLink>,
+  <NavbarBrand key="4" href="/">Acme</NavbarBrand>,
+  <NavbarLink key="5" href="/orders">Orders</NavbarLink>,
+];
+// @ts-expect-error: no address, and nothing inside to hold one
+export const bad = <Link>Orders</Link>;
+`,
+  );
+  const strict = spawnSync("node", [join(app, "node_modules", "typescript", "bin", "tsc"), "--noEmit", "--strict", "--exactOptionalPropertyTypes", "--noUncheckedIndexedAccess", "--skipLibCheck", "false", "--types", "react", "--jsx", "react-jsx", "--target", "es2022", "--module", "esnext", "--moduleResolution", "bundler", "types-strict.tsx"], { cwd: app, encoding: "utf8" });
+  if (strict.status !== 0) fail(`the packages' types fail with \`exactOptionalPropertyTypes\` and library checking on:\n${strict.stdout.slice(0, 1200)}`);
+  else console.log("  the types pass with `exactOptionalPropertyTypes` and library checking on");
 
   // 4d. Astro, from the guide: its React integration (which `astro add react` writes) and its page.
   const astroApp = join(app, "astro-app");

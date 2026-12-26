@@ -177,7 +177,10 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // 2026-12-26: `Select` sends its value from the server's HTML (`internal/useServerFormValue`, audit finding 057), 0.2KB of JS in it and in what
 // holds one. `Calendar` was at 11.99KB of 12KB, `DatePicker` at 17.87KB of 18KB and `DateRangePicker` at 21.97KB of 22KB; they are 12.17KB,
 // 18.04KB and 22.15KB. Raised to 12.3, 18.2 and 22.3KB.
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.8, AppShell: 30, Calendar: 12.3, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16.2, CommandPalette: 18.3, DataTable: 44.5, DatePicker: 18.2, DateRangePicker: 22.3, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.8, Menubar: 12, MultiSelect: 18, Navbar: 22.8, Sidebar: 23, TimeRangePicker: 13.1, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
+// 2026-12-26: a parent recognises its parts in a Next.js server file (`internal/partType`, ADR-0292), 0.1KB in each bundle that does, and every
+// part is exported by name, which this measure counts as used. `DataTable` 44.67KB, `TableToolbar` 26.84KB, `Navbar` 22.86KB, `Sidebar` 23.12KB,
+// `EditorTabs` 16.58KB and `PageShell` 12.29KB were at their budget already. Raised to 44.8, 27, 23, 23.3, 16.7 and 12.4KB.
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 27, AppShell: 30, Calendar: 12.3, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16.2, CommandPalette: 18.3, DataTable: 44.8, DatePicker: 18.2, DateRangePicker: 22.3, PageShell: 12.4, EditorTabs: 16.7, FileUpload: 14, ImageViewer: 13.8, Menubar: 12, MultiSelect: 18, Navbar: 23, Sidebar: 23.3, TimeRangePicker: 13.1, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,

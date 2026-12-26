@@ -183,7 +183,7 @@ function DialogRoot({
  * The element that opens the dialog on click. Renders an unstyled native `<button>` by default — pass `asChild`
  * to use one of this system's own interactive components (`Button`, `IconButton`) instead.
  */
-const DialogTrigger = forwardRef<HTMLButtonElement, DialogTriggerProps>(
+export const DialogTrigger = forwardRef<HTMLButtonElement, DialogTriggerProps>(
   ({ asChild = false, className, onClick, ...props }, ref) => {
     const dialog = useContext(DialogContext);
     return (
@@ -207,7 +207,7 @@ DialogTrigger.displayName = "Dialog.Trigger";
  * outside the trigger's own tree. A press on the scrim, Escape and the built-in close button all close it; see
  * `closeOnOutsideClick` and `closeOnEscape` to take any of them away.
  */
-const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
+export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
   (
     {
       size = "md",
@@ -353,20 +353,20 @@ const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
 DialogContent.displayName = "Dialog.Content";
 
 /** The top section of the dialog: usually a `Dialog.Title` and optionally a `Dialog.Description`. */
-const DialogHeader = forwardRef<HTMLDivElement, DialogHeaderProps>((props, ref) => <OverlayHeader ref={ref} {...props} />);
+export const DialogHeader = forwardRef<HTMLDivElement, DialogHeaderProps>((props, ref) => <OverlayHeader ref={ref} {...props} />);
 DialogHeader.displayName = "Dialog.Header";
 
 /**
  * The dialog's name, announced when it opens, rendered as a heading. Every dialog should have one; use
  * `VisuallyHidden` around it when the design shows no heading.
  */
-const DialogTitle = forwardRef<HTMLHeadingElement, DialogTitleProps>((props, ref) => (
+export const DialogTitle = forwardRef<HTMLHeadingElement, DialogTitleProps>((props, ref) => (
   <OverlayTitle ref={ref} {...props} />
 ));
 DialogTitle.displayName = "Dialog.Title";
 
 /** A sentence or two on what the dialog is for, read out after its title when it opens. */
-const DialogDescription = forwardRef<HTMLParagraphElement, DialogDescriptionProps>((props, ref) => (
+export const DialogDescription = forwardRef<HTMLParagraphElement, DialogDescriptionProps>((props, ref) => (
   <OverlayDescription ref={ref} {...props} />
 ));
 DialogDescription.displayName = "Dialog.Description";
@@ -375,17 +375,17 @@ DialogDescription.displayName = "Dialog.Description";
  * The main content, a scroll region that takes whatever height is left between the header and the footer, so
  * long content scrolls inside the dialog while they stay in view.
  */
-const DialogBody = forwardRef<HTMLDivElement, DialogBodyProps>((props, ref) => <OverlayBody ref={ref} {...props} />);
+export const DialogBody = forwardRef<HTMLDivElement, DialogBodyProps>((props, ref) => <OverlayBody ref={ref} {...props} />);
 DialogBody.displayName = "Dialog.Body";
 
 /** The bottom section of the dialog: its actions, usually `Button`s. */
-const DialogFooter = forwardRef<HTMLDivElement, DialogFooterProps>((props, ref) => (
+export const DialogFooter = forwardRef<HTMLDivElement, DialogFooterProps>((props, ref) => (
   <OverlayFooter ref={ref} {...props} />
 ));
 DialogFooter.displayName = "Dialog.Footer";
 
 /** An element that closes the dialog on click, placed anywhere inside `Dialog.Content`. */
-const DialogClose = forwardRef<HTMLButtonElement, DialogCloseProps>(
+export const DialogClose = forwardRef<HTMLButtonElement, DialogCloseProps>(
   ({ asChild = false, className, onClick, ...props }, ref) => {
     const dialog = useContext(DialogContext);
     const busy = useContext(OverlayContentContext)?.busy ?? false;

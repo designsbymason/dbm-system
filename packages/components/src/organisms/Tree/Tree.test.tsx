@@ -1339,7 +1339,7 @@ describe("Tree — loading the rows", () => {
   const placeholders = (container: HTMLElement) => container.querySelectorAll('[aria-hidden="true"][class*="skeletonRow"]');
 
   it("stands placeholder rows in for a tree with no rows yet, in a busy group that says it is loading, with no empty message", () => {
-    const { container } = render(<Tree aria-label="Files" nodes={[]} loading />);
+    const { container } = render(<Tree aria-label="Files" nodes={[]} isLoading />);
     const group = screen.getByRole("group");
     expect(group).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByRole("tree")).toBeNull();
@@ -1349,7 +1349,7 @@ describe("Tree — loading the rows", () => {
   });
 
   it("adds the placeholders after the last row of a tree that has rows, and marks the tree busy", () => {
-    const { container } = render(<Basic loading loadingCount={2} />);
+    const { container } = render(<Basic isLoading loadingCount={2} />);
     expect(screen.getByRole("tree")).toHaveAttribute("aria-busy", "true");
     expect(screen.getAllByRole("treeitem")).toHaveLength(3);
     expect(placeholders(container)).toHaveLength(2);
@@ -1371,12 +1371,12 @@ describe("Tree — loading the rows", () => {
     [Number.POSITIVE_INFINITY, 3],
     [Number.NaN, 3],
   ])("holds loadingCount=%s to %s placeholders", (count, expected) => {
-    const { container } = render(<Basic loading loadingCount={count} />);
+    const { container } = render(<Basic isLoading loadingCount={count} />);
     expect(placeholders(container)).toHaveLength(expected);
   });
 
   it("says what labels.loading says, and leaves the placeholders out of the tree's focus order and names", () => {
-    const { container } = render(<Tree aria-label="Files" nodes={[]} loading labels={{ loading: "Chargement" }} />);
+    const { container } = render(<Tree aria-label="Files" nodes={[]} isLoading labels={{ loading: "Chargement" }} />);
     expect(screen.getByRole("group")).toHaveTextContent("Chargement");
     expect(container.querySelectorAll("[tabindex]")).toHaveLength(0);
     expect(screen.queryAllByRole("treeitem")).toHaveLength(0);
@@ -1385,7 +1385,7 @@ describe("Tree — loading the rows", () => {
   it("draws the placeholders only with the last window of a long tree", () => {
     const many: TreeNode[] = Array.from({ length: 1000 }, (_, position) => ({ id: `n${position}`, label: `Row ${position}` }));
     const controllerRef = createRef<TreeController>();
-    const { container } = render(<Tree aria-label="Many" nodes={many} windowed maxHeight={300} loading controllerRef={controllerRef} />);
+    const { container } = render(<Tree aria-label="Many" nodes={many} windowed maxHeight={300} isLoading controllerRef={controllerRef} />);
     expect(placeholders(container)).toHaveLength(0);
     act(() => {
       controllerRef.current?.scrollToNode("n999");
@@ -1395,9 +1395,9 @@ describe("Tree — loading the rows", () => {
   });
 
   it("has no axe violations, with and without rows", async () => {
-    const { container, rerender } = render(<Tree aria-label="Files" nodes={[]} loading />);
+    const { container, rerender } = render(<Tree aria-label="Files" nodes={[]} isLoading />);
     expect(await axe(container)).toHaveNoViolations();
-    rerender(<Basic loading defaultExpandAll />);
+    rerender(<Basic isLoading defaultExpandAll />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

@@ -451,7 +451,7 @@ export const LoadingRowsKeepTheRowHeight: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "var(--dbm-space-4)" }}>
       {allSizes.map((size) => (
-        <Tree key={size} aria-label={`Loading ${size}`} size={size} nodes={[]} loading />
+        <Tree key={size} aria-label={`Loading ${size}`} size={size} nodes={[]} isLoading />
       ))}
     </div>
   ),

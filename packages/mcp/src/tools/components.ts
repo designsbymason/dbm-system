@@ -93,7 +93,7 @@ Use dbm_list_components or dbm_search when you do not know the exact name.`,
         const close = data.suggest(name, names);
         return errorResult(`No component named '${name}'.${close.length ? ` Did you mean ${close.map((n) => `'${n}'`).join(", ")}?` : ""} Use dbm_list_components or dbm_search to find the name.`);
       }
-      const entry = found.entry as Record<string, unknown> & { name: string; parts?: Array<{ name: string; summary?: string }>; types?: TypeEntry[] };
+      const entry = found.entry as Record<string, unknown> & { name: string; parts?: Array<{ name: string; importName?: string; summary?: string }>; types?: TypeEntry[] };
       const source = sourceOf(data);
 
       if (type) {
@@ -115,7 +115,7 @@ Use dbm_list_components or dbm_search when you do not know the exact name.`,
       if (part) {
         const wanted = part.toLowerCase();
         const parts = entry.parts ?? [];
-        const match = parts.find((candidate) => candidate.name.toLowerCase() === wanted || candidate.name.toLowerCase().endsWith(`.${wanted}`));
+        const match = parts.find((candidate) => candidate.name.toLowerCase() === wanted || candidate.importName?.toLowerCase() === wanted || candidate.name.toLowerCase().endsWith(`.${wanted}`));
         if (!match) {
           const close = data.suggest(part, parts.map((candidate) => candidate.name));
           return errorResult(
@@ -130,6 +130,7 @@ Use dbm_list_components or dbm_search when you do not know the exact name.`,
       const core: Record<string, unknown> = Object.fromEntries(Object.entries(entry).filter(([key]) => !(SECTIONS as readonly string[]).includes(key)));
       const omitted: Array<{ section: string; characters: number; fetch: string }> = [];
       const fits = (candidate: Record<string, unknown>) => JSON.stringify({ source, component: candidate }).length <= CHARACTER_LIMIT - OMITTED_ROOM;
+      const outlineOf = (parts: NonNullable<typeof entry.parts>) => parts.map(({ name: partName, importName, summary }) => ({ name: partName, importName, summary }));
       let outlined = false;
       let outlinedTypes = false;
       for (const section of SECTIONS.filter((s) => include.includes(s))) {
@@ -137,8 +138,8 @@ Use dbm_list_components or dbm_search when you do not know the exact name.`,
         if (value === undefined) continue;
         if (fits({ ...core, [section]: value })) {
           core[section] = value;
-        } else if (section === "parts" && Array.isArray(entry.parts) && fits({ ...core, parts: entry.parts.map(({ name: partName, summary }) => ({ name: partName, summary })) })) {
-          core.parts = entry.parts.map(({ name: partName, summary }) => ({ name: partName, summary }));
+        } else if (section === "parts" && Array.isArray(entry.parts) && fits({ ...core, parts: outlineOf(entry.parts) })) {
+          core.parts = outlineOf(entry.parts);
           outlined = true;
           omitted.push({ section: "parts (props of each part)", characters: JSON.stringify(value).length, fetch: `dbm_get_component with name='${entry.name}' and part set to one of the part names` });
         } else if (section === "types" && entry.types && fits({ ...core, types: entry.types.map(({ name: typeName, description }) => ({ name: typeName, description })) })) {

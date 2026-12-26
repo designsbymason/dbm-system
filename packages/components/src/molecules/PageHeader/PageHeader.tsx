@@ -15,6 +15,7 @@ import type {
   PageHeaderSize,
   PageHeaderTitleProps,
 } from "./PageHeader.types";
+import { isElementOf } from "../../internal/partType";
 
 const sizeClass: Record<PageHeaderSize, string | undefined> = {
   sm: styles.sizeSm,
@@ -68,7 +69,7 @@ const PageHeaderRoot = forwardRef<HTMLElement, PageHeaderProps>(
       Children.forEach(nodes, (child) => {
         // An empty node (`{cond && <PageHeader.Title />}` when it is false, `null`) draws nothing, so it must not make a text column of its own.
         if (child === null || child === undefined || typeof child === "boolean") return;
-        if (isValidElement<{ children?: ReactNode }>(child) && child.type === PageHeaderActions) actions.push(child);
+        if (isElementOf(child, PageHeaderActions)) actions.push(child);
         else if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) sort(child.props.children);
         else text.push(child);
       });
@@ -87,7 +88,7 @@ const PageHeaderRoot = forwardRef<HTMLElement, PageHeaderProps>(
 PageHeaderRoot.displayName = "PageHeader";
 
 /** The trail above the title: a `Breadcrumb`. */
-const PageHeaderBreadcrumbs = forwardRef<HTMLDivElement, PageHeaderBreadcrumbsProps>(({ className, ...props }, ref) => (
+export const PageHeaderBreadcrumbs = forwardRef<HTMLDivElement, PageHeaderBreadcrumbsProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.breadcrumbs, className)} />
 ));
 PageHeaderBreadcrumbs.displayName = "PageHeader.Breadcrumbs";
@@ -96,27 +97,27 @@ PageHeaderBreadcrumbs.displayName = "PageHeader.Breadcrumbs";
  * The page's title, a `Heading`: `level` 1 unless you say otherwise, at the step the header's `size` gives it. It takes a `ref` and any native heading
  * attribute, such as `tabIndex={-1}` so an app can move focus to it when the page changes.
  */
-const PageHeaderTitle = forwardRef<HTMLHeadingElement, PageHeaderTitleProps>(({ level = 1, ...props }, ref) => {
+export const PageHeaderTitle = forwardRef<HTMLHeadingElement, PageHeaderTitleProps>(({ level = 1, ...props }, ref) => {
   const size = useContext(PageHeaderSizeContext);
   return <Heading {...props} ref={ref} level={level} size={titleSize[size]} />;
 });
 PageHeaderTitle.displayName = "PageHeader.Title";
 
 /** A line under the title that says what the page is, in the secondary text colour. */
-const PageHeaderDescription = forwardRef<HTMLParagraphElement, PageHeaderDescriptionProps>((props, ref) => {
+export const PageHeaderDescription = forwardRef<HTMLParagraphElement, PageHeaderDescriptionProps>((props, ref) => {
   const size = useContext(PageHeaderSizeContext);
   return <Text {...props} ref={ref} color="secondary" size={descriptionSize[size]} />;
 });
 PageHeaderDescription.displayName = "PageHeader.Description";
 
 /** A row of facts about the page, under the description: a status badge, who changed it and when. It wraps where it does not fit. */
-const PageHeaderMeta = forwardRef<HTMLDivElement, PageHeaderMetaProps>(({ className, ...props }, ref) => (
+export const PageHeaderMeta = forwardRef<HTMLDivElement, PageHeaderMetaProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.meta, className)} />
 ));
 PageHeaderMeta.displayName = "PageHeader.Meta";
 
 /** The page's own actions, beside the text and under it where there is no room. It has to be a direct child of the header. */
-const PageHeaderActions = forwardRef<HTMLDivElement, PageHeaderActionsProps>(({ className, ...props }, ref) => (
+export const PageHeaderActions = forwardRef<HTMLDivElement, PageHeaderActionsProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.actions, className)} />
 ));
 PageHeaderActions.displayName = "PageHeader.Actions";

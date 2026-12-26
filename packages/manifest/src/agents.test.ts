@@ -77,7 +77,7 @@ describe("agentsProblems", () => {
   const withProps = (name: string, props: string[], parts: { name: string; props: string[] }[] = []): ManifestComponent => ({
     ...component(name, "atom", "Inputs"),
     props: props.map((prop) => ({ name: prop, type: "string", required: false, description: "x" })),
-    parts: parts.map((part) => ({ name: part.name, summary: "x", extends: [], props: part.props.map((prop) => ({ name: prop, type: "string", required: false, description: "x" })) })),
+    parts: parts.map((part) => ({ name: part.name, importName: part.name.replace(".", ""), summary: "x", extends: [], props: part.props.map((prop) => ({ name: prop, type: "string", required: false, description: "x" })) })),
   });
   const known: Manifest = {
     ...manifest,
@@ -146,7 +146,7 @@ describe("agentsRuleProblems", () => {
   const withProps = (name: string, props: Prop[], parts: { name: string; props: Prop[] }[] = []): ManifestComponent => ({
     ...component(name, "atom", "Inputs"),
     props,
-    parts: parts.map((part) => ({ ...part, summary: "x", extends: [] })),
+    parts: parts.map((part) => ({ ...part, importName: part.name.replace(".", ""), summary: "x", extends: [] })),
   });
   const check = (components: ManifestComponent[], size = "", state = "") => agentsRuleProblems(`- State: a rule. ${state}\n- \`size\` is usually \`md\`. ${size}`, { ...manifest, components, helpers: [] });
 

@@ -35,6 +35,7 @@ import { useEditorTabsHotkeys } from "./useEditorTabsHotkeys";
 import { useEditorTabsWarnings } from "./useEditorTabsWarnings";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
+import { isElementOf } from "../../internal/partType";
 
 function defaultLabels(formatNumber: (value: number) => string): EditorTabsLabels {
   const where = (position: number, total: number) => `${formatNumber(position)} of ${formatNumber(total)}`;
@@ -81,7 +82,7 @@ function collectPanelValues(children: ReactNode, into: Set<string>): void {
   Children.forEach(children, (child) => {
     if (!isValidElement(child)) return;
     if (child.type === Fragment) collectPanelValues((child.props as { children?: ReactNode }).children, into);
-    else if (child.type === EditorTabsPanel) into.add((child.props as EditorTabsPanelProps).value);
+    else if (isElementOf<EditorTabsPanelProps>(child, EditorTabsPanel)) into.add(child.props.value);
   });
 }
 
@@ -508,7 +509,7 @@ function EditorTabsInner<TTab extends EditorTab>(props: EditorTabsProps<TTab>, r
  * A panel under the strip, shown while its tab is selected: `Tabs.Content`, with the same `value` as the tab's `id`.
  * Removed while its tab isn't selected unless `forceMount` keeps it, hidden, in the page so it holds its state.
  */
-const EditorTabsPanel = forwardRef<HTMLDivElement, EditorTabsPanelProps>((props, ref) => <Tabs.Content {...props} ref={ref} />);
+export const EditorTabsPanel = forwardRef<HTMLDivElement, EditorTabsPanelProps>((props, ref) => <Tabs.Content {...props} ref={ref} />);
 EditorTabsPanel.displayName = "EditorTabs.Panel";
 
 type EditorTabsComponent = (<TTab extends EditorTab = EditorTab>(

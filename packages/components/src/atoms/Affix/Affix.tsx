@@ -83,7 +83,7 @@ function resolvePhysicalEdge(axis: AffixAxis, edge: AffixEdge, direction: string
  * @example
  * ```tsx
  * <Affix offset={0}>
- *   <TableHeader />
+ *   <ResultsHeader />
  * </Affix>
  * <Affix edge="end" onStickyChange={setIsStuck}>
  *   <FilterBar />

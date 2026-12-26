@@ -71,7 +71,7 @@ const meta: Meta<typeof Switch> = {
       ...uncheckedIconControl,
       description: "Icon shown inside the thumb while the switch is off.",
     },
-    loading: {
+    isLoading: {
       description:
         "Shows a loading indicator in place of the thumb icon and blocks interaction while true.",
     },
@@ -142,7 +142,7 @@ const meta: Meta<typeof Switch> = {
     hasError: false,
     disabled: false,
     defaultChecked: false,
-    loading: false,
+    isLoading: false,
     required: false,
     name: "",
     value: "",
@@ -180,7 +180,7 @@ export const AllSizes: Story = {
   // label), so no single control value could represent them. Defaulted to
   // `defaultChecked: true` here specifically so the on state is visible at
   // every size out of the box — still a live, shared value via `{...args}`,
-  // along with every other prop (`hasError`, `disabled`, `loading`, ...).
+  // along with every other prop (`hasError`, `disabled`, `isLoading`, ...).
   // Previously this story used a bare `render: () => (...)` that ignored
   // args entirely, making every control here a silent no-op.
   args: { defaultChecked: true },
@@ -199,7 +199,7 @@ export const AllSizes: Story = {
 export const States: Story = {
   parameters: { docs: { source: { code: switchSnippets.states } } },
   // Each row demonstrates a specific, fixed state combination — together,
-  // `defaultChecked`/`disabled`/`hasError`/`loading`/`children` are what
+  // `defaultChecked`/`disabled`/`hasError`/`isLoading`/`children` are what
   // define that row, so all five are pinned per instance rather than
   // controllable (same reasoning as Checkbox's own States story). `size`
   // (and any other prop) stays live and shared via `{...args}`.
@@ -207,27 +207,27 @@ export const States: Story = {
     defaultChecked: { control: false },
     disabled: { control: false },
     hasError: { control: false },
-    loading: { control: false },
+    isLoading: { control: false },
     children: { control: false },
   },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)" }}>
-      <Switch {...args} defaultChecked={false} disabled={false} hasError={false} loading={false}>
+      <Switch {...args} defaultChecked={false} disabled={false} hasError={false} isLoading={false}>
         Off
       </Switch>
-      <Switch {...args} defaultChecked disabled={false} hasError={false} loading={false}>
+      <Switch {...args} defaultChecked disabled={false} hasError={false} isLoading={false}>
         On
       </Switch>
-      <Switch {...args} disabled defaultChecked={false} hasError={false} loading={false}>
+      <Switch {...args} disabled defaultChecked={false} hasError={false} isLoading={false}>
         Disabled
       </Switch>
-      <Switch {...args} disabled defaultChecked hasError={false} loading={false}>
+      <Switch {...args} disabled defaultChecked hasError={false} isLoading={false}>
         Disabled + on
       </Switch>
-      <Switch {...args} hasError defaultChecked={false} disabled={false} loading={false}>
+      <Switch {...args} hasError defaultChecked={false} disabled={false} isLoading={false}>
         Error state
       </Switch>
-      <Switch {...args} loading defaultChecked={false} disabled={false} hasError={false}>
+      <Switch {...args} isLoading defaultChecked={false} disabled={false} hasError={false}>
         Loading
       </Switch>
     </div>
@@ -308,7 +308,7 @@ export const SpaceKeyInteraction: Story = {
 export const LoadingInteraction: Story = {
   name: "Loading ignores a click — interaction test",
   tags: ["!dev"],
-  args: { children: "Saving…", loading: true },
+  args: { children: "Saving…", isLoading: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const toggle = canvas.getByRole("switch", { name: "Saving…" });

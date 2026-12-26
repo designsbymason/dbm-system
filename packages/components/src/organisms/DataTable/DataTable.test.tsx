@@ -96,7 +96,7 @@ describe("DataTable", () => {
     });
 
     it("shows placeholder rows while loading, marking the body busy", () => {
-      renderTable({ loading: true, loadingRows: 2 });
+      renderTable({ isLoading: true, loadingRows: 2 });
       const body = screen.getAllByRole("rowgroup")[1] as HTMLElement;
       expect(body).toHaveAttribute("aria-busy", "true");
       expect(within(body).getAllByRole("row")).toHaveLength(2);
@@ -1627,7 +1627,7 @@ describe("DataTable labels", () => {
     expect(statuses()).toContain("x-rowsShown 4 4");
     rerender(<DataTable<Person> columns={columns} data={[]} aria-label="People" labels={every} />);
     expect(screen.getByText("x-empty")).toBeInTheDocument();
-    rerender(<DataTable<Person> columns={columns} data={[]} aria-label="People" labels={every} loading />);
+    rerender(<DataTable<Person> columns={columns} data={[]} aria-label="People" labels={every} isLoading />);
     expect(screen.getByText("x-loading")).toBeInTheDocument();
   });
 });

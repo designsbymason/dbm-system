@@ -82,12 +82,12 @@ const meta: Meta<Args> = {
         "Draws only the rows in view. auto does so above 100 rows when the table isn't paged and has a maxHeight; true and false decide it.",
       table: { defaultValue: { summary: "auto" } },
     },
-    loading: {
+    isLoading: {
       control: "boolean",
       description: "Shows placeholder rows in place of the data while it loads.",
       table: { defaultValue: { summary: "false" } },
     },
-    loadingRows: { control: "number", if: { arg: "loading", truthy: true }, description: "How many placeholder rows a loading table draws.", table: { defaultValue: { summary: "5" } } },
+    loadingRows: { control: "number", if: { arg: "isLoading", truthy: true }, description: "How many placeholder rows a loading table draws.", table: { defaultValue: { summary: "5" } } },
     emptyState: { ...noControls, description: "What an empty table says: text, or an EmptyState." },
     rowActions: { ...noControls, description: "Draws a trailing column for each row's actions, usually an IconButton that opens a Menu." },
     rowContextMenu: { ...noControls, description: "The items of the menu a right-click, a long press or the context-menu key opens on a row, as ContextMenu items. Told the row and the rows it acts on; a press on a row that isn't chosen chooses it alone first." },
@@ -153,7 +153,7 @@ const meta: Meta<Args> = {
     resizable: false,
     selectionMode: "none",
     virtualize: "auto",
-    loading: false,
+    isLoading: false,
     loadingRows: 5,
     variant: "bordered",
     tone: "brand",
@@ -311,7 +311,7 @@ export const ServerSide: Story = {
   name: "Sorting and paging on a server",
   parameters: { docs: { source: { code: dataTableSnippets.serverSide } } },
   // The demo owns the sort, the page, the count and the loading state, as a server-backed table does.
-  argTypes: { sortMode: noControls, loading: noControls, loadingRows: noControls },
+  argTypes: { sortMode: noControls, isLoading: noControls, loadingRows: noControls },
   args: { selectionMode: "multiple" },
   render: ({ maxHeight, ...args }) => <ServerDemo {...args} maxHeight={maxHeight || undefined} />,
 };
@@ -337,15 +337,15 @@ export const ColumnVisibility: Story = {
 export const LoadingAndEmpty: Story = {
   name: "Loading and empty",
   parameters: { docs: { source: { code: dataTableSnippets.loadingAndEmpty } } },
-  argTypes: { loading: noControls, data: noControls, emptyState: noControls, "aria-label": noControls },
+  argTypes: { isLoading: noControls, data: noControls, emptyState: noControls, "aria-label": noControls },
   render: ({ maxHeight, ...args }) => (
     <div style={column}>
-      <DataTable<Employee> {...args} maxHeight={maxHeight || undefined} data={[]} loading loadingRows={4} aria-label="Loading team" />
+      <DataTable<Employee> {...args} maxHeight={maxHeight || undefined} data={[]} isLoading loadingRows={4} aria-label="Loading team" />
       <DataTable<Employee>
         {...args}
         maxHeight={maxHeight || undefined}
         data={[]}
-        loading={false}
+        isLoading={false}
         aria-label="Empty team"
         emptyState={
           <EmptyState size="sm">

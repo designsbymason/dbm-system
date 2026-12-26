@@ -750,7 +750,9 @@ for (const [t, d] of [["A component set", "A set draws a core of each property's
 // A full-width note on open containers (ADR-0252): a component that holds other components in an arrangement the user chooses.
 const containerRow = box("HORIZONTAL", "Container"); containerRow.setBoundVariable("itemSpacing", S("6")); put(ov.content, containerRow);
 { const c = card("Note: Open containers"); put(containerRow, c); c.layoutSizingVertical = "FILL"; c.appendChild(await T("Open containers", "Heading/md", "text/primary", "Title")); put(c, wrap(await T("An open container holds other components in an arrangement you choose, such as a toolbar, a navbar or a sidebar. It is drawn only for what it adds itself, such as its direction, gap and dividers, with a slot for each section and starter examples to copy; the items you put in keep their own look and size. A container with nothing of its own to draw is not drawn and is a recipe built from drawn parts. A drawn one has an Open container block in its spec frame that says what the container controls, what the examples are and how to build your own arrangement.", "Body/Regular/sm", "text/secondary", "Text"), 1198)); }
-const stat = await T(specs.size + " of " + (D.counts.atom + D.counts.molecule + D.counts.organism) + " components are drawn so far. The rest are planned, in tier order.", "Body/Regular/md", "text/secondary", "Progress"); ov.content.appendChild(stat);
+const drawable = D.counts.atom + D.counts.molecule + D.counts.organism;
+const progress = specs.size >= drawable ? "All " + drawable + " components that can be drawn are drawn. The rest are listed under Not drawn in Figma, with the reason or a recipe." : specs.size + " of " + drawable + " components are drawn so far. The rest are planned, in tier order.";
+const stat = await T(progress, "Body/Regular/md", "text/secondary", "Progress"); ov.content.appendChild(stat);
 frames.push(ov.f);
 
 // Index, one frame per tier

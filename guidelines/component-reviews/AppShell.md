@@ -150,3 +150,8 @@ Eleven findings, all fixed with the maintainer's go-ahead:
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Audit finding 025: types under the strictest settings (2026-12-26, approved; stays Finalized)
+**Found:** the package's own type files failed in an app with `exactOptionalPropertyTypes` that also checks its libraries.
+**Changed:** `id`, `className`, `style` and `data-testid` on the parts say they take `undefined`, as React's own types do. Nothing else changed.
+**Verified:** `check-fresh-app` checks the packed types with those settings, and fails on the old ones.

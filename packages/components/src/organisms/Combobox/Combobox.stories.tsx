@@ -79,12 +79,12 @@ const meta: Meta<typeof Combobox> = {
       // Two values (one with allowCustomValue), so the cell shows "—" and the description says which.
       table: { defaultValue: { summary: "—" } },
     },
-    loading: {
+    isLoading: {
       control: "boolean",
       description: "Shows that options are on their way: a spinner in the field, and a Loading row while there are none to show.",
       table: { defaultValue: { summary: "false" } },
     },
-    error: {
+    hasLoadError: {
       control: "boolean",
       description: "Shows labels.error in a note under the options, and announces it. Fetching, and what an error means, is yours.",
       table: { defaultValue: { summary: "false" } },
@@ -273,8 +273,8 @@ const meta: Meta<typeof Combobox> = {
     placeholder: "Search countries",
     size: "md",
     allowCustomValue: false,
-    loading: false,
-    error: false,
+    isLoading: false,
+    hasLoadError: false,
     clearable: false,
     openOnFocus: false,
     hasError: false,
@@ -386,7 +386,7 @@ export const Async: Story = {
   name: "Options fetched as you type",
   parameters: { docs: { source: { code: comboboxSnippets.async } } },
   // The story owns the options, the loading flag and the filter, so those controls would do nothing.
-  argTypes: { loading: { control: false }, options: { control: false } },
+  argTypes: { isLoading: { control: false }, options: { control: false } },
   render: (args) => (
     <div style={{ maxWidth: "24rem", minHeight: "20rem" }}>
       <SearchingCombobox {...args} />
@@ -470,11 +470,11 @@ export const States: Story = {
   name: "Loading, error and empty",
   parameters: { docs: { source: { code: comboboxSnippets.states } } },
   // Each instance sets its own state.
-  argTypes: { loading: { control: false }, error: { control: false } },
+  argTypes: { isLoading: { control: false }, hasLoadError: { control: false } },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)", maxWidth: "24rem", minHeight: "28rem" }}>
-      <Combobox {...args} aria-label="Loading" placeholder="Loading" options={[]} loading />
-      <Combobox {...args} aria-label="Error" placeholder="Error" error />
+      <Combobox {...args} aria-label="Loading" placeholder="Loading" options={[]} isLoading />
+      <Combobox {...args} aria-label="Error" placeholder="Error" hasLoadError />
       <Combobox {...args} aria-label="Empty" placeholder="Type something that matches nothing" emptyContent="No country by that name" />
     </div>
   ),

@@ -25,7 +25,7 @@ if (!existsSync(MANIFEST)) {
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
 
 /** Components, types and hooks an example leaves to the reader's own app. Any other capitalised name and any other hook must be one of ours, an icon's or React's. */
-const APP_NAMES = ["ActivityFeed", "App", "ChartThatReadsWindowWidth", "Employee", "FilterBar", "LeadColumn", "Logo", "LongList", "NavActions", "PageContent", "RouterLink", "SettingsForm", "TableHeader", "WideTallContent", "useHotkey"];
+const APP_NAMES = ["ActivityFeed", "App", "ChartThatReadsWindowWidth", "Employee", "FilterBar", "LeadColumn", "Logo", "LongList", "NavActions", "PageContent", "RouterLink", "SettingsForm", "ResultsHeader", "WideTallContent", "useHotkey"];
 /** Names an example uses for its own state that the browser also has. */
 const PAGE_GLOBALS = ["open"];
 const IMPORTS = 'import * as DBM from "../index"; import * as Icons from "@dbm-system/icons"; import * as React from "react";';

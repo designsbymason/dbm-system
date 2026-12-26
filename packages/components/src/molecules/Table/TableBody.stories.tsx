@@ -16,7 +16,7 @@ const meta: Meta<typeof Table.Body> = {
       description:
         "One or more Table.Rows. Ignored while loading is set. For an empty table, render a single Table.Empty here in place of rows.",
     },
-    loading: {
+    isLoading: {
       control: "boolean",
       description:
         "Replaces the body's rows with skeleton placeholder rows — one cell per column — while data is on its way, and marks the body busy (aria-busy) for assistive technology. children are not rendered while this is set. The column count is read from the table's first row, so a Table.Header should be present.",
@@ -53,7 +53,7 @@ const meta: Meta<typeof Table.Body> = {
     },
   },
   args: {
-    loading: false,
+    isLoading: false,
     loadingRows: 3,
     loadingLabel: "Loading",
   },

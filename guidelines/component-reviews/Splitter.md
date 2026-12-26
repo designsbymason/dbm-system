@@ -100,3 +100,8 @@ A full review after the change above; eight findings, all fixed with the maintai
 ## Double-press announcement (2026-12-13)
 
 - **Fixed:** a double press on a resize handle announced "Resize cancelled" (its second press puts the picked-up handle back), though the pane collapsed, opened or reset. It now announces what happened.
+
+## Audit finding 011: its parts in a Next.js server file (2026-12-26, approved; stays Finalized)
+**Found:** `Splitter` could not be used with its parts in a server file, and with the parts imported by name it was drawn differently there from a client file.
+**Changed:** each part has a name of its own, and `Splitter` recognises its parts through one shared helper ([ADR-0292](../adr/0292-every-part-has-a-name-of-its-own-and-a-parent-recognises-it-through-one-helper-over-dotted-names-only-or-a-server-build.md)). The look and the props are unchanged.
+**Verified:** `check-fresh-app` compares the HTML of the two files with Turbopack and webpack in Chromium, and fails on the old code.

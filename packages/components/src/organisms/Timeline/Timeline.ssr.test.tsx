@@ -14,7 +14,7 @@ const tree = (
 );
 
 const richTree = (
-  <Timeline aria-label="History" orientation={{ base: "horizontal", md: "vertical" }} align="alternate" timePlacement="opposite" loading onLoadMore={() => {}} announce>
+  <Timeline aria-label="History" orientation={{ base: "horizontal", md: "vertical" }} align="alternate" timePlacement="opposite" isLoading onLoadMore={() => {}} announce>
     <Timeline.Group>Today</Timeline.Group>
     <Timeline.Item title="One" href="/one" detail="More" time="Now" />
     <Timeline.Item title="Two" onPress={() => {}} />

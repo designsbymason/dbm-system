@@ -258,7 +258,7 @@ const defaultListLabels: TabsListLabels = { scrollToStart: "Scroll tabs to the s
  * `tablist` element itself, not to the wrapper the fade and button are
  * positioned against.
  */
-const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
+export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
   ({ loop = true, align = "start", showScrollButtons = true, labels: ownLabels, className, children, ...props }, ref) => {
     const labelsProp = useProvidedLabels("TabsList", ownLabels);
     const labels = mergeDefined(defaultListLabels, labelsProp);
@@ -378,7 +378,7 @@ TabsList.displayName = "Tabs.List";
  * native tab does), or by focus when the tabs are `"automatic"`. Pairs with the
  * `Tabs.Content` that has the same `value`.
  */
-const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>((triggerProps, ref) => {
+export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>((triggerProps, ref) => {
   const { value, icon, asChild = false, className, children, ...props } = triggerProps;
   const { variant, size, fullWidth, rounded, orientation } = useContext(TabsContext);
   const hasAction = useContext(TabsItemContext);
@@ -456,7 +456,7 @@ TabsTrigger.displayName = "Tabs.Trigger";
  * </Tabs.List>
  * ```
  */
-const TabsItem = forwardRef<HTMLDivElement, TabsItemProps>(
+export const TabsItem = forwardRef<HTMLDivElement, TabsItemProps>(
   ({ action, className, children, ...props }, ref) => {
     const { orientation, fullWidth } = useContext(TabsContext);
     const hasAction = action !== undefined && action !== null && action !== false;
@@ -487,7 +487,7 @@ TabsItem.displayName = "Tabs.Item";
  * focusable so a reader can `Tab` from the list straight into it. Unmounted
  * while its tab isn't selected, unless `forceMount` keeps it in the page.
  */
-const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
+export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
   ({ className, children, ...props }, ref) => {
     const { size } = useContext(TabsContext);
     return (

@@ -16,7 +16,7 @@ export const propOrder = [
   "onCheckedChange",
   "checkedIcon",
   "uncheckedIcon",
-  "loading",
+  "isLoading",
   "disabled",
   "required",
   "autoFocus",
@@ -96,7 +96,7 @@ import { Switch } from "@dbm-system/components";
   pending-until-submit convention.
 - Pass `aria-label` (or `aria-labelledby`) whenever there's no visible `children` label, e.g. a
   single icon-only settings toggle.
-- Set `loading` while an async toggle request is in flight, instead of leaving the switch appearing
+- Set `isLoading` while an async toggle request is in flight, instead of leaving the switch appearing
   interactive during a request that hasn't resolved yet.
 - Pair `hasError` with a nearby `FieldError` so the reason is visible, not just the red ring and
   `aria-invalid`.
@@ -108,7 +108,7 @@ import { Switch } from "@dbm-system/components";
   always defers to the controlled value, which freezes the switch's own click handling.
 - Don't expect changing `defaultChecked` after mount to update an already-rendered switch — it only
   sets the value at mount time, exactly like a real `<input defaultChecked>`.
-- Don't set `disabled` alongside `loading` for a request the person just started — `loading` already
+- Don't set `disabled` alongside `isLoading` for a request the person just started — `isLoading` already
   blocks presses, and `disabled` would take keyboard focus away.
 
 </Callout>
@@ -133,7 +133,7 @@ import { Switch } from "@dbm-system/components";
   visible thumb position automatically.
 - `aria-invalid="true"` is set automatically while `hasError`, in addition to the visual danger
   ring — the two can't drift out of sync.
-- While `loading`, `aria-busy="true"` and `aria-disabled="true"` are set and presses are ignored.
+- While `isLoading`, `aria-busy="true"` and `aria-disabled="true"` are set and presses are ignored.
   The switch is not natively disabled, so one that starts loading when you press it keeps keyboard
   focus and stays in the `Tab` order.
 - A dev-mode console warning fires once if a `Switch` has no `children`, `aria-label`, or
@@ -161,7 +161,7 @@ import { Switch } from "@dbm-system/components";
 <Switch checked={isDark} onCheckedChange={setIsDark} checkedIcon={MoonIcon} uncheckedIcon={SunIcon} />
 <Switch aria-label="Airplane mode" />
 <Switch hasError>Required setting</Switch>
-<Switch loading>Saving…</Switch>
+<Switch isLoading>Saving…</Switch>
 <Switch data-testid="notifications-switch">Email notifications</Switch>
 <Switch name="notifications" value="enabled" required>Enable notifications</Switch>
 <Switch autoFocus onFocus={() => trackFieldFocus('notifications')}>Notifications</Switch>

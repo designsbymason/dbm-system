@@ -38,7 +38,7 @@ interface PlaygroundArgs {
   maxVisible: number | "All";
   defaultExpanded: boolean;
   "aria-label": string;
-  loading: boolean;
+  isLoading: boolean;
   loadingCount: number;
   onLoadMore: TimelineProps["onLoadMore"];
   hasMore: boolean;
@@ -114,12 +114,12 @@ const meta: Meta<PlaygroundArgs> = {
       description: "Where a vertical timeline puts its content relative to the line: all on one side, or alternating from the md breakpoint up (below it, every event is on one side).",
       table: { defaultValue: { summary: "start" } },
     },
-    loading: {
+    isLoading: {
       control: false,
       description: "Shows that events are being fetched: placeholder events at the end, aria-busy on the list and a busy load-more button.",
       table: { defaultValue: { summary: "false" } },
     },
-    loadingCount: { control: false, description: "How many placeholder events loading draws.", table: { defaultValue: { summary: "3" } } },
+    loadingCount: { control: false, description: "How many placeholder events isLoading draws.", table: { defaultValue: { summary: "3" } } },
     onLoadMore: { control: false, description: "Called when the person presses the load-more button, drawn after the last event whenever this is set and hasMore is not false." },
     hasMore: { control: false, description: "Whether there are more events to load. Hides the load-more button when false.", table: { defaultValue: { summary: "true" } } },
     empty: { control: false, description: "What to draw when there are no events and it is not loading, in place of the words in labels.empty. false draws nothing." },
@@ -470,7 +470,7 @@ export const LoadingMore: Story = {
     return (
       <Timeline
         aria-label="Order history"
-        loading={loading}
+        isLoading={loading}
         hasMore={count < demoEvents.length}
         onLoadMore={() => {
           setLoading(true);
@@ -494,7 +494,7 @@ export const LoadingState: Story = {
   name: "Loading",
   argTypes: { ...noControls },
   render: () => (
-    <Timeline aria-label="Activity" loading loadingCount={4}>
+    <Timeline aria-label="Activity" isLoading loadingCount={4}>
       {[]}
     </Timeline>
   ),

@@ -193,3 +193,8 @@ At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Audit finding 011: its parts in a Next.js server file (2026-12-26, approved; stays Finalized)
+**Found:** `Navbar` could not be used with its parts in a server file, and with the parts imported by name it was drawn differently there from a client file.
+**Changed:** each part has a name of its own, and `Navbar` recognises its parts through one shared helper ([ADR-0292](../adr/0292-every-part-has-a-name-of-its-own-and-a-parent-recognises-it-through-one-helper-over-dotted-names-only-or-a-server-build.md)). The look and the props are unchanged.
+**Verified:** `check-fresh-app` compares the HTML of the two files with Turbopack and webpack in Chromium, and fails on the old code.

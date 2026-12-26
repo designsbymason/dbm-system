@@ -60,7 +60,7 @@ export function SiteSearch({ placements }: { placements: Placements }) {
       aria-label="Search the documentation"
       commands={results}
       filter={false}
-      loading={loading}
+      isLoading={loading}
       onQueryChange={search}
       onOpenChange={(open) => open && void load()}
       onSelect={(item) => window.location.assign(item.value)}

@@ -96,23 +96,23 @@ export const commandPaletteSnippets = {
   ]}
 />`,
 
-  searchByTheCaller: `{/* filter={false} leaves the list as given: fetch the commands as the person types and pass loading while
+  searchByTheCaller: `{/* filter={false} leaves the list as given: fetch the commands as the person types and pass isLoading while
     they are on their way. const [query, setQuery] = useState(""); const { data, isFetching } = useSearch(query); */}
 <CommandPalette
   trigger={<Button variant="secondary">Search…</Button>}
   filter={false}
   query={query}
   onQueryChange={setQuery}
-  loading={isFetching}
+  isLoading={isFetching}
   commands={data}
 />`,
 
-  loadingAndError: `{/* loading shows a spinner in the search row and "Loading…" while there are no commands; error adds a note under
+  loadingAndError: `{/* isLoading shows a spinner in the search row and "Loading…" while there are no commands; hasLoadError adds a note under
     the list and announces it. */}
 <CommandPalette
   trigger={<Button variant="secondary">Search…</Button>}
-  loading={isFetching}
-  error={failed}
+  isLoading={isFetching}
+  hasLoadError={failed}
   commands={commands}
 />`,
 
@@ -231,8 +231,8 @@ export interface CommandPalettePlaygroundSnippetArgs {
   showHints?: boolean;
   showCloseButton?: boolean;
   scrimBlur?: boolean;
-  loading?: boolean;
-  error?: boolean;
+  isLoading?: boolean;
+  hasLoadError?: boolean;
   dir?: "ltr" | "rtl";
   highlightTone?: "warning" | "highlight" | "success" | "info" | "danger" | "none";
   defaultQuery?: string;
@@ -251,8 +251,8 @@ export function commandPalettePlaygroundSnippet(args: CommandPalettePlaygroundSn
   if (args.showHints) attributes.push("showHints");
   if (args.showCloseButton) attributes.push("showCloseButton");
   if (args.scrimBlur) attributes.push("scrimBlur");
-  if (args.loading) attributes.push("loading");
-  if (args.error) attributes.push("error");
+  if (args.isLoading) attributes.push("isLoading");
+  if (args.hasLoadError) attributes.push("hasLoadError");
   if (args.dir && args.dir !== "ltr") attributes.push(`dir="${args.dir}"`);
   if (args.highlightTone && args.highlightTone !== "none") attributes.push(`highlightTone="${args.highlightTone}"`);
   if (args.maxPerGroup && args.maxPerGroup > 0) attributes.push(`maxPerGroup={${args.maxPerGroup}}`);

@@ -23,8 +23,8 @@ export const propOrder = [
   "allowCustomValue",
   "filter",
   "autoHighlight",
-  "loading",
-  "error",
+  "isLoading",
+  "hasLoadError",
   "emptyContent",
   "highlightTone",
   "onCreate",
@@ -219,7 +219,7 @@ import { Combobox } from "@dbm-system/components";
 
 - Use it to choose one item from a list long enough that scanning it is slow: a country, a person, a project.
 - Give it a name with `aria-label` or a `FormField`, so the field and its list both say what is being chosen.
-- Pass `filter={false}` and fetch the options yourself when the list lives on a server, and show `loading` while you wait.
+- Pass `filter={false}` and fetch the options yourself when the list lives on a server, and show `isLoading` while you wait.
 - Give each option a short, distinct `label`; put the detail in `description`, and the words people also search by (synonyms, codes) in `keywords`.
 - Say why an option can't be chosen with `disabled="reason"`, rather than leaving it dimmed and unexplained.
 - Use `allowCustomValue` when the list is only a suggestion and any text is acceptable.
@@ -322,7 +322,7 @@ import { Combobox } from "@dbm-system/components";
   aria-label="Search countries"
   options={results}
   filter={false}
-  loading={isFetching}
+  isLoading={isFetching}
   onInputValueChange={(text, reason) => reason === "input" && search(text)}
 />
 

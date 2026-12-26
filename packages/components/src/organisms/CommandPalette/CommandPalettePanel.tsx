@@ -41,8 +41,8 @@ interface CommandPalettePanelProps
     | "maxPerGroup"
     | "suggested"
     | "recent"
-    | "loading"
-    | "error"
+    | "isLoading"
+    | "hasLoadError"
     | "emptyContent"
     | "onSelect"
     | "onSelectError"
@@ -78,8 +78,8 @@ export function CommandPalettePanel({
   maxPerGroup = 0,
   suggested,
   recent,
-  loading = false,
-  error = false,
+  isLoading = false,
+  hasLoadError = false,
   emptyContent,
   onSelect,
   onSelectError,
@@ -191,7 +191,7 @@ export function CommandPalettePanel({
     setPointing(true);
   };
   useHighlightReport(highlighted === -1 ? null : (entries.get((flat[highlighted] as CommandItem).value)?.item ?? null), onHighlightChange);
-  useResultAnnouncements({ asking: argItem !== null, hasQuery, searchText, pageValue, mode, resultCount, loading, error, labels, announce });
+  useResultAnnouncements({ asking: argItem !== null, hasQuery, searchText, pageValue, mode, resultCount, loading: isLoading, error: hasLoadError, labels, announce });
 
   const focusInput = useCallback(() => inputRef.current?.focus(), []);
   const openPage = (item: CommandItem) => {
@@ -316,7 +316,7 @@ export function CommandPalettePanel({
     );
   };
 
-  const emptyMessage = loading ? labels.loading : (page?.emptyContent ?? mode?.emptyContent ?? emptyContent ?? labels.noResults);
+  const emptyMessage = isLoading ? labels.loading : (page?.emptyContent ?? mode?.emptyContent ?? emptyContent ?? labels.noResults);
   const placeholder = argItem?.argument?.placeholder ?? page?.placeholder ?? mode?.placeholder ?? labels.placeholder;
   const backLabel = (argItem ?? page)?.label;
   // The prefix that reaches each mode, at the top level. These tell a person what can be typed, so they are not part of `showHints`.
@@ -365,7 +365,7 @@ export function CommandPalettePanel({
           aria-autocomplete="list"
           aria-activedescendant={pointing && listWindow.activeRendered ? optionDomId(listId, highlighted) : undefined}
         />
-        {loading ? <Spinner size="sm" tone="default" /> : null}
+        {isLoading ? <Spinner size="sm" tone="default" /> : null}
       </div>
       {/* The list never takes focus from the field: a press on it is not the field losing it. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keeps focus in the search field; the rows are chosen through it (the ARIA combobox pattern). */}
@@ -390,13 +390,13 @@ export function CommandPalettePanel({
           renderOption={renderItem ? (item, state) => renderItem(entries.get(item.value)?.item ?? item, { highlighted: state.highlighted }) : undefined}
           renderTrailing={renderTrailing}
           emptyMessage={emptyMessage}
-          loading={loading}
+          loading={isLoading}
           ariaLabel={context ? context.label : labels.title}
           ariaLabelledBy={undefined}
           setListRef={listWindow.setListRef}
         />
       </div>
-      {error ? <div className={listStyles.footer}>{labels.error}</div> : null}
+      {hasLoadError ? <div className={listStyles.footer}>{labels.error}</div> : null}
       {showHints || footer || modeHints ? (
         <div className={styles.footer}>
           {showHints || modeHints ? (

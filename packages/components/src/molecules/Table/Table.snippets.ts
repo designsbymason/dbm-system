@@ -251,7 +251,7 @@ ${wideTable('stickyHeader stickyFirstColumn maxHeight="13rem" tone="info" stripe
   </Table.Body>
 </Table>`,
 
-  loading: `{/* loading renders skeleton rows in place of the body's rows */}
+  loading: `{/* isLoading renders skeleton rows in place of the body's rows */}
 <Table aria-label="Recent invoices">
   <Table.Header>
     <Table.Row>
@@ -261,7 +261,7 @@ ${wideTable('stickyHeader stickyFirstColumn maxHeight="13rem" tone="info" stripe
       <Table.HeaderCell numeric>Amount</Table.HeaderCell>
     </Table.Row>
   </Table.Header>
-  <Table.Body loading loadingRows={4} />
+  <Table.Body isLoading loadingRows={4} />
 </Table>`,
 
   empty: `<Table aria-label="Recent invoices">

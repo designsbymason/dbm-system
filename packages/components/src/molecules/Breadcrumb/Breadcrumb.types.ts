@@ -179,6 +179,13 @@ export interface BreadcrumbLinkProps extends Omit<LinkProps, "underline"> {
   icon?: PhosphorIcon;
 }
 
+/** A trail link drawn onto your own element with `asChild`, which can hold the address itself, so `href` is optional. Otherwise as `BreadcrumbLinkProps`. */
+export interface BreadcrumbLinkAsChildProps extends Omit<BreadcrumbLinkProps, "href" | "asChild"> {
+  // Described on `LinkProps`, as on `LinkAsChildProps`.
+  asChild: true;
+  href?: string;
+}
+
 export interface BreadcrumbPageProps extends Omit<ComponentPropsWithoutRef<"span">, "className" | "style" | "id"> {
   /** The current page's name. */
   children?: ReactNode;

@@ -34,7 +34,7 @@ interface PlaygroundArgs {
   size: ToastSize;
   /** The Playground's choice, mapped to the tone's own icon (`undefined`), none (`false`) or a custom one. */
   icon: ToastOptions["icon"];
-  loading: boolean;
+  isLoading: boolean;
   showAction: boolean;
   actionVariant: ToastActionVariant;
   dismissible: boolean;
@@ -67,7 +67,7 @@ const optionsFromArgs = (args: PlaygroundArgs): ToastOptions => ({
   description: args.description || undefined,
   tone: args.tone,
   icon: args.icon,
-  loading: args.loading,
+  isLoading: args.isLoading,
   dismissible: args.dismissible,
   role: args.role,
   action: args.showAction ? { label: "Undo", altText: "Undo from the Edit menu", variant: args.actionVariant } : undefined,
@@ -87,7 +87,7 @@ const noControls = {
   variant: { control: false },
   size: { control: false },
   icon: { control: false },
-  loading: { control: false },
+  isLoading: { control: false },
   showAction: { control: false },
   actionVariant: { control: false },
   dismissible: { control: false },
@@ -146,7 +146,7 @@ const meta: Meta<PlaygroundArgs> = {
       description:
         "The icon before the message, a component reference from @dbm-system/icons. Each tone has its own; pass another to replace it, or false for none.",
     },
-    loading: {
+    isLoading: {
       control: "boolean",
       description: "Shows a spinner in place of the icon and keeps the toast until it is updated or dismissed.",
       table: { defaultValue: { summary: "false" } },
@@ -271,7 +271,7 @@ const meta: Meta<PlaygroundArgs> = {
     variant: "subtle",
     size: "md",
     icon: undefined,
-    loading: false,
+    isLoading: false,
     showAction: false,
     actionVariant: "primary",
     dismissible: true,
@@ -599,9 +599,9 @@ function SyncButton() {
     <Button
       variant="secondary"
       onClick={() => {
-        toast({ id: "sync", tone: "info", title: "Syncing…", loading: true });
+        toast({ id: "sync", tone: "info", title: "Syncing…", isLoading: true });
         setTimeout(() => {
-          update("sync", { loading: false, tone: "success", title: "Up to date", duration: 3000 });
+          update("sync", { isLoading: false, tone: "success", title: "Up to date", duration: 3000 });
         }, 1600);
       }}
     >

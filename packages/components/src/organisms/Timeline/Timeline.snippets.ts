@@ -101,16 +101,16 @@ ${timeline('variant="outlined"')}`,
 </Timeline>`,
 
   loadMore: `{/* onLoadMore: a "Load more" button after the last event, for a history you page yourself.
-    loading draws placeholders and busies the button; hasMore={false} hides it once everything is in. */}
+    isLoading draws placeholders and busies the button; hasMore={false} hides it once everything is in. */}
 {/* const [events, setEvents] = useState(firstPage); const [loading, setLoading] = useState(false); */}
-<Timeline aria-label="Activity" loading={loading} onLoadMore={loadNextPage} hasMore={hasMore}>
+<Timeline aria-label="Activity" isLoading={loading} onLoadMore={loadNextPage} hasMore={hasMore}>
   {events.map((event) => (
     <Timeline.Item key={event.id} title={event.title} time={event.when} />
   ))}
 </Timeline>`,
 
-  loading: `{/* loading with no events yet: placeholder events stand in for the list (loadingCount, default 3) */}
-<Timeline aria-label="Activity" loading loadingCount={4}>
+  loading: `{/* isLoading with no events yet: placeholder events stand in for the list (loadingCount, default 3) */}
+<Timeline aria-label="Activity" isLoading loadingCount={4}>
   {[]}
 </Timeline>`,
 

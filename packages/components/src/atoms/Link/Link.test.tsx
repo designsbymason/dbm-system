@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { createRef } from "react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Link } from "./Link";
+import type { LinkProps } from "./Link.types";
 
 describe("Link size", () => {
   it("has no size class by default, so the link inherits its font size", () => {
@@ -145,6 +147,50 @@ describe("Link", () => {
     const el = screen.getByRole("link", { name: "Docs" });
     expect(el.querySelector("svg")).not.toBeInTheDocument();
     expect(el).toHaveTextContent(/^Docs$/);
+  });
+
+  describe("the address with asChild", () => {
+    const RouterLink = ({ to, children, ...rest }: { to: string; children?: ReactNode }) => (
+      <a href={`/app${to}`} {...rest}>
+        {children}
+      </a>
+    );
+
+    it("needs no href, and leaves the one a router's link works out alone", () => {
+      render(
+        <Link asChild>
+          <RouterLink to="/customers">Customers</RouterLink>
+        </Link>,
+      );
+      expect(screen.getByRole("link", { name: "Customers" })).toHaveAttribute("href", "/app/customers");
+    });
+
+    it("finds an external address on the element inside", () => {
+      render(
+        <Link asChild>
+          <a href="https://example.com">Example</a>
+        </Link>,
+      );
+      const link = screen.getByRole("link", { name: /Example ?\(opens in a new tab\)/ });
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    });
+
+    it("lets the element's own href win when both have one", () => {
+      render(
+        <Link asChild href="/outer">
+          <a href="/inner">Page</a>
+        </Link>,
+      );
+      expect(screen.getByRole("link", { name: "Page" })).toHaveAttribute("href", "/inner");
+    });
+
+    it("is still a type error to leave the address out without asChild", () => {
+      const Wrapper = (props: LinkProps) => <Link {...props} />;
+      // @ts-expect-error -- `href` is required without `asChild`
+      const missing = <Link>No address</Link>;
+      expect([missing, <Wrapper key="w" href="/x" />]).toHaveLength(2);
+    });
   });
 
   it("forwards ref to the underlying anchor", () => {

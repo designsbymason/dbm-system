@@ -36,7 +36,7 @@ interface PlaygroundArgs {
   expandedIds: TreeProps["expandedIds"];
   defaultExpandedIds: TreeProps["defaultExpandedIds"];
   onExpandedChange: TreeProps["onExpandedChange"];
-  loading: boolean;
+  isLoading: boolean;
   loadingCount: number;
   loadingIds: TreeProps["loadingIds"];
   errorIds: TreeProps["errorIds"];
@@ -138,14 +138,14 @@ const meta: Meta<PlaygroundArgs> = {
     },
     onExpandedChange: { control: false, description: "Called with the ids that should be open when a person opens or closes a row." },
     loadingIds: { control: false, description: "The ids of rows whose children are being fetched: a spinner in place of the arrow, and aria-busy on the row." },
-    loading: {
+    isLoading: {
       control: "boolean",
       description: "Shows that the rows are being fetched: placeholder rows, and aria-busy on the tree. With no rows they stand in for the tree; with rows they follow the last one.",
       table: { defaultValue: { summary: "false" } },
     },
     loadingCount: {
       control: { type: "number", min: 0, max: 20 },
-      description: "How many placeholder rows loading draws, held between 0 and 20.",
+      description: "How many placeholder rows isLoading draws, held between 0 and 20.",
       table: { defaultValue: { summary: "3" } },
     },
     onItemContextMenu: { control: false, description: "Called when a row's menu is asked for: a right-click on it, the context-menu key or Shift+F10 on the focused row. It says which row and where; the tree draws no menu, so open a ContextMenu of your own." },
@@ -200,7 +200,7 @@ const meta: Meta<PlaygroundArgs> = {
     maxHeight: "",
     highlightQuery: "",
     dir: "ltr",
-    loading: false,
+    isLoading: false,
     loadingCount: 3,
     renamable: false,
     "aria-label": "Project files",
@@ -219,7 +219,7 @@ function PlaygroundTree(args: PlaygroundArgs) {
       key={`${args.defaultExpandAll}-${args.selectionMode}-${args.checkable}-${args.expandOnClick}`}
       aria-label={args["aria-label"]}
       nodes={nodes}
-      loading={args.loading}
+      isLoading={args.isLoading}
       loadingCount={args.loadingCount}
       renamable={args.renamable}
       onRename={(id, label) => setNodes((current) => rename(current, id, label))}
@@ -429,8 +429,8 @@ export const Loading: Story = {
   argTypes: { ...except("size") },
   render: (args) => (
     <div style={{ display: "grid", gap: "var(--dbm-space-6)", gridTemplateColumns: "repeat(auto-fit, minmax(16rem, 1fr))" }}>
-      <Tree aria-label="First load" size={args.size} nodes={[]} loading />
-      <Demo aria-label="More on the way" size={args.size} defaultExpandedIds={["docs"]} loading loadingCount={2} />
+      <Tree aria-label="First load" size={args.size} nodes={[]} isLoading />
+      <Demo aria-label="More on the way" size={args.size} defaultExpandedIds={["docs"]} isLoading loadingCount={2} />
     </div>
   ),
   parameters: { docs: { source: { code: treeSnippets.loading } } },

@@ -432,7 +432,7 @@ describe("TableToolbar", () => {
   describe("Summary", () => {
     it("shows a placeholder and a hidden loading label while loading, and announces nothing then", async () => {
       const { rerender } = render(<TableToolbar.Summary count={5} data-testid="s" />);
-      rerender(<TableToolbar.Summary count={9} loading data-testid="s" />);
+      rerender(<TableToolbar.Summary count={9} isLoading data-testid="s" />);
       expect(screen.getByTestId("s")).toHaveAttribute("aria-busy", "true");
       expect(screen.getByText("Loading results")).toBeInTheDocument();
       expect(screen.queryByText("9 results")).not.toBeInTheDocument();
@@ -446,7 +446,7 @@ describe("TableToolbar", () => {
     });
 
     it("keeps the first count to arrive after loading silent", () => {
-      const { rerender } = render(<TableToolbar.Summary loading />);
+      const { rerender } = render(<TableToolbar.Summary isLoading />);
       rerender(<TableToolbar.Summary count={9} />);
       expect(screen.getByText("9 results")).toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent("");
@@ -824,7 +824,7 @@ describe("TableToolbar", () => {
       const { rerender } = render(
         <StrictMode>
           <TableToolbar aria-label="Bar">
-            <TableToolbar.Summary loading />
+            <TableToolbar.Summary isLoading />
             <TableToolbar.ActiveFilters items={[{ id: "a", label: "Open" }]} />
           </TableToolbar>
         </StrictMode>,

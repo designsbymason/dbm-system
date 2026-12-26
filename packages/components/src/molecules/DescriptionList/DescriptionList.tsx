@@ -168,7 +168,7 @@ function hasNonPositiveSpan(span: number | undefined) {
  * A single term/details pair (`<div>`) inside a `DescriptionList` — one
  * `DescriptionList.Term` and one `DescriptionList.Details`.
  */
-const DescriptionListItem = forwardRef<HTMLDivElement, DescriptionListItemProps>(
+export const DescriptionListItem = forwardRef<HTMLDivElement, DescriptionListItemProps>(
   ({ span = 1, className, style, ...props }, ref) => {
     const { size, orientation, columns, alignDetails } = useContext(DescriptionListContext);
 
@@ -215,7 +215,7 @@ const DescriptionListItem = forwardRef<HTMLDivElement, DescriptionListItemProps>
 DescriptionListItem.displayName = "DescriptionList.Item";
 
 /** A term (`<dt>`) — a field name or label, inside a `DescriptionList.Item`. Sized by the list's own `size`. */
-const DescriptionListTerm = forwardRef<HTMLElement, DescriptionListTermProps>(
+export const DescriptionListTerm = forwardRef<HTMLElement, DescriptionListTermProps>(
   ({ className, ...props }, ref) => {
     const { size } = useContext(DescriptionListContext);
     return (
@@ -230,7 +230,7 @@ const DescriptionListTerm = forwardRef<HTMLElement, DescriptionListTermProps>(
 DescriptionListTerm.displayName = "DescriptionList.Term";
 
 /** The details (`<dd>`) for the paired term, inside a `DescriptionList.Item`. Sized by the list's own `size`. */
-const DescriptionListDetails = forwardRef<HTMLElement, DescriptionListDetailsProps>(
+export const DescriptionListDetails = forwardRef<HTMLElement, DescriptionListDetailsProps>(
   ({ numeric = false, className, ...props }, ref) => {
     const { size } = useContext(DescriptionListContext);
     return (

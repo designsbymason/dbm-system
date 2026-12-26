@@ -73,7 +73,7 @@ export interface TreeLabels {
    * @default (count) => `${count} items loaded` (the number through `formatNumber`; `1 item loaded` for one)
    */
   childrenLoaded: (count: number) => string;
-  /** What a screen reader hears while a tree with no rows yet is loading (`loading`). @default 'Loading' */
+  /** What a screen reader hears while a tree with no rows yet is loading (`isLoading`). @default 'Loading' */
   loading: string;
   /** The name of the field a row's label turns into while it is renamed, given the row's current label. @default (label) => `Rename ${label}` */
   rename: (label: string) => string;
@@ -191,8 +191,8 @@ export interface TreeProps extends Omit<ComponentPropsWithoutRef<"div">, "childr
    * placeholders stand in for the tree (and for the empty message); with rows they are added after the last one.
    * @default false
    */
-  loading?: boolean;
-  /** How many placeholder rows `loading` draws, held between 0 and 20 (the default for a value that is not finite). @default 3 */
+  isLoading?: boolean;
+  /** How many placeholder rows `isLoading` draws, held between 0 and 20 (the default for a value that is not finite). @default 3 */
   loadingCount?: number;
   /**
    * The ids of rows whose children could not be loaded: the arrow gives way to a warning mark, the row says `labels.loadFailed`

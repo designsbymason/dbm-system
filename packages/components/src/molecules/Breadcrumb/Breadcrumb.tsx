@@ -17,11 +17,13 @@ import { Icon } from "../../atoms/Icon";
 import type { IconSize } from "../../atoms/Icon";
 import { IconButton } from "../../atoms/IconButton";
 import { Link } from "../../atoms/Link";
+import type { LinkProps } from "../../atoms/Link";
 import styles from "./Breadcrumb.module.css";
 import type {
   BreadcrumbCompact,
   BreadcrumbItemProps,
   BreadcrumbLabels,
+  BreadcrumbLinkAsChildProps,
   BreadcrumbLinkProps,
   BreadcrumbPageProps,
   BreadcrumbProps,
@@ -101,7 +103,7 @@ const nonNegative = (count: number): number => Math.max(Math.trunc(count) || 0, 
  * list as one once its markers are removed (`list-style: none`), and the items with it — the same fix `List`
  * and `Pagination` apply. Redundant on paper, which is what the lint rule objects to.
  */
-const BreadcrumbItem = forwardRef<HTMLLIElement, BreadcrumbItemProps>(({ className, children, ...props }, ref) => {
+export const BreadcrumbItem = forwardRef<HTMLLIElement, BreadcrumbItemProps>(({ className, children, ...props }, ref) => {
   const { size, separator } = useContext(BreadcrumbContext);
   const { isLast, isParent } = useContext(ItemPositionContext);
   return (
@@ -136,7 +138,7 @@ function Separator({ separator, size }: { separator: BreadcrumbSeparator; size: 
  * own link — coloured by the trail's `tone`. The underline shows on hover only unless the trail sets
  * `underline`, since a link in a navigation list isn't running through body text to be told apart from it.
  */
-const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
+export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps | BreadcrumbLinkAsChildProps>(
   ({ icon, className, children, asChild = false, ...props }, ref) => {
     const { size, tone, underline, truncate } = useContext(BreadcrumbContext);
     const decorate = (label: ReactNode) => (
@@ -156,7 +158,8 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
     const labelText = asChild && isValidElement<{ children?: ReactNode }>(children) ? children.props.children : children;
     return (
       <Link
-        {...props}
+        // `href` is there whenever `asChild` is not (its own types say so), which the spread can't tell `Link`.
+        {...(props as LinkProps)}
         ref={ref}
         asChild={asChild}
         underline={underline ? "always" : "hover"}
@@ -172,7 +175,7 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
 BreadcrumbLink.displayName = "Breadcrumb.Link";
 
 /** The current page: plain text, marked `aria-current="page"` so a screen reader announces it as the current page. */
-const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
+export const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
   ({ icon, className, children, ...props }, ref) => {
     const { size, truncate } = useContext(BreadcrumbContext);
     return (

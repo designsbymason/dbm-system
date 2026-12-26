@@ -773,7 +773,7 @@ export const Loading: Story = {
             <Table.HeaderCell numeric>Amount</Table.HeaderCell>
           </Table.Row>
         </Table.Header>
-        <Table.Body loading loadingRows={4} />
+        <Table.Body isLoading loadingRows={4} />
       </Table>
     </div>
   ),

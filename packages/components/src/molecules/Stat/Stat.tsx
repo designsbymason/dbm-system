@@ -1,6 +1,6 @@
 import { cx, mergeDefined, mergeRefs, useAnnouncement } from "@dbm-system/utils";
 import { MinusIcon, TrendDownIcon, TrendUpIcon } from "@dbm-system/icons";
-import { Children, createContext, forwardRef, isValidElement, useContext, useEffect, useMemo, useRef } from "react";
+import { Children, createContext, forwardRef, useContext, useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import { Icon } from "../../atoms/Icon";
 import type { IconSize, IconTone } from "../../atoms/Icon/Icon.types";
@@ -23,6 +23,7 @@ import type {
   StatValueProps,
   StatVariant,
 } from "./Stat.types";
+import { isElementOf } from "../../internal/partType";
 
 const variantClass: Record<StatVariant, string | undefined> = {
   ghost: undefined,
@@ -247,8 +248,8 @@ const StatRoot = forwardRef<HTMLDivElement, StatProps>((statProps, ref) => {
   let content: ReactNode = children;
   if (orientation === "horizontal") {
     const items = Children.toArray(children);
-    const icon = items.find((item) => isValidElement(item) && item.type === StatIcon);
-    const label = items.find((item) => isValidElement(item) && item.type === StatLabel);
+    const icon = items.find((item) => isElementOf(item, StatIcon));
+    const label = items.find((item) => isElementOf(item, StatLabel));
     if (icon || label) {
       // Named to avoid shadowing the outer `rest` (the native props spread onto the root below).
       const otherChildren = items.filter((item) => item !== icon && item !== label);
@@ -294,7 +295,7 @@ StatRoot.displayName = "Stat";
  * as the label beside it, when the two are paired into a row (`orientation="horizontal"`).
  * Decorative unless given a `label`.
  */
-const StatIcon = forwardRef<HTMLDivElement, StatIconProps>(({ icon, label, className, ...props }, ref) => {
+export const StatIcon = forwardRef<HTMLDivElement, StatIconProps>(({ icon, label, className, ...props }, ref) => {
   const size = useContext(StatSizeContext);
   return (
     <div {...props} ref={ref} className={cx(styles.iconBadge, className)}>
@@ -314,7 +315,7 @@ StatIcon.displayName = "Stat.Icon";
  * own — the stylesheet wins deliberately, by a higher-specificity selector, not by accident of
  * file order).
  */
-const StatLabel = forwardRef<HTMLParagraphElement, StatLabelProps>(({ className, ...props }, ref) => {
+export const StatLabel = forwardRef<HTMLParagraphElement, StatLabelProps>(({ className, ...props }, ref) => {
   const size = useContext(StatSizeContext);
   return (
     <Text {...props} ref={ref} size={labelSize[size]} weight="medium" className={cx(styles.label, className)} />
@@ -327,7 +328,7 @@ StatLabel.displayName = "Stat.Label";
  * it where the stat is too narrow for both. The number keeps that size and never splits, unless the stat has `fitValue`, which shrinks the
  * value and trend just enough to fit on one line inside the stat's border.
  */
-const StatValue = forwardRef<HTMLParagraphElement, StatValueProps>(({ className, style, ...props }, ref) => {
+export const StatValue = forwardRef<HTMLParagraphElement, StatValueProps>(({ className, style, ...props }, ref) => {
   const size = useContext(StatSizeContext);
   const fit = useContext(StatFitContext);
   const valueRef = useRef<HTMLParagraphElement>(null);
@@ -347,7 +348,7 @@ const StatValue = forwardRef<HTMLParagraphElement, StatValueProps>(({ className,
 StatValue.displayName = "Stat.Value";
 
 /** The change since whatever this is being compared to — an icon and a coloured number, from a plain signed value. */
-const StatTrend = forwardRef<HTMLSpanElement, StatTrendProps>(
+export const StatTrend = forwardRef<HTMLSpanElement, StatTrendProps>(
   ({ value, goodDirection = "increase", formatNumber: ownFormatNumber, labels: ownLabels, className, ...props }, ref) => {
     const labelsProp = useProvidedLabels("StatTrend", ownLabels);
     const write = useFormatNumber(undefined);
@@ -397,7 +398,7 @@ const StatTrend = forwardRef<HTMLSpanElement, StatTrendProps>(
 StatTrend.displayName = "Stat.Trend";
 
 /** The supporting text, in the secondary text colour, sized to the stat's `size`. */
-const StatDescription = forwardRef<HTMLParagraphElement, StatDescriptionProps>(({ className, ...props }, ref) => {
+export const StatDescription = forwardRef<HTMLParagraphElement, StatDescriptionProps>(({ className, ...props }, ref) => {
   const size = useContext(StatSizeContext);
   return (
     <Text

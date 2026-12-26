@@ -16,7 +16,7 @@ export const playgroundOrder = [
   "variant",
   "size",
   "icon",
-  "loading",
+  "isLoading",
   "showAction",
   "actionVariant",
   "dismissible",
@@ -62,7 +62,7 @@ export const rootPropOrder = [
   "variant",
   "size",
   "icon",
-  "loading",
+  "isLoading",
   "dismissible",
   "duration",
   "open",
@@ -425,8 +425,8 @@ toast({
 });
 
 {/* The same toast again replaces it; update() changes part of it */}
-const id = toast({ id: "sync", title: "Syncing…", loading: true });
-update(id, { loading: false, tone: "success", title: "Up to date", duration: 3000 });
+const id = toast({ id: "sync", title: "Syncing…", isLoading: true });
+update(id, { isLoading: false, tone: "success", title: "Up to date", duration: 3000 });
 
 {/* Follow a promise. It is returned, so it can still be awaited. */}
 toast.promise(saveChanges(), {

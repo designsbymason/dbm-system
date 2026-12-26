@@ -4,7 +4,7 @@
 //
 // Where the state lives is the point of the page: the search, the filters, the sort, the page and the selection are the page's own
 // (`usePeopleList`), the rows come from a request that is simulated here, and `DataTable` is driven entirely through its controlled
-// props (`sortMode="manual"`, `sort`, `page`, `selection`, `allSelected`, `totalCount`, `loading`).
+// props (`sortMode="manual"`, `sort`, `page`, `selection`, `allSelected`, `totalCount`, `isLoading`).
 import { DotsThreeIcon, CopySimpleIcon, DownloadSimpleIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, TrashIcon, UsersIcon, WarningCircleIcon } from "@dbm-system/icons";
 import { cx } from "@dbm-system/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -442,7 +442,7 @@ export function PeopleListContent({ list }: { list: PeopleList }) {
             pageSizeOptions={pageSizes}
             onPageSizeChange={list.setPageSize}
             totalCount={list.matching}
-            loading={list.loading}
+            isLoading={list.loading}
             loadingRows={list.pageSize}
             selectionMode="multiple"
             selection={list.selection}
@@ -486,7 +486,7 @@ export function PeopleListContent({ list }: { list: PeopleList }) {
           >
             <DataTable.Toolbar aria-label={copy.toolsName} className={styles.toolbar}>
               <TableToolbar.Row className={styles.mainRow}>
-                <TableToolbar.Summary className={styles.summary} count={list.matching} loading={list.loading} />
+                <TableToolbar.Summary className={styles.summary} count={list.matching} isLoading={list.loading} />
                 <TableToolbar.Search className={styles.search}>
                   <SearchInput
                     aria-label={copy.search}

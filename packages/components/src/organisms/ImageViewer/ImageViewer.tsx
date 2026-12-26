@@ -38,6 +38,7 @@ import type { ImageStatus } from "./ImageViewerStage";
 import type { ImageZoomApi } from "./useImageZoom";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
+import { elementName } from "../../internal/partType";
 
 /** How far an arrow key moves a zoomed image, in pixels. */
 const PAN_STEP = 80;
@@ -127,8 +128,8 @@ const themedButtons = new Set(["Button", "IconButton", "CloseButton"]);
 /** The name of the first direct child of `actions` that is a themed button, if any (read from its `displayName`, so no import). */
 function themedButtonIn(actions: ReactNode): string | null {
   for (const child of Children.toArray(actions)) {
-    if (!isValidElement(child) || typeof child.type === "string") continue;
-    const name = (child.type as { displayName?: string }).displayName;
+    if (!isValidElement(child)) continue;
+    const name = elementName(child);
     if (name && themedButtons.has(name)) return name;
   }
   return null;

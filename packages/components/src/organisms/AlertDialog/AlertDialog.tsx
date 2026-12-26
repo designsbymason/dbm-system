@@ -188,7 +188,7 @@ function AlertDialogRoot({
 }
 
 /** The element that opens the alert on click. Unstyled by default; pass `asChild` to use a `Button`. */
-const AlertDialogTrigger = forwardRef<HTMLButtonElement, AlertDialogTriggerProps>(
+export const AlertDialogTrigger = forwardRef<HTMLButtonElement, AlertDialogTriggerProps>(
   ({ asChild = false, className, onClick, ...props }, ref) => {
     const dialog = useContext(AlertDialogContext);
     return (
@@ -211,7 +211,7 @@ AlertDialogTrigger.displayName = "AlertDialog.Trigger";
  * The alert panel with its scrim, portaled to `document.body` by default. Escape answers it as a cancel; a
  * press on the scrim does nothing.
  */
-const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentProps>(
+export const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentProps>(
   (
     {
       tone = "neutral",
@@ -329,7 +329,7 @@ const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentProps>(
 AlertDialogContent.displayName = "AlertDialog.Content";
 
 /** The top section: the tone's icon beside a `Title` and a `Description`. */
-const AlertDialogHeader = forwardRef<HTMLDivElement, AlertDialogHeaderProps>(
+export const AlertDialogHeader = forwardRef<HTMLDivElement, AlertDialogHeaderProps>(
   ({ className, children, ...props }, ref) => {
     const context = useContext(AlertDialogContentContext);
     const tone = context?.tone ?? "neutral";
@@ -353,7 +353,7 @@ const AlertDialogHeader = forwardRef<HTMLDivElement, AlertDialogHeaderProps>(
 AlertDialogHeader.displayName = "AlertDialog.Header";
 
 /** The alert's question or statement, rendered as a heading. It names the dialog. */
-const AlertDialogTitle = forwardRef<HTMLHeadingElement, AlertDialogTitleProps>(
+export const AlertDialogTitle = forwardRef<HTMLHeadingElement, AlertDialogTitleProps>(
   ({ level = 2, size = "xl", className, children, ...props }, ref) => (
     <AlertDialogPrimitive.Title asChild>
       <Heading ref={ref} level={level} size={size} className={cx(sections.title, className)} {...props}>
@@ -365,7 +365,7 @@ const AlertDialogTitle = forwardRef<HTMLHeadingElement, AlertDialogTitleProps>(
 AlertDialogTitle.displayName = "AlertDialog.Title";
 
 /** What the choice will do, and what can't be undone. Read out after the title when the alert opens. */
-const AlertDialogDescription = forwardRef<HTMLParagraphElement, AlertDialogDescriptionProps>(
+export const AlertDialogDescription = forwardRef<HTMLParagraphElement, AlertDialogDescriptionProps>(
   ({ className, children, ...props }, ref) => (
     <AlertDialogPrimitive.Description asChild>
       <Text ref={ref} size="base" className={cx(sections.description, className)} {...props}>
@@ -377,13 +377,13 @@ const AlertDialogDescription = forwardRef<HTMLParagraphElement, AlertDialogDescr
 AlertDialogDescription.displayName = "AlertDialog.Description";
 
 /** Content between the header and the footer: a list of what is affected, say. It scrolls on its own. */
-const AlertDialogBody = forwardRef<HTMLDivElement, AlertDialogBodyProps>((props, ref) => (
+export const AlertDialogBody = forwardRef<HTMLDivElement, AlertDialogBodyProps>((props, ref) => (
   <OverlayBody ref={ref} {...props} />
 ));
 AlertDialogBody.displayName = "AlertDialog.Body";
 
 /** The bottom section holding `Cancel` and `Action`; below `sm` its buttons stack full width, Action on top. */
-const AlertDialogFooter = forwardRef<HTMLDivElement, AlertDialogFooterProps>(({ className, ...props }, ref) => (
+export const AlertDialogFooter = forwardRef<HTMLDivElement, AlertDialogFooterProps>(({ className, ...props }, ref) => (
   <OverlayFooter ref={ref} className={cx(styles.footer, className)} {...props} />
 ));
 AlertDialogFooter.displayName = "AlertDialog.Footer";
@@ -392,7 +392,7 @@ AlertDialogFooter.displayName = "AlertDialog.Footer";
  * The choice the alert exists to ask for. Closes the alert after `onClick` unless that calls
  * `event.preventDefault()`. Its look follows the content's `tone` (`danger` is destructive); `variant` overrides.
  */
-const AlertDialogAction = forwardRef<HTMLButtonElement, AlertDialogActionProps>(
+export const AlertDialogAction = forwardRef<HTMLButtonElement, AlertDialogActionProps>(
   ({ variant, value, onClick, children, ...props }, ref) => {
     const dialog = useContext(AlertDialogContext);
     const context = useContext(AlertDialogContentContext);
@@ -427,7 +427,7 @@ const AlertDialogAction = forwardRef<HTMLButtonElement, AlertDialogActionProps>(
 AlertDialogAction.displayName = "AlertDialog.Action";
 
 /** The safe way out. It takes focus when the alert opens, and closes the alert as a cancel. */
-const AlertDialogCancel = forwardRef<HTMLButtonElement, AlertDialogCancelProps>(
+export const AlertDialogCancel = forwardRef<HTMLButtonElement, AlertDialogCancelProps>(
   ({ variant = "secondary", value, onClick, children, ...props }, ref) => {
     const dialog = useContext(AlertDialogContext);
     const busy = useContext(AlertDialogContentContext)?.busy ?? false;

@@ -124,7 +124,7 @@ export const tableToolbarSnippets = {
 </TableToolbar>`,
 
   resultCount: `{/* count undefined means "not known yet": nothing is shown, and the count that arrives is not announced. With a total
-    larger than count it reads "12 of 128 results". loading shows a placeholder in the count's place and announces nothing. */}
+    larger than count it reads "12 of 128 results". isLoading shows a placeholder in the count's place and announces nothing. */}
 <TableToolbar aria-label="Orders table tools">
   <TableToolbar.Row>
     <TableToolbar.Summary count={128} />
@@ -136,7 +136,7 @@ export const tableToolbarSnippets = {
     <TableToolbar.Summary count={0} total={128} />
   </TableToolbar.Row>
   <TableToolbar.Row>
-    <TableToolbar.Summary loading />
+    <TableToolbar.Summary isLoading />
   </TableToolbar.Row>
 </TableToolbar>`,
 

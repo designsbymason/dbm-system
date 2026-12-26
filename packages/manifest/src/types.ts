@@ -68,6 +68,8 @@ export interface ManifestType {
 export interface ManifestPart {
   /** The public name (`Menu.Item`). */
   name: string;
+  /** The part's own name (`MenuItem`), imported from the same place: the same component, and the only way to use it in a Next.js server file. */
+  importName: string;
   /** The first paragraph of the part's JSDoc. */
   summary: string;
   /** Whether a `ref` passed to it reaches an element: it is made with `forwardRef`. */
@@ -113,6 +115,8 @@ export interface ManifestComponent {
   props: ManifestProp[];
   /** The parts of a compound component, sorted by name. */
   parts: ManifestPart[];
+  /** How to use the parts in a Next.js server file. Left out for a component with no parts. */
+  serverFiles?: string;
   /** Every type of this system that the props, the parts' props and these types themselves name, sorted by name. Left out when there are none. */
   types?: ManifestType[];
   /** Other words people use for it (`snackbar` for `Toast`), from the components package's catalog, for a search. Left out when there are none. */

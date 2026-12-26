@@ -26,8 +26,8 @@ export const propOrder = [
   "suggested",
   "recent",
   "onHighlightChange",
-  "loading",
-  "error",
+  "isLoading",
+  "hasLoadError",
   "emptyContent",
   "onSelect",
   "onSelectError",
@@ -239,7 +239,7 @@ A command is an object in the `commands` array.
 - Don't use it to choose a value for a form field: that is `Combobox` or `Select`.
 - Don't put controls inside a row: a row is chosen as a whole, and focus never enters it.
 - Don't nest lists more than one level: `items` of a command inside a list are ignored. Flatten, or use `group`.
-- Don't fetch on every key without `filter={false}` and `loading`: the built-in search only narrows the commands you have given it.
+- Don't fetch on every key without `filter={false}` and `isLoading`: the built-in search only narrows the commands you have given it.
 - Don't rely on the placeholder alone to say what the palette does; give it a `labels.title` that names it in your words.
 
 </Callout>
@@ -262,7 +262,7 @@ A command is an object in the `commands` array.
 - **Say why a command can't run.** `disabled="reason"` shows the reason as the row's tooltip and reads it after the row's name. Pressing such a row calls `onDisabledSelect(item, { reason })` and does nothing else, so an app can say more (a message, a link to what unlocks it). The arrow keys skip disabled rows, so only a pointer or a finger reaches it.
 - **A command that returns a promise is busy until it settles.** The row shows a spinner, the palette ignores Escape and a press on the scrim, no other command runs, and it closes when the promise resolves unless `closeOnSelect` is `false`. A rejection keeps it open, announces `labels.failed` and calls `onSelectError`; with no handler the rejection is left unhandled so it is not lost silently.
 - **A command that opens something else needs nothing special.** Open a `ConfirmDialog` or a `Dialog` from `onSelect` and focus goes to it, not back to where the palette was opened.
-- **Search on a server with `filter={false}`.** Pass new `commands` as `onQueryChange` reports typing, and `loading` while they are on their way. The palette then lists exactly what you give it.
+- **Search on a server with `filter={false}`.** Pass new `commands` as `onQueryChange` reports typing, and `isLoading` while they are on their way. The palette then lists exactly what you give it.
 - **The palette starts afresh each time it opens:** the search, the open list and the highlight reset. Control `query` to keep what was typed.
 - **A long list is drawn a window at a time.** Rows have a fixed height, so a thousand commands cost no more than twenty.
 - **Phone-sized presentation is opt-in.** `fullScreen={{ base: true, sm: false }}` with `showCloseButton` fills the screen on a phone. It is off by default.
@@ -345,7 +345,7 @@ A command is an object in the `commands` array.
 <CommandPalette commands={commands} modes={[{ prefix: ">", label: "Actions", commands: actions }]} maxPerGroup={3} suggested={["new-file"]} />
 
 {/* A search done on a server: pass the commands as they arrive, and the search text back */}
-<CommandPalette filter={false} query={query} onQueryChange={setQuery} loading={isFetching} commands={results} />
+<CommandPalette filter={false} query={query} onQueryChange={setQuery} isLoading={isFetching} commands={results} />
 
 {/* Opened from your own code, and told why it opened or closed */}
 <CommandPalette

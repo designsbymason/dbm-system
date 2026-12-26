@@ -180,7 +180,7 @@ export const ResultCount: Story = {
         <TableToolbar.Summary count={0} total={128} />
       </TableToolbar.Row>
       <TableToolbar.Row>
-        <TableToolbar.Summary loading />
+        <TableToolbar.Summary isLoading />
       </TableToolbar.Row>
     </TableToolbar>
   ),
@@ -554,7 +554,7 @@ export const LiveTextInteraction: Story = {
       ))}
       <TableToolbar aria-label="Counts">
         <TableToolbar.Summary count={128} data-testid="loaded" />
-        <TableToolbar.Summary loading data-testid="loading" />
+        <TableToolbar.Summary isLoading data-testid="loading" />
       </TableToolbar>
     </div>
   ),
@@ -589,7 +589,7 @@ export const ForcedColoursInteraction: Story = {
   render: () => (
     <TableToolbar aria-label="Orders table tools">
       <TableToolbar.Selection count={3} data-testid="selection" />
-      <TableToolbar.Summary loading data-testid="loading" />
+      <TableToolbar.Summary isLoading data-testid="loading" />
     </TableToolbar>
   ),
   play: async ({ canvasElement }) => {

@@ -182,12 +182,12 @@ const meta: Meta<typeof MultiSelect> = {
       control: false,
       description: "Called when the clear button is pressed, after the values and text have been emptied.",
     },
-    loading: {
+    isLoading: {
       control: "boolean",
       description: "Shows that options are on their way: a spinner in the field, and a Loading row while there are none to show.",
       table: { defaultValue: { summary: "false" } },
     },
-    error: {
+    hasLoadError: {
       control: "boolean",
       description: "Shows labels.error in a note under the options, and announces it. Fetching, and what an error means, is yours.",
       table: { defaultValue: { summary: "false" } },
@@ -377,8 +377,8 @@ const meta: Meta<typeof MultiSelect> = {
     pasteList: false,
     footer: false,
     clearable: true,
-    loading: false,
-    error: false,
+    isLoading: false,
+    hasLoadError: false,
     openOnFocus: false,
     hasError: false,
     disabled: false,
@@ -618,7 +618,7 @@ export const SelectAllFromThePage: Story = {
   name: "Select all, answered by the page",
   parameters: { docs: { source: { code: multiSelectSnippets.selectAllRemote } } },
   // The story owns the options, the loading flag and the fetching.
-  argTypes: { loading: { control: false }, options: { control: false }, selectAll: { control: false } },
+  argTypes: { isLoading: { control: false }, options: { control: false }, selectAll: { control: false } },
   render: (args) =>
     inStage(
       <SearchingMultiSelect
@@ -736,7 +736,7 @@ export const Async: Story = {
   name: "Options fetched as you type",
   parameters: { docs: { source: { code: multiSelectSnippets.async } } },
   // The story owns the options, the loading flag and the filter, so those controls would do nothing.
-  argTypes: { loading: { control: false }, options: { control: false } },
+  argTypes: { isLoading: { control: false }, options: { control: false } },
   render: (args) => inStage(<SearchingMultiSelect {...args} />),
 };
 
@@ -786,11 +786,11 @@ export const States: Story = {
   name: "Loading, error and empty",
   parameters: { docs: { source: { code: multiSelectSnippets.states } } },
   // Each instance sets its own state, name and placeholder.
-  argTypes: { loading: { control: false }, error: { control: false }, "aria-label": { control: false }, placeholder: { control: false } },
+  argTypes: { isLoading: { control: false }, hasLoadError: { control: false }, "aria-label": { control: false }, placeholder: { control: false } },
   render: (args) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dbm-space-3)", maxWidth: "26rem", minHeight: "30rem" }}>
-      <MultiSelect {...args} aria-label="Loading" placeholder="Loading" options={[]} loading />
-      <MultiSelect {...args} aria-label="Error" placeholder="Error" error />
+      <MultiSelect {...args} aria-label="Loading" placeholder="Loading" options={[]} isLoading />
+      <MultiSelect {...args} aria-label="Error" placeholder="Error" hasLoadError />
       <MultiSelect {...args} aria-label="Empty" placeholder="Type something that matches nothing" emptyContent="No country by that name" />
     </div>
   ),

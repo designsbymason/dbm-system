@@ -23,7 +23,7 @@ export type LinkUnderline = "always" | "hover" | "none";
 export type LinkSize = TextSize;
 
 export interface LinkProps extends ComponentPropsWithoutRef<"a"> {
-  /** The link destination. */
+  /** The link destination. Needed unless `asChild` is set, where the element inside can hold the address instead: an external one is then found from that element's own `href`. */
   href: string;
   /** The link text/content. */
   children?: ReactNode;
@@ -109,4 +109,14 @@ export interface LinkProps extends ComponentPropsWithoutRef<"a"> {
    * `data-testid` attribute; has no visual or behavioral effect.
    */
   "data-testid"?: string;
+}
+
+/**
+ * A link drawn onto your own element with `asChild`, which can hold the address itself: a router's link with a `to`, or an element with its own
+ * `href`. `href` is then optional. Everything else is as in `LinkProps`.
+ */
+export interface LinkAsChildProps extends Omit<LinkProps, "href" | "asChild"> {
+  // Described on `LinkProps`: a second description here would be added to that one wherever the props are listed.
+  asChild: true;
+  href?: string;
 }

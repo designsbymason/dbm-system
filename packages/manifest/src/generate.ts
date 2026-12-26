@@ -37,6 +37,10 @@ interface FoundPart {
   symbol: ts.Symbol;
 }
 
+/** What a component with parts says about a Next.js server file, with one of its own parts as the example. */
+const serverFilesNote = (part: ManifestPart): string =>
+  `In a Next.js server file (one without "use client"), import each part by its own name, its importName: \`<${part.importName}>\`. \`<${part.name}>\` fails there with "Element type is invalid". Both are the same component.`;
+
 /**
  * Builds the manifest for the components package at `packageRoot`. Props come from react-docgen-typescript (ADR-0174); the
  * public surface, summaries, examples, compound parts and inherited bases come from the TypeScript checker and the stories.
@@ -121,7 +125,19 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
   // 3. One react-docgen-typescript run over every file that declares a component or a part.
   const sourceOf = (symbol: ts.Symbol): string => declarationOf(symbol)?.getSourceFile().fileName ?? "";
   const files = new Set<string>();
-  const compounds = components.map(({ name, symbol }) => ({ name, symbol, parts: partsOf(symbol) }));
+  const exportedAs = new Map(components.map(({ name, symbol }) => [name, symbol]));
+  const withParts = components.map(({ name, symbol }) => ({ name, symbol, parts: partsOf(symbol) }));
+  // Each part is exported by a name of its own as well (`Card.Header` as `CardHeader`, ADR-0292). It is the part under another name, so it is
+  // described with its component and never listed as a component of its own.
+  const partExports = new Set<string>();
+  for (const { name, parts } of withParts) {
+    for (const part of parts) {
+      const exported = `${name}${part.key}`;
+      if (exportedAs.get(exported) === part.symbol) partExports.add(exported);
+      else diagnostics.push({ level: "error", subject: `${name}.${part.key}`, message: `it is not exported by its own name, ${exported}, which a Next.js server file needs (ADR-0292)` });
+    }
+  }
+  const compounds = withParts.filter(({ name }) => !partExports.has(name));
   for (const compound of compounds) {
     files.add(sourceOf(compound.symbol));
     for (const part of compound.parts) files.add(sourceOf(part.symbol));
@@ -255,8 +271,10 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
     const initializer = declarationOf(symbol);
     const call = initializer && ts.isVariableDeclaration(initializer) ? initializer.initializer : undefined;
     const typeArgument = call && ts.isCallExpression(call) ? call.typeArguments?.[1] : undefined;
-    if (typeArgument && ts.isTypeReferenceNode(typeArgument)) {
-      const typeSymbol = checker.getSymbolAtLocation(typeArgument.typeName);
+    // A union (`Props | AsChildProps`) lists the main props type first.
+    const mainType = typeArgument && ts.isUnionTypeNode(typeArgument) ? typeArgument.types[0] : typeArgument;
+    if (mainType && ts.isTypeReferenceNode(mainType)) {
+      const typeSymbol = checker.getSymbolAtLocation(mainType.typeName);
       const typeDeclaration = typeSymbol && declarationOf(resolveAlias(typeSymbol));
       if (typeDeclaration) bases = basesOfNode(typeDeclaration);
     }
@@ -295,7 +313,7 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
       if (partSummary === "") diagnostics.push({ level: "warning", subject: partName, message: "no description in the JSDoc" });
       const partProps = byName(read.props);
       for (const prop of partProps) if (prop.description === "") diagnostics.push({ level: "error", subject: `${partName}.${prop.name}`, message: "prop has no description" });
-      partEntries.push({ name: partName, summary: partSummary, ...refInfo(part.symbol), extends: read.extends, props: partProps });
+      partEntries.push({ name: partName, importName: `${name}${part.key}`, summary: partSummary, ...refInfo(part.symbol), extends: read.extends, props: partProps });
     }
 
     const named = [{ symbol, listed: props }, ...parts.map((part) => ({ symbol: part.symbol, listed: partEntries.find((found) => found.name === `${name}.${part.key}`)?.props ?? [] }))].flatMap(({ symbol: from, listed }) => {
@@ -308,7 +326,7 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
     const ownFolder = basename(dirname(file));
     const types = reader.typesNamedIn(named, (declaration) => {
       const holder = basename(dirname(declaration.getSourceFile().fileName));
-      return holder !== ownFolder && components.some((component) => component.name === holder) ? holder : undefined;
+      return holder !== ownFolder && compounds.some((component) => component.name === holder) ? holder : undefined;
     });
     checkDescribed(name, types);
 
@@ -326,6 +344,7 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
       extends: doc ? externalBases(doc) : [],
       props,
       parts: byName(partEntries),
+      ...(partEntries[0] ? { serverFiles: serverFilesNote(partEntries[0]) } : {}),
       ...(types.length > 0 ? { types } : {}),
       ...(placement?.keywords && basename(dirname(file)) === name ? { keywords: placement.keywords } : {}),
       examples,
@@ -385,7 +404,7 @@ export function generateManifest({ packageRoot }: GenerateOptions): GenerateResu
   manifest.utilities = byName(manifest.utilities);
 
   // 6. Every other exported value, and a check that nothing the package exports was left out of the manifest.
-  const listed = new Set([...manifest.components.map((component) => component.name), ...manifest.helpers.map((helper) => helper.name), ...manifest.utilities.map((utility) => utility.name)]);
+  const listed = new Set([...partExports, ...manifest.components.map((component) => component.name), ...manifest.helpers.map((helper) => helper.name), ...manifest.utilities.map((utility) => utility.name)]);
   for (const exported of checker.getExportsOfModule(moduleSymbol)) {
     const symbol = resolveAlias(exported);
     if (!(symbol.flags & ts.SymbolFlags.Value) || listed.has(exported.name)) continue;

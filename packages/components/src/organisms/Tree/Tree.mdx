@@ -23,7 +23,7 @@ export const propOrder = [
   "defaultExpandedIds",
   "defaultExpandAll",
   "onExpandedChange",
-  "loading",
+  "isLoading",
   "loadingCount",
   "loadingIds",
   "errorIds",
@@ -141,7 +141,7 @@ so it does not look broken. If the fetch fails, put the id in `errorIds`: the ar
 row again, from the mark, with Right or with Enter, calls `onRetry(id)`; take the id out of `errorIds` and into `loadingIds` as you
 try again. A closed row that failed opens the ordinary way, through `onExpandedChange`.
 
-**Loading the rows.** `loading` draws placeholder rows and marks the tree `aria-busy`. With no rows yet the placeholders stand in for the
+**Loading the rows.** `isLoading` draws placeholder rows and marks the tree `aria-busy`. With no rows yet the placeholders stand in for the
 tree (and for the empty message) and a screen reader hears `labels.loading`; with rows they follow the last one (in a long tree, the last
 window). `loadingCount` (default 3) is held between 0 and 20. This is the tree's own first load: `loadingIds` is for one row's children.
 
@@ -285,7 +285,7 @@ there was anything to do. The object is the same for the tree's life.
 - A label is one line and is cut with an ellipsis, and a row whose label is cut shows the whole name in a tooltip on hover or focus; put a long path in `description`, which is cut too, or give the tree room.
 - Use `selectable: false` for a row that only holds others, so a picker offers files and not folders; add `expandOnClick` so a click opens it.
 - A row's `renderLabel` replaces only the text. It is told the row's level and state so it can draw a count or a badge, but it must not hold a control.
-- Use `loading` for the first fetch of the rows themselves, and `loadingIds` for one folder's children.
+- Use `isLoading` for the first fetch of the rows themselves, and `loadingIds` for one folder's children.
 - Use `filterTree` for a search rather than filtering by hand: it keeps the rows above a match and tells you which to open.
 - Give a row a menu with a `ContextMenu` of your own and `onItemContextMenu`, so a menu stays a menu (a button in a row is a second focus stop).
 - Use `controllerRef` for an "Expand all" button or to reveal a row found by a search (`scrollToNode`).
@@ -437,7 +437,7 @@ const result = filterTree(files, { query });
 
 ```tsx
 {/* The first fetch of the rows: placeholders until they arrive */}
-<Tree aria-label="Project files" nodes={files} loading={isLoading} />
+<Tree aria-label="Project files" nodes={files} isLoading={isLoading} />
 ```
 
 ```tsx

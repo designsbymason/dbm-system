@@ -84,3 +84,8 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Changed:** it follows `Tabs`, and the marks drawn on the filled tab (the unsaved dot, the drop line) take the colour that shows on it. The normal look is unchanged.
 **Verified:** by a check that compares the painted pixels of the selected and unselected parts of every component that has them, which fails on the old code (`foundations/SelectedInForcedColours.checks.stories.tsx`).
 **Not verified:** a real Windows machine in high contrast.
+
+## Audit finding 011: its parts in a Next.js server file (2026-12-26, approved; stays Finalized)
+**Found:** `EditorTabs` could not be used with its parts in a server file, and with the parts imported by name it was drawn differently there from a client file.
+**Changed:** each part has a name of its own, and `EditorTabs` recognises its parts through one shared helper ([ADR-0292](../adr/0292-every-part-has-a-name-of-its-own-and-a-parent-recognises-it-through-one-helper-over-dotted-names-only-or-a-server-build.md)). The look and the props are unchanged.
+**Verified:** `check-fresh-app` compares the HTML of the two files with Turbopack and webpack in Chromium, and fails on the old code.

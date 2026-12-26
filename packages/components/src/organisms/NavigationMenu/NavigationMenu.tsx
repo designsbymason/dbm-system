@@ -54,6 +54,7 @@ import type {
 } from "./NavigationMenu.types";
 import { useDirection } from "../../atoms/DirectionProvider";
 import { useProvidedLabels } from "../../internal/useProvidedLabels";
+import { elementType, isElementOf } from "../../internal/partType";
 
 /** How long the pointer rests on a trigger or link before `onIntent` is called. */
 const INTENT_DELAY_MS = 100;
@@ -122,13 +123,14 @@ function holdsCurrent(node: ReactNode, currentPath: string | undefined, mode: Na
   Children.forEach(node, (child) => {
     if (found || !isValidElement(child)) return;
     const props = child.props as { asChild?: boolean; current?: boolean; href?: string; children?: ReactNode };
-    if (child.type === NavigationMenuLink || child.type === NavigationMenuTrigger) {
+    const type = elementType(child);
+    if (type === NavigationMenuLink || type === NavigationMenuTrigger) {
       const href = props.asChild ? (slottedHrefOf(props.children) ?? props.href) : props.href;
       found = props.current ?? matchesCurrent(currentPath, href, mode);
       return;
     }
     // A group's heading and a featured block are links too, and hold other links besides.
-    if ((child.type === NavigationMenuGroup || child.type === NavigationMenuFeature) && matchesCurrent(currentPath, props.href, mode)) {
+    if ((type === NavigationMenuGroup || type === NavigationMenuFeature) && matchesCurrent(currentPath, props.href, mode)) {
       found = true;
       return;
     }
@@ -338,7 +340,7 @@ function useIntent(onIntent: (() => void) | undefined) {
  */
 function renderBadge(badge: ReactNode, onBrandFill = false) {
   if (badge === undefined || badge === null) return null;
-  if (isValidElement(badge) && badge.type === Badge) {
+  if (isElementOf(badge, Badge)) {
     return cloneElement(badge as ReactElement<BadgeProps>, { size: (badge as ReactElement<BadgeProps>).props.size ?? "xs" });
   }
   return (
@@ -751,7 +753,7 @@ const NavigationMenuRoot = forwardRef<HTMLElement, NavigationMenuProps>(
 NavigationMenuRoot.displayName = "NavigationMenu";
 
 /** The row of items. A list, with `role="list"` stated so Safari keeps its list semantics. */
-const NavigationMenuList = forwardRef<HTMLUListElement, NavigationMenuListProps>(({ className, children, ...props }, ref) => {
+export const NavigationMenuList = forwardRef<HTMLUListElement, NavigationMenuListProps>(({ className, children, ...props }, ref) => {
   const { stacked, indicator, viewport, orientation } = useNavigationMenuContext("NavigationMenu.List");
   // eslint-disable-next-line jsx-a11y/no-redundant-roles
   if (stacked) return <ul {...props} ref={ref} role="list" className={cx(styles.list, styles.stackedList, className)}>{children}</ul>;
@@ -769,7 +771,7 @@ const NavigationMenuList = forwardRef<HTMLUListElement, NavigationMenuListProps>
 NavigationMenuList.displayName = "NavigationMenu.List";
 
 /** One entry of the list: a trigger with its panel, or a link. */
-const NavigationMenuItem = forwardRef<HTMLLIElement, NavigationMenuItemProps>(
+export const NavigationMenuItem = forwardRef<HTMLLIElement, NavigationMenuItemProps>(
   ({ value: valueProp, defaultOpen, panelAlign: ownAlign, className, children, ...props }, ref) => {
     const menu = useNavigationMenuContext("NavigationMenu.Item");
     const { stacked, viewport, value: openValue, setValue, controlled, exclusive, interacted, currentPath, currentMatch } = menu;
@@ -834,7 +836,7 @@ NavigationMenuItem.displayName = "NavigationMenu.Item";
  * is drawn. With an `href` it is a split trigger: the text is a link and a caret button beside it opens the panel. `current` marks
  * the item that holds the page the reader is on, and follows the item's panel when it is left out.
  */
-const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMenuTriggerProps>(
+export const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMenuTriggerProps>(
   (
     {
       icon,
@@ -1043,13 +1045,13 @@ const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMenuTrigge
 );
 NavigationMenuTrigger.displayName = "NavigationMenu.Trigger";
 
-const isFooter = (child: ReactNode) => isValidElement(child) && child.type === NavigationMenuFooter;
+const isFooter = (child: ReactNode) => isElementOf(child, NavigationMenuFooter);
 
 /**
  * An item's panel: drawn in the menu's shared panel area (or under its own item) while open, inline beneath its trigger when
  * stacked. A `NavigationMenu.Footer` among its direct children is drawn under the rest.
  */
-const NavigationMenuContent = forwardRef<HTMLDivElement, NavigationMenuContentProps>(
+export const NavigationMenuContent = forwardRef<HTMLDivElement, NavigationMenuContentProps>(
   ({ className, children, layout = "stack", forceMount, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...props }, ref) => {
     const { stacked, viewport, panelSize } = useNavigationMenuContext("NavigationMenu.Content");
     const item = useContext(NavigationMenuItemContext);
@@ -1102,7 +1104,7 @@ NavigationMenuContent.displayName = "NavigationMenu.Content";
  * it closes the panel (and, in a `Navbar`'s phone menu, the menu), unless `onSelect` calls `event.preventDefault()`. With
  * `currentPath` on the menu it is the current page when its `href` is that path.
  */
-const NavigationMenuLink = forwardRef<HTMLAnchorElement, NavigationMenuLinkProps>(
+export const NavigationMenuLink = forwardRef<HTMLAnchorElement, NavigationMenuLinkProps>(
   (
     { current: ownCurrent, disabled = false, asChild = false, icon, description, descriptionLines, badge, external, href, target, rel, onIntent, className, children, ...props },
     ref,
@@ -1182,7 +1184,7 @@ const NavigationMenuLink = forwardRef<HTMLAnchorElement, NavigationMenuLinkProps
 NavigationMenuLink.displayName = "NavigationMenu.Link";
 
 /** A labelled run of links inside a panel, in one to three columns. The label names the list of links beneath it. */
-const NavigationMenuGroup = forwardRef<HTMLDivElement, NavigationMenuGroupProps>(({ label, href, columns = 1, className, children, ...props }, ref) => {
+export const NavigationMenuGroup = forwardRef<HTMLDivElement, NavigationMenuGroupProps>(({ label, href, columns = 1, className, children, ...props }, ref) => {
   const labelId = useId();
   const { currentPath, currentMatch } = useNavigationMenuContext("NavigationMenu.Group");
   const hasLabel = label !== undefined && label !== null && label !== false;
@@ -1215,7 +1217,7 @@ const NavigationMenuGroup = forwardRef<HTMLDivElement, NavigationMenuGroupProps>
 NavigationMenuGroup.displayName = "NavigationMenu.Group";
 
 /** A featured block in a panel: media, a heading and text, optionally one link as a whole. */
-const NavigationMenuFeature = forwardRef<HTMLDivElement, NavigationMenuFeatureProps>(
+export const NavigationMenuFeature = forwardRef<HTMLDivElement, NavigationMenuFeatureProps>(
   ({ media, title, children, href, onSelect, className, ...props }, ref) => {
     const { currentPath, currentMatch } = useNavigationMenuContext("NavigationMenu.Feature");
     const inner = (
@@ -1246,7 +1248,7 @@ const NavigationMenuFeature = forwardRef<HTMLDivElement, NavigationMenuFeaturePr
 NavigationMenuFeature.displayName = "NavigationMenu.Feature";
 
 /** The strip under a panel's content: a link to the whole section, a line of help. */
-const NavigationMenuFooter = forwardRef<HTMLDivElement, NavigationMenuFooterProps>(({ className, ...props }, ref) => (
+export const NavigationMenuFooter = forwardRef<HTMLDivElement, NavigationMenuFooterProps>(({ className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.footer, className)} />
 ));
 NavigationMenuFooter.displayName = "NavigationMenu.Footer";

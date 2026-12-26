@@ -27,7 +27,7 @@ export const normalizeMaxVisible = (maxVisible: number | undefined): number | un
   return Math.max(0, Math.floor(maxVisible));
 };
 
-/** The most placeholder events `loading` draws, and how many it draws when the count is not a finite number. */
+/** The most placeholder events `isLoading` draws, and how many it draws when the count is not a finite number. */
 export const MAX_LOADING_COUNT = 20;
 export const DEFAULT_LOADING_COUNT = 3;
 

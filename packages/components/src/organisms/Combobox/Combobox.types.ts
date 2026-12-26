@@ -57,9 +57,9 @@ export interface ComboboxLabels {
   toggle: string;
   /** The row shown, and announced, when no option matches. @default "No results" */
   noResults: string;
-  /** The row shown, and announced, while `loading` and there are no options to show. @default "Loading…" */
+  /** The row shown, and announced, while `isLoading` and there are no options to show. @default "Loading…" */
   loading: string;
-  /** The message shown, and announced, in place of the footer when `error` is `true`. @default "Something went wrong. Try again." */
+  /** The message shown, and announced, in place of the footer when `hasLoadError` is `true`. @default "Something went wrong. Try again." */
   error: string;
   /**
    * Announced when the number of matching options changes while the list is open. Receives the count as a plain
@@ -145,16 +145,16 @@ export interface ComboboxProps
    * Shows that options are on their way: a spinner in the field, and a "Loading…" row while there are none to show.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /**
    * Shows `labels.error` in a footer under the options, and announces it. Fetching, and what an error means, is
    * the caller's.
    * @default false
    */
-  error?: boolean;
+  hasLoadError?: boolean;
   /**
    * Replaces the "No results" row with content of your own (a hint, a link). Shown while the typed text matches no
-   * option and `loading` is `false`. A list with no options at all and nothing typed shows `labels.typeToSearch`.
+   * option and `isLoading` is `false`. A list with no options at all and nothing typed shows `labels.typeToSearch`.
    */
   emptyContent?: ReactNode;
   /**

@@ -41,7 +41,7 @@ export interface SwitchProps
    * nothing and `onClick` is not called.
    * @default false
    */
-  loading?: boolean;
+  isLoading?: boolean;
   /**
    * Disables the switch natively. Redeclared explicitly (native `<button>`
    * already has this) so it's positioned correctly in the rendered

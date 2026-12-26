@@ -8,18 +8,19 @@ import type { HeadingLevel } from "../../atoms/Heading/Heading.types";
 export type PageHeaderSize = "sm" | "md" | "lg";
 
 /** Props every part of the header accepts on top of its own native element's. */
+// `| undefined` is what React's own attribute types say, and a part extends both: without it the types fail under `exactOptionalPropertyTypes`.
 interface PageHeaderPartBase {
   /** Standard DOM id. */
-  id?: string;
+  id?: string | undefined;
   /** Additional CSS classes for customization. */
-  className?: string;
+  className?: string | undefined;
   /** Inline styles, merged onto the component's own internal styles. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /**
    * Test identifier for automated testing (e.g. Testing Library's `getByTestId`, Playwright/Cypress selectors).
    * Rendered as the DOM `data-testid` attribute; has no visual or behavioral effect.
    */
-  "data-testid"?: string;
+  "data-testid"?: string | undefined;
 }
 
 // Every prop is declared here, in the order the Docs read, and not inherited: the Controls panel lists a type's inherited props before its own.

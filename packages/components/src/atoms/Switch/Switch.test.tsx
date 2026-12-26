@@ -161,7 +161,7 @@ describe("Switch", () => {
     render(
       <Switch
         hasError
-        loading
+        isLoading
         aria-invalid={false}
         aria-busy={false}
         aria-label="Airplane mode"
@@ -176,7 +176,7 @@ describe("Switch", () => {
     const user = userEvent.setup();
     const onCheckedChange = vi.fn();
     const { container } = render(
-      <Switch loading onCheckedChange={onCheckedChange} aria-label="Airplane mode" />,
+      <Switch isLoading onCheckedChange={onCheckedChange} aria-label="Airplane mode" />,
     );
     const toggle = screen.getByRole("switch");
     // Not natively disabled: that would drop keyboard focus to the page.
@@ -193,7 +193,7 @@ describe("Switch", () => {
     const onCheckedChange = vi.fn();
     render(
       <Switch
-        loading
+        isLoading
         disabled={false}
         onCheckedChange={onCheckedChange}
         aria-label="Airplane mode"
@@ -210,7 +210,7 @@ describe("Switch", () => {
     render(
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
       <div onClick={parent}>
-        <Switch loading {...switchHandlers}>
+        <Switch isLoading {...switchHandlers}>
           Sync
         </Switch>
       </div>,
@@ -230,7 +230,7 @@ describe("Switch", () => {
   });
 
   it("is natively disabled when disabled and loading are both set", () => {
-    render(<Switch disabled loading aria-label="Airplane mode" />);
+    render(<Switch disabled isLoading aria-label="Airplane mode" />);
     expect(screen.getByRole("switch")).toBeDisabled();
   });
 
@@ -264,7 +264,7 @@ describe("Switch", () => {
 
   it("has no accessibility violations when loading", async () => {
     const { container } = render(
-      <Switch loading aria-label="Airplane mode" />,
+      <Switch isLoading aria-label="Airplane mode" />,
     );
     expect((await axe(container)).violations).toHaveLength(0);
   });

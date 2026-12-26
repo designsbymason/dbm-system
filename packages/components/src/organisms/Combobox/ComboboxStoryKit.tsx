@@ -81,7 +81,7 @@ export function SearchingCombobox(props: Partial<ComboboxProps>) {
       {...props}
       options={results}
       filter={false}
-      loading={loading}
+      isLoading={loading}
       onInputValueChange={search}
     />
   );

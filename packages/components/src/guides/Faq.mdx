@@ -35,8 +35,9 @@ React 18 and later.
 
 Yes. Every component renders on the server without touching browser-only APIs. The components and icons packages are
 marked `"use client"`, so in the Next.js App Router a server component can import and render a component or an icon
-directly, and pass an icon as a prop (`leadingIcon={PlusIcon}`). A file
-that reads a part (`Card.Header`), passes a function as a prop or calls a hook needs `"use client"` of its own.
+directly, and pass an icon as a prop (`leadingIcon={PlusIcon}`). There, write a part
+by its own name, `CardHeader` and not `Card.Header`. A file that passes a function as a prop or calls a hook needs
+`"use client"` of its own.
 [Frameworks](?path=/docs/getting-started-frameworks--docs) has the details.
 
 ## How big is it?

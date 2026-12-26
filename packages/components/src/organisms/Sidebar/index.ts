@@ -1,4 +1,6 @@
 export { Sidebar, useSidebar } from "./Sidebar";
+// Each part by its own name too, for a Next.js server file, where `Sidebar.Account` can't be read (ADR-0292).
+export { SidebarAccount, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarMenuButton, SidebarNav, SidebarProvider, SidebarSection, SidebarSeparator, SidebarSkeleton, SidebarToggle } from "./Sidebar";
 export type {
   SidebarAccountProps,
   SidebarCollapseBelow,

@@ -21,6 +21,7 @@ import { useColumnCount } from "./useColumnCount";
 import { pinCount, usePinOffsets } from "./usePinOffsets";
 import { useRevealFocus } from "./useRevealFocus";
 import { useScrollableRegion } from "./useScrollableRegion";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 interface TableContextValue {
   tone: TableTone;
@@ -259,7 +260,7 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>((tableProps, ref) => 
 TableRoot.displayName = "Table";
 
 /** The header group (`<thead>`) — holds the `Table.Row`(s) of column-label `Table.HeaderCell`s. Pinned in place while the body scrolls when the table's `stickyHeader` is set. */
-const TableHeader = forwardRef<HTMLTableSectionElement, TableHeaderProps>(({ className, ...props }, ref) => {
+export const TableHeader = forwardRef<HTMLTableSectionElement, TableHeaderProps>(({ className, ...props }, ref) => {
   const { tone, stickyHeader, stickyFirstColumn, stickyLastColumn, pinsReleased } = useContext(TableContext);
   const pin = pinProps(stickyFirstColumn, stickyLastColumn);
   return (
@@ -300,9 +301,10 @@ const SkeletonRows = ({ rows, label }: { rows: number; label: string }) => {
   ));
 };
 
-/** The body group (`<tbody>`) — holds the table's data `Table.Row`s. Rows stripe/highlight per the table's `striped`/`hoverable`. Shows skeleton rows in place of its children while `loading`. */
-const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
-  ({ loading = false, loadingRows = 3, loadingLabel = "Loading", className, children, ...props }, ref) => {
+/** The body group (`<tbody>`) — holds the table's data `Table.Row`s. Rows stripe/highlight per the table's `striped`/`hoverable`. Shows skeleton rows in place of its children while `isLoading`. */
+export const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
+  ({ isLoading = false, loadingRows = 3, loadingLabel = "Loading", className, children, ...props }, ref) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("Table.Body", props, { loading: "isLoading" });
     const { tone, striped, hoverable, stickyFirstColumn, stickyLastColumn, pinsReleased } = useContext(TableContext);
     const isTinted = tone !== "neutral";
     const pin = pinProps(stickyFirstColumn, stickyLastColumn);
@@ -311,7 +313,7 @@ const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
         {...props}
         // After the spread, and only when loading, so it can't clobber a
         // consumer's own `aria-busy` the rest of the time.
-        {...(loading ? { "aria-busy": true } : {})}
+        {...(isLoading ? { "aria-busy": true } : {})}
         ref={ref}
         className={cx(
           toneClass[tone],
@@ -324,7 +326,7 @@ const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
         data-pin-end={pin["data-pin-end"]}
         data-pins-released={pinsReleased ? "" : undefined}
       >
-        {loading ? <SkeletonRows rows={loadingRows} label={loadingLabel} /> : children}
+        {isLoading ? <SkeletonRows rows={loadingRows} label={loadingLabel} /> : children}
       </tbody>
     );
   },
@@ -332,7 +334,7 @@ const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
 TableBody.displayName = "Table.Body";
 
 /** The footer group (`<tfoot>`) — holds summary/totals `Table.Row`s, set apart from the body rows. */
-const TableFooter = forwardRef<HTMLTableSectionElement, TableFooterProps>(({ className, ...props }, ref) => {
+export const TableFooter = forwardRef<HTMLTableSectionElement, TableFooterProps>(({ className, ...props }, ref) => {
   const { stickyFirstColumn, stickyLastColumn, pinsReleased } = useContext(TableContext);
   const pin = pinProps(stickyFirstColumn, stickyLastColumn);
   return (
@@ -349,7 +351,7 @@ const TableFooter = forwardRef<HTMLTableSectionElement, TableFooterProps>(({ cla
 TableFooter.displayName = "Table.Footer";
 
 /** A row (`<tr>`) of `Table.HeaderCell`s and/or `Table.Cell`s. `selected` draws it as chosen. */
-const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(({ selected = false, className, ...props }, ref) => (
+export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(({ selected = false, className, ...props }, ref) => (
   <tr
     {...props}
     // After the spread: the state is computed from `selected`, so a stray `data-selected` can't contradict it.
@@ -365,7 +367,7 @@ TableRow.displayName = "Table.Row";
  * `scope="row"`) a row label at the start of a body row. Sized by the
  * table's own `size`.
  */
-const TableHeaderCell = forwardRef<HTMLTableCellElement, TableHeaderCellProps>(
+export const TableHeaderCell = forwardRef<HTMLTableCellElement, TableHeaderCellProps>(
   ({ scope = "col", align, numeric = false, className, ...props }, ref) => {
     const { size } = useContext(TableContext);
     return (
@@ -387,7 +389,7 @@ const TableHeaderCell = forwardRef<HTMLTableCellElement, TableHeaderCellProps>(
 TableHeaderCell.displayName = "Table.HeaderCell";
 
 /** A data cell (`<td>`). Sized by the table's own `size`. */
-const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
+export const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
   ({ align, numeric = false, className, ...props }, ref) => {
     const { size } = useContext(TableContext);
     return (
@@ -416,7 +418,7 @@ TableCell.displayName = "Table.Cell";
  * pass `colSpan` to override it. It doesn't stripe or highlight on hover, being
  * a message rather than a data row. `ref` forwards to the `<td>`.
  */
-const TableEmpty = forwardRef<HTMLTableCellElement, TableEmptyProps>(({ colSpan, className, ...props }, ref) => {
+export const TableEmpty = forwardRef<HTMLTableCellElement, TableEmptyProps>(({ colSpan, className, ...props }, ref) => {
   const { size, columnCount } = useContext(TableContext);
   return (
     <tr className={cx(styles.statusRow, styles.emptyRow)}>
@@ -436,7 +438,7 @@ TableEmpty.displayName = "Table.Empty";
  * assistive-technology-recognized way to name a table, which also names the
  * table's scroll region when it overflows. Place it first inside `Table`.
  */
-const TableCaption = forwardRef<HTMLTableCaptionElement, TableCaptionProps>(
+export const TableCaption = forwardRef<HTMLTableCaptionElement, TableCaptionProps>(
   ({ id, className, ...props }, ref) => {
     const { tone, captionId } = useContext(TableContext);
     return (

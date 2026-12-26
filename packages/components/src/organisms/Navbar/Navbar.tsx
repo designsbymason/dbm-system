@@ -54,6 +54,7 @@ import type {
   NavbarProps,
   NavbarSkipLinkProps,
 } from "./Navbar.types";
+import { elementType, isElementOf } from "../../internal/partType";
 
 /** The custom property the stylesheet reads to move a hidden sticky bar out by its offset as well as its height. */
 const stickyOffsetProperty = "--navbar-sticky-offset";
@@ -230,17 +231,17 @@ const NavbarRoot = forwardRef<HTMLElement, NavbarProps>(
 
     // What the bar is made of: its direct children, with fragments looked through, and the parts inside any rows.
     const children_ = flattenParts(children);
-    const rows = children_.filter((child) => child.type === NavbarRow);
+    const rows = children_.filter((child) => elementType(child) === NavbarRow);
     const hasRows = rows.length > 0;
     const everyPart = [...children_, ...rows.flatMap((row) => flattenParts(childrenOf(row)))];
-    const linksParts = everyPart.filter((part) => part.type === NavbarLinks);
+    const linksParts = everyPart.filter((part) => elementType(part) === NavbarLinks);
     // A set that scrolls (`scroll`) stays in the bar, so it neither fills the menu panel nor calls for the menu button.
     const hasLinks = linksParts.some((part) => !(part.props as { scroll?: boolean }).scroll);
-    const hasMenuButton = everyPart.some((part) => part.type === NavbarMenuButton);
-    const hasPanelActions = everyPart.some((part) => part.type === NavbarPanelActions);
+    const hasMenuButton = everyPart.some((part) => elementType(part) === NavbarMenuButton);
+    const hasPanelActions = everyPart.some((part) => elementType(part) === NavbarPanelActions);
     const showAutomaticMenuButton = hasLinks && !hasMenuButton && collapseBelow !== "never";
     // The automatic menu button goes at the end of the first row with the brand in it, or the first row.
-    const brandRow = rows.findIndex((row) => flattenParts(childrenOf(row)).some((part) => part.type === NavbarBrand));
+    const brandRow = rows.findIndex((row) => flattenParts(childrenOf(row)).some((part) => elementType(part) === NavbarBrand));
     const menuButtonRow = showAutomaticMenuButton ? (hasRows ? Math.max(brandRow, 0) : 0) : null;
 
     // The rows at the start that scroll away. A sticky bar sticks as one box, so these can only be the first ones.
@@ -261,7 +262,7 @@ const NavbarRoot = forwardRef<HTMLElement, NavbarProps>(
       if (hideOnScroll && !sticky) {
         console.warn("Navbar: `hideOnScroll` needs `sticky`; without it the bar scrolls away with the page and nothing is hidden.");
       }
-      if (hasRows && children_.some((child) => child.type !== NavbarRow && child.type !== NavbarSkipLink && child.type !== NavbarPanelActions)) {
+      if (hasRows && children_.some((child) => elementType(child) !== NavbarRow && elementType(child) !== NavbarSkipLink && elementType(child) !== NavbarPanelActions)) {
         console.warn("Navbar: parts are mixed with `Navbar.Row`s. Put every part in a row (only the skip link and the panel actions go beside them); the loose ones are drawn above the rows.");
       }
       if (sticky && rows.slice(leadingCount, trailingStart).some((row) => (row.props as { sticky?: boolean }).sticky === false)) {
@@ -368,7 +369,7 @@ const NavbarRoot = forwardRef<HTMLElement, NavbarProps>(
           ? children_
               .filter((child) => !trailingRows.includes(child))
               .map((child, position) =>
-              child.type === NavbarRow ? (
+              elementType(child) === NavbarRow ? (
                 <NavbarRowIndexContext.Provider key={child.key ?? position} value={rows.indexOf(child)}>
                   {child}
                 </NavbarRowIndexContext.Provider>
@@ -433,7 +434,7 @@ NavbarRoot.displayName = "Navbar";
  * The brand: a logo and a name, linking home. With an `href` it is an `<a>`; without one a plain `<div>`; `asChild` puts
  * the brand's look on a router link.
  */
-const NavbarBrand = forwardRef<HTMLElement, NavbarBrandProps>(
+export const NavbarBrand = forwardRef<HTMLElement, NavbarBrandProps>(
   ({ href, asChild = false, column: _column, className, children, ...props }, ref) => {
     const Component = asChild ? Slot : href !== undefined ? "a" : "div";
     return (
@@ -458,7 +459,7 @@ NavbarBrand.displayName = "Navbar.Brand";
  * sideways with edge fades when it does not fit, the current link scrolled into view. `currentVariant` and `rounded` give a set a
  * look of its own beside the bar's.
  */
-const NavbarLinks = forwardRef<HTMLElement, NavbarLinksProps>(
+export const NavbarLinks = forwardRef<HTMLElement, NavbarLinksProps>(
   (
     {
       children,
@@ -517,7 +518,7 @@ const NavbarLinks = forwardRef<HTMLElement, NavbarLinksProps>(
 
     useEffect(() => {
       if (process.env.NODE_ENV === "production" || !scroll) return;
-      if (flattenParts(children).some((part) => part.type === NavbarGroup)) {
+      if (flattenParts(children).some((part) => elementType(part) === NavbarGroup)) {
         console.warn("Navbar: a `Navbar.Group` in `Navbar.Links` with `scroll`. A floating list would be cut by the scroller, so put only `Navbar.Link`s in it.");
       }
     });
@@ -582,7 +583,7 @@ NavbarLinks.displayName = "Navbar.Links";
  * trailing icon and a hidden cue). With `asChild` all of these are drawn inside the router's link, around its own content. Inside a
  * `Navbar.Group` it is an item of that group's floating menu.
  */
-const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
+export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
   (
     {
       current = false,
@@ -644,7 +645,7 @@ const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
           // A `Badge` passed as the badge is drawn as written (its tone, variant, `max`…), with the link's size and height rule filled in
           // where it didn't say; anything else is the content of the link's own badge (solid, brand; subtle on a current link drawn as a brand fill, where a solid
           // brand pill would vanish), so a pill is never inside a pill.
-          (isValidElement(badge) && badge.type === Badge ? (
+          (isElementOf(badge, Badge) ? (
             cloneElement(badge as ReactElement<BadgeProps>, {
               size: (badge as ReactElement<BadgeProps>).props.size ?? "xs",
               className: cx(styles.linkBadge, (badge as ReactElement<BadgeProps>).props.className),
@@ -723,7 +724,7 @@ NavbarLink.displayName = "Navbar.Link";
  * with `aria-expanded` that shows its links indented beneath it. Give it a `label` and `Navbar.Link` children; it is
  * not for a wide panel of grouped links, which is `NavigationMenu`.
  */
-const NavbarGroup = forwardRef<HTMLButtonElement, NavbarGroupProps>(
+export const NavbarGroup = forwardRef<HTMLButtonElement, NavbarGroupProps>(
   ({ label, current = false, disabled = false, defaultOpen, align = "start", className, children, ...props }, ref) => {
     const { dir, currentVariant: barCurrentVariant, rounded: barRounded, menuContainer } = useNavbarContext("Navbar.Group");
     const setLook = useContext(NavbarLinksLookContext);
@@ -798,7 +799,7 @@ const NavbarGroup = forwardRef<HTMLButtonElement, NavbarGroupProps>(
 NavbarGroup.displayName = "Navbar.Group";
 
 /** The bar's end: whatever belongs to the whole app, pushed to the far edge. */
-const NavbarActions = forwardRef<HTMLDivElement, NavbarActionsProps>(({ column: _column, className, ...props }, ref) => {
+export const NavbarActions = forwardRef<HTMLDivElement, NavbarActionsProps>(({ column: _column, className, ...props }, ref) => {
   // The `Button`s and `IconButton`s inside take the row's size when they set none (their own always wins), through the same context a
   // `ButtonGroup` hands its buttons; whatever else the group already set (its variant, tone, rounded, disabled) is kept.
   const bar = useNavbarContext("Navbar.Actions");
@@ -818,7 +819,7 @@ NavbarActions.displayName = "Navbar.Actions";
  * One action in the bar's end, a box that can leave the bar below a width (`hideBelow`). Wrapping each action in one is only
  * needed for that: a bare child of `Navbar.Actions` stays at every width.
  */
-const NavbarAction = forwardRef<HTMLDivElement, NavbarActionProps>(({ hideBelow, className, ...props }, ref) => (
+export const NavbarAction = forwardRef<HTMLDivElement, NavbarActionProps>(({ hideBelow, className, ...props }, ref) => (
   <div {...props} ref={ref} className={cx(styles.action, hideBelow && hideBelowClass[hideBelow], className)} />
 ));
 NavbarAction.displayName = "Navbar.Action";
@@ -828,7 +829,7 @@ NavbarAction.displayName = "Navbar.Action";
  * (`Navbar.Action`'s `hideBelow`) comes back on a phone. Its children are placed into the panel's footer, so it draws nothing
  * in the bar, nor while the panel is closed.
  */
-const NavbarPanelActions = forwardRef<HTMLDivElement, NavbarPanelActionsProps>(({ className, ...props }, ref) => {
+export const NavbarPanelActions = forwardRef<HTMLDivElement, NavbarPanelActionsProps>(({ className, ...props }, ref) => {
   const { panelFooter } = useNavbarContext("Navbar.PanelActions");
   if (panelFooter === null) return null;
   return createPortal(<div {...props} ref={ref} className={cx(styles.panelActions, className)} />, panelFooter);
@@ -840,7 +841,7 @@ NavbarPanelActions.displayName = "Navbar.PanelActions";
  * children (and the bar first on the page), so it is the first thing `Tab` reaches. Its `href` names the main element's id, which
  * needs `tabIndex={-1}` to receive focus.
  */
-const NavbarSkipLink = forwardRef<HTMLAnchorElement, NavbarSkipLinkProps>(
+export const NavbarSkipLink = forwardRef<HTMLAnchorElement, NavbarSkipLinkProps>(
   ({ href = "#main", className, children, ...props }, ref) => {
     const { labels } = useNavbarContext("Navbar.SkipLink");
     return (
@@ -857,7 +858,7 @@ NavbarSkipLink.displayName = "Navbar.SkipLink";
  * trigger. Drawn for you when `Navbar.Links` is present, at the end of the row with the brand (the only row, in a bar with none);
  * place one yourself to put it elsewhere or give it another icon.
  */
-const NavbarMenuButton = forwardRef<HTMLButtonElement, NavbarMenuButtonProps>(
+export const NavbarMenuButton = forwardRef<HTMLButtonElement, NavbarMenuButtonProps>(
   ({ icon = ListIcon, variant: ownVariant, tone, size: ownSize, column: _column, className, "aria-label": ariaLabel, ...props }, ref) => {
     const { labels, size: barSize } = useNavbarContext("Navbar.MenuButton");
     const rowSize = useContext(NavbarRowContext)?.size;

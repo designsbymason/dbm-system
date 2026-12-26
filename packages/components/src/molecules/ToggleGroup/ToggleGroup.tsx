@@ -202,7 +202,7 @@ ToggleGroupRoot.displayName = "ToggleGroup";
  * One choice in a `ToggleGroup`. A real `<button>`: chosen by a click, or `Space` / `Enter` when it has focus, and marked
  * with `aria-checked` (a single group) or `aria-pressed` while chosen. An icon-only item (no children) needs an `aria-label`.
  */
-const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>((itemProps, ref) => {
+export const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>((itemProps, ref) => {
   // `role` and the chosen state are the item's own: Radix sets them from the group's `type`, and a consumer prop of the
   // same name would replace them (05-component-api-conventions.md §3), so they are dropped here, not just untyped.
   const { value, icon, asChild = false, className, children, role: _role, "aria-checked": _checked, "aria-pressed": _pressed, ...props } =

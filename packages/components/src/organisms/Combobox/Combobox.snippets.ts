@@ -51,7 +51,7 @@ export const comboboxSnippets = {
   aria-label="Search countries"
   options={results}
   filter={false}
-  loading={loading}
+  isLoading={loading}
   onInputValueChange={(text, reason) => reason === "input" && search(text)}
 />`,
 
@@ -91,9 +91,9 @@ export const comboboxSnippets = {
 
   clearable: `<Combobox aria-label="Country" options={countries} defaultValue="ca" clearable />`,
 
-  states: `{/* loading: shows a spinner and a "Loading…" row; error: a note under the options. */}
-<Combobox aria-label="Country" options={countries} loading />
-<Combobox aria-label="Country" options={countries} error />
+  states: `{/* isLoading: shows a spinner and a "Loading…" row; hasLoadError: a note under the options. */}
+<Combobox aria-label="Country" options={countries} isLoading />
+<Combobox aria-label="Country" options={countries} hasLoadError />
 <Combobox aria-label="Country" options={countries} emptyContent="No country by that name" />`,
 
   longList: `{/* Only the rows in view are drawn, so thousands of options cost the same as dozens. */}
@@ -119,8 +119,8 @@ export interface ComboboxPlaygroundSnippetArgs {
   autoHighlight?: boolean;
   openOnFocus?: boolean;
   clearable?: boolean;
-  loading?: boolean;
-  error?: boolean;
+  isLoading?: boolean;
+  hasLoadError?: boolean;
   required?: boolean;
   hasError?: boolean;
   disabled?: boolean;
@@ -146,8 +146,8 @@ export function comboboxPlaygroundSnippet(args: ComboboxPlaygroundSnippetArgs): 
   if (args.autoHighlight === true && args.allowCustomValue) attributes.push("autoHighlight");
   if (args.openOnFocus) attributes.push("openOnFocus");
   if (args.clearable) attributes.push("clearable");
-  if (args.loading) attributes.push("loading");
-  if (args.error) attributes.push("error");
+  if (args.isLoading) attributes.push("isLoading");
+  if (args.hasLoadError) attributes.push("hasLoadError");
   if (args.highlightTone && args.highlightTone !== "none") attributes.push(`highlightTone="${args.highlightTone}"`);
   if (args.presentation && args.presentation !== "anchored") attributes.push(`presentation="${args.presentation}"`);
   if (args.side && args.side !== "bottom") attributes.push(`side="${args.side}"`);

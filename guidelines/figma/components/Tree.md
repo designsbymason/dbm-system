@@ -2,7 +2,7 @@
 
 **What is drawn.** Four sets on the Data Display page: `Tree` and three hidden parts, `.Tree.Row`, `.Tree.Arrow` and `.Tree.Check`. A fixed-anatomy organism (the code takes a `nodes` array, not children). Size `md` only.
 
-`Tree` has 12 variants: three selection modes (`selectionMode`: `none`, `single`, `multiple`), `checkable` off and on, and `empty` off and on. Each holds the same example (`src` open holding `components` open holding `Button.tsx` and `Card.tsx`, then `App.tsx`, then `docs` closed and `README.md`) with its rows already set: the selected rows, the check marks (half-checked parents) and the open and closed folders. A `loading` boolean shows three placeholder rows after the rows, and the `emptyText` property is the message of the empty variants.
+`Tree` has 12 variants: three selection modes (`selectionMode`: `none`, `single`, `multiple`), `checkable` off and on, and `empty` off and on. Each holds the same example (`src` open holding `components` open holding `Button.tsx` and `Card.tsx`, then `App.tsx`, then `docs` closed and `README.md`) with its rows already set: the selected rows, the check marks (half-checked parents) and the open and closed folders. A `isLoading` boolean shows three placeholder rows after the rows, and the `emptyText` property is the message of the empty variants.
 
 `.Tree.Row` has 18 variants: six states (`default`, `hover`, `focus`, `selected`, `disabled`, `placeholder`) at three levels. The label, description and failure are text properties; `showCheck`, `showIcon`, `showDescription`, `showFailure` and `showTrailing` are booleans; `trailing` is a slot (Badge preferred). Its `Arrow`, `Check` and `Icon` are exposed.
 
@@ -47,3 +47,5 @@ Each has a recipe in the spec frame.
 Drawn and reviewed 2026-12-06; approved by the maintainer 2026-12-06. The review found nothing to change: every fill, stroke, spacing and text is bound, every variant has a minimum width, and an instance resized to 200 px and 900 px shows no overflow (at the 160 px minimum two layers pass the edge by their bounds, the clipped label and description). Contrast was not measured separately: the Tree uses the same text and fill variables as the Timeline.
 
 **Code Connect.** `Tree` is mapped to `packages/components/src/organisms/Tree/Tree.tsx` (name `Tree`), read back with `get_code_connect_map`: all 12 variants. The hidden `.Tree.*` parts have no code component and are not mapped. 30 of 41 props in code are not modelled.
+
+2026-12-26 (approved by the maintainer, not a reopened review): the property `loading` is now `isLoading`, as in the code ([ADR-0293](../../adr/0293-a-boolean-that-is-not-html-says-is-or-has-so-loading-becomes-isloading-and-a-list-that-failed-is-hasloaderror-over-keeping-both-names.md)). Nothing drawn changed, and the instances in the file kept their values.

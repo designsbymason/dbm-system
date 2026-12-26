@@ -41,7 +41,7 @@ export const rootPropOrder = [
 export const rowPropOrder = ["children", "selected", "id", "className", "style", "data-testid"];
 export const captionPropOrder = ["children", "id", "className", "style", "data-testid"];
 export const groupPropOrder = ["children", "id", "className", "style", "data-testid"];
-export const bodyPropOrder = ["children", "loading", "loadingRows", "loadingLabel", "id", "className", "style", "data-testid"];
+export const bodyPropOrder = ["children", "isLoading", "loadingRows", "loadingLabel", "id", "className", "style", "data-testid"];
 export const emptyPropOrder = ["children", "id", "className", "style", "data-testid"];
 export const headerCellPropOrder = ["children", "scope", "align", "numeric", "id", "className", "style", "data-testid"];
 export const cellPropOrder = ["children", "align", "numeric", "id", "className", "style", "data-testid"];
@@ -102,7 +102,7 @@ listed here (e.g. `onClick`, `title`) — passed straight through.
 
 ### Table.Body properties
 
-The body group, rendered as a native `<tbody>`. With `loading` set it shows skeleton placeholder rows in place of its
+The body group, rendered as a native `<tbody>`. With `isLoading` set it shows skeleton placeholder rows in place of its
 children. Also accepts any other native `<tbody>` attribute beyond what's listed here (e.g. `onClick`, `title`) —
 passed straight through.
 
@@ -263,7 +263,7 @@ inside it.
   a name in view together), up to four.
 - Use `stickyLastColumn` when the trailing column should stay in view too — an actions column, a running total. It
   combines with `stickyFirstColumn` to pin both edges.
-- Show a skeleton while data is on its way with `<Table.Body loading>`, so the table keeps its shape and doesn't jump
+- Show a skeleton while data is on its way with `<Table.Body isLoading>`, so the table keeps its shape and doesn't jump
   when the rows arrive; and render a `Table.Empty` — saying what to do next — when there's genuinely nothing to show.
 - Use `variant="ghost"` when embedding a `Table` inside a container that already has its own border (a `Card`).
 - Use `tone="brand"` to give a table a strong, on-brand header — typically the primary table on a page. It follows
@@ -319,7 +319,7 @@ inside it.
 - A scrollable area has to be reachable from the keyboard (WCAG 2.1.1). While the table is wider than its space, its
   scroll frame becomes focusable — `Tab` onto it, then use the arrow keys to scroll — and is announced as a region
   named after the table. When the table fits, the frame is not focusable at all, so it adds no extra tab stop.
-- While `loading`, the body is marked busy (`aria-busy`) and a visually hidden "Loading" message (set your own with
+- While `isLoading`, the body is marked busy (`aria-busy`) and a visually hidden "Loading" message (set your own with
   `loadingLabel`) is in the first cell for a screen reader to read, though it isn't announced on its own; the skeleton
   shapes themselves are hidden from assistive technology. `Table.Empty`
   is an ordinary cell spanning the table, read like any other content.
@@ -392,7 +392,7 @@ inside it.
 </Table>
 
 {/* Skeleton rows while loading; an empty message when there's nothing to show */}
-<Table.Body loading loadingRows={5} />
+<Table.Body isLoading loadingRows={5} />
 <Table.Body>{rows.length ? rows : <Table.Empty>No invoices yet</Table.Empty>}</Table.Body>
 
 {/* A header that stays pinned while a long body scrolls */}

@@ -60,7 +60,7 @@ export const propOrder = [
   "rowContextMenu",
   "rowContextMenuKeys",
   "onRowClick",
-  "loading",
+  "isLoading",
   "loadingRows",
   "emptyState",
   "virtualize",
@@ -373,7 +373,7 @@ a cell with a `width` is cut with an ellipsis. `virtualize` decides it by hand.
 ### Sorting and paging on a server
 
 With `sortMode="manual"` the table draws `data` as given and reports `onSortChange` and `onPageChange`; you answer with new rows
-and say how many there are in all with `totalCount`. `loading` draws placeholder rows while you wait.
+and say how many there are in all with `totalCount`. `isLoading` draws placeholder rows while you wait.
 
 <Canvas of={DataTableStories.ServerSide} />
 
@@ -480,7 +480,7 @@ doesn't read the page's direction, so wrap the app in a `DirectionProvider` (or 
 - Right-align numbers (`numeric`) so figures line up, and put a unit in the heading rather than in every cell.
 - Keep the default sort in `defaultSort` (or the controlled `sort`) so the first view is the order you mean.
 - Put the bulk actions that are safe first and the destructive one last, and name each for what it does.
-- For a server, show `loading` during the request and keep the old rows' count in `totalCount`, so the footer doesn't jump.
+- For a server, show `isLoading` during the request and keep the old rows' count in `totalCount`, so the footer doesn't jump.
 - A table inside a `Card` uses `variant="ghost"`.
 - Put `DataTable.ColumnMenu` in the toolbar's last row, after a `Spacer`, with the same `size` as the toolbar's other controls.
 - Turn `resizable` on only where people will use it: each handle is a tab stop. Keep the widths with `onColumnWidthsChange`, and

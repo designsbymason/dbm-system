@@ -30,6 +30,7 @@ import type {
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useFormReset } from "../../internal/useFormReset";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
+import { warnRenamedProps } from "../../internal/renamedProps";
 
 // How far the Page Up and Page Down keys move the highlight.
 const PAGE_STEP = 10;
@@ -87,7 +88,7 @@ const NO_OPTIONS: ComboboxOption[] = [];
  *   aria-label="User"
  *   options={users}
  *   filter={false}
- *   loading={isFetching}
+ *   isLoading={isFetching}
  *   onInputValueChange={(text, reason) => reason === "input" && search(text)}
  * />
  *
@@ -111,8 +112,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       allowCustomValue = false,
       filter,
       autoHighlight,
-      loading = false,
-      error = false,
+      isLoading = false,
+      hasLoadError = false,
       emptyContent,
       highlightTone,
       onCreate,
@@ -153,6 +154,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
     },
     ref,
   ) => {
+    if (process.env.NODE_ENV !== "production") warnRenamedProps("Combobox", rest, { loading: "isLoading", error: "hasLoadError" });
     const labelOverrides = useProvidedLabels("Combobox", ownLabels);
     const formatNumber = useFormatNumber(ownFormatNumber);
     const dir = useDirection(dirProp);
@@ -299,16 +301,16 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
         lastAnnounced.current = "";
         return;
       }
-      const key = `${filterText}|${resultCount}|${loading}`;
+      const key = `${filterText}|${resultCount}|${isLoading}`;
       if (key === lastAnnounced.current) return;
       lastAnnounced.current = key;
-      if (!loading) announce(resultCount === 0 ? labels.noResults : labels.results(resultCount));
-    }, [open, dirty, filterText, resultCount, loading, labels, announce]);
+      if (!isLoading) announce(resultCount === 0 ? labels.noResults : labels.results(resultCount));
+    }, [open, dirty, filterText, resultCount, isLoading, labels, announce]);
     const lastError = useRef(false);
     useEffect(() => {
-      if (error && !lastError.current) announce(labels.error);
-      lastError.current = error;
-    }, [error, labels.error, announce]);
+      if (hasLoadError && !lastError.current) announce(labels.error);
+      lastError.current = hasLoadError;
+    }, [hasLoadError, labels.error, announce]);
 
     // Changing things.
     const setText = (next: string, reason: ComboboxInputChangeReason) => {
@@ -550,7 +552,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
               onKeyDown={handleKeyDown}
               suffix={
                 <Adornments>
-                  {loading ? <Spinner size={size} tone="default" /> : null}
+                  {isLoading ? <Spinner size={size} tone="default" /> : null}
                   {showClear ? <AdornmentButton icon={XIcon} size={size} label={labels.clear} onClick={clear} /> : null}
                   {interactive ? (
                     <AdornmentButton
@@ -600,15 +602,15 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
           renderOption={renderOption}
           // Nothing to choose from and nothing typed is an invitation; text that matches nothing is "no results".
           emptyMessage={
-            loading
+            isLoading
               ? labels.loading
               : filterText.trim() === "" && options.length === 0
                 ? labels.typeToSearch
                 : (emptyContent ?? labels.noResults)
           }
-          loading={loading}
+          loading={isLoading}
           loadingMessage={labels.loading}
-          errorMessage={error ? labels.error : undefined}
+          errorMessage={hasLoadError ? labels.error : undefined}
           ariaLabel={ariaLabel ?? fieldLabel}
           ariaLabelledBy={ariaLabelledBy}
           setListRef={listWindow.setListRef}

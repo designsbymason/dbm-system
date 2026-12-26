@@ -85,9 +85,9 @@ export interface MultiSelectLabels {
   selected: string;
   /** Shown, and announced, when typed text matches no option. @default "No results" */
   noResults: string;
-  /** Shown while `loading` and nothing is listed yet, and as the note under the list afterwards. @default "Loading…" */
+  /** Shown while `isLoading` and nothing is listed yet, and as the note under the list afterwards. @default "Loading…" */
   loading: string;
-  /** Shown, and announced, when `error` is set. @default "Something went wrong. Try again." */
+  /** Shown, and announced, when `hasLoadError` is set. @default "Something went wrong. Try again." */
   error: string;
   /**
    * Announced while the person types, with how many options match. Receives a plain number; write it with
@@ -338,9 +338,9 @@ export interface MultiSelectProps
   /** Called after the clear button has emptied the field. */
   onClear?: () => void;
   /** Shows a spinner and `labels.loading`, for options being fetched. @default false */
-  loading?: boolean;
+  isLoading?: boolean;
   /** Shows `labels.error` under the list and announces it, for options that failed to load. @default false */
-  error?: boolean;
+  hasLoadError?: boolean;
   /** Shown in the list instead of `labels.noResults` when typed text matches nothing. */
   emptyContent?: ReactNode;
   /**

@@ -1,12 +1,12 @@
 import { ArrowSquareOutIcon } from "@dbm-system/icons";
 import { cx } from "@dbm-system/utils";
 import { Slot, Slottable } from "@radix-ui/react-slot";
-import { forwardRef } from "react";
+import { forwardRef, isValidElement } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { Icon } from "../Icon";
 import { VisuallyHidden } from "../VisuallyHidden";
 import styles from "./Link.module.css";
-import type { LinkProps, LinkSize, LinkUnderline } from "./Link.types";
+import type { LinkAsChildProps, LinkProps, LinkSize, LinkUnderline } from "./Link.types";
 
 const EXTERNAL_HREF_PATTERN = /^(https?:)?\/\//i;
 
@@ -34,7 +34,7 @@ const sizeClass: Record<LinkSize, string | undefined> = {
  * A styled anchor with automatic external-link affordances (new tab,
  * `rel="noopener noreferrer"`, a trailing icon, and a visually-hidden
  * "(opens in a new tab)" cue for screen reader users) and `asChild` support
- * for composing with routers (e.g. `<Link asChild href="/x"><RouterLink to="/x">X</RouterLink></Link>`).
+ * for composing with routers (e.g. `<Link asChild><RouterLink to="/x">X</RouterLink></Link>`).
  * With `asChild` the external-link icon and cue are drawn inside the slotted
  * element, after its own content.
  *
@@ -62,10 +62,10 @@ const sizeClass: Record<LinkSize, string | undefined> = {
  * <Link href="/nav-item" underline="none">Nav item</Link>
  * <Link href="/docs" size="lg">A larger link</Link>
  * <Link href="/docs" disabled>Unavailable right now</Link>
- * <Link asChild href="/docs"><RouterLink to="/docs">Docs</RouterLink></Link>
+ * <Link asChild><RouterLink to="/docs">Docs</RouterLink></Link>
  * ```
  */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
+export const Link = forwardRef<HTMLAnchorElement, LinkProps | LinkAsChildProps>(
   (
     {
       href,
@@ -82,7 +82,9 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
     },
     ref,
   ) => {
-    const isExternal = external ?? EXTERNAL_HREF_PATTERN.test(href);
+    // With `asChild` and no `href` the address is the slotted element's own, so an external one is worked out from that.
+    const slottedHref = asChild && isValidElement<{ href?: unknown }>(children) && typeof children.props.href === "string" ? children.props.href : undefined;
+    const isExternal = external ?? EXTERNAL_HREF_PATTERN.test(href ?? slottedHref ?? "");
     const Component = asChild ? Slot : "a";
 
     // Capture-phase, not `onClick` — this must run and call
@@ -127,7 +129,8 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
         // (the same ordering rule already fixed on Button/Skeleton/
         // ProgressBar/etc. — see `05-component-api-conventions.md` §3).
         ref={ref}
-        href={href}
+        // Left out rather than passed as `undefined`, which would take away an address a slotted router link works out for itself.
+        {...(href === undefined ? {} : { href })}
         target={target ?? (isExternal ? "_blank" : undefined)}
         rel={rel ?? (isExternal ? "noopener noreferrer" : undefined)}
         aria-disabled={disabled || undefined}

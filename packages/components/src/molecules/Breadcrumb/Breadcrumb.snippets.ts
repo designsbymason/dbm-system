@@ -94,7 +94,7 @@ ${trail("maxItems={4} itemsBeforeCollapse={2} itemsAfterCollapse={1}", longItems
     drawn inside that element, before its own text. HouseIcon comes from @dbm-system/icons. */}
 <Breadcrumb>
   <Breadcrumb.Item>
-    <Breadcrumb.Link asChild href="/" icon={HouseIcon}>
+    <Breadcrumb.Link asChild icon={HouseIcon}>
       <a href="/">Home</a>
     </Breadcrumb.Link>
   </Breadcrumb.Item>

@@ -13,6 +13,7 @@ import { safeCount } from "./safeCount";
 import { TableToolbarContext } from "./tableToolbarContext";
 import styles from "./TableToolbar.module.css";
 import type { TableToolbarFilterProps, TableToolbarFiltersLabels, TableToolbarFiltersProps } from "./TableToolbar.types";
+import { elementName } from "../../internal/partType";
 
 const makeLabels = (formatNumber: (value: number) => string): TableToolbarFiltersLabels => ({
   group: "Filters",
@@ -39,7 +40,7 @@ const firstControl = (root: ParentNode | null) => root?.querySelector<HTMLElemen
 
 /** A `TableToolbar.Filter` element, found by its display name (the part is defined beside the bar, which imports this one). */
 const isFilter = (child: ReactNode): child is ReactElement<TableToolbarFilterProps> =>
-  isValidElement(child) && (child.type as { displayName?: string }).displayName === "TableToolbar.Filter";
+  isValidElement(child) && elementName(child) === "TableToolbar.Filter";
 
 /**
  * A set of `TableToolbar.Filter`s that are inline buttons while the bar is wide and, below a width of the bar (`collapseBelow`), one "Filters"

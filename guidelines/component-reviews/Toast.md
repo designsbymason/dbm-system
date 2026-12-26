@@ -94,3 +94,7 @@ VoiceOver then read it (the maintainer, 2026-12-25).
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Audit finding 031: renamed props (2026-12-26, approved; stays Finalized)
+**Changed:** `loading` is now `isLoading`, on the component and in the options of `toast()` and `update()` ([ADR-0293](../adr/0293-a-boolean-that-is-not-html-says-is-or-has-so-loading-becomes-isloading-and-a-list-that-failed-is-hasloaderror-over-keeping-both-names.md)). The behaviour and the look are unchanged. An old name is a type error, and a warning in development.
+**Verified:** by a test that gives each component its old name and its new one.

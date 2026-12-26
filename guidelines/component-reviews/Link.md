@@ -194,3 +194,8 @@ At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own
 **Found:** a word longer than the line (an email address) ran past the edge or was cut at 320px.
 **Changed:** the text breaks inside a long word.
 **Verified:** by a check at 320px that fails on the old code (`foundations/LongWords.checks.stories.tsx`), and from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after. Every story of the component was compared with the old build and looks the same.
+
+## Audit finding 038: the address with `asChild` (2026-12-26, approved; stays Finalized)
+**Found:** `<Link asChild>` around a router's link needed an `href` it had no use for.
+**Changed:** `href` can be left out with `asChild`, and only then. An external address is found from the element inside. The look is unchanged.
+**Verified:** by unit tests, and from the packed packages in an app outside the repository.

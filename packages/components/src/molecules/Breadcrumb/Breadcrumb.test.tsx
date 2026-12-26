@@ -172,6 +172,26 @@ describe("Breadcrumb — props", () => {
     expect(screen.getByRole("link", { name: "Home" }).className).toMatch(/underlineHover/);
   });
 
+  it("needs no href with asChild, where a router's link holds the address, and still needs one without", () => {
+    const RouterLink = ({ to, children, ...rest }: { to: string; children?: ReactNode }) => (
+      <a href={to} {...rest}>
+        {children}
+      </a>
+    );
+    render(
+      <Breadcrumb>
+        <Breadcrumb.Item>
+          <Breadcrumb.Link asChild>
+            <RouterLink to="/customers">Customers</RouterLink>
+          </Breadcrumb.Link>
+        </Breadcrumb.Item>
+      </Breadcrumb>,
+    );
+    expect(screen.getByRole("link", { name: "Customers" })).toHaveAttribute("href", "/customers");
+    // @ts-expect-error -- `href` is required without `asChild`
+    expect(<Breadcrumb.Link>No address</Breadcrumb.Link>).toBeDefined();
+  });
+
   it("applies tone and underline to an asChild link too", () => {
     render(
       <Breadcrumb tone="neutral" underline>
