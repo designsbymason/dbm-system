@@ -180,7 +180,7 @@ export const ForcedColours: Story = {
     <Calendar mode="range" defaultMonth="2026-10" today="2026-10-14" defaultValue={["2026-10-12", "2026-10-16"]} aria-label="forced" data-testid="forced" />
   ),
   play: async ({ canvasElement }) => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await settle(400);
@@ -582,7 +582,7 @@ export const MonthChangeSlides: Story = {
     await userEvent.click(next);
     await expect(getComputedStyle(grid()).animationName).not.toBe(first);
     const emulate = (value: "reduce" | "no-preference") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "no-preference" ? [] : [{ name: "prefers-reduced-motion", value }] });
     await emulate("reduce");
     try {
       await settle(200);

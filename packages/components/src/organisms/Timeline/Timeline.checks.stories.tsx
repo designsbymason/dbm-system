@@ -632,7 +632,7 @@ export const ForcedColours: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await settle(400);

@@ -210,7 +210,7 @@ export const ReducedMotionStartsAutoPlayPaused: Story = {
   render: () => <Demo autoPlay={{ interval: 1500 }} aria-label="Reduced motion" />,
   play: async ({ canvasElement }) => {
     const emulate = (value: "reduce" | "no-preference") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "no-preference" ? [] : [{ name: "prefers-reduced-motion", value }] });
     await emulate("reduce");
     try {
       await waitFor(() => expect(within(canvasElement).getByRole("button", { name: "Start automatic slide show" })).toBeInTheDocument());
@@ -442,7 +442,7 @@ export const FadeEffectDimsSlidesNearTheEdge: Story = {
     await expect(opacity(1)).toBeGreaterThan(0.95);
     await expect(opacity(3)).toBeLessThan(0.95);
     const emulate = (value: "reduce" | "no-preference") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "no-preference" ? [] : [{ name: "prefers-reduced-motion", value }] });
     await emulate("reduce");
     try {
       await settle(300);

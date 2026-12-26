@@ -273,7 +273,7 @@ export const ForcedColours: Story = {
   name: "In forced colours the sections keep their lines and the highlighted row an outline",
   render: () => <Page />,
   play: async () => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await openFrom("Open");
     await emulate("active");
     try {

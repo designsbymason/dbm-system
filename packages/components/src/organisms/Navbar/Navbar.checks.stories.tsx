@@ -247,7 +247,7 @@ export const StickyAndForcedColours: Story = {
     expect(Math.abs(header.getBoundingClientRect().top - scroller.getBoundingClientRect().top)).toBeLessThan(2);
     expect(getComputedStyle(header).boxShadow).not.toBe("none");
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -482,7 +482,7 @@ export const CurrentLinkInThePanelAndForcedColours: Story = {
     expect(mark.insetInlineStart).toBe("0px");
     expect(px(mark.height)).toBeGreaterThan(8);
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -572,7 +572,7 @@ export const UnderlineGrowsIn: Story = {
     expect(getComputedStyle(products, "::after").content).toBe("none");
     // under reduced motion the line is simply there
     const emulate = (value: "reduce" | "no-preference") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "no-preference" ? [] : [{ name: "prefers-reduced-motion", value }] });
     await emulate("reduce");
     try {
       await new Promise((resolve) => setTimeout(resolve, 200));
@@ -865,7 +865,7 @@ export const GroupMenuMarksTheCurrentItem: Story = {
     expect(contrast(style.color, style.backgroundColor)).toBeGreaterThanOrEqual(4.5);
     // forced colours replace the fill, so an outline marks it instead
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -1647,7 +1647,7 @@ export const FrostedInForcedColours: Story = {
     const row = within(canvasElement).getByRole("banner").firstElementChild as HTMLElement;
     // by default it is blurred and translucent
     expect(getComputedStyle(row).backdropFilter).toMatch(/blur\(/);
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));

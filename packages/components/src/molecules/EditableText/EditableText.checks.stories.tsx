@@ -227,7 +227,7 @@ export const ForcedColors: Story = {
   render: () => <EditableText aria-label="Name" defaultValue="Apollo" />,
   play: async ({ canvasElement }) => {
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     const button = within(canvasElement).getByRole("button");
     await pointAway();
     await emulate("active");

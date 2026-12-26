@@ -217,7 +217,7 @@ export const SelectedRowIsMarkedBeyondItsFill: Story = {
     const other = rowOf("README.md");
     await expect(Number.parseFloat(getComputedStyle(selected).borderInlineStartWidth)).toBeGreaterThan(0);
     await expect(getComputedStyle(selected).borderInlineStartWidth).toBe(getComputedStyle(other).borderInlineStartWidth);
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await settle(400);

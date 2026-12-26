@@ -355,7 +355,7 @@ export const ForcedColoursKeepTheMarks: Story = {
     </div>
   ),
   play: async () => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await waitFor(() => expect(window.matchMedia("(forced-colors: active)").matches).toBe(true));

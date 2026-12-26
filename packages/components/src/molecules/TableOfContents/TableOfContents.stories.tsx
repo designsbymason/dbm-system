@@ -1402,7 +1402,7 @@ export const ForcedColoursInteraction: Story = {
       await expect(getComputedStyle(marker).borderInlineStartColor).toBe(systemColour("Highlight"));
       await expect(parseFloat(getComputedStyle(marker).borderInlineStartWidth)).toBeGreaterThan(0);
     } finally {
-      await send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "none" }] });
+      await send("Emulation.setEmulatedMedia", { features: [] });
     }
   },
 };

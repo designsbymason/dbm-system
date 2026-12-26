@@ -381,7 +381,7 @@ export const ForcedColoursDrawAnOutline: Story = {
     await click(160, 120, "right");
     const menu = await openMenu();
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));

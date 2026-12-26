@@ -458,7 +458,7 @@ export const ForcedColorsInteraction: Story = {
   ),
   play: async ({ canvasElement }) => {
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     const group = within(canvasElement).getByTestId("filled");
     await emulate("active");
     try {

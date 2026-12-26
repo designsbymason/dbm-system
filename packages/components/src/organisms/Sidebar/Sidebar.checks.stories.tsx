@@ -92,7 +92,7 @@ function isOnTop(element: Element): boolean {
 
 const rootOf = (canvasElement: HTMLElement) => canvasElement.querySelector<HTMLElement>("[data-variant]")!;
 const emulate = (feature: "forced-colors" | "prefers-reduced-motion", value: string) =>
-  send("Emulation.setEmulatedMedia", { features: [{ name: feature, value }] });
+  send("Emulation.setEmulatedMedia", { features: value === "none" || value === "no-preference" ? [] : [{ name: feature, value }] });
 
 /** An item's box in tokens: its icon plus the padding on each side, which is also what the rail is one of wide. */
 const itemBox = (icon: string, pad: string) => tokenPx(icon) + 2 * tokenPx(pad);

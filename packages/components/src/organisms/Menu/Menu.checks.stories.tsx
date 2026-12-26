@@ -262,7 +262,7 @@ export const ShortMenuHasNoFades: Story = {
       await expect(getComputedStyle(fade).opacity).toBe("0");
     }
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -635,7 +635,7 @@ export const ForcedColoursDrawAnOutline: Story = {
   play: async () => {
     const menu = await openMenu();
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));

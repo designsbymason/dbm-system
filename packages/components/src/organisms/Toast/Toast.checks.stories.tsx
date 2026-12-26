@@ -458,7 +458,7 @@ export const ForcedColoursKeepAnEdge: Story = {
       // a system colour: not the transparent that would draw as nothing
       await expect(style.borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
     } finally {
-      await send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "none" }] });
+      await send("Emulation.setEmulatedMedia", { features: [] });
     }
   },
 };
@@ -474,7 +474,7 @@ export const ReducedMotionIsAFade: Story = {
       const item = toastItems()[0] as HTMLElement;
       await expect(getComputedStyle(item).animationName).toMatch(/toastFadeIn/);
     } finally {
-      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+      await send("Emulation.setEmulatedMedia", { features: [] });
     }
   },
 };

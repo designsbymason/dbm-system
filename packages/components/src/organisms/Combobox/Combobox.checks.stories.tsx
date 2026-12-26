@@ -548,10 +548,13 @@ export const ForcedColours: Story = {
     // drawn in the page's light text colour becomes unreadable.
     const emulate = (value: "active" | "none") =>
       send("Emulation.setEmulatedMedia", {
-        features: [
-          { name: "forced-colors", value },
-          { name: "prefers-color-scheme", value: value === "active" ? "dark" : "light" },
-        ],
+        features:
+          value === "none"
+            ? []
+            : [
+                { name: "forced-colors", value },
+                { name: "prefers-color-scheme", value: "dark" },
+              ],
       });
     await emulate("active");
     try {

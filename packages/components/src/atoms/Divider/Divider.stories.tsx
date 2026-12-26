@@ -505,7 +505,7 @@ export const ForcedColoursInteraction: Story = {
         (element) => element.children.length === 0 && !element.textContent,
       ) as HTMLElement[];
     const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));

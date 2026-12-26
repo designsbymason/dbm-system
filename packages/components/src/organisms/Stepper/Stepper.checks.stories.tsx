@@ -252,7 +252,7 @@ export const ForcedColours: Story = {
   name: "Forced colours: the current step has a Highlight border, an unreached one GrayText, and the line is told by colour",
   render: () => <Demo defaultValue="payment" />,
   play: async ({ canvasElement }) => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await settle(400);
@@ -275,8 +275,8 @@ export const ReducedMotion: Story = {
   name: "With reduced motion the indicator and line do not animate between states",
   render: () => <Demo />,
   play: async ({ canvasElement }) => {
-    const emulate = (value: "reduce" | "no-preference") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+    const emulate = (value: "reduce" | "no-preference" | null) =>
+      send("Emulation.setEmulatedMedia", { features: value === null ? [] : [{ name: "prefers-reduced-motion", value }] });
     const indicator = cls(canvasElement, "indicator");
     // The test run may start with reduced motion already on, so both sides are set explicitly.
     await emulate("no-preference");
@@ -288,7 +288,7 @@ export const ReducedMotion: Story = {
       await expect(getComputedStyle(indicator).transitionDuration).toBe("0s");
       await expect(getComputedStyle(cls(canvasElement, "connector"), "::after").transitionDuration).toBe("0s");
     } finally {
-      await emulate("no-preference");
+      await emulate(null);
     }
   },
 };

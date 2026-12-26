@@ -1133,7 +1133,7 @@ export const ForcedColoursInteraction: Story = {
       }
     }
     await expect(frame).toHaveAttribute("data-stuck");
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));

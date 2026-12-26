@@ -151,7 +151,7 @@ export const ForcedColours: Story = {
   name: "Forced colours: a drag is a solid edge and an error a double one",
   render: () => frame(<FileUpload aria-label="Documents" hasError />),
   play: async ({ canvasElement }) => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -289,7 +289,7 @@ export const GhostInForcedColours: Story = {
   name: "Forced colours: the ghost's edge is the page's colour, not a drawn line",
   render: () => frame(<FileUpload aria-label="Ghost" variant="ghost" size="xs" />),
   play: async ({ canvasElement }) => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: value === "none" ? [] : [{ name: "forced-colors", value }] });
     await emulate("active");
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));

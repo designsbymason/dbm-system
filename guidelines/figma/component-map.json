@@ -10756,7 +10756,7 @@
               "props": {
                 "size": "xl"
               },
-              "recipe": "Set the segments to Control/Regular/lg, the padding to space/4 (space/4 less 1 px), the segments 24 px wide (space/6) and the buttons' Icon to xl; name it TimePicker (size=xl)"
+              "recipe": "Set the segments to Control/Regular/lg, the padding to space/4 (space/4 less 1 px), the segments 2.25 digits wide and AM/PM 3, and the buttons' Icon to xl; name it TimePicker (size=xl)"
             }
           }
         },
@@ -14956,7 +14956,7 @@
             },
             "hover": {
               "props": {},
-              "note": "border/neutral"
+              "note": "border/strong"
             },
             "focus": {
               "props": {},
