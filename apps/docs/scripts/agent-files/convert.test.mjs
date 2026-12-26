@@ -30,6 +30,10 @@ describe("convertPage", () => {
     assert.equal(out, `# Title\n\nSome *text* and \`code\`.\n\n- one\n- two\n\n\`\`\`tsx\nconst a = 1;\n\`\`\`\n\n${FOOTER}`);
   });
 
+  it("drops a page's own style rule", async () => {
+    assert.equal(await convert('<style>{".x { visibility: hidden; }"}</style>\n\n# Title\n'), `# Title\n\n${FOOTER}`);
+  });
+
   it("writes a Callout as a blockquote that begins Note:, Do: or Don't:", async () => {
     const out = await convert('<Callout tone="info" title="In active development">\n\nIt is coming.\n\n</Callout>\n\n<Callout tone="danger" title="Don\'t">\n\n- No.\n\n</Callout>\n');
     assert.match(out, /> Note: \*\*In active development\*\*\n>\n> It is coming\./);

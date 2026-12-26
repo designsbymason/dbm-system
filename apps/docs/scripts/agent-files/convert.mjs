@@ -211,11 +211,12 @@ async function convertElement(node, env) {
   if (name === null) return await convertChildren(node.children, env);
 
   switch (name) {
-    // Nothing for a reader of text: the metadata, the theme sync, the hidden heading and the interactive controls.
+    // Nothing for a reader of text: the metadata, the theme sync, the hidden heading, the interactive controls and a page's own style rule.
     case "Meta":
     case "ThemeSync":
     case "VisuallyHidden":
     case "PlaygroundControls":
+    case "style":
       return [];
 
     // Plain wrappers and the few HTML elements the pages use.

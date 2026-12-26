@@ -7,6 +7,9 @@ import { VisuallyHidden } from "../atoms/VisuallyHidden";
 
 <ThemeSync />
 
+{/* No table of contents on this page. The rule leaves with the page. `visibility` keeps the text where it is on the other pages. */}
+<style>{".sbdocs-toc--custom { visibility: hidden; }"}</style>
+
 <VisuallyHidden asChild><h2>Intro</h2></VisuallyHidden>
 
 # FAQ
