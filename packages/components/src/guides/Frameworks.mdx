@@ -54,8 +54,23 @@ Nothing breaks if you use the main import there. The page is only heavier.
 **What a path holds.** The path is the component's name, spelled the same, capital letters included. It holds everything
 that belongs to that component: its parts, its types, its hooks and its helpers. So `TooltipProvider` comes from
 `@dbm-system/components/Tooltip`, and `useToast` from `@dbm-system/components/Toast`. `CodeBlock`'s extra languages are at
-`@dbm-system/components/CodeBlock/languages`. You can mix both kinds of import in one app: a provider from one reaches a
-component from the other.
+`@dbm-system/components/CodeBlock/languages`.
+
+**You can use both in one app.** Most Next.js apps do, since they have both kinds of file:
+
+```tsx
+// app/page.tsx: a server file, so it uses the path
+import { Button } from "@dbm-system/components/Button";
+```
+
+```tsx
+// app/settings-form.tsx: a client file, so it uses the main import
+"use client";
+
+import { Button, FormField, Input } from "@dbm-system/components";
+```
+
+Both files get the same `Button`, not two copies, and a provider from one import reaches a component from the other.
 
 **The stylesheet doesn't change.** Import `styles.css` once, whichever import you use.
 
