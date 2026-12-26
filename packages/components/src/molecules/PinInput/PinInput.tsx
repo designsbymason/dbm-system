@@ -1,7 +1,7 @@
 import { EyeIcon } from "@dbm-system/icons";
 import { cx, mergeDefined, mergeRefs } from "@dbm-system/utils";
 import { Fragment, forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, ChangeEvent, ClipboardEvent, FocusEvent, KeyboardEvent, MouseEvent, SyntheticEvent } from "react";
+import type { CSSProperties, ChangeEvent, ClipboardEvent, CompositionEvent, FocusEvent, KeyboardEvent, MouseEvent, SyntheticEvent } from "react";
 import type { InputSize } from "../../atoms/Input";
 import { Spinner } from "../../atoms/Spinner";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
@@ -51,6 +51,12 @@ function sanitize(raw: string, type: PinInputType, length: number, transform?: P
   // Converted before it is cut, since a letter can become two ("ß" is "SS" in capitals).
   const cased = transform === "uppercase" ? accepted.toUpperCase() : transform === "lowercase" ? accepted.toLowerCase() : accepted;
   return cased.slice(0, length);
+}
+
+// The placeholder's characters as a person counts them, so an emoji is one and not two halves.
+function splitCharacters(text: string): string[] {
+  if (!("Segmenter" in Intl)) return Array.from(text);
+  return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), ({ segment }) => segment);
 }
 
 // The groups the cells are split into, as lists of cell indexes. Cells left over after `groups` make a last group.
@@ -168,13 +174,23 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
     }
     // Whether a press is on the way to being a click, which picks the cell itself.
     const pressing = useRef(false);
-    const lengthRef = useRef(0);
+    // Arriving at the field moves to the first empty cell, once: on the next frame, or before the first key or
+    // character if that comes sooner. Left until after a character, it would select it for the next one to replace.
+    const arriving = useRef(false);
     // Whether the edit being made adds to the end of a full code: read from the input itself just before the edit,
     // since the selection kept in state can be a render behind.
     const typingAtEnd = useRef(false);
     // An input method (Japanese, Chinese, Korean) is mid-composition: the selection is left alone, since changing
     // it would end the composition.
     const composing = useRef(false);
+    // Its text so far, exactly as it wrote it, and the code that stands for. The input keeps that text until the
+    // composition ends: cleaned any sooner, the input method would write it all a second time.
+    const [draft, setDraft] = useState<{ text: string; code: string } | null>(null);
+    const codeBeforeComposing = useRef("");
+    // The cell a Backspace is about to empty, when others follow it.
+    const backspacedFrom = useRef<number | null>(null);
+    // Safari reports Delete on a selected character as a Backspace, so the key itself is remembered.
+    const deleteKey = useRef(false);
     const [selection, setSelection] = useState({ start: 0, end: 0 });
     // Where the caret belongs once a character that was rewritten (٤ as 4, a letter in capitals) is on the page: the
     // browser sends it to the end when the input's text is replaced.
@@ -203,11 +219,25 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
     const selectCell = (index: number) => {
       const input = inputRef.current;
       if (!input) return;
-      const target = Math.max(0, Math.min(index, current.length, length - 1));
-      if (target < current.length) input.setSelectionRange(target, target + 1);
+      const filled = input.value.length;
+      const target = Math.max(0, Math.min(index, filled, length - 1));
+      if (target < filled) input.setSelectionRange(target, target + 1);
       else input.setSelectionRange(target, target);
       syncSelection();
     };
+
+    const finishArriving = useCallback(() => {
+      const input = inputRef.current;
+      if (!arriving.current || !input) return;
+      arriving.current = false;
+      if (pressing.current || composing.current || document.activeElement !== input) return;
+      const end = input.value.length;
+      if (input.selectionStart !== end || input.selectionEnd !== end) input.setSelectionRange(end, end);
+      syncSelection();
+    }, [syncSelection]);
+
+    // What the input holds: the code, or an input method's own text for as long as it stands for that code.
+    const shown = draft !== null && draft.code === current && !disabled ? draft.text : current;
 
     // The value can change from outside (a controlled reset), or by being cut back to the accepted characters.
     // With the text itself, not after it is painted, so the next character of someone typing fast lands in its place.
@@ -215,10 +245,10 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       const caret = caretAfterRewrite.current;
       caretAfterRewrite.current = null;
       if (caret !== null && focused) inputRef.current?.setSelectionRange(caret, caret);
-    }, [current, focused]);
+    }, [shown, focused]);
     useEffect(() => {
       if (focused) syncSelection();
-    }, [current, focused, syncSelection]);
+    }, [shown, focused, syncSelection]);
 
     // Characters the type does not accept never reach the input: left to the change handler, a rejected key would
     // still move the caret past the cell (the next cell lights up, this one stays empty), and typed over a selected
@@ -227,14 +257,21 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       const input = inputRef.current;
       if (!input) return;
       const block = (event: InputEvent) => {
+        finishArriving();
+        typingAtEnd.current = false;
+        backspacedFrom.current = null;
         if (event.isComposing) return;
+        const { selectionStart: from, selectionEnd: to } = input;
+        if (event.inputType === "deleteContentBackward" && !deleteKey.current && from !== null && to !== null && from < to && to < input.value.length) {
+          backspacedFrom.current = from;
+        }
         typingAtEnd.current =
           input.selectionStart === input.selectionEnd && (input.selectionStart ?? 0) >= length && input.value.length >= length;
         if (event.data && sanitize(event.data, type, length) === "") event.preventDefault();
       };
       input.addEventListener("beforeinput", block);
       return () => input.removeEventListener("beforeinput", block);
-    }, [type, length]);
+    }, [type, length, finishArriving]);
 
     // A form's reset puts an uncontrolled code back to its `defaultValue`; a controlled one keeps its `value`.
     const initialValue = useRef(defaultValue);
@@ -280,6 +317,15 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
       let raw = event.target.value;
+      if (composing.current) {
+        const written = (event.nativeEvent as InputEvent).data ?? "";
+        // Text that is not a character of the code yet (the kana of a number) leaves the code as it was.
+        const refused = written !== "" && sanitize(written, type, length, transform) === "";
+        const code = refused ? codeBeforeComposing.current : sanitize(raw, type, length, transform);
+        setDraft({ text: raw, code });
+        commit(code);
+        return;
+      }
       // Characters added to the end of a full code (a caret that has not been moved onto the last cell yet, or text
       // inserted all at once) replace its last character, as typing on a selected last cell does.
       if (typingAtEnd.current && current.length === length && raw.length > length && raw.startsWith(current)) {
@@ -290,10 +336,30 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       const rewritten = next !== raw && next !== current && !composing.current;
       caretAfterRewrite.current = rewritten ? sanitize(before, type, length, transform).length : null;
       commit(next);
+      if (backspacedFrom.current !== null) {
+        // On to the character before, as a second Backspace does in any text field, rather than the one after.
+        const cell = Math.max(0, backspacedFrom.current - 1);
+        backspacedFrom.current = null;
+        event.target.setSelectionRange(cell, cell + 1);
+      }
       syncSelection();
     };
 
-    lengthRef.current = current.length;
+    // The input method is done: its text is cleaned like any other, and the caret goes after it.
+    const handleCompositionEnd = (event: CompositionEvent<HTMLInputElement>) => {
+      composing.current = false;
+      const input = event.currentTarget;
+      const refused = event.data !== "" && sanitize(event.data, type, length, transform) === "";
+      const next = refused ? codeBeforeComposing.current : sanitize(input.value, type, length, transform);
+      if (next !== input.value) {
+        const before = sanitize(input.value.slice(0, input.selectionStart ?? undefined), type, length, transform);
+        caretAfterRewrite.current = Math.min(before.length, next.length);
+      }
+      setDraft(null);
+      commit(next);
+      syncSelection();
+      onCompositionEnd?.(event);
+    };
 
     // Arriving by keyboard goes to the first empty cell. Browsers select all of an input's text on a Tab, and do
     // it after the focus event, so it is put right on the next frame as well.
@@ -301,9 +367,8 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       setFocused(true);
       if (!pressing.current) {
         selectCell(current.length);
-        requestAnimationFrame(() => {
-          if (!pressing.current && document.activeElement === inputRef.current) selectCell(lengthRef.current);
-        });
+        arriving.current = true;
+        requestAnimationFrame(finishArriving);
       }
       onFocus?.(event);
     };
@@ -318,13 +383,42 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
       onSelect?.(event);
     };
 
+    // Shift with the arrows, Home or End grows or shrinks the selection a cell at a time, from the cell it began at.
+    // Left to the browser, one that forgets which way a one-cell selection faces would never go left.
+    const extendSelection = (key: string): boolean => {
+      const input = inputRef.current;
+      const moves = ["ArrowLeft", "ArrowRight", "Home", "End"].includes(key);
+      if (!input || !moves) return false;
+      const filled = input.value.length;
+      const start = input.selectionStart ?? 0;
+      const end = input.selectionEnd ?? 0;
+      const backward = input.selectionDirection === "backward";
+      // With no character selected, the caret is in the first empty cell: only the characters before it can be.
+      const anchor = start === end ? start - 1 : backward ? end - 1 : start;
+      const head = start === end ? start : backward ? start : end - 1;
+      const wanted = key === "Home" ? 0 : key === "End" ? filled - 1 : key === "ArrowLeft" ? head - 1 : head + 1;
+      const next = Math.max(0, Math.min(wanted, filled - 1));
+      if (anchor < 0 || (start === end && wanted >= start)) return true;
+      input.setSelectionRange(Math.min(anchor, next), Math.max(anchor, next) + 1, next < anchor ? "backward" : "forward");
+      syncSelection();
+      return true;
+    };
+
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      deleteKey.current = event.key === "Delete";
+      finishArriving();
       onKeyDown?.(event);
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || composing.current) return;
+      if (event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (extendSelection(event.key)) event.preventDefault();
+        return;
+      }
       if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
-      const collapsed = selection.start === selection.end;
-      const cell = collapsed ? Math.min(selection.start, length - 1) : selection.start;
-      const lastCell = collapsed ? cell : selection.end - 1;
+      // Read from the input, since the selection kept in state can be a render behind.
+      const start = event.currentTarget.selectionStart ?? 0;
+      const end = event.currentTarget.selectionEnd ?? 0;
+      const cell = Math.min(start, length - 1);
+      const lastCell = start === end ? cell : end - 1;
       if (event.key === "ArrowLeft") selectCell(cell - 1);
       else if (event.key === "ArrowRight") selectCell(lastCell + 1);
       else if (event.key === "Home") selectCell(0);
@@ -359,8 +453,8 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
     };
     const showCaret = selection.start === selection.end;
 
-    const placeholderFor = (index: number) =>
-      placeholder === undefined ? "" : placeholder.length === 1 ? placeholder : (placeholder[index] ?? "");
+    const hints = placeholder ? splitCharacters(placeholder) : [];
+    const placeholderFor = (index: number) => (hints.length === 1 ? hints[0] : hints[index]) ?? "";
 
     const layout = layoutGroups(length, groups);
 
@@ -408,7 +502,7 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
             inputMode={type === "numeric" ? "numeric" : "text"}
             pattern={type === "numeric" ? "[0-9]*" : undefined}
             minLength={length}
-            value={current}
+            value={shown}
             autoComplete={autoComplete}
             autoCapitalize="off"
             autoCorrect="off"
@@ -425,13 +519,10 @@ export const PinInput = forwardRef<HTMLInputElement, PinInputProps>(
             onKeyDown={handleKeyDown}
             onCompositionStart={(event) => {
               composing.current = true;
+              codeBeforeComposing.current = current;
               onCompositionStart?.(event);
             }}
-            onCompositionEnd={(event) => {
-              composing.current = false;
-              syncSelection();
-              onCompositionEnd?.(event);
-            }}
+            onCompositionEnd={handleCompositionEnd}
             onClick={handleClick}
             onPointerDown={(event) => {
               pressing.current = true;

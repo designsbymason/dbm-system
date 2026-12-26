@@ -795,3 +795,135 @@ describe("PinInput, field review fixes", () => {
     expect(field().validationMessage).toBe("Wrong code");
   });
 });
+
+describe("PinInput, typing faults found in the 2026-12-26 review", () => {
+  // What an input method does: its whole text so far, written into the input again at every step.
+  const compose = (steps: string[], { from = 0, to = from }: { from?: number; to?: number } = {}) => {
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    let end = to;
+    fireEvent.compositionStart(field());
+    for (const step of steps) {
+      const before = field().value;
+      const text = before.slice(0, from) + step + before.slice(end);
+      act(() => {
+        setValue?.call(field(), text);
+        field().setSelectionRange(from + step.length, from + step.length);
+        field().dispatchEvent(new InputEvent("input", { bubbles: true, data: step, inputType: "insertCompositionText", isComposing: true }));
+      });
+      end = from + step.length;
+    }
+    return () => fireEvent.compositionEnd(field(), { data: steps[steps.length - 1] });
+  };
+
+  it("leaves an input method's own text alone until it is done, then writes the digits once", () => {
+    const onValueChange = vi.fn();
+    const { container } = render(<PinInput aria-label="Code" onValueChange={onValueChange} />);
+    act(() => field().focus());
+    const finish = compose(["\uFF11", "\uFF11\uFF12", "\uFF11\uFF12\uFF13"]);
+    expect(field()).toHaveValue("\uFF11\uFF12\uFF13");
+    // The cells and the value given back are the digits all along.
+    expect(texts(container).slice(0, 3)).toEqual(["1", "2", "3"]);
+    finish();
+    expect(field()).toHaveValue("123");
+    expect(onValueChange.mock.calls).toEqual([["1"], ["12"], ["123"]]);
+  });
+
+  it("does the same with transform, and when controlled", () => {
+    function Controlled() {
+      const [code, setCode] = useState("");
+      return <PinInput aria-label="Code" type="text" transform="uppercase" value={code} onValueChange={setCode} />;
+    }
+    render(<Controlled />);
+    act(() => field().focus());
+    const finish = compose(["a", "ab", "abc"]);
+    expect(field()).toHaveValue("abc");
+    finish();
+    expect(field()).toHaveValue("ABC");
+  });
+
+  it("keeps the character an input method's refused text was typed over", () => {
+    const onValueChange = vi.fn();
+    render(<PinInput aria-label="Code" defaultValue="987654" onValueChange={onValueChange} />);
+    act(() => field().focus());
+    compose(["\u306B"], { from: 0, to: 1 })();
+    expect(field()).toHaveValue("987654");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("completes while composing, as a phone keyboard that composes every word needs", () => {
+    const onComplete = vi.fn();
+    render(<PinInput aria-label="Code" type="alphanumeric" length={3} onComplete={onComplete} />);
+    act(() => field().focus());
+    const finish = compose(["a", "a7", "a7x"]);
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith("a7x");
+    finish();
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps every character typed before the first frame after focus", async () => {
+    const user = userEvent.setup({ delay: null });
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frames.push(callback));
+    try {
+      render(<PinInput aria-label="Code" />);
+      act(() => field().focus());
+      await user.keyboard("1");
+      act(() => frames.splice(0).forEach((frame) => frame(0)));
+      await user.keyboard("23456");
+      expect(field()).toHaveValue("123456");
+    } finally {
+      raf.mockRestore();
+    }
+  });
+
+  it("goes back a cell with each Backspace, and stays put with Delete", async () => {
+    const user = userEvent.setup();
+    render(<PinInput aria-label="Code" defaultValue="123456" />);
+    await tabIn(user, 5);
+    await user.keyboard("{Home}{ArrowRight}{ArrowRight}{ArrowRight}{Backspace}");
+    expect(field()).toHaveValue("12356");
+    await user.keyboard("{Backspace}{Backspace}");
+    expect(field()).toHaveValue("156");
+    await user.keyboard("{Home}{Delete}");
+    expect(field()).toHaveValue("56");
+    expect(field().selectionStart).toBe(0);
+  });
+
+  it("grows and shrinks the selection with Shift and the arrows, Home and End", async () => {
+    const user = userEvent.setup();
+    render(<PinInput aria-label="Code" defaultValue="123456" />);
+    await tabIn(user, 5);
+    const selected = () => [field().selectionStart, field().selectionEnd];
+    await user.keyboard("{Home}{ArrowRight}{ArrowRight}{ArrowRight}");
+    await user.keyboard("{Shift>}{ArrowLeft}{ArrowLeft}{/Shift}");
+    expect(selected()).toEqual([1, 4]);
+    await user.keyboard("{Shift>}{ArrowRight}{ArrowRight}{ArrowRight}{/Shift}");
+    expect(selected()).toEqual([3, 5]);
+    await user.keyboard("{Shift>}{Home}{/Shift}");
+    expect(selected()).toEqual([0, 4]);
+    await user.keyboard("{Shift>}{End}{/Shift}");
+    expect(selected()).toEqual([3, 6]);
+  });
+
+  it("selects back from the first empty cell with Shift, and does nothing in an empty field", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<PinInput aria-label="Code" defaultValue="123" />);
+    await tabIn(user, 3);
+    await user.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    expect([field().selectionStart, field().selectionEnd]).toEqual([3, 3]);
+    await user.keyboard("{Shift>}{ArrowLeft}{ArrowLeft}{/Shift}");
+    expect([field().selectionStart, field().selectionEnd]).toEqual([1, 3]);
+    unmount();
+    render(<PinInput aria-label="Code" />);
+    await user.tab();
+    await user.keyboard("{Shift>}{ArrowLeft}{Home}{End}{/Shift}4");
+    expect(field()).toHaveValue("4");
+  });
+
+  it("draws an emoji placeholder whole, repeated or one per cell", () => {
+    const { container, rerender } = render(<PinInput aria-label="Code" length={3} placeholder={"\u{1F512}"} />);
+    expect(texts(container)).toEqual(["\u{1F512}", "\u{1F512}", "\u{1F512}"]);
+    rerender(<PinInput aria-label="Code" length={3} placeholder={"\u{1F512}\u2764\uFE0F"} />);
+    expect(texts(container)).toEqual(["\u{1F512}", "\u2764\uFE0F", ""]);
+  });
+});

@@ -85,7 +85,7 @@ export interface PinInputProps
   separator?: ReactNode;
   /**
    * A hint drawn in each empty cell, one character per cell; a single character is repeated in every cell
-   * (`"○"`). Decorative: it is not read out.
+   * (`"○"`, or an emoji). Decorative: it is not read out.
    */
   placeholder?: string;
   /**

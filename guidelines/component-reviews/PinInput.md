@@ -18,7 +18,7 @@
 
 **Behaviour worth stating:** a caret between characters becomes the next character selected (typing overwrites); the arrow keys are handled (the browser would only collapse the selection); a press is mapped to the nearest cell from the cells' rectangles (the input keeps the pointer, so a phone's long-press paste still works); `maxLength` is not set (the browser would cut a paste before it could be cleaned), the value is cleaned and cut in the change handler; a value that isn't a string reads as empty; an invalid `length` falls back to 6 with a development warning; `groups` that don't add up to `length` warn and leftover cells make a last group.
 
-**Contrast (measured by the existing token record, no new pairing):** the character is `text.primary` on `bg.surface` (13.5:1 dark, higher light); the placeholder and separator are `text.tertiary` on `bg.surface` (8.2:1 dark, above 4.5 light), both decorative and `aria-hidden`. The border is `border.default`, a decorative cell edge like `Input`'s; the active cell's border and ring are `border.focus` (≥4.16:1). A disabled field is exempt.
+**Contrast (measured by the existing token record, no new pairing):** the character is `text.primary` on `bg.surface` (13.5:1 dark, higher light); the placeholder and separator are `text.tertiary` on `bg.surface` (8.2:1 dark, above 4.5 light), both decorative and `aria-hidden`. The border was `border.default` then; it is `border.neutral-strong` at rest and `border.strong` on hover since [ADR-0262](../adr/0262-form-control-edges-use-the-state-identifying-border-tokens-over-a-new-control-border-token-or-keeping-them-decorative.md); the active cell's border and ring are `border.focus` (≥4.16:1). A disabled field is exempt.
 
 **Tokens:** no new tokens. A cell's height is `Input`'s own formula (line plus two paddings) from existing font-size, line-height and space tokens, so a cell is exactly as tall as a `Button` or `Input` of the same size (checked at all five sizes in Chromium).
 
@@ -41,7 +41,7 @@ A full `06-engineering-standards.md` §9 pass over the finished component. **Pro
 
 **Also verified, no change needed:** computed attributes (`aria-invalid`, `aria-busy`, `type`, `minLength`, `inputMode`) win over a consumer's same-named props (tested); a server render with every cell; one tab stop for the field and then the show button, forwards and back; Enter submits a surrounding form as in any text field; all 14 "Show code" panels read against their demos in the live Docs page; all four themes by eye (the ring follows the brand colour; characters are legible in each); the Docs page opened after the types change.
 
-**Contrast and visibility, one judgment for the user:** an empty cell is drawn with `border.default`, like `Input`, which is 1.40:1 against the surface in dark mode. That is a decorative edge by the system's rules, but for a cell-based field the boxes are the main sign of how many characters to enter, and in dark mode an empty cell is very faint. `border.neutral` (3.00:1 dark, 2.32:1 light, the resting-to-hover step of `Input`) would make the boxes plainly visible; it would also remove the hover step on the cells. Left as is when the component was Finalized: the cells keep `Input`'s resting border, a deliberate, accepted choice (revisit it for `Input` and `PinInput` together if the resting border is ever strengthened).
+**Contrast and visibility, one judgment for the user:** an empty cell is drawn with `border.default`, like `Input`, which is 1.40:1 against the surface in dark mode. That is a decorative edge by the system's rules, but for a cell-based field the boxes are the main sign of how many characters to enter, and in dark mode an empty cell is very faint. `border.neutral` (3.00:1 dark, 2.32:1 light, the resting-to-hover step of `Input`) would make the boxes plainly visible; it would also remove the hover step on the cells. Left as is when the component was Finalized: the cells keep `Input`'s resting border, a deliberate, accepted choice (settled since: ADR-0262 strengthened the resting edge of every form control, this one included).
 
 **Known and accepted:** the field did not reset with a native form reset (fixed 2026-12-13, below); a code longer than 32 cells falls back to 6; `text` and `alphanumeric` take letters in any script but drop characters outside the Basic Multilingual Plane; not run on a real iOS or Android device (the structure is chosen for autofill and long-press paste, but only a device shows it).
 
@@ -61,3 +61,18 @@ Fixed: a whole code pasted into a full or part-filled field was ignored or cut (
 **Changed:** every decimal digit is written as 0 to 9 before the characters are filtered, in the field and in the value, with the helper `DatePicker` and `TimePicker` use (`internal/digits.ts`). The caret now stays after a character that was rewritten in the middle of a full code; with `transform` it used to jump to the end.
 **Verified:** typing, pasting, inserting at once and replacing a digit, in unit tests that fail on the old code and in a real browser.
 **Not verified:** a phone's own Arabic keyboard.
+
+## Full review, 2026-12-26 (nine items, approved; stays Finalized)
+**Fixed:**
+1. An input method's text was written more than once (full-width `123` became `112121`), because the field cleaned the text while it was still being composed. The input now keeps that text until the composition ends; the cells and `onValueChange` give the clean code all along. Text the `type` refuses leaves the code as it was.
+2. Audit finding 033: characters typed right after focus were lost. The step that moves to the first empty cell a frame after focus used the code from before the first key. It now runs once, before the first key or on the next frame.
+3. Shift with Left or Home did not go left in Firefox. The field handles Shift with the arrows, Home and End itself.
+4. A second Backspace in the middle of a code deleted the character after, not the one before. This is a change of behaviour; Delete is as it was.
+5. An emoji `placeholder` was split into two broken halves.
+6. A real-browser check presses every key the Docs page names.
+
+Also: the forced-colours check clears its emulation, the Docs keys table lists Delete, Up and Down, and the Figma map and notes name the right hover border (the Figma file was already right).
+
+**Verified:** 20 tries of each way in, in Chromium, Firefox and WebKit, with none wrong (up to 20 of 20 before); the new unit tests and real-browser checks fail on the old code.
+**Not verified:** a real input method (Chromium's simulated one was used), a phone's keyboard, VoiceOver.
+**Known limit:** a form sent from `onComplete` while an input method is still composing sends its text as typed, not the cleaned code. Send the value `onComplete` gives you.

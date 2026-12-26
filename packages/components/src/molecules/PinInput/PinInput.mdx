@@ -205,9 +205,10 @@ import { PinInput } from "@dbm-system/components";
   reader to read; the cells are decorative and hidden from assistive technology.
 - Name it with `aria-label`, `aria-labelledby`, or a `FieldLabel` whose `htmlFor` points at its `id` (a
   `FormField` does this for you).
-- Left and Right move one cell, Home and End go to the first cell and the first empty one, Backspace deletes, and
-  a typed character overwrites the character in the cell you are on. Shift and the other modifier keys keep their
-  native selection behaviour.
+- Left and Right move one cell, Home and End go to the first cell and the first empty one (Up and Down do the
+  same), Backspace deletes and goes back a cell, Delete deletes and stays, and
+  a typed character overwrites the character in the cell you are on. Shift with
+  those keys selects several cells; the other modifier keys keep their native behaviour.
 - Tabbing in lands on the first empty cell; pressing a cell moves to it.
 - `hasError` sets `aria-invalid`. `required` and a minimum length of `length` are real form constraints, so a
   `<form>` stops a submit with a missing or short code (`labels.incomplete` is the message for a short one).
@@ -227,9 +228,11 @@ import { PinInput } from "@dbm-system/components";
 |---|---|
 | Characters | Fill the cells in order, overwriting the character in the active cell. Characters the `type` does not accept are dropped. |
 | Left, Right | Move to the previous or next cell, never past the first empty one. |
-| Home, End | Move to the first cell, or the first empty cell. |
-| Backspace | Delete the active cell's character, or the last character from the first empty cell. |
-| Shift + arrows, Ctrl or Cmd + A | Select several cells, as in any text field. |
+| Home or Up, End or Down | Move to the first cell, or the first empty cell (the last cell of a full code). |
+| Backspace | Delete the active cell's character and go to the one before it. From the first empty cell, delete the last character. |
+| Delete | Delete the active cell's character. The next one moves into its place. |
+| Shift + Left, Right, Home or End | Grow or shrink the selection from the cell it began at. |
+| Ctrl or Cmd + A | Select every cell. |
 | Paste | Fills the cells from the cleaned-up text; a whole code replaces what is there. |
 
 ## Code examples

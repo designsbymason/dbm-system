@@ -6965,7 +6965,7 @@
             },
             "hover": {
               "props": {},
-              "note": "CSS :hover on the field, no prop: every cell's border is border/neutral"
+              "note": "CSS :hover on the field, no prop: every cell's border is border/strong"
             },
             "focus": {
               "props": {},

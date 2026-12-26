@@ -466,6 +466,112 @@ export const OtherScriptsDigitsInteraction: Story = {
   },
 };
 
+// A key as a keyboard sends it, through the browser's own handling of the selection and deletion.
+const pressKey = async (key: string, code: number, modifiers = 0, commands: string[] = []) => {
+  const event = { key, code: key, windowsVirtualKeyCode: code, modifiers };
+  await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event, commands });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
+};
+
+export const KeysInteraction: Story = {
+  name: "Every key the Docs page names, with real keys — interaction test",
+  tags: ["!dev"],
+  args: { defaultValue: "123456" },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByLabelText("Verification code") as HTMLInputElement;
+    const shift = 8;
+    const at = (start: number, end: number) => waitFor(() => expect([input.selectionStart, input.selectionEnd]).toEqual([start, end]));
+    await userEvent.click(input);
+    await pressKey("Home", 36);
+    await at(0, 1);
+    await pressKey("End", 35);
+    await at(5, 6);
+    await pressKey("ArrowLeft", 37);
+    await at(4, 5);
+    await pressKey("ArrowRight", 39);
+    await at(5, 6);
+    await pressKey("ArrowUp", 38);
+    await at(0, 1);
+    await pressKey("ArrowDown", 40);
+    await at(5, 6);
+    await pressKey("ArrowLeft", 37);
+    await pressKey("ArrowLeft", 37);
+    await pressKey("ArrowLeft", 37, shift);
+    await pressKey("ArrowLeft", 37, shift);
+    await at(1, 4);
+    await pressKey("ArrowRight", 39, shift);
+    await at(2, 4);
+    await pressKey("Home", 36, shift);
+    await at(0, 4);
+    await pressKey("End", 35, shift);
+    await at(3, 6);
+    await pressKey("Home", 36);
+    await pressKey("ArrowRight", 39);
+    await pressKey("Delete", 46);
+    await waitFor(() => expect(input).toHaveValue("13456"));
+    await at(1, 2);
+    await pressKey("ArrowRight", 39);
+    // Each Backspace goes on to the character before.
+    await pressKey("Backspace", 8);
+    await waitFor(() => expect(input).toHaveValue("1356"));
+    await at(1, 2);
+    await pressKey("Backspace", 8);
+    await waitFor(() => expect(input).toHaveValue("156"));
+    await at(0, 1);
+    await pressKey("a", 65, 2, ["selectAll"]);
+    await at(0, 3);
+    await send("Input.insertText", { text: "7" });
+    await waitFor(() => expect(input).toHaveValue("7"));
+  },
+};
+
+export const InputMethodInteraction: Story = {
+  name: "An input method's text is written once — interaction test",
+  tags: ["!dev"],
+  render: (args) => (
+    <>
+      <PinInput {...args} />
+      <PinInput {...args} type="text" transform="uppercase" aria-label="Letters" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    // Full-width digits, as a Japanese keyboard composes them, then letters written in capitals.
+    for (const [label, text, code] of [
+      ["Verification code", "\uFF11\uFF12\uFF13", "123"],
+      ["Letters", "abc", "ABC"],
+    ] as const) {
+      const input = within(canvasElement).getByLabelText(label);
+      await userEvent.click(input);
+      for (let length = 1; length <= text.length; length += 1) {
+        await send("Input.imeSetComposition", { text: text.slice(0, length), selectionStart: length, selectionEnd: length });
+        await waitFor(() => expect(input).toHaveValue(text.slice(0, length)));
+      }
+      await send("Input.insertText", { text });
+      await waitFor(() => expect(input).toHaveValue(code));
+    }
+  },
+};
+
+export const TypingRightAfterFocusInteraction: Story = {
+  name: "No character typed right after focus is lost — interaction test",
+  tags: ["!dev"],
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByLabelText("Verification code") as HTMLInputElement;
+    for (let round = 0; round < 10; round += 1) {
+      input.focus();
+      // Before the next frame, then after it: the frame must not select the first character for the second to replace.
+      document.execCommand("insertText", false, "1");
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      document.execCommand("insertText", false, "2");
+      await waitFor(() => expect(input).toHaveValue("12"));
+      input.select();
+      document.execCommand("delete");
+      input.blur();
+      await waitFor(() => expect(input).toHaveValue(""));
+    }
+  },
+};
+
 export const ClickCellInteraction: Story = {
   name: "Clicking a cell moves to it — interaction test",
   tags: ["!dev"],
@@ -543,10 +649,8 @@ export const ForcedColorsCheck: Story = {
   tags: ["!dev"],
   args: { length: 3 },
   play: async ({ canvasElement }) => {
-    const emulate = (value: "active" | "none") =>
-      send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
     const input = within(canvasElement).getByLabelText("Verification code");
-    await emulate("active");
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
     try {
       await waitFor(() => expect(window.matchMedia("(forced-colors: active)").matches).toBe(true));
       await userEvent.click(input);
@@ -563,7 +667,8 @@ export const ForcedColorsCheck: Story = {
       const caret = active.querySelector("[class*='caret']") as HTMLElement;
       await expect(getComputedStyle(caret).backgroundColor).toBe(canvasText);
     } finally {
-      await emulate("none");
+      // Cleared, not set to "none", which would stay in force for the stories after this one.
+      await send("Emulation.setEmulatedMedia", { features: [] });
     }
   },
 };
@@ -586,7 +691,6 @@ export const ShakeCheck: Story = {
     await expect(cells.getAnimations().length).toBe(0);
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Reject" }));
     await waitFor(() => expect(cells.getAnimations().some((animation) => (animation as CSSAnimation).animationName.includes("shake"))).toBe(true));
-    // It moves sideways while it runs, and doesn't move anything else.
     // It ends by itself and the class is gone.
     await waitFor(() => expect(cells.getAnimations().length).toBe(0), { timeout: 2000 });
     await expect(cells.className).not.toContain("shake");
