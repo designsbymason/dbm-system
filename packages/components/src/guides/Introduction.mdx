@@ -62,7 +62,9 @@ The packages are released together at one version. Install the same version of e
   directions.
 - **Very few dependencies.** Radix UI primitives for interaction and Phosphor for icons. Nothing else at runtime.
 - **An app ships what it imports.** Each component is its own module, so a bundler leaves out the ones you
-  don't use.
+  don't use. In Next.js server files and in Astro, import each one
+  [by its own path](?path=/docs/getting-started-frameworks--docs#which-import-to-use) to get this. The stylesheet is one
+  file for every component.
 
 ## Where things stand
 

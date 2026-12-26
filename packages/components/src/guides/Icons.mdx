@@ -125,6 +125,14 @@ or `title`), passed straight through to the underlying element.
 </Callout>
 </div>
 
+## In Next.js server files
+
+An icon works in a server file, on its own or as a prop (`leadingIcon={PlusIcon}`). There, though, a page downloads every
+icon that all your server files use, not only its own. A few dozen are small, and a hundred add about 86 KB gzipped. If that
+matters, put the icons a light page needs in a client file of their own:
+[Icons in server files](?path=/docs/getting-started-frameworks--docs#icons-in-server-files) has the code. In other apps, and
+in files that start with `"use client"`, there is nothing to do.
+
 ## Related pages
 
 <RelatedLinks

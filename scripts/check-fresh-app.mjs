@@ -14,12 +14,15 @@
  *   4b. builds a Next.js App Router app (Turbopack and webpack) whose server page, with no "use client" of its own, imports components and
  *      icons, and requires the prerendered HTML to hold them, the browser code to leave out the icons the page does not use, and the page to
  *      hydrate in Chromium without an error (ADR-0227, ADR-0274), with right-to-left styles that follow `dir` and not `lang` (ADR-0284);
- *      The same page has a form of a `Select`, a `Slider` and a `RangeSlider`, sent with JavaScript off and on: the same values, once each;
+ *      A second server page is the guide's own, and a third uses the three heaviest components: the guide's page must stay small, which it
+ *      does only when it imports each component by its own path (ADR-0291);
+ *      The first page has a form of a `Select`, a `Slider` and a `RangeSlider`, sent with JavaScript off and on: the same values, once each;
  *   4c. loads the components and the icons with `require()` from a CommonJS script, and type-checks a file that imports an icon under
- *      `nodenext`, which are the two ways into the packages that no bundler takes (ADR-0274);
+ *      `nodenext`, which are the two ways into the packages that no bundler takes (ADR-0274). A component's own path is loaded and typed too;
  *   6. starts `@dbm-system/mcp` from the app, as an agent's tooling would, and requires it to read the installed packages and answer a tool call
  *      (`packages/mcp/scripts/check-installed.mjs`);
- *   4d. builds an Astro app from the Frameworks guide's own commands and page, and requires the button in its HTML;
+ *   4d. builds an Astro app from the Frameworks guide's own commands and page, and requires the button in its HTML and the page's
+ *      browser code to leave out the components it does not use (ADR-0291);
  *   4e. runs the Testing guide's own setup file and sample test in Vitest and jsdom, with a form, a `Slider`, an `Affix` and a `ThemeProvider` beside it;
  *   5. loads the page in Chromium and requires no errors, the component styles and the token CSS to have reached the bundle, and the
  *      button and, through `base.css`, the page itself (ADR-0276) to be drawn from the theme's tokens, in light and again after
@@ -76,6 +79,10 @@ const guideCode = (page, text) => {
 };
 /** The most browser code the Next.js page may have, React and Next.js included. It has about 930 KB; every icon would add 5 MB. */
 const NEXT_CLIENT_LIMIT_KB = 1500;
+/** The most the guide's server page may add to an empty one while another page uses heavy components. It adds about 15 KB, and 400 KB from the main entry. */
+const NEXT_PAGE_LIMIT_KB = 40;
+/** The most browser code the guide's Astro page may have, React included. It has about 230 KB, and 1,350 KB from the main entry. */
+const ASTRO_CLIENT_LIMIT_KB = 400;
 
 const work = mkdtempSync(join(tmpdir(), "dbm-fresh-app-"));
 try {
@@ -346,6 +353,29 @@ export function Fields() {
 }
 `,
   );
+  // The guide's own server page, an empty page to measure it against, and a page with the heaviest components (ADR-0291).
+  for (const [route, code] of [
+    ["guide", guideCode("Frameworks", "a server component")],
+    ["empty", `export default function Page() {\n  return <p>Empty</p>;\n}\n`],
+    [
+      "heavy",
+      `import { CommandPalette, DataTable, DatePicker } from "@dbm-system/components";
+
+export default function Page() {
+  return (
+    <>
+      <DataTable aria-label="Rows" columns={[]} data={[]} />
+      <DatePicker aria-label="Day" />
+      <CommandPalette items={[{ id: "new", label: "New" }]} />
+    </>
+  );
+}
+`,
+    ],
+  ]) {
+    mkdirSync(join(nextApp, "app", route), { recursive: true });
+    writeFileSync(join(nextApp, "app", route, "page.jsx"), code);
+  }
   const nextBin = join(app, "node_modules", "next", "dist", "bin", "next");
   const nextEnv = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", NODE_ENV: "production" };
   let nextOk = true;
@@ -367,6 +397,15 @@ export function Fields() {
       fail(`the Next.js (${label}) page was prerendered with ${html.split("<svg").length - 1} icons, not the 3 it has (two of its own and the Select's)`);
     } else console.log(`  Next.js App Router (${label}): a server page imports the packages and prerenders it`);
     const folder = join(nextApp, ".next", "static");
+    // What one page loads: the scripts its prerendered HTML names.
+    const pageKb = (route) => {
+      const scripts = new Set([...readFileSync(join(nextApp, ".next", "server", "app", `${route}.html`), "utf8").matchAll(/\/_next\/static\/([^"'\\ ]+?\.js)/g)].map(([, path]) => path));
+      return [...scripts].reduce((total, path) => total + statSync(join(folder, path)).size, 0) / 1000;
+    };
+    const [guideKb, heavyKb] = ["guide", "heavy"].map((route) => Math.round(pageKb(route) - pageKb("empty")));
+    if (heavyKb < NEXT_PAGE_LIMIT_KB) fail(`the Next.js (${label}) page with heavy components adds only ${heavyKb} KB, so the comparison measured nothing`);
+    if (guideKb > NEXT_PAGE_LIMIT_KB) fail(`the guide's Next.js (${label}) server page adds ${guideKb} KB, over the ${NEXT_PAGE_LIMIT_KB} KB limit: it carries components that only another page uses`);
+    else console.log(`  Next.js App Router (${label}): the guide's server page adds ${guideKb} KB beside a page that adds ${heavyKb} KB`);
     const clientKb = Math.round(readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".js")).reduce((total, path) => total + statSync(join(folder, path)).size, 0) / 1000);
     if (clientKb > NEXT_CLIENT_LIMIT_KB) fail(`the Next.js (${label}) page has ${clientKb} KB of browser code, over the ${NEXT_CLIENT_LIMIT_KB} KB limit: is every icon in it?`);
     else console.log(`  Next.js App Router (${label}): ${clientKb} KB of browser code, without the unused icons`);
@@ -456,12 +495,22 @@ export function Fields() {
 `,
   );
   const required = spawnSync("node", ["require.cjs"], { cwd: app, encoding: "utf8" });
+  writeFileSync(join(app, "require-path.cjs"), `const { Button } = require("@dbm-system/components/Button");\nif (Button !== require("@dbm-system/components").Button) throw new Error("two copies of Button");\n`);
+  writeFileSync(join(app, "import-path.mjs"), `import { Button } from "@dbm-system/components/Button";\nimport { Button as main } from "@dbm-system/components";\nif (Button !== main) throw new Error("two copies of Button");\n`);
+  for (const script of ["require-path.cjs", "import-path.mjs"]) {
+    const loaded = spawnSync("node", [script], { cwd: app, encoding: "utf8" });
+    if (loaded.status !== 0) fail(`a component's own path does not load (${script}): ${loaded.stderr.trim().split("\n").find((line) => line.includes("Error")) ?? ""}`);
+    else console.log(`  a component's own path is the same component as the main entry's (${script})`);
+  }
   if (required.status !== 0) fail(`a CommonJS script that requires the packages failed: ${required.stderr.trim().slice(0, 400)}`);
   else console.log("  require() loads the components and the icons");
   // The types, where TypeScript follows Node's own rules: a relative import without a file extension finds nothing there.
   writeFileSync(
     join(app, "types.tsx"),
     `import { Button } from "@dbm-system/components";
+import { Button as ButtonByPath, type ButtonProps } from "@dbm-system/components/Button";
+import { TooltipProvider } from "@dbm-system/components/Tooltip";
+import { pythonLanguage } from "@dbm-system/components/CodeBlock/languages";
 import { PlusIcon, type Icon, type IconProps, type IconWeight } from "@dbm-system/icons";
 
 const icon: Icon = PlusIcon;
@@ -470,6 +519,10 @@ const props: IconProps = { size: 16, weight };
 export const good = <Button leadingIcon={icon}><PlusIcon {...props} /></Button>;
 // @ts-expect-error: a weight that does not exist, which passes only when the icon has no type
 export const bad = <PlusIcon weight="heavy" />;
+const buttonProps: ButtonProps = { size: "sm" };
+export const byPath = <TooltipProvider><ButtonByPath {...buttonProps}>{pythonLanguage ? "Save" : null}</ButtonByPath></TooltipProvider>;
+// @ts-expect-error: a size that does not exist, which passes only when the path has no types
+export const badByPath = <ButtonByPath size="huge" />;
 `,
   );
   for (const [module, resolution] of [["nodenext", "nodenext"], ["esnext", "bundler"]]) {
@@ -488,7 +541,13 @@ export const bad = <PlusIcon weight="heavy" />;
   const astro = spawnSync("node", [join(app, "node_modules", "astro", "bin", "astro.mjs"), "build"], { cwd: astroApp, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" }, encoding: "utf8" });
   if (astro.status !== 0) fail(`the Astro build failed:\n${astro.stdout}${astro.stderr}`.slice(0, 2000));
   else if (!/<button[^>]*class="[^"]*Button_root/.test(readFileSync(join(astroApp, "dist", "index.html"), "utf8"))) fail("the Astro page was built without the Button");
-  else console.log("  Astro: the guide's page builds with the Button in its HTML");
+  else {
+    console.log("  Astro: the guide's page builds with the Button in its HTML");
+    const scripts = join(astroApp, "dist", "_astro");
+    const astroKb = Math.round(readdirSync(scripts).filter((path) => path.endsWith(".js")).reduce((total, path) => total + statSync(join(scripts, path)).size, 0) / 1000);
+    if (astroKb > ASTRO_CLIENT_LIMIT_KB) fail(`the guide's Astro page has ${astroKb} KB of browser code, over the ${ASTRO_CLIENT_LIMIT_KB} KB limit: it carries the whole library`);
+    else console.log(`  Astro: ${astroKb} KB of browser code, React included`);
+  }
 
   // 4e. A consumer's unit tests, from the guide.
   const testApp = join(app, "test-app");

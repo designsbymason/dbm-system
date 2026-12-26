@@ -42,7 +42,12 @@ that reads a part (`Card.Header`), passes a function as a prop or calls a hook n
 ## How big is it?
 
 An app ships only the components it imports: each component is its own module, so a bundler leaves the rest out.
-`Button` alone is about 3 KB of gzipped JavaScript, besides React. The stylesheet is one file for every component.
+`Button` alone is about 3 KB of gzipped JavaScript, besides React. In Next.js server files and in Astro, import each
+component by its own path (`@dbm-system/components/Button`), or a page gets more than it uses:
+[Which import to use](?path=/docs/getting-started-frameworks--docs#which-import-to-use).
+
+The stylesheet is about 67 KB gzipped, whatever you use: it is one file for every component. The browser keeps it after the
+first visit. A theme adds about 4 KB.
 
 ## Can I use my own brand?
 

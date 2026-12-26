@@ -145,7 +145,7 @@ DBM's goal is to be the system an agent or a developer can compose a real applic
 - **Free/open-source only:** no paid SaaS anywhere in the build, test, or hosting pipeline.
 - **Accessibility floor:** WCAG 2.2 AA, verified via automated testing (axe) and manual contrast checks — not assumed from "looks fine."
 - **Performance:** tree-shakeable exports, minimal bundle footprint per component, no unnecessary runtime CSS-in-JS cost.
-- **Framework target:** React 18+, built with an eye toward React Server Component compatibility where a component doesn't require interactivity. The package entry is marked `"use client"`, so a server component can import and render a component; every component is client code, and a server-only subset is not built ([ADR-0227](adr/0227-the-components-package-marks-its-public-entry-as-client-code-over-leaving-the-marker-to-each-app-or-splitting-a-server-safe-entry.md)).
+- **Framework target:** React 18+, built with an eye toward React Server Component compatibility where a component doesn't require interactivity. The package entry is marked `"use client"`, so a server component can import and render a component; every component is client code, and a server-only subset is not built. A server file imports each component by its own path, so a page downloads only what it uses ([ADR-0291](adr/0291-each-component-also-has-a-path-of-its-own-over-one-entry-only-a-wrapper-file-in-each-app-or-marking-the-internal-files.md); [ADR-0227](adr/0227-the-components-package-marks-its-public-entry-as-client-code-over-leaving-the-marker-to-each-app-or-splitting-a-server-safe-entry.md)).
 
 ---
 

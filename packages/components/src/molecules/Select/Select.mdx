@@ -137,6 +137,8 @@ straight through to the underlying option element (or whichever element `asChild
 
 ### Long list (scroll buttons)
 
+A list this long still opens at once. Above about 100 options, use [Combobox](?path=/docs/organisms-inputs-combobox--docs).
+
 <Canvas of={SelectStories.LongList} />
 
 ### side/align (dropdown placement)
@@ -180,6 +182,9 @@ straight through to the underlying option element (or whichever element `asChild
   is set, since Radix `Slot` requires exactly one child.
 - Don't reach for `Select` for a multi-select or searchable/filterable list — this is a single-value,
   native-feel select; a dedicated `MultiSelect`/`Combobox` covers those cases instead.
+- Don't use it for more than about 100 options. `Select` draws every option each time it opens: 1,000 of them take
+  over half a second on a slow phone. [Combobox](?path=/docs/organisms-inputs-combobox--docs) draws only the rows in view, so it
+  opens at once at any length, and a person can type to find one. `Select` warns in development above 500.
 
 </Callout>
 </div>

@@ -226,6 +226,30 @@ describe("Select", () => {
       warnSpy.mockRestore();
     });
 
+    it("warns once, when it opens, that a list of more than 500 options belongs in a Combobox", async () => {
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const list = (count: number, open: boolean) => (
+        <Select aria-label="Country" open={open}>
+          {Array.from({ length: count }, (_, index) => (
+            <Select.Option key={index} value={`v${index}`}>{`Option ${index}`}</Select.Option>
+          ))}
+        </Select>
+      );
+      const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+      const { rerender } = render(list(500, true));
+      await settle();
+      rerender(list(501, false));
+      await settle();
+      expect(warnSpy).not.toHaveBeenCalled();
+      for (const open of [true, false, true]) {
+        rerender(list(501, open));
+        await settle();
+      }
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringMatching(/501 options.*`Combobox`/));
+      warnSpy.mockRestore();
+    });
+
     it("does not warn for a normal, non-asChild select", () => {
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
       render(<BasicSelect />);

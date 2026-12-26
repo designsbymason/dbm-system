@@ -694,3 +694,9 @@ The shadow is the theme's own `shadow.*` token, and no longer depends on the the
 **Found:** with JavaScript off, or before it had loaded, a form sent no value for it, and a `required` one stopped the form from being sent at all, since Radix's hidden field is empty until hydration. Under a strict content security policy the list drew the browser's scrollbar.
 **Changed:** the server's HTML has a hidden input with the value (`internal/useServerFormValue`), gone once the page is running. The rule that hides the scrollbar is in the stylesheet ([ADR-0290](../adr/0290-the-stylesheet-holds-the-rules-a-strict-policy-would-block-over-a-nonce-setting-on-a-provider.md)). Props and look are unchanged.
 **Verified:** a unit test of the server's HTML and the hydrated form, and a Next.js page in `check-fresh-app` sent with JavaScript off and on, both failing on the old code; with JavaScript off, also in Firefox and WebKit.
+
+## Audit finding 056: slow to open with a long list (2026-12-26, approved; stays Finalized)
+**Found:** Radix draws every option each time the list opens. With real key presses, 1,000 options took 121 ms in Chromium, 177 ms in Firefox and 210 ms in WebKit, and 679 ms in Chromium on a processor slowed six times; 100 options took 105 ms there. `Combobox` with 1,000 took 42 ms.
+**Changed:** the Docs page and the component's own description, which the manifest carries, say to use `Combobox` above about 100 options, and `Select` warns once in development when it opens with more than 500. Props and look are unchanged.
+**Verified:** a unit test of the warning, failing on the old code.
+**Not verified:** a real phone.

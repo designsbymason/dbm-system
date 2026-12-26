@@ -18,6 +18,8 @@ packages/components/src/{tier}/{ComponentName}/   # tier: atoms, molecules, orga
 └── index.ts                   # barrel: re-exports component + types
 ```
 
+**The folder's name is public.** What `index.ts` exports is also importable as `@dbm-system/components/{ComponentName}` ([ADR-0291](adr/0291-each-component-also-has-a-path-of-its-own-over-one-entry-only-a-wrapper-file-in-each-app-or-marking-the-internal-files.md)). The build makes the path from the component's line in `src/index.ts`, so a new component needs no extra step. Renaming a folder is a breaking change.
+
 Optional files, each present only when it applies:
 
 - `ComponentName.checks.stories.tsx` — hidden real-browser checks, when they outgrow the stories file (`07-storybook-and-documentation-standards.md` §4).

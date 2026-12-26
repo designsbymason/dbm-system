@@ -42,7 +42,10 @@ import "@dbm-system/tokens/css/purple-light.bundled.css";
 With Tailwind 4, import `styles.layer.css` in place of `styles.css`, so your classes win:
 [Frameworks](?path=/docs/getting-started-frameworks--docs) says why, and what Tailwind 3 needs.
 
-`styles.css` holds every component's CSS. `base.css` styles the page itself: it takes off the browser's margin, and gives
+`styles.css` holds every component's CSS. The stylesheet is about 67 KB gzipped, whichever components you use, and the browser
+keeps it after the first visit. A theme adds about 4 KB.
+
+`base.css` styles the page itself: it takes off the browser's margin, and gives
 the page the theme's background (`--dbm-bg-surface`), text colour and font. Without it a dark theme leaves the page white
 under near-white text. In a dark theme it also turns the browser's own scrollbars and controls dark. Anything you write for
 `body` yourself wins over it. If your app already styles its page, leave the import out and set the same things there:

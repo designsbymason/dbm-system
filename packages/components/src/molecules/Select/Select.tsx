@@ -11,6 +11,26 @@ import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useProvidedLabels } from "../../internal/useProvidedLabels";
 import { useServerFormValue } from "../../internal/useServerFormValue";
+import { warnOnce } from "../../internal/warnOnce";
+
+/** The most options the list opens with before development says to use `Combobox`: every one is drawn (ADR-0080 is for lists that are not). */
+const MANY_OPTIONS = 500;
+
+/**
+ * Says so when the open list draws more than `MANY_OPTIONS`. The list is asked, since an option can be inside a component of the app's
+ * own, and a moment later, since Radix puts it in the page after the effect that calls this. Development only.
+ */
+function warnAboutManyOptions(trigger: HTMLElement | null) {
+  const listId = trigger?.getAttribute("aria-controls");
+  if (!trigger || !listId) return;
+  setTimeout(() => {
+    const count = trigger.ownerDocument.getElementById(listId)?.querySelectorAll('[role="option"]').length ?? 0;
+    if (count <= MANY_OPTIONS) return;
+    warnOnce(
+      `Select: this list has ${count} options and draws all of them each time it opens, which is slow on a phone. Use \`Combobox\` for more than about 100: it draws only the rows in view, and a person can type to find one.`,
+    );
+  });
+}
 
 const defaultLabels: SelectLabels = { clear: "Clear" };
 
@@ -64,6 +84,10 @@ const clearablePaddingClass: Record<SelectSize, string | undefined> = {
  * room for grouped options later without a breaking API change. `ref`
  * forwards to the underlying `<button>` trigger; all other native button
  * attributes (`aria-label`, `data-testid`, etc.) pass through to it too.
+ *
+ * It draws every option when it opens, so a long list opens slowly, most of
+ * all on a phone. Above about 100 options use `Combobox`, which draws only
+ * the rows in view and lets a person type to find one.
  *
  * @example
  * ```tsx
@@ -141,6 +165,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
     const formOwnerRef = useRef(formOwner);
     useEffect(() => {
       formOwnerRef.current = formOwner;
+      if (process.env.NODE_ENV !== "production") warnAboutManyOptions(triggerRef.current);
     });
     useEffect(() => {
       const root = triggerRef.current?.getRootNode();

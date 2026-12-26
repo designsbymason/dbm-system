@@ -7,7 +7,10 @@
  *   3. @arethetypeswrong/cli finds the types resolving for ESM, CommonJS and bundler consumers (JSON and CSS data exports are left out of this one);
  *   4. the package.json inside the tarball `pnpm pack` makes has no `workspace:` specifier left, depends on a sibling public package at
  *      exactly this package's version (the packages are one fixed group, ADR-0202), and depends on no private package.
- *   5. the components package's `dist/index.js` and `dist/index.cjs` start with `"use client"` and their source maps still line up (ADR-0227).
+ *   5. the components package's `dist/index.js` and `dist/index.cjs` start with `"use client"` and the first one's source map still lines up (ADR-0227).
+ *      Every component also has a path of its own (`@dbm-system/components/Button`), marked the same way, whose ES module, CommonJS file and
+ *      types hold the same names, and every component and helper in the manifest is exported from one (ADR-0291). The package ships no
+ *      source map for the CommonJS file or a stylesheet, stays under a size limit, and the docs state the stylesheet's real size.
  *   6. the icons package's two entries start with `"use client"`, its ES entry has no `export *`, and Phosphor, both entries and the types
  *      hold the same names, the CommonJS one read with `require()` (ADR-0274).
  * Exits non-zero on any failure, so CI fails the build.
@@ -20,6 +23,8 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
+import { transform } from "esbuild";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGES = ["components", "tokens", "utils", "icons", "mcp"];
@@ -30,6 +35,8 @@ const PROGRAMS = ["mcp"];
 const REQUIRED = ["package.json", "README.md", "LICENSE", "CHANGELOG.md", "dist/index.js", "dist/index.cjs", "dist/index.d.ts", "dist/index.d.cts"];
 /** Extra files a package must hold: the components package ships its stylesheet (ADR-0175), the same one in a cascade layer (ADR-0289), the page styles (ADR-0276), the manifest with its schema (ADR-0204), the Figma map (ADR-0244) and AGENTS.md (ADR-0208), the tokens package its token index (ADR-0210), the icons package the licence of the copy of Phosphor in its CommonJS file (ADR-0274). */
 const REQUIRED_EXTRA = { tokens: ["build/tokens.json"], icons: ["dist/phosphor-license.txt"], components: ["AGENTS.md", "dist/index.css", "dist/layer.css", "dist/base.css", "dist/manifest.json", "dist/manifest.schema.json", "dist/manifest/index.json", "dist/manifest/utilities.json", "dist/figma-map.json"] };
+/** The most the components package may take on disk. It is about 19 MB; the source maps it no longer ships (ADR-0291) added 7 MB. */
+const COMPONENTS_LIMIT_MB = 21;
 const FORBIDDEN = [/^src\//, /(^|\/)__tests__\//, /\.(test|spec|stories)\.[cm]?[jt]sx?$/, /^\.env/, /^\.local\//, /^tsconfig/, /^node_modules\//, /^storybook-static\//];
 
 /** The sections of a package.json whose entries an installer reads. */
@@ -111,12 +118,49 @@ for (const name of PACKAGES) {
     for (const entry of ["dist/index.js", "dist/index.cjs"]) {
       const code = readFileSync(join(dir, entry), "utf8");
       if (!code.startsWith('"use client";\n')) fail(pkg.name, `${entry} does not start with "use client"`);
+      if (entry.endsWith(".cjs")) continue; // it ships no source map (ADR-0291)
       const { mappings } = JSON.parse(readFileSync(join(dir, `${entry}.map`), "utf8"));
       if (mappings !== "" && (!mappings.startsWith(";") || mappings.split(";").length > code.split("\n").length)) {
         fail(pkg.name, `${entry}.map does not line up with the file after the "use client" line was added`);
       }
     }
     console.log('  "use client" entries ok');
+
+    // A path per component (ADR-0291). The expected list is the source's own: one `export * from "./tier/Name"` line each.
+    const before = failed;
+    for (const path of files) if (/\.(cjs|css)\.map$/.test(path)) fail(pkg.name, `the tarball holds ${path}, a source map that is left out for its size`);
+    const sizeMb = packed[0].unpackedSize / 1e6;
+    if (sizeMb > COMPONENTS_LIMIT_MB) fail(pkg.name, `the package is ${sizeMb.toFixed(1)} MB unpacked, over ${COMPONENTS_LIMIT_MB} MB: find what grew before raising the limit`);
+    const paths = [...readFileSync(join(dir, "src", "index.ts"), "utf8").matchAll(/^export \* from "\.\/\w+\/(.+)";$/gm)].map(([, path]) => path);
+    const load = createRequire(join(dir, "package.json"));
+    const exportedFrom = new Map();
+    for (const path of paths) {
+      const [esm, cjs, types, cjsTypes] = ["js", "cjs", "d.ts", "d.cts"].map((extension) => `dist/components/${path}.${extension}`);
+      const missing = [esm, cjs, types, cjsTypes].filter((file) => !files.includes(file));
+      if (missing.length > 0) {
+        fail(pkg.name, `the path "${pkg.name}/${path}" is missing ${missing.join(", ")}`);
+        continue;
+      }
+      for (const file of [esm, cjs]) if (!readFileSync(join(dir, file), "utf8").startsWith('"use client";\n')) fail(pkg.name, `${file} does not start with "use client"`);
+      const names = Object.keys(await import(pathToFileURL(join(dir, esm)).href)).sort();
+      exportedFrom.set(path, names);
+      const typed = (file) => [...readFileSync(join(dir, file), "utf8").matchAll(/^export \{ (.+) \} from/gm)].flatMap(([, list]) => list.split(", ")).sort();
+      for (const [file, found] of [[cjs, Object.keys(load(`./${cjs}`)).sort()], [types, typed(types)], [cjsTypes, typed(cjsTypes)]]) {
+        if (found.join() !== names.join()) fail(pkg.name, `${file} has ${found.join(", ") || "nothing"}, and ${esm} has ${names.join(", ")}`);
+      }
+    }
+    const manifest = JSON.parse(readFileSync(join(dir, "dist", "manifest.json"), "utf8"));
+    for (const [name, path] of [...manifest.components.map((entry) => [entry.name, entry.name]), ...manifest.helpers.map((entry) => [entry.name, entry.helperOf])]) {
+      if (!exportedFrom.get(path)?.includes(name)) fail(pkg.name, `${name} is not exported from "${pkg.name}/${path}", where the guide says it is`);
+    }
+    // The size the docs give for the stylesheet, minified and gzipped as an app ships it.
+    const { code: sheet } = await transform(readFileSync(join(dir, "dist", "index.css"), "utf8"), { loader: "css", minify: true });
+    const sheetKb = gzipSync(sheet).length / 1000;
+    for (const page of ["Installation", "Faq"]) {
+      const said = readFileSync(join(dir, "src", "guides", `${page}.mdx`), "utf8").match(/stylesheet is about (\d+) KB/)?.[1];
+      if (!said || Math.abs(Number(said) - sheetKb) > 5) fail(`${page}.mdx`, `says the stylesheet is about ${said ?? "(nothing)"} KB gzipped, and it is ${sheetKb.toFixed(0)} KB`);
+    }
+    if (failed === before) console.log(`  ${paths.length} component paths ok; ${sizeMb.toFixed(1)} MB unpacked; the stylesheet is ${sheetKb.toFixed(0)} KB gzipped, as the docs say`);
   }
 
   // The icons package is generated from Phosphor (ADR-0274), so what it ships is held against what Phosphor exports.
@@ -207,6 +251,16 @@ for (const guide of GUIDE_FILES) {
     const target = resolveExport(directory, exportsMap, `./${subpath}`);
     if (!target) fail(guide, `imports "@dbm-system/${pkgName}/${subpath}", which the package's exports do not expose`);
     else if (!existsSync(target)) fail(guide, `imports "@dbm-system/${pkgName}/${subpath}", but ${target.replace(`${root}/`, "")} does not exist (run \`pnpm build\`?)`);
+  }
+  // A component's own path, by name (ADR-0291): the file must exist, spelled the same, and export what is imported.
+  for (const [, names, path] of text.matchAll(/import \{ ([^}]+) \} from "@dbm-system\/components\/([^"]+)"/g)) {
+    const folder = join(root, "packages", "components", "dist", "components");
+    const known = existsSync(folder) ? readdirSync(folder, { recursive: true }) : [];
+    if (!known.includes(`${path}.js`)) fail(guide, `imports "@dbm-system/components/${path}", which is not a component's path`);
+    else {
+      const exported = Object.keys(await import(pathToFileURL(join(folder, `${path}.js`)).href));
+      for (const name of names.split(",").map((part) => part.trim()).filter(Boolean)) if (!exported.includes(name)) fail(guide, `imports ${name} from "@dbm-system/components/${path}", which does not export it`);
+    }
   }
   for (const [, theme] of text.matchAll(/data-theme="([a-z]+-(?:light|dark))"/g)) {
     // A theme the same file writes out, as the guide to making one does, is the reader's own.

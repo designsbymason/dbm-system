@@ -462,6 +462,8 @@ with a media query; the story below swaps at `48rem`.
 - Don't use it as a single button of actions: that is a `Menu`. A bar of one trigger is a `Menu` with extra steps.
 - Don't rely on a `shortcut` hint to make a key work. It only displays the key; bind it yourself.
 - Write a hint that differs by platform with `mod` (`shortcut="mod+s"`): it is drawn as ⌘S on an Apple platform and Ctrl+S elsewhere, and any other text is drawn as written.
+- Don't put a long list in a menu, such as every file or font. It draws every item when it opens, so hundreds of them open
+  slowly. Use a [Combobox](?path=/docs/organisms-inputs-combobox--docs) for the list.
 - Don't put a form or arbitrary content in a menu. A menu holds `menuitem`s only.
 - Don't count on it on a phone: it expects a keyboard and a pointer, and there is no sheet presentation. Swap to a `Menu`
   or a `NavigationMenu` below a breakpoint (the recipe above).

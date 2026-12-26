@@ -1,4 +1,5 @@
 import { Meta } from "@storybook/addon-docs/blocks";
+import { ReferenceTable } from "../../.storybook/blocks";
 import { ThemeSync } from "../../.storybook/blocks/foundations";
 import { VisuallyHidden } from "../atoms/VisuallyHidden";
 
@@ -13,6 +14,50 @@ import { VisuallyHidden } from "../atoms/VisuallyHidden";
 The setup is the same everywhere: import the stylesheets and a theme once, set the theme on the root element, and
 load the fonts ([Installation](?path=/docs/getting-started-installation--docs) has each step). What changes
 between frameworks is where those lines go.
+
+## Which import to use
+
+There are two ways to import a component. They give you the same component, with the same props, types and look.
+
+```tsx
+// The main import, for most apps
+import { Button, Card } from "@dbm-system/components";
+
+// A component's own path, for Next.js server files and Astro
+import { Button } from "@dbm-system/components/Button";
+import { Card } from "@dbm-system/components/Card";
+```
+
+<ReferenceTable
+  plainFirstColumn
+  columns={["Where you import it", "Use"]}
+  rows={[
+    ["Vite, webpack and other React apps", "The main import"],
+    ["Next.js, in a file that starts with `\"use client\"`", "The main import"],
+    ["Next.js, in a server file (one without `\"use client\"`)", "The component's own path"],
+    ["Next.js, in the Pages Router", "The main import"],
+    ["Astro, a component with a `client:` directive", "The component's own path"],
+    ["Astro, a component without one", "Either: it sends no JavaScript"],
+  ]}
+/>
+
+**Why it matters.** A bundler normally leaves out the components you don't use. Next.js server files and Astro load a
+component by the file it comes from, so with the main import a page gets everything that file is used for:
+
+- **In Next.js**, every page that uses the main import in a server file downloads the components that all your server files
+  use. A page with one `Button` went from 3 KB to 121 KB of gzipped JavaScript when another page added a `DataTable`, a
+  `DatePicker` and a `CommandPalette`. With its own path it is 4 KB.
+- **In Astro**, the page downloads the whole library: 348 KB gzipped for one `Button`, and 3 KB with its own path.
+
+Nothing breaks if you use the main import there. The page is only heavier.
+
+**What a path holds.** The path is the component's name, spelled the same, capital letters included. It holds everything
+that belongs to that component: its parts, its types, its hooks and its helpers. So `TooltipProvider` comes from
+`@dbm-system/components/Tooltip`, and `useToast` from `@dbm-system/components/Toast`. `CodeBlock`'s extra languages are at
+`@dbm-system/components/CodeBlock/languages`. You can mix both kinds of import in one app: a provider from one reaches a
+component from the other.
+
+**The stylesheet doesn't change.** Import `styles.css` once, whichever import you use.
 
 ## Vite
 
@@ -41,11 +86,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ```
 
 The components and the icons packages mark their entries with `"use client"`, so a server component can import from
-them and render the result, with no wrapper file:
+them and render the result, with no wrapper file. In a server file, import each component by its own path, so the page
+downloads only the components it uses ([why](#which-import-to-use)):
 
 ```tsx
 // app/page.tsx: a server component
-import { Button, Stack, Text } from "@dbm-system/components";
+import { Button } from "@dbm-system/components/Button";
+import { Stack } from "@dbm-system/components/Stack";
+import { Text } from "@dbm-system/components/Text";
 import { ArrowRightIcon } from "@dbm-system/icons";
 
 export default function Page() {
@@ -85,8 +133,23 @@ export function SettingsForm() {
 }
 ```
 
-A server component renders `SettingsForm` as usual. Importing the components from a file that has `"use client"`
-keeps working too.
+A server component renders `SettingsForm` as usual. A file that starts with `"use client"` uses the main import, as this one
+does.
+
+#### Icons in server files
+
+The icons have one import, so every page that uses an icon in a server file downloads all the
+icons your server files use. A few dozen are small, and a hundred add about 86 KB gzipped. If that matters, put the icons a
+light page needs in a client file of their own, and import them from there:
+
+```tsx
+// app/home-icons.ts
+"use client";
+
+export { ArrowRightIcon } from "@dbm-system/icons";
+```
+
+#### Fonts and the theme
 
 For the fonts, the `<link>` tags from [Installation](?path=/docs/getting-started-installation--docs) go in the root
 layout's `<head>`, or load Nunito and Lora with Next.js's own font loading, as long as the families are named
@@ -125,14 +188,15 @@ pnpm astro add react
 
 Import the stylesheets and the theme in your base layout's frontmatter, and set `data-theme` on `<html>` there.
 Components render to HTML at build time; add a `client:` directive (`client:load`, `client:visible`) to the ones
-the reader interacts with:
+the reader interacts with. Import those by their own path: from the main import, Astro sends the whole library to the
+browser ([why](#which-import-to-use)):
 
 ```astro
 ---
 import "@dbm-system/components/styles.css";
 import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
-import { Button } from "@dbm-system/components";
+import { Button } from "@dbm-system/components/Button";
 ---
 
 <html lang="en" data-theme="purple-light">

@@ -111,3 +111,6 @@ Figma (same day, approved): `Menu.SubTrigger` took `description`, `showDescripti
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Long lists open slowly (2026-12-26, found while fixing audit finding 056; stays Finalized)
+Every item is drawn when the menu opens: 1,000 took 121 ms in Chromium and 641 ms on a processor slowed six times, as in `Select`. The Docs page now sends a long list to `Combobox`. No code changed.

@@ -62,3 +62,6 @@ At explicit direction ([ADR-0218](../adr/0218-an-aschild-component-draws-its-own
 
 ## Presses in a portaled child (2026-12-13, at explicit direction; stays Finalized)
 Found in the DataTable review: a right-click in a menu portaled from inside `ContextMenu.Trigger` opened the context menu on top of it, because a portal's events bubble to the React parent. The trigger now ignores a right-click, long press or `openOnKeys` key whose target is outside its own element, and leaves the browser's menu uncancelled there.
+
+## Long lists open slowly (2026-12-26, found while fixing audit finding 056; stays Finalized)
+It draws every item when it opens, as `Menu` does, whose 1,000 items took 641 ms on a processor slowed six times. This component itself was not timed. The Docs page now sends a long list to `Combobox`. No code changed.

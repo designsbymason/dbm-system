@@ -363,6 +363,8 @@ Each demo has an area to press in. A story's menu is closed until you open it.
 
 - Don't make a context menu the only way to do something. It is invisible until used, needs a long press on a
   touch screen, and is unreachable from an area that can't take focus.
+- Don't put a long list in it. It draws every item when it opens, so hundreds of them open slowly on a phone. Open
+  something searchable from one item instead, such as a [Combobox](?path=/docs/organisms-inputs-combobox--docs) in a `Dialog`.
 - Don't use it for a menu opened from a button: that is a `Menu`, which is named after its trigger and opens on a
   press or a key.
 - Don't put a form or arbitrary content in it. A context menu holds `menuitem`s only.

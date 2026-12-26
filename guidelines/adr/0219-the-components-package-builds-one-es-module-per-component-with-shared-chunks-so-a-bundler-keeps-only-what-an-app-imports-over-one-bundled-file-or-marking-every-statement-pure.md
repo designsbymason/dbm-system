@@ -1,6 +1,6 @@
 # 0219 — The components package builds one ES module per component, with shared chunks, so a bundler keeps only what an app imports, over one bundled file or marking every statement pure
 
-**Status:** Accepted · **Date:** 2026-11-15
+**Status:** Accepted, except that a path per component is now offered beside the entry, superseded by [ADR-0291](./0291-each-component-also-has-a-path-of-its-own-over-one-entry-only-a-wrapper-file-in-each-app-or-marking-the-internal-files.md) · **Date:** 2026-11-15
 
 ## Context
 `@dbm-system/components` was built by `tsup` into one ES module, `dist/index.js` (1.6 MB unminified). The file holds every component, and with it about 314 `X.displayName = "X"` assignments and an `Object.assign(Root, { Part })` per compound component. A bundler can't prove those statements free of side effects, so it kept all of them, and with them every component: an app that imported only `Button` shipped 328 KB of gzipped JavaScript, the same as an app that imported `DataTable`. The package's `"sideEffects": ["*.css"]` could not help, because a bundler drops whole files and there was one. Found while building the docs website, whose header (four components) carried the whole library.

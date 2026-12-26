@@ -20,6 +20,15 @@ React 18 or newer is a peer dependency (`react` and `react-dom`). `@dbm-system/t
 
 Your bundler must support importing CSS (Vite, webpack and esbuild do). The steps below are checked on every change by installing the packed packages into an empty app and building it with esbuild and with webpack.
 
+**Two ways to import a component.** Most apps use the main import. In a Next.js server file, and for an Astro component with a `client:` directive, use the component's own path, or the page also downloads components it doesn't use:
+
+```tsx
+import { Button } from "@dbm-system/components"; // most apps
+import { Button } from "@dbm-system/components/Button"; // Next.js server files and Astro
+```
+
+Both give you the same component. The [Frameworks guide](https://dbm-system.com/storybook/?path=/docs/getting-started-frameworks--docs) says why, and what a path holds.
+
 **1. Import the stylesheets and one theme, once, in your app's entry.**
 
 ```ts
