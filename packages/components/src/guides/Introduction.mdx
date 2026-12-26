@@ -19,9 +19,9 @@ rely on.
 
 "Agentic" means it is built to be read by AI coding agents as well as people. Every component has full
 types, a hand-written snippet for each example, and checks for accessibility, responsive layout and
-right-to-left text. It is built on a small set of design tokens, so the same components carry two brands,
-**Purple** and **Emerald**, each in light and dark. It depends on very little: only Radix UI primitives
-for interaction and Phosphor for icons.
+right-to-left text. It is built on design tokens, so the same components carry two brands,
+**Purple** and **Emerald**, each in light and dark, or [a brand of your own](?path=/docs/guides-create-your-own-theme--docs).
+It depends on very little: only Radix UI primitives for interaction and Phosphor for icons.
 
 ## What is in the box
 
@@ -31,7 +31,7 @@ for interaction and Phosphor for icons.
 - **Design tokens** that every component reads: colour, spacing, type, radius, shadow and motion. One semantic
   layer carries two brands, each in light and dark, so a theme changes without touching a component.
 - **Icons** from Phosphor, typed and named like `PlusIcon`.
-- **A manifest** of every component, prop, part, hook and function, and an `AGENTS.md` guide for coding agents,
+- **A manifest** of every component, prop, part, hook and function, an `AGENTS.md` guide for coding agents,
   and an [MCP server](?path=/docs/getting-started-mcp-server--docs) that answers an agent's questions from them.
   See [AI agents](?path=/docs/getting-started-ai-agents--docs).
 
@@ -60,6 +60,8 @@ The packages are released together at one version. Install the same version of e
   lists what is measured and the known exceptions.
 - **Responsive and right-to-left.** Every component works across the whole breakpoint scale and in both text
   directions.
+- **Ready to translate.** The words a component writes itself, such as "Close dialog", are English until you
+  [replace them once for the whole app](?path=/docs/guides-translate-your-app--docs).
 - **Very few dependencies.** Radix UI primitives for interaction and Phosphor for icons. Nothing else at runtime.
 - **An app ships what it imports.** Each component is its own module, so a bundler leaves out the ones you
   don't use. In Next.js server files and in Astro, import each one

@@ -45,9 +45,9 @@ import { Card } from "@dbm-system/components/Card";
 component by the file it comes from, so with the main import a page gets everything that file is used for:
 
 - **In Next.js**, every page that uses the main import in a server file downloads the components that all your server files
-  use. A page with one `Button` went from 3 KB to 121 KB of gzipped JavaScript when another page added a `DataTable`, a
+  use. A page with one `Button` went from 3 KB to about 120 KB of gzipped JavaScript when another page added a `DataTable`, a
   `DatePicker` and a `CommandPalette`. With its own path it is 4 KB.
-- **In Astro**, the page downloads the whole library: 348 KB gzipped for one `Button`, and 3 KB with its own path.
+- **In Astro**, the page downloads the whole library: about 350 KB gzipped for one `Button`, and 3 KB with its own path.
 
 Nothing breaks if you use the main import there. The page is only heavier.
 

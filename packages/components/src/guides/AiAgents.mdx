@@ -37,7 +37,7 @@ on every build. The build fails if a prop is undocumented, which keeps the manif
   rows={[
     {
       name: "@dbm-system/components/manifest/index.json",
-      description: "Every component with its tier, category and one sentence, and the path of its file. Read this first; it is small.",
+      description: "Every component with its tier, category, one sentence and other names people use for it, and the path of its file. Read this first; it is small.",
     },
     {
       name: "@dbm-system/components/manifest/components/<Name>.json",
@@ -69,6 +69,11 @@ on every build. The build fails if a prop is undocumented, which keeps the manif
     },
   ]}
 />
+
+## After an upgrade
+
+Each package ships its `CHANGELOG.md`, so an agent can read what changed and how to migrate without leaving your
+project. For the components it is at `node_modules/@dbm-system/components/CHANGELOG.md`.
 
 ## In this documentation
 

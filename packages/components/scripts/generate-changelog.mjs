@@ -1,4 +1,4 @@
-// Writes Storybook's Changelog page (Resources/Changelog) from the five packages' CHANGELOG.md files, which Changesets
+// Writes Storybook's Changelog page (Getting started/Changelog) from the five packages' CHANGELOG.md files, which Changesets
 // rewrites on every release (guidelines/docs-site/04-content-inventory.md §1). The page is generated, never committed
 // (src/guides/Changelog.generated.mdx is gitignored), so it cannot disagree with the files; `storybook` and
 // `build-storybook` run this first. A package whose file has no version section fails the run instead of leaving a blank.
