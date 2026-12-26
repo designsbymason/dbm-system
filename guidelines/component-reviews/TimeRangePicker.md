@@ -134,3 +134,12 @@ Not run: Firefox, WebKit, a real phone, a screen reader, `/verify`. `check-compo
 **Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
 **Changed:** the ref's `focus()` goes to the first segment ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.
+
+## Full review, 2026-12-26 (approved; stays Finalized)
+Its ends are `TimePicker`s, so it takes that component's fixes ([TimePicker](TimePicker.md)); its own files did not change.
+**Fixed:**
+1. A carried digit is kept, and an input method's digits are read once.
+2. With `sharedPicker` and `openOnFocus`, Escape in a half-typed end time put the end back and left the panel open. It now closes the panel and keeps what was typed, as in the start time. The end sits one element deeper, so `TimePicker` now looks for the open button in the whole pair.
+
+**Verified:** the new unit tests and real-browser checks; typing, deleting, pasting and every key the Docs name in Chromium, Firefox and WebKit.
+**Not verified:** a real input method (Chromium's simulated one was used, and Firefox's order of events was written out in a unit test), a phone's keyboard, VoiceOver.

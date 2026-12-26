@@ -23,6 +23,12 @@ export interface PendingDigits {
   buffer: DateBuffer;
 }
 
+/** What typed text is added to: the three numbers, and the digits of a segment still unfinished. */
+export interface DateTypingBase {
+  draft: DateDraft;
+  pending: PendingDigits | null;
+}
+
 export interface DatePickerValueOptions {
   /** The controlled value, or `undefined` for an uncontrolled field. */
   value: string | undefined;
@@ -143,16 +149,18 @@ export function useDatePickerValue({
   // Feeds typed text into the field, starting at `startSegment`: digits into the segments, and a separator to finish the
   // one being typed. One keystroke is one character; a phone's keyboard, an autofill or a paste can deliver several at
   // once ("03102026"), and each goes where the one before it left off. Returns the segment focus belongs on afterwards.
-  const typeText = (startSegment: DateSegment, text: string): DateSegment => {
+  // `from` is what to add the text to: the field as it is, or, for an input method, as it was when the composition began
+  // (`composing` while it goes on, when a digit may still follow).
+  const typeText = (startSegment: DateSegment, text: string, from: DateTypingBase = { draft, pending }, composing = false): DateSegment => {
     const whole = wholeValue(text, granularity);
     if (whole) {
       setPending(null);
-      commit(whole);
+      commit(whole, { awaiting: composing });
       return segments[segments.length - 1]!;
     }
-    let working = draft;
+    let working = from.draft;
     let current = startSegment;
-    let carried = pending;
+    let carried = from.pending;
     // Whether a digit has gone into `current` since focus arrived there: a separator only finishes a segment that has one.
     let touched = false;
     for (const character of text) {
@@ -188,8 +196,8 @@ export function useDatePickerValue({
         break;
       }
     }
-    setPending(carried);
-    commit(working, { awaiting: carried !== null });
+    setPending(composing ? null : carried);
+    commit(working, { awaiting: composing || carried !== null });
     return current;
   };
 

@@ -128,6 +128,19 @@ describe("TimePicker typing", () => {
     expect(segment("Minute")).toHaveValue("03");
   });
 
+  it.each([
+    ["130", {}, ["01", "30", "AM"]],
+    ["145p", {}, ["01", "45", "PM"]],
+    ["253", { hourCycle: "24" }, ["02", "53"]],
+    ["13015", { showSeconds: true }, ["01", "30", "15", "AM"]],
+  ] as const)("keeps a carried digit, so typing %s fills every segment", async (keys, props, expected) => {
+    const user = userEvent.setup();
+    render(<TimePicker aria-label="t" {...props} />);
+    await user.click(segment("Hour"));
+    await user.keyboard(keys);
+    expect(texts()).toEqual(expected);
+  });
+
   it("ignores letters in a number segment, and digits in AM/PM", async () => {
     const user = userEvent.setup();
     render(<TimePicker aria-label="t" />);

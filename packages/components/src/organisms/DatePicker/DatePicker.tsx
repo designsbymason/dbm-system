@@ -28,6 +28,8 @@ import { DatePickerPanel } from "./DatePickerPanel";
 import type { PresetChoice } from "./DatePickerPanel";
 import { reasonOf } from "./datePickerReason";
 import { useDatePickerValue } from "./useDatePickerValue";
+import type { DateTypingBase } from "./useDatePickerValue";
+import { isInputMethodKey, useSegmentComposition } from "../../internal/useSegmentComposition";
 import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { isHeldEscape, useHoldEscape } from "../../internal/useHoldEscape";
@@ -250,7 +252,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         !open &&
         unsaved &&
         Object.values(segmentRefs.current).includes(target as HTMLInputElement) &&
-        !group.current?.parentElement?.querySelector(':scope > [aria-expanded="true"]'),
+        !group.current?.parentElement?.closest('[role="group"]')?.querySelector(':scope > [aria-expanded="true"]'),
     );
     const focusSegment = (segment: DateSegment | undefined) => {
       if (segment) segmentRefs.current[segment]?.focus();
@@ -311,7 +313,14 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
 
     const fallbackYear = () => parseDate(today ?? readClock())?.year ?? 1;
 
+    const composition = useSegmentComposition<DateSegment, DateTypingBase>({
+      base: () => ({ draft, pending }),
+      type: (segment, text, base, final) => typeText(segment, text, base, !final),
+      focus: focusSegment,
+    });
+
     const onSegmentKeyDown = (event: KeyboardEvent<HTMLInputElement>, segment: DateSegment) => {
+      if (isInputMethodKey(event)) return;
       const key = event.key;
       const editable = !disabled && !readOnly;
       if (event.altKey && key === "ArrowDown") {
@@ -380,8 +389,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       }
       // A character the keyboard sent as itself. A mobile keyboard sends "Unidentified" and the text through
       // `onChange` instead, which is handled below; anything else typed is refused.
-      if (key.length === 1 || key === "Process") {
-        if (key === "Process") return;
+      if (key.length === 1) {
         event.preventDefault();
         const next = typeText(segment, key);
         if (next !== segment) focusSegment(next);
@@ -390,10 +398,16 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
 
     // What a keyboard that does not report keys (a phone's), an autofill or a paste inserts: the text it added.
     const onSegmentChange = (event: ChangeEvent<HTMLInputElement>, segment: DateSegment) => {
-      if (disabled || readOnly) return;
-      const inserted = (event.nativeEvent as InputEvent).data ?? "";
-      if (!inserted) return;
-      const next = typeText(segment, inserted);
+      if (disabled || readOnly || composition.change(event, segment)) return;
+      const { data, inputType } = event.nativeEvent as InputEvent;
+      // A phone keyboard can delete without sending a key, and so does Cut, so the input event is all there is.
+      if (inputType?.startsWith("delete")) {
+        setPending(null);
+        commit({ ...draft, [segment]: undefined });
+        return;
+      }
+      if (!data) return;
+      const next = typeText(segment, data);
       if (next !== segment) focusSegment(next);
     };
 
@@ -552,11 +566,13 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                   disabled={disabled}
                   readOnly={readOnly}
                   placeholder={segment === "year" ? "––––" : "––"}
-                  value={spec.text}
+                  value={composition.textOf(segment) ?? spec.text}
                   className={cx(styles.segment, segment === "year" && styles.year)}
                   onKeyDown={(event) => onSegmentKeyDown(event, segment)}
                   onChange={(event) => onSegmentChange(event, segment)}
                   onFocus={(event) => event.currentTarget.select()}
+                  onCompositionStart={(event) => composition.onCompositionStart(event, segment)}
+                  onCompositionEnd={(event) => composition.onCompositionEnd(event, segment)}
                   // Only this segment's own unfinished digits: focus moving on to the next segment must not wipe the digit just carried into it.
                   onBlur={() => setPending((current) => (current?.segment === segment ? null : current))}
                 />

@@ -437,6 +437,19 @@ describe("TimeRangePicker", () => {
       await waitFor(() => expect(onValueChange.mock.calls).toEqual([[["11:00", "17:30"]]]));
     });
 
+    it.each(["Start time", "End time"] as const)("closes on an Escape in a half-typed %s, which stays as typed", async (end) => {
+      const user = userEvent.setup();
+      render(<TimeRangePicker aria-label="r" hourCycle="24" sharedPicker openOnFocus defaultValue={["09:00", "17:30"]} />);
+      await user.click(part(end, "Hour"));
+      await screen.findByRole("dialog");
+      await user.keyboard("{Backspace}");
+      const typed = texts(end);
+      expect(typed[0]).toBe("");
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(texts(end)).toEqual(typed);
+    });
+
     it("drops held picks when the range is set from outside", async () => {
       const user = userEvent.setup();
       const { rerender } = render(

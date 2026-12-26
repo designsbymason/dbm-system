@@ -93,3 +93,12 @@ Fixed: in a `Dialog`, the first Escape puts a part-typed date back and the dialo
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.
 
 Its calendar also has the ring of audit finding 042 ([Calendar](./Calendar.md)).
+
+## Full review, 2026-12-26 (approved; stays Finalized)
+**Fixed:**
+1. The dash stayed at full strength in a disabled pair, and was left at the end of the first line where the pair wrapped. It is now laid out as `TimeRangePicker`'s, with the end.
+2. An empty status region was drawn with `showPicker={false}`.
+3. From `DatePicker`: an input method's digits, a delete without a key press, and segments of at least 24 pixels ([DatePicker](DatePicker.md)).
+
+**Verified:** the new unit tests and real-browser checks; typing, deleting, pasting and every key the Docs name in Chromium, Firefox and WebKit.
+**Not verified:** a real input method (Chromium's simulated one was used, and Firefox's order of events was written out in a unit test), a phone's keyboard, VoiceOver.

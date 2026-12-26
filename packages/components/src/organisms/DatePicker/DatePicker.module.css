@@ -84,7 +84,7 @@
 }
 
 /* One segment: a real `<input>`, so a phone's number keyboard can type into it. Its width is two digits in the
-   field's own font (a token), so it neither grows as it fills nor jumps when a digit is typed. */
+   field's own font (a token) and never under a target's 24px, so it neither grows as it fills nor jumps when a digit is typed. */
 .segment {
   appearance: none;
   background: none;
@@ -98,7 +98,10 @@
   font-variant-numeric: tabular-nums;
   inline-size: var(--dbm-date-picker-segment-width);
   line-height: inherit;
-  min-width: 0;
+  /* A segment is a target of at least 24 by 24, as `TimePicker`'s is. The negative margin keeps the field's height where the text is shorter. */
+  margin-block: min(0px, calc((var(--dbm-line-height-tight) * 1em - var(--dbm-space-6)) / 2));
+  min-block-size: var(--dbm-space-6);
+  min-inline-size: var(--dbm-space-6);
   outline: none;
   padding: 0;
   text-align: center;

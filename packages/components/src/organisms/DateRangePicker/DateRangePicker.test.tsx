@@ -36,6 +36,13 @@ const hiddenInputs = (container: HTMLElement) => [...container.querySelectorAll<
 afterEach(() => vi.restoreAllMocks());
 
 describe("DateRangePicker structure", () => {
+  it("has one status region, and none without a calendar", () => {
+    const { rerender } = render(<DateRangePicker aria-label="Stay" />);
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    rerender(<DateRangePicker aria-label="Stay" showPicker={false} />);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("is a named group of a start and an end date, each a group of segments", () => {
     render(<DateRangePicker aria-label="Stay" />);
     const group = screen.getByRole("group", { name: "Stay" });
@@ -419,6 +426,16 @@ describe("DateRangePicker calendar", () => {
     expect(segment(startGroup(), "Day").value).toBe("04");
     await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["start", startGroup],
+    ["end", endGroup],
+  ] as const)("while an app keeps the calendar open, an Escape in the %s is the calendar's, not the half-typed date's", async (_end, group) => {
+    render(<DateRangePicker aria-label="Stay" defaultValue={["2026-10-05", "2026-10-09"]} commitOn="complete" today="2026-10-01" open />);
+    act(() => segment(group(), "Month").focus());
+    await userEvent.keyboard("{Backspace}{Escape}");
+    expect(segment(group(), "Month")).toHaveValue("");
   });
 
   it("closes on Escape and returns focus to the button", async () => {

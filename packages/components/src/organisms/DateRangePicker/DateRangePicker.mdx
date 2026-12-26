@@ -245,7 +245,7 @@ import { DateRangePicker } from "@dbm-system/components";
   circles, and the cells of the grid of months by month; the strip behind a range keeps its straight edges, and the fields'
   own corners do not change.
 - In a table row or a toolbar, drop to `size="sm"` or `"xs"`; each end is as tall as an `Input` at the same step. The pair
-  wraps, so on a narrow screen the end drops under the start.
+  wraps, so on a narrow screen the end drops under the start, with the dash in front of it.
 
 ## Accessibility
 
@@ -276,7 +276,7 @@ import { DateRangePicker } from "@dbm-system/components";
   than the room beside the pair, and scrolls on a short screen. By month, a change of year is announced.
 - A read-only pair has no calendar button. A whole date written as the value is (`2026-10-03`), pasted into an end, is
   read as that date.
-- Every button is at least 24 × 24 pixels. A dev-mode console warning fires once per pair if it has no accessible name.
+- Every segment and button is at least 24 × 24 pixels. A dev-mode console warning fires once per pair if it has no accessible name.
 
 </Callout>
 
@@ -351,11 +351,12 @@ function Example() {
 <TokenRow token="space.2" usage="the gap between the two ends and the dash, and between them and the buttons; padding of an end at xs; the panel's padding and the gap inside it" />
 <TokenRow token="space.3" usage="padding at sizes sm and md" />
 <TokenRow token="space.4" usage="padding at sizes lg and xl" />
+<TokenRow token="space.6" usage="the smallest a segment gets (24px), so it stays a large enough target" />
 <TokenRow token="date-picker.segment-width" usage="the width of a two-digit (day or month) segment" />
 <TokenRow token="date-picker.year-width" usage="the width of the four-digit year segment" />
 <TokenRow token="shadow.md" usage="the panel's elevation" />
 <TokenRow token="z-index.popover" usage="the panel's layer, above a Dialog's scrim and panel so it works inside one" />
-<TokenRow token="opacity.40" usage="the disabled field" />
+<TokenRow token="opacity.40" usage="the fields and the dash while the pair is disabled" />
 <TokenRow token="motion.duration.fast" usage="border and fill transitions" />
 <TokenRow token="motion.easing.standard" usage="border and fill transitions; the panel fading out" />
 <TokenRow token="motion-easing.emphasized" usage="the panel fading in" />

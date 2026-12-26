@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { createRef, StrictMode, useState } from "react";
@@ -808,6 +808,16 @@ describe("DatePicker rounded", () => {
     rerender(<DatePicker aria-label="d" granularity="month" defaultValue="2026-10" defaultOpen rounded />);
     expect(wrapper()).toHaveClass(calendarStyles.rounded ?? "");
     expect(screen.getByRole("group", { name: "d" }).className).not.toMatch(/rounded/);
+  });
+});
+
+describe("DatePicker text deleted with no key press", () => {
+  it.each(["deleteContentBackward", "deleteByCut"])("empties the segment (%s)", (inputType) => {
+    const onValueChange = vi.fn();
+    render(<DatePicker aria-label="d" defaultValue="2026-10-15" onValueChange={onValueChange} />);
+    fireEvent.input(segment("Day"), { target: { value: "" }, inputType, data: null });
+    expect(texts()).toEqual(["10", "", "2026"]);
+    expect(onValueChange).toHaveBeenLastCalledWith("");
   });
 });
 

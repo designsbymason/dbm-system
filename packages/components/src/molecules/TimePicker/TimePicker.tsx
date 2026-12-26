@@ -27,6 +27,7 @@ import {
 } from "../../internal/time/timeValue";
 import type { Period, Segment, TimeDraft, TimeParts } from "../../internal/time/timeValue";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
+import { isInputMethodKey, useSegmentComposition } from "../../internal/useSegmentComposition";
 import { useDisabledByFieldset } from "../../internal/useDisabledByFieldset";
 import { focusFirstControl } from "../../internal/focusFirstControl";
 import { useFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
@@ -66,6 +67,12 @@ const buttonClass: Record<TimePickerSize, string | undefined> = {
 const iconSizeFor: Record<TimePickerSize, "xs" | "sm" | "md" | "lg" | "xl"> = { xs: "xs", sm: "sm", md: "md", lg: "lg", xl: "xl" };
 
 const draftKey = { hour: "hour", minute: "minute", second: "second", period: "period" } as const;
+
+/** What typed text is added to: the segments, and a digit still waiting for its second. */
+interface TypingBase {
+  draft: TimeDraft;
+  pending: { segment: Segment; digit: number } | null;
+}
 
 /** Something to clear: any number, or a period that isn't the empty field's own AM. */
 const hasContentOf = (draft: TimeDraft, cycle: "12" | "24") =>
@@ -218,7 +225,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       setDraft(valueToDraft(value, cycle, showSeconds));
     }
 
-    const [pending, setPending] = useState<{ segment: Segment; digit: number } | null>(null);
+    const [pending, setPending] = useState<TypingBase["pending"]>(null);
     const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
     // A surrounding `fieldset` disables the field without the `disabled` prop saying so. The browser stops the controls in
     // it; the field's own look and its picker, which is outside it, follow here.
@@ -315,12 +322,13 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       setDraft(restored);
       setHeld(false);
     };
+    // Ahead of a surrounding dialog. An open panel (this field's, or the one a range's two fields share) takes the key first.
     useHoldEscape(
       (target) =>
         !open &&
         unsaved &&
         Object.values(segmentRefs.current).includes(target as HTMLInputElement) &&
-        !group.current?.parentElement?.querySelector(':scope > [aria-expanded="true"]'),
+        !group.current?.parentElement?.closest('[role="group"]')?.querySelector(':scope > [aria-expanded="true"]'),
     );
 
     const format = (n: number) => (n < 10 ? formatNumber(0) : "") + formatNumber(n);
@@ -341,10 +349,12 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
     // Feeds typed text into the field, starting at `segment`: digits into the number segments, a letter into AM/PM, and
     // a separator to finish the one being typed. One keystroke is one character; a phone's keyboard, an autofill or a
     // paste can deliver several at once ("0930p"), and each goes where the one before it left off.
-    const typeText = (startSegment: Segment, text: string) => {
-      let working = draft;
+    // Returns the segment focus belongs on afterwards. `from` is what to add the text to: the field as it is, or, for an input
+    // method, as it was when the composition began (`composing` while it goes on, when a digit may still follow).
+    const typeText = (startSegment: Segment, text: string, from: TypingBase = { draft, pending }, composing = false): Segment => {
+      let working = from.draft;
       let current = startSegment;
-      let carried = pending;
+      let carried = from.pending;
       // Whether a digit has gone into `current` since focus arrived there: a separator only finishes a segment that has one.
       let touched = false;
       for (const character of text) {
@@ -407,13 +417,22 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
           break;
         }
       }
-      setPending(carried);
-      commit(working, { awaiting: carried !== null });
-      if (current !== startSegment) focusSegment(current);
+      setPending(composing ? null : carried);
+      commit(working, { awaiting: composing || carried !== null });
+      return current;
     };
+    const typeAndMove = (segment: Segment, text: string) => {
+      const next = typeText(segment, text);
+      if (next !== segment) focusSegment(next);
+    };
+    const composition = useSegmentComposition<Segment, TypingBase>({
+      base: () => ({ draft, pending }),
+      type: (segment, text, base, final) => typeText(segment, text, base, !final),
+      focus: focusSegment,
+    });
 
     const onSegmentKeyDown = (event: KeyboardEvent<HTMLInputElement>, segment: Segment) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || isInputMethodKey(event)) return;
       const key = event.key;
       const index = segments.indexOf(segment);
       const editable = !disabled && !readOnly;
@@ -483,16 +502,15 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       }
       // A character the keyboard sent as itself. A mobile keyboard sends "Unidentified" and the text through
       // `onChange` instead, which is handled below; anything else typed is refused.
-      if (key.length === 1 || key === "Process") {
-        if (key === "Process") return;
+      if (key.length === 1) {
         event.preventDefault();
-        typeText(segment, key);
+        typeAndMove(segment, key);
       }
     };
 
     // What a keyboard that doesn't report keys (a phone's), an autofill or a paste inserts: the text it added.
     const onSegmentChange = (event: ChangeEvent<HTMLInputElement>, segment: Segment) => {
-      if (disabled || readOnly) return;
+      if (disabled || readOnly || composition.change(event, segment)) return;
       const { data, inputType } = event.nativeEvent as InputEvent;
       // A phone keyboard can delete without sending a key, so the input event is all there is.
       if (inputType?.startsWith("delete")) {
@@ -500,7 +518,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         commit({ ...draft, [draftKey[segment]]: undefined });
         return;
       }
-      if (data) typeText(segment, data);
+      if (data) typeAndMove(segment, data);
     };
 
     // A press on the field's own padding or on a colon (not on a segment or a button) goes to the nearest segment, as in a
@@ -645,13 +663,16 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                   disabled={disabled}
                   readOnly={readOnly}
                   placeholder="––"
-                  value={spec.text}
+                  value={composition.textOf(segment) ?? spec.text}
                   className={cx(styles.segment, segment === "period" && styles.period)}
                   style={segment === "period" ? ({ "--time-picker-period-chars": periodChars } as CSSProperties) : undefined}
                   onKeyDown={(event) => onSegmentKeyDown(event, segment)}
                   onChange={(event) => onSegmentChange(event, segment)}
                   onFocus={(event) => event.currentTarget.select()}
-                  onBlur={() => setPending(null)}
+                  onCompositionStart={(event) => composition.onCompositionStart(event, segment)}
+                  onCompositionEnd={(event) => composition.onCompositionEnd(event, segment)}
+                  // Only this segment's own unfinished digit: focus moving on to the next segment must not wipe the digit just carried into it.
+                  onBlur={() => setPending((current) => (current?.segment === segment ? null : current))}
                 />
               </Fragment>
             );

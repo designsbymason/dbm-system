@@ -582,3 +582,30 @@ export const RoundedMonthCells: Story = {
     await expect(parseFloat(getComputedStyle(cell).borderTopLeftRadius)).toBeGreaterThanOrEqual(cell.getBoundingClientRect().height / 2 - 0.5);
   },
 };
+
+export const DashGoesWithTheEnd: Story = {
+  name: "Where the pair wraps, the dash leads the second line; a disabled pair dims it",
+  render: () => (
+    <>
+      <div style={{ inlineSize: 288 }}>
+        <DateRangePicker aria-label="Stay" today={TODAY} />
+      </div>
+      <DateRangePicker aria-label="Disabled" today={TODAY} disabled />
+      <fieldset disabled>
+        <DateRangePicker aria-label="In a disabled fieldset" today={TODAY} />
+      </fieldset>
+    </>
+  ),
+  play: async () => {
+    const dash = (name: string) =>
+      [...body().getByRole("group", { name }).querySelectorAll<HTMLElement>("span[aria-hidden]")].find((node) => node.textContent?.trim() === "\u2013")!;
+    const [start, end] = within(body().getByRole("group", { name: "Stay" })).getAllByRole("group").map((node) => node.getBoundingClientRect());
+    const line = dash("Stay").getBoundingClientRect();
+    await expect(line.top).toBeGreaterThan(start!.bottom);
+    await expect(line.right).toBeLessThanOrEqual(end!.left);
+    await expect(end!.right).toBeLessThanOrEqual(288);
+    await expect(getComputedStyle(dash("Stay")).opacity).toBe("1");
+    await expect(getComputedStyle(dash("Disabled")).opacity).toBe("0.4");
+    await expect(getComputedStyle(dash("In a disabled fieldset")).opacity).toBe("0.4");
+  },
+};

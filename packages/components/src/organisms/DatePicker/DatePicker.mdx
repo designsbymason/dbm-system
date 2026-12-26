@@ -259,6 +259,8 @@ and the `id` goes on the first segment, which is what a `FieldLabel`'s `htmlFor`
 - A phone's keyboard that doesn't report keys is handled through the text it inserts, and a date pasted or autofilled
   into the first segment, written in the field's own order (`03/10/2026`), fills every segment. A whole
   date written as the value is (`2026-10-03`) is read as that date from any segment. The segments ask for a numeric keyboard.
+  Digits written with an input method (Japanese, Chinese, Korean) are read as they are composed, and focus moves on when it
+  ends.
 - For a form, the value lives on a hidden `<input type="date">` that carries `required` and the validation messages;
   the browser's message points at the field, and focus goes to the first empty segment.
 - The calendar button has an accessible name, and opens a `role="dialog"` holding the `Calendar`, which is a WAI-ARIA
@@ -268,8 +270,8 @@ and the `id` goes on the first segment, which is what a `FieldLabel`'s `htmlFor`
 - `hasError`, an out-of-range or unavailable date and an impossible date set `aria-invalid`, and `required` sets
   `aria-required`, on each segment (a group can't carry either); `disabled` sets `aria-disabled` and removes the
   segments from the tab order.
-- A press on the box's padding or a separator goes to the nearest segment, as in a native date field. Every button
-  is at least 24 × 24 pixels.
+- A press on the box's padding or a separator goes to the nearest segment, as in a native date field. Every segment
+  and button is at least 24 × 24 pixels.
 - Inside a disabled `fieldset` the field looks and acts disabled, and an open calendar closes. The calendar is no taller
   than the room beside the field, and scrolls on a short screen. By month, a change of year is announced.
 - The month segment is announced by name ("October") when it has a value; the digits are what is shown.
@@ -372,7 +374,7 @@ function Example() {
 <TokenRow token="space.2" usage="gap between the segments and the buttons; padding at xs; the panel's padding and the gap inside it" />
 <TokenRow token="space.3" usage="padding at sizes sm and md" />
 <TokenRow token="space.4" usage="padding at sizes lg and xl" />
-<TokenRow token="space.6" usage="the smallest a button gets (24px), so it stays a large enough target at size xs" />
+<TokenRow token="space.6" usage="the smallest a segment or a button gets (24px), so each stays a large enough target" />
 <TokenRow token="date-picker.segment-width" usage="the width of a two-digit (day or month) segment" />
 <TokenRow token="date-picker.year-width" usage="the width of the four-digit year segment" />
 <TokenRow token="shadow.md" usage="the panel's elevation" />

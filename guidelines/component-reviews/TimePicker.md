@@ -314,3 +314,12 @@ Not run: `/figma-drift TimePicker` (needs Figma; no prop added since the map was
 **Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
 **Changed:** the ref's `focus()` goes to the first segment ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.
+
+## Full review, 2026-12-26 (approved; stays Finalized)
+**Fixed:**
+1. A carried digit was lost: in 12 hours `1`, `3`, `0` gave 01:00, not 01:30, since leaving the hour cleared the digit just carried into the minutes. Each segment now clears only its own. `DatePicker` had this fix since it was built.
+2. An input method's digits were read again at every step of the composition (`12` gave 11, then 12). Each step is now read from where the composition began; the segment keeps the raw text, and focus moves on when it ends (`internal/useSegmentComposition.ts`, shared with `DatePicker`). `onValueChange` hears the time so far, or waits for the end with `commitOn="complete"`.
+3. The forced-colours checks clear their emulation.
+
+**Verified:** the new unit tests and real-browser checks; typing, deleting, pasting and every key the Docs name in Chromium, Firefox and WebKit.
+**Not verified:** a real input method (Chromium's simulated one was used, and Firefox's order of events was written out in a unit test), a phone's keyboard, VoiceOver.

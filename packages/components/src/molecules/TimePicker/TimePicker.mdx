@@ -216,7 +216,8 @@ and the `id` goes on the first segment (the hour), which is what a `FieldLabel`'
   (also a colon or space), `ArrowUp`/`ArrowDown` step the segment (wrapping, and along the `step` grid in the
   minutes), `Home`/`End` go to its ends, `Backspace` clears it, and a letter in the AM/PM segment chooses it.
 - A phone's keyboard that doesn't report keys is handled through the text it inserts, and the segments ask for a
-  numeric keyboard (none at all with `openOnFocus`, where the wheels are the input).
+  numeric keyboard (none at all with `openOnFocus`, where the wheels are the input). Digits written with an input method
+  (Japanese, Chinese, Korean) are read as they are composed, and focus moves on when it ends.
 - With `openOnFocus` the picker opens beside the focused segment without taking focus, so a keyboard user types
   as usual; moving among the segments leaves it open, `Escape` closes it with focus where it was, and leaving the
   field closes it.

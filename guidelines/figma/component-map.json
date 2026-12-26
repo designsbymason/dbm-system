@@ -14547,7 +14547,7 @@
               "props": {
                 "size": "xs"
               },
-              "recipe": "Set the segments to Control/Regular/xs, the padding to space/2 (space/2 less 1 px top and bottom), the segments 2.25 digits wide and the year 4.25, and the buttons' Icon to xs in a space/6 square; name it DatePicker (size=xs)"
+              "recipe": "Set the segments to Control/Regular/xs, the padding to space/2 (space/2 less 1 px top and bottom), the month and day 24 px wide (space/6) and the year 4.25 digits, and the buttons' Icon to xs in a space/6 square; name it DatePicker (size=xs)"
             },
             "xl": {
               "props": {
@@ -14566,7 +14566,7 @@
             },
             "hover": {
               "props": {},
-              "note": "border/neutral"
+              "note": "border/strong"
             },
             "focus": {
               "props": {},
@@ -14846,9 +14846,9 @@
       "deviations": [
         "the field is drawn with Input's values, as the code draws its own box with them (a group of small inputs, not one); it hugs its segments, as the code's inline-flex field does",
         "the vertical padding is the code's calc() (space/3 or space/4 less the border's width) and is drawn unbound, as Input's and TimePicker's are",
-        "each segment is a fixed width: two digits of the field's font (2.25ch) for the month and day and four (4.25ch) for the year; date-picker/segment-width and year-width are in ch, which Figma cannot express, so they are drawn as numbers measured from the font: 18, 21.6 and 26.1 px, and 34, 40.8 and 49.3 px, at sm, md and lg",
+        "each segment is a fixed width: two digits of the field's font (2.25ch) for the month and day and four (4.25ch) for the year; date-picker/segment-width and year-width are in ch, which Figma cannot express, so they are drawn as numbers measured from the font: 24, 24 and 26.1 px (at least 24 px wide, bound to space/6), and 34, 40.8 and 49.3 px, at sm, md and lg; the focused segment is 24 px tall and overflows its row, so the field keeps its height",
         "the clear and calendar buttons are local frames holding an Icon, as in the code, padded space/2 and as tall as the text, where the code keeps the field's height with a negative margin; their own hover and focus are recipes",
-        "the open panel is a boolean that shows a frame drawn like a Popover (surface, border, radius, elevation, padding space/2, no arrow) absolutely under the field's start, space/1 below it (the code's 4 px offset), 312 px wide, holding a Calendar at size md for every field size (the code sizes the Calendar with the field) and a below slot; it is the field's own frame rather than a Popover instance so that its Calendar can be exposed on the set, since a Popover's side, align and arrow props do not apply inside the field",
+        "the open panel is a boolean that shows a frame drawn like a Popover (surface, border, radius, elevation, padding space/2, no arrow) absolutely under the field's start, space/1 below it (the code's 4 px offset), 312 px wide, holding a Calendar at size md for every field size (as the code draws it unless `calendarProps` gives another size) and a below slot; it is the field's own frame rather than a Popover instance so that its Calendar can be exposed on the set, since a Popover's side, align and arrow props do not apply inside the field",
         "the separator is one text property bound to both separator layers",
         "the example value is 12/15/2026, so the field agrees with the Calendar's chosen day",
         "the presets example draws the quick choices as sm tertiary Buttons, where the code uses xs, which the Button set does not draw; the dmy and month examples are text and visibility overrides on an instance, and the months grid is not drawn",

@@ -438,7 +438,7 @@ export const ForcedColors: Story = {
   name: "Forced colours: the focused segment still stands out, and the chosen row keeps an edge",
   render: () => <TimePicker aria-label="Start time" hourCycle="24" defaultValue="09:30" defaultOpen />,
   play: async ({ canvasElement }) => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (on: boolean) => send("Emulation.setEmulatedMedia", { features: on ? [{ name: "forced-colors", value: "active" }] : [] });
     const colour = (value: string) => {
       const probe = document.createElement("span");
       probe.style.color = value;
@@ -448,7 +448,7 @@ export const ForcedColors: Story = {
       return resolved;
     };
     await screen.findByRole("dialog");
-    await emulate("active");
+    await emulate(true);
     try {
       await settle(400);
       await expect(window.matchMedia("(forced-colors: active)").matches).toBe(true);
@@ -463,7 +463,7 @@ export const ForcedColors: Story = {
       await expect(getComputedStyle(hour).backgroundColor).toBe(colour("Highlight"));
       await expect(getComputedStyle(hour).color).toBe(colour("HighlightText"));
     } finally {
-      await emulate("none");
+      await emulate(false);
     }
   },
 };
@@ -472,9 +472,9 @@ export const ForcedColorsUnavailableRows: Story = {
   name: "Forced colours: an unavailable row is greyed, every copy of it",
   render: () => <TimePicker aria-label="Start time" hourCycle="24" max="10:00" defaultValue="00:00" defaultOpen />,
   play: async () => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (on: boolean) => send("Emulation.setEmulatedMedia", { features: on ? [{ name: "forced-colors", value: "active" }] : [] });
     const hours = await screen.findByRole("listbox", { name: "Hour" });
-    await emulate("active");
+    await emulate(true);
     try {
       await settle(400);
       const colourOf = (text: string) => [...hours.children].filter((row) => row.textContent === text).map((row) => getComputedStyle(row).color);
@@ -486,7 +486,7 @@ export const ForcedColorsUnavailableRows: Story = {
       await expect(new Set(colourOf("22"))).toEqual(new Set([grey]));
       await expect(colourOf("01")).not.toContain(grey);
     } finally {
-      await emulate("none");
+      await emulate(false);
     }
   },
 };
@@ -771,5 +771,40 @@ export const EscapeRevertsATypedTimeInADialog: Story = {
     await expect(body.getByRole("dialog", { name: "With a time" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(body.queryByRole("dialog", { name: "With a time" })).toBeNull());
+  },
+};
+
+export const InputMethodText: Story = {
+  name: "Digits written with an input method are read once",
+  render: () => (
+    <TimePicker aria-label="Start time" />
+  ),
+  play: async () => {
+    const segments = () => within(document.body).getAllByRole<HTMLInputElement>("spinbutton");
+    const first = segments()[0]!;
+    first.focus();
+    // Full-width digits, as a Japanese keyboard composes them.
+    for (const text of ["\uFF11", "\uFF11\uFF12"]) {
+      await send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
+      await waitFor(() => expect(first).toHaveValue(text));
+      await expect(first).toHaveFocus();
+    }
+    await send("Input.insertText", { text: "\uFF11\uFF12" });
+    await waitFor(() => expect(segments().slice(0, 2).map((input) => input.value)).toEqual(["12", ""]));
+    await waitFor(() => expect(segments()[1]).toHaveFocus());
+  },
+};
+
+export const CarriedDigitIsKept: Story = {
+  name: "Real keys: 1, 3, 0 is half past one",
+  render: () => <TimePicker aria-label="Start time" />,
+  play: async ({ canvasElement }) => {
+    const segments = within(canvasElement).getAllByRole<HTMLInputElement>("spinbutton");
+    segments[0]!.focus();
+    for (const text of ["1", "3", "0"]) {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: text, text });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: text });
+    }
+    await waitFor(() => expect(segments.map((input) => input.value)).toEqual(["01", "30", "AM"]));
   },
 };

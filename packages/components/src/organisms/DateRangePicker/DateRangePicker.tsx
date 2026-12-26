@@ -516,21 +516,24 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           unavailableReason={unavailableReason}
           onValueChange={(next) => change([next, end])}
         />
-        <span aria-hidden="true" className={styles.separator}>
-          –
-        </span>
-        <DatePicker
-          {...common}
-          key={`end-${epoch}`}
-          required={required || startDate !== undefined}
-          ref={endElement}
-          aria-label={labels.end}
-          value={end}
-          min={endMin}
-          max={max}
-          unavailableReason={endReason}
-          onValueChange={(next) => change([start, next])}
-        />
+        {/* The dash goes with the end, so a row that wraps starts its second line with it rather than leaving it behind. */}
+        <div className={styles.end}>
+          <span aria-hidden="true" className={styles.separator}>
+            –
+          </span>
+          <DatePicker
+            {...common}
+            key={`end-${epoch}`}
+            required={required || startDate !== undefined}
+            ref={endElement}
+            aria-label={labels.end}
+            value={end}
+            min={endMin}
+            max={max}
+            unavailableReason={endReason}
+            onValueChange={(next) => change([start, next])}
+          />
+        </div>
         {showClear && <IconButton icon={XIcon} variant="ghost" size={size} aria-label={labels.clear} onClick={clear} onFocus={arrive} onBlur={leave} />}
         {showPicker && !readOnly && (
           <IconButton
@@ -553,8 +556,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           />
         )}
         {/* A range chosen in the calendar is said here: focus goes back to a button whose name doesn't change. The region is in
-            the page before its text does, so it is announced as a change. */}
-        <VisuallyHidden role="status">{announcement}</VisuallyHidden>
+            the page before its text does, so it is announced as a change. Without a calendar there is nothing to say, so no region. */}
+        {showPicker && <VisuallyHidden role="status">{announcement}</VisuallyHidden>}
       </div>
     );
 

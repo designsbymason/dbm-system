@@ -114,3 +114,13 @@ Its calendar also has the ring of audit finding 042 ([Calendar](./Calendar.md)).
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Full review, 2026-12-26 (approved; stays Finalized)
+**Fixed:**
+1. An input method's digits were read again at every step (`12` gave 11, then 21 in the next segment). As `TimePicker` ([TimePicker](TimePicker.md)).
+2. A delete that comes without a key press (some phone keyboards, Cut) was ignored; it empties the segment.
+3. Segments were under 24 by 24 pixels at the smaller sizes (16 by 14 at `xs`). They now have `TimePicker`'s least size, so the field is a few pixels wider up to `md`; its height is the same in Chromium, and at `md` now matches in Firefox and WebKit too.
+4. The forced-colours check clears its emulation, and the Figma map names the right hover border and calendar size.
+
+**Verified:** the new unit tests and real-browser checks; typing, deleting, pasting and every key the Docs name in Chromium, Firefox and WebKit.
+**Not verified:** a real input method (Chromium's simulated one was used, and Firefox's order of events was written out in a unit test), a phone's keyboard, VoiceOver.

@@ -193,7 +193,7 @@ export const WidthDoesNotMove: Story = {
 };
 
 export const TargetsAreBigEnough: Story = {
-  name: "The buttons are at least 24 by 24 pixels at every size",
+  name: "The segments and the buttons are at least 24 by 24 pixels at every size",
   render: () => (
     <Page>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
@@ -202,7 +202,7 @@ export const TargetsAreBigEnough: Story = {
     </Page>
   ),
   play: async () => {
-    for (const button of [...body().getAllByRole("button", { name: "Choose date" }), ...body().getAllByRole("button", { name: "Clear date" })]) {
+    for (const button of [...body().getAllByRole("spinbutton"), ...body().getAllByRole("button", { name: "Choose date" }), ...body().getAllByRole("button", { name: "Clear date" })]) {
       const r = button.getBoundingClientRect();
       await expect(r.width).toBeGreaterThanOrEqual(24);
       await expect(r.height).toBeGreaterThanOrEqual(24);
@@ -393,7 +393,7 @@ export const ForcedColors: Story = {
     </Page>
   ),
   play: async () => {
-    const emulate = (value: "active" | "none") => send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    const emulate = (on: boolean) => send("Emulation.setEmulatedMedia", { features: on ? [{ name: "forced-colors", value: "active" }] : [] });
     const colour = (value: string) => {
       const probe = document.createElement("span");
       probe.style.color = value;
@@ -402,7 +402,7 @@ export const ForcedColors: Story = {
       probe.remove();
       return resolved;
     };
-    await emulate("active");
+    await emulate(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 400));
       await expect(window.matchMedia("(forced-colors: active)").matches).toBe(true);
@@ -412,7 +412,7 @@ export const ForcedColors: Story = {
       await expect(getComputedStyle(month).backgroundColor).toBe(colour("Highlight"));
       await expect(getComputedStyle(month).color).toBe(colour("HighlightText"));
     } finally {
-      await emulate("none");
+      await emulate(false);
     }
   },
 };
@@ -681,5 +681,44 @@ export const DisabledByAFieldset: Story = {
   ),
   play: async () => {
     await expect(Number(getComputedStyle(field()).opacity)).toBeLessThan(1);
+  },
+};
+
+export const InputMethodText: Story = {
+  name: "Digits written with an input method are read once",
+  render: () => (
+    <Page>
+      <DatePicker aria-label="Start date" today={TODAY} />
+    </Page>
+  ),
+  play: async () => {
+    const segments = () => within(document.body).getAllByRole<HTMLInputElement>("spinbutton");
+    const first = segments()[0]!;
+    first.focus();
+    // Full-width digits, as a Japanese keyboard composes them.
+    for (const text of ["\uFF11", "\uFF11\uFF12"]) {
+      await send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
+      await waitFor(() => expect(first).toHaveValue(text));
+      await expect(first).toHaveFocus();
+    }
+    await send("Input.insertText", { text: "\uFF11\uFF12" });
+    await waitFor(() => expect(segments().slice(0, 2).map((input) => input.value)).toEqual(["12", ""]));
+    await waitFor(() => expect(segments()[1]).toHaveFocus());
+  },
+};
+
+export const DeletingWithoutAKey: Story = {
+  name: "Text deleted with no key press (a phone's keyboard) empties the segment",
+  render: () => (
+    <Page>
+      <DatePicker aria-label="Start date" defaultValue="2026-10-15" today={TODAY} />
+    </Page>
+  ),
+  play: async () => {
+    const day = segment("Day");
+    day.focus();
+    day.select();
+    document.execCommand("delete");
+    await waitFor(() => expect(day).toHaveValue(""));
   },
 };

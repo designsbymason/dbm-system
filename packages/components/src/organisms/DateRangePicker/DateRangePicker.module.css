@@ -7,9 +7,23 @@
   gap: var(--dbm-space-2);
 }
 
+/* The dash and the end field, one item of the row, as `TimeRangePicker`'s are: where the row wraps, the dash leads the second
+   line. The field takes the width the dash leaves, so it never pushes past the row. */
+.end {
+  align-items: center;
+  column-gap: var(--dbm-space-2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  max-inline-size: 100%;
+}
+
 .separator {
   color: var(--dbm-text-tertiary);
-  flex-shrink: 0;
   font-family: var(--dbm-font-family-primary);
   user-select: none;
+}
+
+/* A disabled pair (the prop, or a disabled `fieldset` round it) dims the dash with the fields. */
+.root:has(input:disabled) .separator {
+  opacity: var(--dbm-opacity-40);
 }
