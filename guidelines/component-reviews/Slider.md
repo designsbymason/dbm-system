@@ -589,3 +589,13 @@ Second pass, full re-review (2026-12-17), fixed at explicit direction (stays Fin
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Audit finding 057: forms without JavaScript (2026-12-26, approved; stays Finalized)
+**Found:** with JavaScript off, or before it had loaded, a form sent an empty value for it, since Radix fills its hidden field only after hydration.
+**Changed:** the server's HTML has a hidden input with the value (`internal/useServerFormValue`), gone once the page is running. Props and look are unchanged.
+**Verified:** a unit test of the server's HTML and the hydrated form, and a Next.js page in `check-fresh-app` sent with JavaScript off and on, both failing on the old code; with JavaScript off, also in Firefox and WebKit.
+
+## A disabled one still sent its value (2026-12-26, approved; stays Finalized)
+**Found** while fixing finding 057: with a `name`, a `disabled` `Slider` sent its value once the page was running, unlike a native disabled field, because Radix does not disable its hidden field. In a disabled `fieldset` it already sent nothing.
+**Changed:** it sends nothing while disabled, and its value again once enabled. Props and look are unchanged.
+**Verified:** a unit test that fails on the old code, and a real press on Send in Chromium, Firefox and WebKit.

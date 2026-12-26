@@ -25,3 +25,13 @@
 [dir="rtl"] {
   --_dbm-dir: -1;
 }
+
+/*
+ * The page doesn't scroll behind an open modal. Radix marks the body with this attribute and writes the rule for it in a
+ * `<style>` element, which a strict content security policy refuses, so the rule is here too (ADR-0290). The space the
+ * page's scrollbar leaves is measured when the panel opens, so that part stays Radix's own.
+ */
+body[data-scroll-locked] {
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}

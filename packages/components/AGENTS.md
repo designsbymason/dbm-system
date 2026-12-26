@@ -46,6 +46,10 @@ import "@dbm-system/tokens/css/purple-light.bundled.css";
 
 `base.css` styles the page: no margin, and the background `--dbm-bg-surface`, text colour and font of the theme. Without it, or the same on `body`, a dark theme leaves the page white under near-white text. The page background is `--dbm-bg-surface`; `--dbm-bg-preview` is only the fill behind a component demo.
 
+With Tailwind 4, import `@dbm-system/components/styles.layer.css` in place of `styles.css`, never both: it is the same stylesheet in the `components` cascade layer, so a utility class in `className` wins. With `styles.css` a Tailwind 4 class does nothing on a component. Put a reset of your own in `@layer base` then, because CSS in no layer wins over the components. With Tailwind 3 or plain CSS, keep `styles.css` and import it before your own stylesheet.
+
+Under a strict content security policy, `style-src 'self'` is enough in the browser, and server-rendered HTML also needs `style-src-attr 'unsafe-inline'`. The Frameworks guide has a full policy. `require-trusted-types-for 'script'` is not supported.
+
 The themes are `purple-light`, `purple-dark`, `emerald-light` and `emerald-dark`. The package ships no fonts (`Nunito` and `Lora`); `README.md` in this package has the snippets to load them.
 
 ## The packages

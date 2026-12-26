@@ -41,6 +41,13 @@
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
+  /* The browser's own scrollbar is hidden, since this component draws one. Radix also writes this rule in a `<style>`
+     element, which a strict content security policy refuses (ADR-0290). */
+  scrollbar-width: none;
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
 }
 
 /* Drawn inside the region (a negative offset), not outside — an outline

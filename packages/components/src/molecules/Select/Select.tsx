@@ -10,6 +10,7 @@ import { useFormReset } from "../../internal/useFormReset";
 import { useProvidedDirection } from "../../internal/useProvidedDirection";
 import { useCloseWhenDisabled } from "../../internal/useCloseWhenDisabled";
 import { useProvidedLabels } from "../../internal/useProvidedLabels";
+import { useServerFormValue } from "../../internal/useServerFormValue";
 
 const defaultLabels: SelectLabels = { clear: "Clear" };
 
@@ -126,6 +127,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = useState(() => defaultValue ?? "");
     const effectiveValue = isControlled ? value : uncontrolledValue;
+    const { isClient, liveName, serverInputs } = useServerFormValue(name, effectiveValue ? [effectiveValue] : [], { form, disabled });
 
     // Radix resets its value on the form's `reset` event: to the value it mounted with, telling the caller through
     // `onValueChange`, and even when a handler cancels the reset. A capture listener runs before Radix's own, and what
@@ -245,6 +247,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
         ref={mergeRefs(ref, triggerRef)}
         id={selectId}
         aria-invalid={hasError || undefined}
+        {...(!isClient && required ? { "aria-required": true } : undefined)}
         // The built-in trigger chrome (`styles.trigger`/size/error) only
         // applies to the default `<button>` below. When `asChild` is set,
         // `trigger` is a fully custom, already-styled element (e.g. this
@@ -294,8 +297,10 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
         value={effectiveValue}
         onValueChange={handleValueChange}
         disabled={disabled}
-        name={name}
-        required={required}
+        name={liveName}
+        // Radix's own field is empty in the server's HTML, so a `required` on it would stop the browser sending a form
+        // that does have a value. The trigger keeps saying it is required.
+        required={isClient || !effectiveValue ? required : undefined}
         open={isOpen}
         onOpenChange={setOpen}
         dir={dir}
@@ -342,6 +347,7 @@ const SelectRoot = forwardRef<HTMLButtonElement, SelectProps>(
             </SelectPrimitive.ScrollDownButton>
           </SelectPrimitive.Content>
         </SelectPrimitive.Portal>
+        {serverInputs}
       </SelectPrimitive.Root>
     );
   },

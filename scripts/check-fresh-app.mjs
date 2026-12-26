@@ -14,6 +14,7 @@
  *   4b. builds a Next.js App Router app (Turbopack and webpack) whose server page, with no "use client" of its own, imports components and
  *      icons, and requires the prerendered HTML to hold them, the browser code to leave out the icons the page does not use, and the page to
  *      hydrate in Chromium without an error (ADR-0227, ADR-0274), with right-to-left styles that follow `dir` and not `lang` (ADR-0284);
+ *      The same page has a form of a `Select`, a `Slider` and a `RangeSlider`, sent with JavaScript off and on: the same values, once each;
  *   4c. loads the components and the icons with `require()` from a CommonJS script, and type-checks a file that imports an icon under
  *      `nodenext`, which are the two ways into the packages that no bundler takes (ADR-0274);
  *   6. starts `@dbm-system/mcp` from the app, as an agent's tooling would, and requires it to read the installed packages and answer a tool call
@@ -27,6 +28,10 @@
  *      with the guide's head script it is dark in every frame;
  *   5c. loads the "Create your own theme" guide's own brand, built from its code blocks: the brand's colours reach a button in light and
  *      dark, the page keeps the defaults for the rest, and the page is dark with the system (ADR-0288);
+ *   5d. builds a page with Tailwind 4 and `styles.layer.css`, as the Frameworks guide says, in both import orders, and with Tailwind 3 and
+ *      `styles.css`: a class on a component wins and a component with no class keeps its look (ADR-0289);
+ *   5e. serves the dialog page under a strict content security policy: the page doesn't scroll behind the dialog and only one scrollbar is
+ *      drawn, and under the guide's own policy and nonce, in an esbuild and a webpack build, the browser blocks nothing (ADR-0290);
  *   5b. opens a `Combobox` and a `Select` inside a `Dialog`, chooses with the mouse and with the keyboard, and requires Escape to close only
  *      the list. Two copies of Radix's layer or focus package break exactly this, with no error (ADR-0052).
  * Needs the packages built, a Chromium for Playwright and the network (`pnpm install` of React, webpack, Next.js and the packages' dependencies; the two build tools are in the temporary app only). Nothing is
@@ -35,13 +40,14 @@
  * Run from the repository root: `pnpm check-fresh-app`.
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 import { radixVersions } from "./radix-versions.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -99,7 +105,7 @@ try {
         "@dbm-system/mcp": file("mcp"),
       },
       // Only the temporary app has these; none of them is a dependency of this repository.
-      devDependencies: { webpack: "5.101.0", "css-loader": "7.1.2", "style-loader": "4.0.0", next: "16.4.6", typescript: devVersion("typescript"), "@types/react": devVersion("@types/react"),
+      devDependencies: { tailwindcss: "4.3.5", "@tailwindcss/cli": "4.3.5", tailwindcss3: "npm:tailwindcss@3.4.19", webpack: "5.101.0", "css-loader": "7.1.2", "style-loader": "4.0.0", next: "16.4.6", typescript: devVersion("typescript"), "@types/react": devVersion("@types/react"),
         astro: docsVersion("astro"), "@astrojs/react": docsVersion("@astrojs/react"),
         vitest: devVersion("vitest"), jsdom: devVersion("jsdom"), "@testing-library/react": devVersion("@testing-library/react"), "@testing-library/user-event": devVersion("@testing-library/user-event"), "@testing-library/dom": "10.4.2" },
     }),
@@ -299,6 +305,7 @@ ${guideCode("Frameworks", "suppressHydrationWarning").replace("\n\n<html", "\n\n
     join(nextApp, "app", "page.jsx"),
     `import { Button, Stack, Switch, Text } from "@dbm-system/components";
 import { ArrowRightIcon, PlusIcon } from "@dbm-system/icons";
+import { Fields } from "./fields";
 
 export default function Page() {
   return (
@@ -310,7 +317,31 @@ export default function Page() {
         <Switch data-reads="right" defaultChecked>Right to left</Switch>
         <div dir="ltr"><Switch data-reads="left" defaultChecked>Left to right</Switch></div>
       </div>
+      <form>
+        <Fields />
+        <button type="submit">Send</button>
+      </form>
     </Stack>
+  );
+}
+`,
+  );
+  // `Select.Option` is a part, which a server file can't read, so the fields are in a client file.
+  writeFileSync(
+    join(nextApp, "app", "fields.jsx"),
+    `"use client";
+import { RangeSlider, Select, Slider } from "@dbm-system/components";
+
+export function Fields() {
+  return (
+    <>
+      <Select aria-label="Plan" name="plan" required defaultValue="team">
+        <Select.Option value="solo">Solo</Select.Option>
+        <Select.Option value="team">Team</Select.Option>
+      </Select>
+      <Slider aria-label="Volume" name="volume" defaultValue={30} />
+      <RangeSlider aria-label="Price" name="price" defaultValue={[20, 70]} />
+    </>
   );
 }
 `,
@@ -331,9 +362,9 @@ export default function Page() {
     if (!/<button[^>]*class="[^"]*Button_root/.test(html) || !html.includes("Server page")) {
       nextOk = false;
       fail(`the Next.js (${label}) page was prerendered without the Button and the Text`);
-    } else if (html.split("<svg").length - 1 !== 2) {
+    } else if (html.split("<svg").length - 1 !== 3) {
       nextOk = false;
-      fail(`the Next.js (${label}) page was prerendered with ${html.split("<svg").length - 1} icons, not the 2 it has`);
+      fail(`the Next.js (${label}) page was prerendered with ${html.split("<svg").length - 1} icons, not the 3 it has (two of its own and the Select's)`);
     } else console.log(`  Next.js App Router (${label}): a server page imports the packages and prerenders it`);
     const folder = join(nextApp, ".next", "static");
     const clientKb = Math.round(readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".js")).reduce((total, path) => total + statSync(join(folder, path)).size, 0) / 1000);
@@ -385,6 +416,19 @@ export default function Page() {
       );
       if (JSON.stringify(thumbs) !== JSON.stringify([{ reads: "right", place: "left" }, { reads: "left", place: "right" }])) fail(`in the Next.js production page a switch does not follow \`dir\`: ${JSON.stringify(thumbs)}`);
       else console.log("  Next.js App Router: a switch follows the nearest `dir`, whatever the page's language");
+      // The form, sent by a real press with JavaScript off and on. The answer is in the address the browser goes to.
+      const expected = "plan=team&volume=30&price[]=20&price[]=70";
+      for (const javaScriptEnabled of [false, true]) {
+        const context = await browser.newContext({ javaScriptEnabled });
+        const formPage = await context.newPage();
+        await formPage.goto(`http://127.0.0.1:${port}/`);
+        await formPage.waitForLoadState("networkidle");
+        await formPage.getByRole("button", { name: "Send" }).click();
+        const sent = await formPage.waitForURL(/\?/, { timeout: 5000 }).then(() => decodeURIComponent(new URL(formPage.url()).search.slice(1)), () => "nothing: the form was not sent");
+        if (sent !== expected) fail(`the Next.js form with JavaScript ${javaScriptEnabled ? "on" : "off"} sent ${sent}, not ${expected}`);
+        else console.log(`  Next.js App Router: a form with JavaScript ${javaScriptEnabled ? "on" : "off"} sends its Select and slider values, once each`);
+        await context.close();
+      }
       if (errors.length > 0) fail(`the Next.js page reported errors in the browser: ${errors.join("; ")}`);
       else console.log("  Next.js App Router: the server-rendered page hydrates without an error");
     } catch (error) {
@@ -551,6 +595,126 @@ it("renders an Affix", () => void render(<Affix>Help</Affix>));
       await brandPage.close();
     }
     console.log("  the guide's own brand reaches the button in light and dark, on the defaults for the rest");
+
+    // 5d. Tailwind. Each case is the stylesheets a page links, in order; the package files are the ones the guide's import lines name.
+    const tailwindGuide = guideCode("Frameworks", "styles.layer.css");
+    const packageSheets = [...tailwindGuide.matchAll(/import "([^"]+)";/g)].map(([, path]) => installed.resolve(path));
+    const classes = "bg-red-500 px-20 gap-10 hidden mb-6 bg-(--dbm-bg-brand)";
+    writeFileSync(join(app, "classes.html"), `<p class="${classes}"></p>`);
+    writeFileSync(join(app, "tailwind4.src.css"), `@import "tailwindcss" source(none);\n@source "./classes.html";\n`);
+    writeFileSync(join(app, "tailwind3.src.css"), "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n");
+    const bin = (name, path) => join(app, "node_modules", ...name.split("/"), path);
+    execFileSync("node", [bin("@tailwindcss/cli", "dist/index.mjs"), "-i", "tailwind4.src.css", "-o", "out/tailwind4.css"], { cwd: app, stdio: "pipe" });
+    execFileSync("node", [bin("tailwindcss3", "lib/cli.js"), "-i", "tailwind3.src.css", "-o", "out/tailwind3.css", "--content", "./classes.html"], { cwd: app, stdio: "pipe" });
+    await build({
+      stdin: {
+        contents: `import { createRoot } from "react-dom/client"; import { Badge, Button, Card, Heading, Stack } from "@dbm-system/components";
+createRoot(document.getElementById("root")).render(<><Button id="plain">Plain</Button><Button id="classed" className="bg-red-500 px-20">Classed</Button><Stack id="stack" className="gap-10"><i /></Stack><Heading id="heading" level={1} className="mb-6">Title</Heading><Badge id="badge" className="hidden">New</Badge><Card><Card.Body id="card">Text</Card.Body></Card></>);`,
+        resolveDir: app,
+        loader: "jsx",
+      },
+      bundle: true, format: "iife", platform: "browser", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, outfile: join(app, "out", "tailwind.js"), logLevel: "silent",
+    });
+    const tailwind4 = join(app, "out", "tailwind4.css");
+    const plainSheets = packageSheets.map((path) => path.replace("layer.css", "index.css"));
+    const readTailwind = async (sheets) => {
+      const tailwindPage = await browser.newPage();
+      writeFileSync(join(app, "out", "tailwind.html"), `<!doctype html><html lang="en" data-theme="purple-light"><head><meta charset="utf-8">${sheets.map((path) => `<link rel="stylesheet" href="${pathToFileURL(path).href}">`).join("")}</head><body class="bg-red-500"><div id="root"></div><script src="tailwind.js"></script></body></html>`);
+      await tailwindPage.goto(pathToFileURL(join(app, "out", "tailwind.html")).href);
+      await tailwindPage.waitForSelector("#plain");
+      const drawn = await tailwindPage.evaluate(() => {
+        const read = (selector, ...names) => names.map((name) => getComputedStyle(document.querySelector(selector))[name]).join(" ");
+        const probe = document.body.appendChild(document.createElement("p"));
+        probe.className = "bg-red-500";
+        const red = getComputedStyle(probe).backgroundColor;
+        return {
+          plain: `${read("#plain", "backgroundColor", "paddingLeft", "borderTopLeftRadius", "height")}, card ${read("#card", "paddingLeft")}`,
+          classed: `${read("#classed", "backgroundColor") === red ? "red" : read("#classed", "backgroundColor")} ${read("#classed", "paddingLeft")}, gap ${read("#stack", "rowGap")}, margin ${read("#heading", "marginBottom")}, badge ${read("#badge", "display")}, page ${read("body", "backgroundColor") === red ? "red" : read("body", "backgroundColor")}`,
+        };
+      });
+      await tailwindPage.close();
+      return drawn;
+    };
+    const own = (await readTailwind(plainSheets)).plain;
+    const won = "red 80px, gap 40px, margin 24px, badge none, page red";
+    for (const [name, sheets] of [
+      ["Tailwind 4, imported after the components", [...packageSheets, tailwind4]],
+      ["Tailwind 4, imported before the components", [tailwind4, ...packageSheets]],
+      ["Tailwind 3 after styles.css", [...plainSheets, join(app, "out", "tailwind3.css")]],
+    ]) {
+      const drawn = await readTailwind(sheets);
+      if (drawn.classed !== won) fail(`${name}: classes on components give "${drawn.classed}", not "${won}"`);
+      if (drawn.plain !== own) fail(`${name}: a component with no class is "${drawn.plain}", not its own "${own}"`);
+      if (drawn.classed === won && drawn.plain === own) console.log(`  ${name}: classes win, and components without one keep their look`);
+    }
+
+    // 5e. A strict content security policy, from a server, since a file has no `'self'`.
+    const guidePolicy = guideCode("Frameworks", "style-src-attr").trim();
+    const guideNonce = (await transform(guideCode("Frameworks", "csp-nonce"), { loader: "ts" })).code;
+    writeFileSync(join(app, "nonce.js"), guideNonce);
+    const viewer = `import { createRoot } from "react-dom/client"; import { Button, Dialog, ScrollArea, Select } from "@dbm-system/components";
+createRoot(document.getElementById("root")).render(<><Dialog><Dialog.Trigger asChild><Button>Open</Button></Dialog.Trigger><Dialog.Content><Dialog.Header><Dialog.Title>Policy</Dialog.Title></Dialog.Header><Dialog.Body><Select aria-label="Plan" defaultValue="a"><Select.Option value="a">A</Select.Option></Select></Dialog.Body></Dialog.Content></Dialog><ScrollArea maxHeight="100px"><p style={{ height: 400 }}>Long</p></ScrollArea><div style={{ height: 3000 }}>Tall</div></>);`;
+    const policyOptions = { bundle: true, format: "iife", platform: "browser", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" };
+    await build({ ...policyOptions, stdin: { contents: viewer, resolveDir: app, loader: "jsx" }, outfile: join(app, "out", "policy.js") });
+    await build({ ...policyOptions, stdin: { contents: `import "./nonce.js";${viewer}`, resolveDir: app, loader: "jsx" }, outfile: join(app, "out", "policy-nonce.js") });
+    // The webpack form the guide gives in prose: webpack replaces the bare name.
+    await build({ ...policyOptions, format: "esm", external: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "@dbm-system/components"], stdin: { contents: viewer, resolveDir: app, loader: "jsx" }, outfile: join(app, "policy-view.js") });
+    writeFileSync(join(app, "policy-webpack.js"), `__webpack_nonce__ = document.querySelector('meta[name="csp-nonce"]').content;\nimport "./policy-view.js";\n`);
+    const policyStats = await new Promise((resolve, reject) => webpack({ mode: "production", context: app, entry: "./policy-webpack.js", output: { path: join(app, "out"), filename: "policy-webpack.js" }, performance: { hints: false } }, (error, result) => (error ? reject(error) : resolve(result))));
+    if (policyStats.hasErrors()) fail(`the webpack build of the policy page failed: ${policyStats.toString({ all: false, errors: true })}`);
+    const sheet = packageSheets.map((path) => readFileSync(path.replace("layer.css", "index.css"), "utf8")).join("\n");
+    const policyServer = createHttpServer((request, response) => {
+      const { pathname, searchParams } = new URL(request.url, "http://localhost");
+      if (pathname.endsWith(".js")) return response.setHeader("content-type", "text/javascript").end(readFileSync(join(app, "out", pathname.slice(1))));
+      if (pathname.endsWith(".css")) return response.setHeader("content-type", "text/css").end(sheet);
+      const script = searchParams.get("script") ?? "policy";
+      response.setHeader("content-type", "text/html");
+      response.setHeader("content-security-policy", script === "policy" ? "default-src 'none'; script-src 'self'; style-src 'self'" : guidePolicy.replace("NONCE", "abc123"));
+      response.end(`<!doctype html><html lang="en" data-theme="purple-light"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="csp-nonce" content="abc123"><link rel="stylesheet" href="page.css"></head><body><div id="root"></div><script src="${script}.js"></script></body></html>`);
+    });
+    await new Promise((resolve) => policyServer.listen(0, resolve));
+    try {
+      for (const script of ["policy", "policy-nonce", "policy-webpack"]) {
+        const strict = await browser.newPage();
+        const strictErrors = [];
+        strict.on("pageerror", (error) => strictErrors.push(error.message));
+        await strict.addInitScript(() => {
+          window.blocked = [];
+          document.addEventListener("securitypolicyviolation", (event) => event.effectiveDirective.startsWith("style") && window.blocked.push(event.effectiveDirective));
+        });
+        await strict.goto(`http://localhost:${policyServer.address().port}/?script=${script}`);
+        const open = strict.getByRole("button", { name: "Open" });
+        await open.click();
+        await strict.getByRole("dialog").waitFor();
+        await strict.keyboard.press("PageDown");
+        await strict.waitForTimeout(400);
+        const behind = await strict.evaluate(() => window.scrollY);
+        if (behind !== 0) fail(`${script}: the page scrolls ${behind}px behind an open dialog under a strict policy`);
+        const bar = await strict.evaluate(() => getComputedStyle(document.querySelector("[data-radix-scroll-area-viewport]")).scrollbarWidth);
+        if (bar !== "none") fail(`${script}: ScrollArea shows the browser's scrollbar as well as its own under a strict policy`);
+        // The list, which adds the other style, then both closed: the page scrolls again.
+        await strict.getByRole("combobox").click();
+        await strict.getByRole("option", { name: "A" }).waitFor();
+        await strict.keyboard.press("Escape");
+        await strict.getByRole("option", { name: "A" }).waitFor({ state: "hidden" });
+        await strict.keyboard.press("Escape");
+        await strict.getByRole("dialog").waitFor({ state: "hidden" });
+        // Radix lets the page go just after the dialog has left it.
+        await strict.waitForFunction(() => !document.body.hasAttribute("data-scroll-locked"));
+        await strict.keyboard.press("PageDown");
+        const scrolls = await strict.waitForFunction(() => window.scrollY > 0, null, { timeout: 3000 }).then(() => true, () => false);
+        if (!scrolls) fail(`${script}: the page does not scroll again after the dialog closes`);
+        const blocked = await strict.evaluate(() => window.blocked);
+        if (script === "policy" && blocked.length === 0) fail("the strict policy blocked nothing, so this check proves nothing: does Radix still add styles?");
+        if (script !== "policy" && blocked.length > 0) fail(`${script}: the guide's own policy blocks ${blocked.length} styles (${[...new Set(blocked)].join(", ")})`);
+        if (strictErrors.length > 0) fail(`${script}: the page failed under the policy: ${strictErrors.join("; ")}`);
+        await strict.close();
+      }
+      console.log("  a strict content security policy: a dialog holds the page still, and the guide's policy blocks nothing");
+    } finally {
+      policyServer.close();
+      policyServer.closeAllConnections();
+    }
 
     // 5b. Pickers in a dialog. Each step reports on its own, so one failure does not hide the next; each starts from a fresh page.
     const openDialog = async () => {

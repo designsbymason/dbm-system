@@ -117,3 +117,8 @@ In full screen the device's left and right insets were given to the start and en
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Audit finding 054: the page scrolled behind it under a strict policy (2026-12-26, approved; stays Finalized)
+**Found:** under `style-src 'self'` Page Down scrolled the page behind an open dialog, since the browser refused the style Radix adds. The same held for every panel that locks the page.
+**Changed:** the rule is in the shared stylesheet ([ADR-0290](../adr/0290-the-stylesheet-holds-the-rules-a-strict-policy-would-block-over-a-nonce-setting-on-a-provider.md)). The component's code, props and look are unchanged.
+**Verified:** under a strict policy in Chromium, Firefox and WebKit, that the page stays still while it is open and scrolls again once it is closed, and by `check-fresh-app`, which fails on the old code.

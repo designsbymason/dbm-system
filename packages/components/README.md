@@ -28,7 +28,7 @@ import "@dbm-system/components/base.css";
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 ```
 
-`styles.css` holds the components' styles. `base.css` styles the page itself: no margin, and the theme's background (`--dbm-bg-surface`), text colour and font. Without it a dark theme leaves the page white under near-white text. Anything you write for `body` wins over it; if your app already styles its page, leave it out and use those tokens there. A bundled theme file holds the design tokens for one brand and mode, about 19 KB:
+`styles.css` holds the components' styles. `base.css` styles the page itself: no margin, and the theme's background (`--dbm-bg-surface`), text colour and font. Without it a dark theme leaves the page white under near-white text. Anything you write for `body` wins over it; if your app already styles its page, leave it out and use those tokens there. With Tailwind 4, import `styles.layer.css` in place of `styles.css`, so your classes win over the components' own. A bundled theme file holds the design tokens for one brand and mode, about 19 KB:
 
 | Theme | File |
 |---|---|

@@ -174,7 +174,10 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // Every component with words of its own reads the nearest `LabelsProvider` (2026-12-25, ADR-0285), at most 0.3KB, in the bundles that hold many:
 // `DataTable` 44.30KB, `AppShell` 29.87KB, `TableToolbar` 26.63KB, `Navbar` 22.65KB, `CommandPalette` 18.11KB, `ColorPicker` 16.02KB, `ImageViewer`
 // 13.61KB, `TimeRangePicker` 12.91KB. Raised to 44.5, 30, 26.8, 22.8, 18.3, 16.2, 13.8 and 13.1KB.
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.8, AppShell: 30, Calendar: 12, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16.2, CommandPalette: 18.3, DataTable: 44.5, DatePicker: 18, DateRangePicker: 22, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.8, Menubar: 12, MultiSelect: 18, Navbar: 22.8, Sidebar: 23, TimeRangePicker: 13.1, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
+// 2026-12-26: `Select` sends its value from the server's HTML (`internal/useServerFormValue`, audit finding 057), 0.2KB of JS in it and in what
+// holds one. `Calendar` was at 11.99KB of 12KB, `DatePicker` at 17.87KB of 18KB and `DateRangePicker` at 21.97KB of 22KB; they are 12.17KB,
+// 18.04KB and 22.15KB. Raised to 12.3, 18.2 and 22.3KB.
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 26.8, AppShell: 30, Calendar: 12.3, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16.2, CommandPalette: 18.3, DataTable: 44.5, DatePicker: 18.2, DateRangePicker: 22.3, PageShell: 12.25, EditorTabs: 16.5, FileUpload: 14, ImageViewer: 13.8, Menubar: 12, MultiSelect: 18, Navbar: 22.8, Sidebar: 23, TimeRangePicker: 13.1, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,

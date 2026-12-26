@@ -20,7 +20,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { Backdrop } from "../../atoms/Backdrop";
 import { VisuallyHidden } from "../../atoms/VisuallyHidden";
 import { OverlayLifecycle } from "../../internal/overlay/OverlayLifecycle";
-import { useIsClient } from "../../internal/overlay/useKeepMounted";
+import { useIsClient } from "../../internal/useIsClient";
 import { useReturnFocus } from "../../internal/overlay/useReturnFocus";
 import styles from "./ImageViewer.module.css";
 import type {

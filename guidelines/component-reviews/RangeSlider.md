@@ -99,3 +99,13 @@ Additive, at explicit direction ([ADR-0177](../adr/0177-an-optional-direction-pr
 **Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
 **Changed:** the ref's `focus()` goes to the first thumb ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.
+
+## Audit finding 057: forms without JavaScript (2026-12-26, approved; stays Finalized)
+**Found:** with JavaScript off, or before it had loaded, a form sent an empty value for it, since Radix fills its hidden field only after hydration. The report named `Slider`; this has the same fault.
+**Changed:** the server's HTML has two hidden inputs with the values (`internal/useServerFormValue`), gone once the page is running. Props and look are unchanged.
+**Verified:** a unit test of the server's HTML and the hydrated form, and a Next.js page in `check-fresh-app` sent with JavaScript off and on, both failing on the old code; with JavaScript off, also in Firefox and WebKit.
+
+## A disabled one still sent its value (2026-12-26, approved; stays Finalized)
+**Found** while fixing finding 057: with a `name`, a `disabled` `RangeSlider` sent its value once the page was running, unlike a native disabled field, because Radix does not disable its hidden field. In a disabled `fieldset` it already sent nothing.
+**Changed:** it sends nothing while disabled, and its value again once enabled. Props and look are unchanged.
+**Verified:** a unit test that fails on the old code, and a real press on Send in Chromium, Firefox and WebKit.

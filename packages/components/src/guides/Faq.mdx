@@ -52,6 +52,16 @@ Emerald, each in light and dark. Yours is one CSS file that sets the dozen or so
 No. The components are styled with CSS Modules and CSS custom properties, and ship one stylesheet. Use whatever
 you like for your own code, and read the tokens with `var(--dbm-…)`.
 
+## Why do my Tailwind classes do nothing on a component?
+
+Tailwind 4 classes lose to `styles.css`. Import `styles.layer.css` in its place. With Tailwind 3, import `styles.css`
+before your Tailwind file. See [Tailwind and your own CSS](?path=/docs/getting-started-frameworks--docs).
+
+## Does it work under a strict content security policy?
+
+Yes, with `style-src 'self'`. A server-rendered app needs one more line. [Frameworks](?path=/docs/getting-started-frameworks--docs)
+has a full policy.
+
 ## Does it support right-to-left languages?
 
 Yes. Every component works in both directions, and it takes two things: set `dir="rtl"` on the page or section, which

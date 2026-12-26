@@ -22,6 +22,7 @@ import type {
   RangeSliderValue,
 } from "./RangeSlider.types";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useServerFormValue } from "../../internal/useServerFormValue";
 import { useProvidedFormatNumber, useProvidedLabels } from "../../internal/useProvidedLabels";
 
 // Step sizes like 0.1 don't add up exactly in floating point (0.1 * 3 is
@@ -120,6 +121,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
       useState<RangeSliderValue>(() => defaultValue ?? [min, max]);
     const currentValue = isControlled ? value : uncontrolledValue;
     const [lowValue, highValue] = currentValue;
+    const { liveName, serverInputs } = useServerFormValue(name, [lowValue, highValue], { form, disabled });
     const isVertical = orientation === "vertical";
 
     const generatedId = useId();
@@ -295,7 +297,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
         inverted={inverted}
         dir={dir}
         disabled={disabled}
-        name={name}
+        name={liveName}
         form={form}
         value={[lowValue, highValue]}
         onValueChange={handleValueChange}
@@ -323,6 +325,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
         </SliderPrimitive.Track>
         {renderThumb(minimumThumbId, lowValue, labels.minimum, minimumTooltip, true)}
         {renderThumb(maximumThumbId, highValue, labels.maximum, maximumTooltip, false)}
+        {serverInputs}
       </SliderPrimitive.Root>
     );
 

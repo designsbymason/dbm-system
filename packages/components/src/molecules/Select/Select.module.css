@@ -313,6 +313,13 @@
 
 .viewport {
   padding: var(--dbm-space-1);
+  /* The list scrolls with its own buttons, so the browser's scrollbar is hidden. Radix also writes this rule in a
+     `<style>` element, which a strict content security policy refuses (ADR-0290). */
+  scrollbar-width: none;
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
 }
 
 .scrollButton {

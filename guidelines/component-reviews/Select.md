@@ -689,3 +689,8 @@ Fixed: a disabled `fieldset` closes the list.
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Audit findings 057 and 054: forms without JavaScript, and a strict policy (2026-12-26, approved; stays Finalized)
+**Found:** with JavaScript off, or before it had loaded, a form sent no value for it, and a `required` one stopped the form from being sent at all, since Radix's hidden field is empty until hydration. Under a strict content security policy the list drew the browser's scrollbar.
+**Changed:** the server's HTML has a hidden input with the value (`internal/useServerFormValue`), gone once the page is running. The rule that hides the scrollbar is in the stylesheet ([ADR-0290](../adr/0290-the-stylesheet-holds-the-rules-a-strict-policy-would-block-over-a-nonce-setting-on-a-provider.md)). Props and look are unchanged.
+**Verified:** a unit test of the server's HTML and the hydrated form, and a Next.js page in `check-fresh-app` sent with JavaScript off and on, both failing on the old code; with JavaScript off, also in Firefox and WebKit.

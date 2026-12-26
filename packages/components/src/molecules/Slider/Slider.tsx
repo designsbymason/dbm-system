@@ -17,6 +17,7 @@ import {
   widestValueCandidates,
 } from "./sliderShared";
 import { focusFirstControl } from "../../internal/focusFirstControl";
+import { useServerFormValue } from "../../internal/useServerFormValue";
 import { useProvidedFormatNumber } from "../../internal/useProvidedLabels";
 
 // `ref.focus()` goes to the first control inside (a form library focuses a field through its ref).
@@ -97,6 +98,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
       () => defaultValue ?? min,
     );
     const currentValue = isControlled ? value : uncontrolledValue;
+    const { liveName, serverInputs } = useServerFormValue(name, [currentValue], { form, disabled });
     const isVertical = orientation === "vertical";
 
     const hasWarnedNoAccessibleNameRef = useRef(false);
@@ -213,7 +215,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
         inverted={inverted}
         dir={dir}
         disabled={disabled}
-        name={name}
+        name={liveName}
         form={form}
         value={[currentValue]}
         onValueChange={handleValueChange}
@@ -245,6 +247,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
           />
         </SliderPrimitive.Track>
         {thumb}
+        {serverInputs}
       </SliderPrimitive.Root>
     );
 

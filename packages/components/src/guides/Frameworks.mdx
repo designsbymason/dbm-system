@@ -142,6 +142,48 @@ import { Button } from "@dbm-system/components";
 </html>
 ```
 
+## Tailwind and your own CSS
+
+### Tailwind 4
+
+Tailwind 4 puts its classes in a cascade layer, and a layer always loses to CSS outside one. Import `styles.layer.css`
+in place of `styles.css`. It is the same stylesheet, in Tailwind's `components` layer, so a class you add wins:
+
+```ts
+import "@dbm-system/components/styles.layer.css";
+import "@dbm-system/components/base.css";
+import "@dbm-system/tokens/css/purple-light.bundled.css";
+```
+
+```tsx
+<Button className="bg-red-500 px-20">Delete everything</Button>
+```
+
+The order of the imports, before or after your Tailwind file, makes no difference. Import one of the two stylesheets,
+never both. For a colour that follows the theme, use a token: `bg-(--dbm-bg-brand)`.
+
+With `styles.layer.css`, any CSS of yours that is in no layer wins over the components, however simple its selector. A
+reset such as `* { padding: 0 }` or `button { background: none }` then strips them, so put it in the `base` layer:
+
+```css
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+  }
+}
+```
+
+### Tailwind 3
+
+Tailwind 3 has no real layers, so keep `styles.css` and import it before your Tailwind file. A class then wins because
+it comes later. Don't use `styles.layer.css` here: Tailwind 3's reset would take the padding and colour off buttons.
+
+### Your own CSS
+
+Keep `styles.css`, and import your stylesheet after it. Your class and a component's have the same weight, so the later
+one wins.
+
 ## Server rendering
 
 - **Every component renders on the server** without touching `window`, `document` or storage during the first
@@ -153,5 +195,41 @@ import { Button } from "@dbm-system/components";
   its form there.
 - **`ClientOnly`** renders its children only in the browser, for anything of your own that can't render on the
   server.
+- **A form works before its JavaScript does.** Every field with a `name` has its starting value in the server's HTML, so
+  a form sent with JavaScript off, or before it has loaded, sends those values. Changing a `Select` or a `Slider` needs
+  JavaScript.
 - **One copy of each package.** Install the same version of each `@dbm-system/*` package your app uses, so the app has one
   copy of the tokens and the shared code.
+
+## Content security policy
+
+The components need no inline script and no `eval`. With `style-src 'self'` everything works, and a dialog still stops the
+page behind it from scrolling. Three things need more than `'self'`:
+
+- **Styles added while the page runs.** Radix, which the components are built on, adds a `<style>` element for a scrolling
+  list and for an open dialog. The rules that matter are in the stylesheet too, so blocking them breaks nothing, but the
+  browser reports each one. Where scrollbars take up room, the page also shifts by a scrollbar's width when a dialog
+  opens. Two hashes and a nonce allow them.
+- **Server-rendered HTML.** Sizes and positions are written in `style="…"` attributes, and a policy blocks those in HTML.
+  `style-src-attr 'unsafe-inline'` allows the attributes alone. An app that renders only in the browser doesn't need it.
+- **The fonts.** If you load them from Google Fonts, add `https://fonts.googleapis.com` to `style-src` and
+  `https://fonts.gstatic.com` to `font-src`.
+
+This policy covers the first two, with `NONCE` a new random value for every response:
+
+```text
+default-src 'self'; style-src 'self' 'nonce-NONCE' 'sha256-vGQdhYJbTuF+M8iCn1IZCHpdkiICocWHDq4qnQF4Rjw=' 'sha256-441zG27rExd4/il+NvIqyL8zFx5XmyNQtE381kSkUJk='; style-src-attr 'unsafe-inline'
+```
+
+Give the page the same nonce, before the first dialog opens. Here the server wrote it in a `<meta name="csp-nonce">` tag:
+
+```ts
+const nonce = document.querySelector<HTMLMetaElement>('meta[name="csp-nonce"]')?.content;
+Object.assign(globalThis, { __webpack_nonce__: nonce });
+```
+
+The name is webpack's, but Vite and esbuild builds read it too. In a webpack build, write `__webpack_nonce__ = nonce` in
+your entry file instead, since webpack replaces that name.
+
+`require-trusted-types-for 'script'` is not supported: `Select` and `ScrollArea` stop working under it, and so does
+anything that contains them, such as `Dialog`, `Drawer` and `DataTable`.

@@ -337,6 +337,6 @@ packages/tokens/src/
 
 ## Open questions
 
-- **The page:** the token files and `styles.css` never style `body`. `@dbm-system/components/base.css` does (margin, `bg.surface`, `text.primary`, the primary font, and the theme's `color-scheme`); it is optional and any rule of the app's wins over it ([ADR-0276](adr/0276-the-page-styles-ship-as-an-optional-stylesheet-with-no-specificity-over-adding-them-to-the-component-stylesheet-or-only-documenting-them.md)).
+- **The page:** the token files and `styles.css` never style `body`. `@dbm-system/components/base.css` does (margin, `bg.surface`, `text.primary`, the primary font, and the theme's `color-scheme`); it is optional and any rule of the app's wins over it ([ADR-0276](adr/0276-the-page-styles-ship-as-an-optional-stylesheet-with-no-specificity-over-adding-them-to-the-component-stylesheet-or-only-documenting-them.md), in a cascade layer since [ADR-0289](adr/0289-the-layered-stylesheet-is-a-second-file-in-tailwinds-components-layer-over-making-it-the-default-or-a-layer-of-its-own.md)).
 - **Fonts:** the app supplies `Nunito` and `Lora`, with a Google Fonts link and a self-hosting `@font-face` snippet in the components README and the Getting started page ([ADR-0175](adr/0175-a-consumer-imports-an-explicit-stylesheet-and-one-bundled-theme-file-and-supplies-the-fonts-over-implicit-css-or-shipped-fonts.md)); the Storybook preview loads the same link from `.storybook/preview-head.html`.
 - **Component tokens:** none pending; the layer grows only as a component's review finds a gap (see its rules above).
