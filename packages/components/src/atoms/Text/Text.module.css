@@ -20,6 +20,10 @@
   font-family: var(--dbm-font-family-secondary);
 }
 
+.fontFamilyMono {
+  font-family: var(--dbm-font-family-mono);
+}
+
 .truncate {
   -webkit-box-orient: vertical;
   display: -webkit-box;
@@ -144,6 +148,10 @@
 
 .colorSuccess {
   color: var(--dbm-text-success);
+}
+
+.colorBrand {
+  color: var(--dbm-text-brand);
 }
 
 .colorInfo {

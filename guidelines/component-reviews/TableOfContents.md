@@ -120,3 +120,9 @@ The row layout's Docs said `Enter`, `Space` or `ArrowDown` opens a caret's panel
 **Found:** in an app built with Vite 8 or Next.js 16, the parts drawn with a transform, a gradient or a clip mirrored by `lang` and not by `dir`.
 **Changed:** they follow one variable set by the nearest `dir` ([ADR-0284](../adr/0284-components-mirror-from-one-direction-variable-set-by-dir-over-the-dir-selector.md)). The look is unchanged.
 **Verified:** by a test that reads every stylesheet and by a right-to-left English page built by Next.js, both failing on the old code, and by a check of nested directions in a real browser. Old and new were compared pixel by pixel in both directions in Chromium, Firefox and WebKit, and are identical.
+
+## Audit finding 013: hover differed from the other navigation (2026-12-26, approved; stays Finalized)
+**Found:** an entry in the list changed only its text colour on hover, while `Navbar`, `Sidebar`, `NavigationMenu` and this component's own row change the background.
+**Changed:** a hovered entry takes its tone's subtle fill (`bg.brand-subtle` or `bg.neutral-subtle`) and keeps the text change, since the fill alone is only 1.04 to 1.4:1 against the page. `text.primary` on it is at least 9.66:1. Two selectors for a class that no longer exists are gone. The other components are unchanged.
+**Verified:** a real-pointer check of both tones, on the current entry and another, failing on the old code.
+**Figma:** the 24 `hover` entries have the fill.

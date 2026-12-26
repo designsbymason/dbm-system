@@ -107,3 +107,8 @@ A full review of a Finalized component; the four findings were approved and fixe
 **Found:** the `ref` holds a wrapper that can't take focus, so a form library could not move a person to the field when it was wrong.
 **Changed:** the ref's `focus()` goes to the text ([ADR-0279](../adr/0279-a-wrapper-refs-focus-goes-to-the-first-control-inside-over-moving-the-ref-or-an-imperative-handle.md)). The ref still holds the same element.
 **Verified:** from the packed packages in an app outside the repository, in Chromium, Firefox and WebKit, before (failing) and after; a unit test covers all twelve components with such a ref, and React Hook Form was run with a `DatePicker`.
+
+## Audit finding 030: field heights in Firefox and Safari (2026-12-26, approved; stays Finalized)
+**Found and changed:** in the text input it shares ([Input](Input.md), [TagsInput](TagsInput.md)). Its own code is unchanged. `EditableText` no longer grows when editing starts in Firefox and WebKit.
+**Verified:** every field at every size against a `Button`, in Chromium, Firefox and WebKit (`e2e/browsers.spec.ts`), failing on the old code in all three.
+**Not verified:** Safari itself and a phone.

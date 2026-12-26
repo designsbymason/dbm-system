@@ -56,18 +56,19 @@ const meta: Meta<typeof Text> = {
         "tertiary",
         "disabled",
         "link",
+        "brand",
         "danger",
         "warning",
         "success",
         "info",
       ],
-      description: "Semantic text color.",
+      description: "Semantic text color. brand is the theme's own colour, for a short accent; it doesn't mean \"link\".",
     },
     fontFamily: {
       control: "select",
-      options: ["primary", "secondary"],
+      options: ["primary", "secondary", "mono"],
       description:
-        "Font family. secondary switches to Lora for editorial/long-form reading content.",
+        "Font family. secondary switches to Lora for editorial/long-form reading content, and mono to the system monospace font for an ID, a figure or a version.",
     },
     wrap: {
       control: "select",
@@ -236,6 +237,7 @@ export const AllColors: Story = {
           "tertiary",
           "disabled",
           "link",
+          "brand",
           "danger",
           "warning",
           "success",
@@ -256,7 +258,7 @@ export const AllColors: Story = {
 };
 
 export const FontFamily: Story = {
-  name: "Font family (primary vs secondary/editorial)",
+  name: "Font family (primary, secondary/editorial, mono)",
   parameters: { docs: { source: { code: textSnippets.fontFamily } } },
   argTypes: {
     fontFamily: { control: false },
@@ -269,6 +271,9 @@ export const FontFamily: Story = {
       </Text>
       <Text {...args} fontFamily="secondary" truncate={parseTruncateArg(args.truncate)}>
         fontFamily=&quot;secondary&quot; (Lora) — long-form editorial reading content.
+      </Text>
+      <Text {...args} fontFamily="mono" truncate={parseTruncateArg(args.truncate)}>
+        fontFamily=&quot;mono&quot; (system monospace) — an ID, a figure or a version.
       </Text>
     </>
   ),

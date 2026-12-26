@@ -137,6 +137,7 @@
         "max",
         "overlap",
         "position",
+        "rounded",
         "style"
       ],
       "deviations": [
@@ -2338,6 +2339,7 @@
         "onSelectedChange",
         "removeLabel",
         "removeTabStop",
+        "rounded",
         "style"
       ],
       "deviations": [

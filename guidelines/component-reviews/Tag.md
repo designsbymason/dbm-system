@@ -96,3 +96,6 @@ A full `06` §9 review found six things; every one is fixed and held by a test t
 - **Callers:** the chip, the "+N more", "Show less" and summary tags of `TagsInput` and `MultiSelect` now give plain text and read the label through `labelRef`; their own `.chipLabel` span and its stylesheet rule are gone. Their real-browser checks (the narrow box's ellipsis, the tooltip for a cut chip only) pass unchanged, and the tooltip check fails without the ref.
 - **Figma:** `labelRef` is in the map's `notModelled`, and the spec frame says "12 of 22 props in code".
 
+## Audit finding 006: small corners (2026-12-26, approved; stays Finalized)
+**Added:** `rounded`, on by default; `rounded={false}` gives `radius.sm` ([ADR-0294](../adr/0294-tag-and-badge-take-rounded-on-by-default-with-small-corners-when-off-over-a-shape-prop-or-the-buttons-default.md)). Nothing that existed changes, and a badge's `dot` stays round.
+**Figma:** not drawn; listed under `notModelled` in the map.

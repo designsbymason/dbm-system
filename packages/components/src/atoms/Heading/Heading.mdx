@@ -82,7 +82,7 @@ here — by default one of `<h1>`-`<h6>` (matching `level`), or whatever element
 
 <Canvas of={HeadingStories.AllSizes} />
 
-### Font family (secondary/editorial vs primary)
+### Font family (secondary/editorial, primary, mono)
 
 <Canvas of={HeadingStories.FontFamily} />
 
@@ -143,6 +143,8 @@ here — by default one of `<h1>`-`<h6>` (matching `level`), or whatever element
 - Don't use `color="disabled"` to mean "less important" — it is the pairing for text that belongs to an
   inactive control, and it is below 4.5:1 contrast (2.3:1 in light, 3.0:1 in dark). Use `tertiary` or
   `secondary` for a quieter heading.
+- Don't put `color="brand"` on `bg.neutral-subtle-hover` in dark mode at a small size: it is 3.63:1 (Purple) and
+  3.16:1 (Emerald), enough for large text only. On `bg.surface`, `bg.preview` and `bg.neutral-subtle` it passes in every theme.
 - Don't combine `trim` with `truncate` — the clamp clips what the trim cuts off, so `trim` is ignored
   while `truncate` is set.
 - Don't reach for `trim` by default on every heading — it's a fine-tuning tool for a specific tight
@@ -159,7 +161,7 @@ here — by default one of `<h1>`-`<h6>` (matching `level`), or whatever element
 - Default to the editorial `fontFamily="secondary"` (Lora) for real page/section titles; switch to
   `fontFamily="primary"` (Nunito) for dense, UI-heavy sections (a card title inside a dashboard
   widget, for instance) where a heading should read as part of the interface rather than editorial
-  copy.
+  copy, and to `fontFamily="mono"` (system monospace) for one that is an ID, a figure or a version.
 - `align` is unset by default, inheriting the surrounding layout's own alignment — set it explicitly
   only when a heading needs to differ from its container (a centered empty-state title inside an
   otherwise start-aligned page).
@@ -172,7 +174,8 @@ here — by default one of `<h1>`-`<h6>` (matching `level`), or whatever element
   using the real, current native CSS `text-box-trim`/`text-box-edge` properties where the browser
   supports them (Chrome/Edge 133+, Safari 18.2+ as of 2026-09-07) and a pre-calculated fallback
   margin everywhere else, including Firefox — either way, no extra setup is needed to get a
-  reasonable result across browsers.
+  reasonable result across browsers. With `fontFamily="mono"` there is no fallback margin, so `trim`
+  does nothing in Firefox.
 
 ## Accessibility
 
@@ -246,12 +249,14 @@ here — by default one of `<h1>`-`<h6>` (matching `level`), or whatever element
 <TokenRow token="text.tertiary" usage="color=&quot;tertiary&quot;" />
 <TokenRow token="text.disabled" usage="color=&quot;disabled&quot;" />
 <TokenRow token="text.link" usage="color=&quot;link&quot;" />
+<TokenRow token="text.brand" usage="color=&quot;brand&quot;" />
 <TokenRow token="text.danger" usage="color=&quot;danger&quot;" />
 <TokenRow token="text.warning" usage="color=&quot;warning&quot;" />
 <TokenRow token="text.success" usage="color=&quot;success&quot;" />
 <TokenRow token="text.info" usage="color=&quot;info&quot;" />
 <TokenRow token="font-family.secondary" usage="Lora, the default editorial font family" />
 <TokenRow token="font-family.primary" usage="Nunito, via fontFamily=&quot;primary&quot;" />
+<TokenRow token="font-family.mono" usage="the monospace font stack, via fontFamily=&quot;mono&quot;" />
 <TokenRow token="font-size.xs–font-size.6xl" usage="the full size scale — every size step maps to one token" />
 <TokenRow token="font-weight.regular" usage="weight=&quot;regular&quot;" />
 <TokenRow token="font-weight.medium" usage="weight=&quot;medium&quot;" />

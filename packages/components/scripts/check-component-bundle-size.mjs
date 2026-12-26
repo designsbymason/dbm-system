@@ -182,7 +182,9 @@ const PER_COMPONENT_CSS_BUDGET_KB = 5;
 // `EditorTabs` 16.58KB and `PageShell` 12.29KB were at their budget already. Raised to 44.8, 27, 23, 23.3, 16.7 and 12.4KB.
 // The four pickers read an input method's text once, with a hook they share (`useSegmentComposition`, 2026-12-26):
 // `DatePicker` 18.44KB, `DateRangePicker` 22.57KB, `TimeRangePicker` 13.29KB. Raised to 18.5, 22.7 and 13.4KB.
-const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 27, AppShell: 30, Calendar: 12.3, Carousel: 11, ConfirmDialog: 11, ColorPicker: 16.2, CommandPalette: 18.3, DataTable: 44.8, DatePicker: 18.5, DateRangePicker: 22.7, PageShell: 12.4, EditorTabs: 16.7, FileUpload: 14, ImageViewer: 13.8, Menubar: 12, MultiSelect: 18, Navbar: 23, Sidebar: 23.3, TimeRangePicker: 13.4, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
+// `Text` and `Heading` take a brand colour and a monospace font (2026-12-26, audit finding 004): 0.02 to 0.05KB in every bundle that holds
+// them. Two were within 0.04KB of their budget: `AppShell` 30.08KB and `ConfirmDialog` 11.00KB. Raised to 30.2 and 11.1KB.
+const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 27, AppShell: 30.2, Calendar: 12.3, Carousel: 11, ConfirmDialog: 11.1, ColorPicker: 16.2, CommandPalette: 18.3, DataTable: 44.8, DatePicker: 18.5, DateRangePicker: 22.7, PageShell: 12.4, EditorTabs: 16.7, FileUpload: 14, ImageViewer: 13.8, Menubar: 12, MultiSelect: 18, Navbar: 23, Sidebar: 23.3, TimeRangePicker: 13.4, Toolbar: 14.5, TableOfContents: 17, Tour: 16 };
 
 // `EditorTabs`'s bundle holds `Tabs`, the `Menu` and `ContextMenu` its tab list and per-tab menus open, the `IconButton` and `Tooltip` of its
 // add button and tabs, the `Spinner`, and `useSortable`: 12.21KB measured first, 14.49KB with the tab menu, status, tooltips, shortcuts and the vertical strip,
@@ -226,7 +228,9 @@ const JS_BUDGET_OVERRIDES_KB = { TableToolbar: 27, AppShell: 30, Calendar: 12.3,
 // `TableToolbar` 11.66KB, `DateRangePicker` 5.35KB. Raised to 13.1, 5.1, 15.75, 5.25, 11.75 and 5.4KB.
 // `DateRangePicker`'s dash is laid out with the end field and dims with it, and date segments are at least 24px
 // (2026-12-26): 5.40KB, a few bytes over. Raised to 5.5KB.
-const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13.1, ConfirmDialog: 5.1, CommandPalette: 7, DataTable: 15.75, EditorTabs: 5.25, TableToolbar: 11.75, Navbar: 11.1, PageShell: 7.2, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.55, DateRangePicker: 5.5 };
+// `Text`'s and `Heading`'s new values and the text input's set height (2026-12-26, audit findings 004 and 030): `ConfirmDialog` 5.08KB to
+// 5.12KB. Raised to 5.2KB.
+const CSS_BUDGET_OVERRIDES_KB = { AppShell: 13.1, ConfirmDialog: 5.2, CommandPalette: 7, DataTable: 15.75, EditorTabs: 5.25, TableToolbar: 11.75, Navbar: 11.1, PageShell: 7.2, Sidebar: 11, TableOfContents: 7.5, Toolbar: 5.55, DateRangePicker: 5.5 };
 
 // Words only an opt-in extra's code contains, and the component whose bundle must not contain them: `CodeBlock`
 // ships Python, Go and Java as separate exports an app registers (ADR-0027). If a change makes the component

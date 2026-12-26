@@ -62,6 +62,12 @@ const meta: Meta<typeof Tag> = {
       description:
         "Padding and font-size together as one step on the shared size scale — also controls the leading icon's and remove button's own sizing.",
     },
+    rounded: {
+      control: "boolean",
+      description:
+        "Fully rounded ends. Turn it off for small corners (radius.sm, 4px), for a label that should look like part of a table or a form.",
+      table: { defaultValue: { summary: "true" } },
+    },
     leadingIcon: {
       ...iconControl,
       description: "Leading icon (select 'None' to omit).",
@@ -187,6 +193,7 @@ const meta: Meta<typeof Tag> = {
     tone: "brand",
     variant: "subtle",
     size: "md",
+    rounded: true,
     leadingIcon: "None" as unknown as TagProps["leadingIcon"],
     trailingIcon: "None" as unknown as TagProps["leadingIcon"],
     removable: false,
@@ -370,6 +377,27 @@ export const AllSizes: Story = {
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
         <Tag key={size} {...args} size={size} removeLabel={undefined}>
           Size {size}
+        </Tag>
+      ))}
+    </div>
+  ),
+};
+
+export const SmallCorners: Story = {
+  name: "Small corners (rounded={false})",
+  parameters: { docs: { source: { code: tagSnippets.smallCorners } } },
+  // Each instance is one variant with its own label; `rounded` (off here) and every other prop stay live and shared.
+  args: { rounded: false },
+  argTypes: {
+    variant: { control: false },
+    children: { control: false },
+    removeLabel: { control: false },
+  },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-2)", flexWrap: "wrap" }}>
+      {(["subtle", "solid", "outlined"] as const).map((variant) => (
+        <Tag key={variant} {...args} variant={variant} removeLabel={undefined}>
+          {variant}
         </Tag>
       ))}
     </div>

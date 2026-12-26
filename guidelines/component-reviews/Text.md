@@ -147,3 +147,9 @@ Left as is: a long word beside a sibling in a 320px flex row can overflow by a f
 Not run: Firefox, WebKit, a screen reader, real Windows high contrast, a touch device.
 
 Added 2026-12-18 (docs only): an Accessibility line that a flex item beside a sibling needs `min-width: 0` for a long word to break at 320px.
+
+## Audit finding 004: a brand colour and a monospace font (2026-12-26, approved; stays Finalized)
+**Added:** `color="brand"` (`text.brand`) and `fontFamily="mono"` (`font-family.mono`), on `Text` and `Heading` alike since they share the types. Nothing that existed changes.
+**Contrast:** `text.brand` is at least 4.63:1 on `bg.surface`, `bg.preview` and `bg.neutral-subtle` in all four themes. On `bg.neutral-subtle-hover` in the dark themes it is 3.63:1 and 3.16:1, which the Docs page says.
+**Limit:** `Heading`'s `trim` has no fallback margin for the monospace font, so it does nothing with it in Firefox.
+**Not done:** a size above `6xl`, which is in [open-items.md](../open-items.md).

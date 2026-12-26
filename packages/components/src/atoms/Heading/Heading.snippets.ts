@@ -32,7 +32,7 @@ export const headingSnippets = {
 <Heading size="2xl">size="2xl"</Heading>`,
 
   fontFamily: `{/* fontFamily: "secondary" (default, Lora — editorial) | "primary" (Nunito — denser UI and enterprise
-    headings) */}
+    headings) | "mono" (the system monospace font — an ID, a figure or a version) */}
 <Heading fontFamily="primary">A heading in the UI typeface</Heading>`,
 
   align: `{/* align: "start" (default) | "center" | "end" */}

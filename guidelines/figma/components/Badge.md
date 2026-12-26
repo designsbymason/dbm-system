@@ -18,7 +18,7 @@ See `deviations` in the map: `dot` in `variant`, placement drawn by hand, and th
 
 ## Not drawn
 
-`max` (the "99+" text) and `hideZero`, which are typed or hidden by hand, and the pop animation.
+`rounded={false}` (small corners: [ADR-0294](../../adr/0294-tag-and-badge-take-rounded-on-by-default-with-small-corners-when-off-over-a-shape-prop-or-the-buttons-default.md); on an instance, set the corner radius to `radius/sm` by hand), `max` (the "99+" text) and `hideZero`, which are typed or hidden by hand, and the pop animation.
 
 ## Review
 
@@ -27,3 +27,5 @@ See `deviations` in the map: `dot` in `variant`, placement drawn by hand, and th
 2026-11-22: reviewed with no findings; a sentence about the pop animation was added. Approved by the maintainer 2026-11-23.
 
 2026-12-05 (the maintainer's change, not a reopened review): the Menu review found the pill variants' zero paddings and gap unbound; all 210 are now bound to `space/0` (the dot variants have no auto layout, so they have no padding to bind).
+
+2026-12-26 (the maintainer's direction, not a reopened review): the spec frame's "Not modelled here" line adds `rounded` and says "12 of 16 props in code". Nothing drawn changed.

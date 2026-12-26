@@ -323,3 +323,9 @@ Not run: `/figma-drift TimePicker` (needs Figma; no prop added since the map was
 
 **Verified:** the new unit tests and real-browser checks; typing, deleting, pasting and every key the Docs name in Chromium, Firefox and WebKit.
 **Not verified:** a real input method (Chromium's simulated one was used, and Firefox's order of events was written out in a unit test), a phone's keyboard, VoiceOver.
+
+## Audit finding 030: field heights in Firefox and Safari (2026-12-26, approved; stays Finalized)
+**Found:** at `lg` and `xl` the segments were taller than their line in Firefox and WebKit, so the field was 3 to 6px taller than a `Button`.
+**Changed:** a segment's height is set (24px, or its line where that is taller), not a minimum. The range picker draws with the same segments.
+**Verified:** every field at every size against a `Button`, in Chromium, Firefox and WebKit (`e2e/browsers.spec.ts`), failing on the old code in all three.
+**Not verified:** Safari itself and a phone.

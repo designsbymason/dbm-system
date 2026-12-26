@@ -25,6 +25,14 @@ export interface BadgeProps extends ComponentPropsWithoutRef<"span"> {
    */
   size?: BadgeSize;
   /**
+   * Fully rounded ends. Turn it off for small corners (`radius.sm`, 4px), for
+   * a label that should look like part of a table or a form. Matches
+   * `Button`'s `rounded` in name, but is on by default here. A `dot` is
+   * always round.
+   * @default true
+   */
+  rounded?: boolean;
+  /**
    * Has no effect when `dot` is set — a dot always uses its own
    * contrast-verified fill (see `dot`'s own doc) regardless of `variant`.
    * @default 'solid'

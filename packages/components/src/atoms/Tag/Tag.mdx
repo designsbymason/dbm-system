@@ -10,6 +10,7 @@ export const propOrder = [
   "tone",
   "variant",
   "size",
+  "rounded",
   "leadingIcon",
   "trailingIcon",
   "removable",
@@ -92,6 +93,10 @@ passthrough.
 
 <Canvas of={TagStories.AllSizes} />
 
+### Small corners
+
+<Canvas of={TagStories.SmallCorners} />
+
 ### With leading icon
 
 <Canvas of={TagStories.WithIcon} />
@@ -172,7 +177,8 @@ passthrough.
 ## Best practices
 
 - Match `size` consistently within one filter bar or toolbar row rather than mixing sizes, so the
-  row reads as one coherent scale.
+  row reads as one coherent scale. The same goes for `rounded`: one shape per view, so
+  `rounded={false}` reads as your product's style rather than as a different kind of tag.
 - For a live filter list, compose `removable` tags with your own local state that removes the item
   on `onRemove` (see "Removable filter list" above) — Tag never removes itself from the DOM on its
   own, since the caller usually needs to update a backing list too.
@@ -225,8 +231,8 @@ passthrough.
   `aria-disabled` and `aria-keyshortcuts` it works out win over the same names passed in (a plain
   tag still takes a `role` you give it). A caller's `onKeyDown` runs first and can claim a key with
   `preventDefault()`; otherwise Enter, Space and Delete/Backspace still act.
-- **Focus ring** uses the shared `border.focus` token at a `radius.full` outline, matching the
-  pill's own shape, offset outward rather than overlapping the fill.
+- **Focus ring** uses the shared `border.focus` token and follows the tag's own corners,
+  offset outward rather than overlapping the fill.
 - Every `tone` × `variant` × state background/text/icon/border pairing is contrast-verified per
   this system's WCAG methodology — see [Design tokens used](#design-tokens-used) below for the
   exact tokens.
@@ -323,6 +329,7 @@ passthrough.
 <TokenRow token="opacity.40" usage="disabled state (interactive tags only)" />
 <TokenRow token="border.focus" usage="focus-visible outline (interactive mode)" />
 <TokenRow token="radius.full" usage="pill shape, and the round focus ring" />
+<TokenRow token="radius.sm" usage="rounded={false}: the small corners, and the focus ring around them" />
 <TokenRow token="border-width.1" usage="subtle & outlined variants' own border width" />
 <TokenRow token="border-width.2" usage="focus ring width; also both rings of the solid variant's selected-state offset halo" />
 <TokenRow token="space.1" usage="gap between leading icon/label/trailing icon/remove; also the remove button's own negative inline-end margin (optical alignment)" />

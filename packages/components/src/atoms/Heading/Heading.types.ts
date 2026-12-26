@@ -74,14 +74,16 @@ export type HeadingProps<E extends ElementType = "h1"> = {
    */
   weight?: TextWeight;
   /**
-   * Semantic text color.
+   * Semantic text color. `brand` is the theme's own colour, for a heading
+   * that should stand out; it doesn't mean "link".
    * @default 'primary'
    */
   color?: TextColor;
   /**
    * Font family. `primary` switches to Nunito, for UI-dense/enterprise
    * sections that want headings to stay consistent with the rest of the
-   * interface rather than the editorial serif.
+   * interface rather than the editorial serif, and `mono` to the system
+   * monospace font, for a heading that is an ID, a figure or a version.
    * @default 'secondary'
    */
   fontFamily?: TextFontFamily;
@@ -96,7 +98,9 @@ export type HeadingProps<E extends ElementType = "h1"> = {
    * Leading-trim — removes the extra space a font reserves above the
    * cap-height and/or below the baseline. Unset by default (no trim, the
    * ordinary line-height space around the text). Has no effect while
-   * `truncate` is set (the clamp would clip the trimmed line).
+   * `truncate` is set (the clamp would clip the trimmed line), or with
+   * `fontFamily="mono"` in a browser without the CSS `text-box-trim`
+   * property (Firefox).
    */
   trim?: HeadingTrim;
   /**

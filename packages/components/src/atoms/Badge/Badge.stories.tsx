@@ -28,6 +28,12 @@ const meta: Meta<typeof Badge> = {
       options: ["xs", "sm", "md", "lg", "xl"],
       description: "Padding, font-size, and gap together as one step on the shared size scale.",
     },
+    rounded: {
+      control: "boolean",
+      description:
+        "Fully rounded ends. Turn it off for small corners (radius.sm, 4px), for a label that should look like part of a table or a form. A dot is always round.",
+      table: { defaultValue: { summary: "true" } },
+    },
     variant: {
       control: "select",
       options: ["subtle", "solid"],
@@ -119,6 +125,7 @@ const meta: Meta<typeof Badge> = {
     children: "Badge",
     tone: "danger",
     size: "md",
+    rounded: true,
     variant: "solid",
     max: 99,
     hideZero: false,
@@ -247,6 +254,23 @@ export const StatusLabels: Story = {
       <Badge {...args} tone="neutral">
         Draft
       </Badge>
+    </div>
+  ),
+};
+
+export const SmallCorners: Story = {
+  name: "Small corners (rounded={false})",
+  parameters: { docs: { source: { code: badgeSnippets.smallCorners } } },
+  // Each instance is one variant with its own label; `rounded` (off here) and every other prop stay live and shared.
+  args: { rounded: false, tone: "brand" },
+  argTypes: { variant: { control: false }, children: { control: false } },
+  render: (args) => (
+    <div style={{ alignItems: "center", display: "flex", gap: "var(--dbm-space-2)" }}>
+      {(["subtle", "solid"] as const).map((variant) => (
+        <Badge key={variant} {...args} variant={variant}>
+          {variant}
+        </Badge>
+      ))}
     </div>
   ),
 };

@@ -32,6 +32,14 @@ export interface TagProps extends ComponentPropsWithoutRef<"span"> {
    * @default 'md'
    */
   size?: TagSize;
+  /**
+   * Fully rounded ends. Turn it off for small corners (`radius.sm`, 4px), for
+   * a label that should look like part of a table or a form. Matches
+   * `Button`'s `rounded` in name, but is on by default here. The focus
+   * ring follows the same shape.
+   * @default true
+   */
+  rounded?: boolean;
   /** Leading icon — a component reference, not a string name. */
   leadingIcon?: PhosphorIcon;
   /** Trailing icon — a component reference, not a string name. */

@@ -708,4 +708,18 @@ describe("Tag", () => {
       expect(screen.getByTestId("tag").children).toHaveLength(1);
     });
   });
+
+  it("is a pill by default, and has small corners with rounded={false}", () => {
+    render(
+      <>
+        <Tag data-testid="pill">Design</Tag>
+        <Tag data-testid="square" rounded={false}>
+          Design
+        </Tag>
+      </>,
+    );
+    expect(screen.getByTestId("pill")).toHaveStyle({ borderRadius: "var(--dbm-radius-full)" });
+    expect(screen.getByTestId("square")).toHaveStyle({ borderRadius: "var(--dbm-radius-sm)" });
+    expect(screen.getByTestId("square")).not.toHaveAttribute("rounded");
+  });
 });

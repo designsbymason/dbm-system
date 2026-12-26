@@ -26,6 +26,9 @@ export const tagSnippets = {
   allSizes: `{/* size: "xs" | "sm" | "md" (default) | "lg" | "xl" */}
 <Tag size="lg">Size lg</Tag>`,
 
+  smallCorners: `{/* rounded is true by default; off, the corners are small */}
+<Tag rounded={false}>Design</Tag>`,
+
   withIcon: `{/* leadingIcon takes an icon component; TagIcon comes from @dbm-system/icons */}
 <Tag tone="info" leadingIcon={TagIcon}>Design</Tag>`,
 
@@ -124,6 +127,7 @@ export interface TagPlaygroundSnippetArgs {
   tone?: TagTone;
   variant?: TagVariant;
   size?: TagSize;
+  rounded?: boolean;
   leadingIcon?: unknown;
   trailingIcon?: unknown;
   removable?: boolean;
@@ -146,6 +150,7 @@ export function tagPlaygroundSnippet(args: TagPlaygroundSnippetArgs): string {
   if (args.tone && args.tone !== "brand") attributes.push(`tone="${args.tone}"`);
   if (args.variant && args.variant !== "subtle") attributes.push(`variant="${args.variant}"`);
   if (args.size && args.size !== "md") attributes.push(`size="${args.size}"`);
+  if (args.rounded === false) attributes.push("rounded={false}");
   const leading = iconName(args.leadingIcon);
   const trailing = iconName(args.trailingIcon);
   if (leading) attributes.push(`leadingIcon={${leading}}`);

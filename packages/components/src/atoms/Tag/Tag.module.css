@@ -11,6 +11,11 @@
   white-space: nowrap;
 }
 
+/* `rounded={false}`: small corners. After `.root`, whose radius it replaces. */
+.square {
+  border-radius: var(--dbm-radius-sm);
+}
+
 /* `brand` — the one non-status tone, the system's own identity color.
    Same bg.brand-subtle/text.brand and bg.brand/text.on-brand pairing
    Badge's own already-verified `brand` tone uses (Tag mirrors Badge's
@@ -288,8 +293,8 @@
 }
 
 /* No separate `border-radius` needed here — `.root`'s own
-   `border-radius: var(--dbm-radius-full)` (always present on the same
-   element) is what the browser's outline-rounding follows, same as
+   `border-radius` (or `.square`'s, on the same element) is what the
+   browser's outline-rounding follows, same as
    CloseButton's identical `:focus-visible` block. */
 .interactive:focus-visible {
   outline: var(--dbm-border-width-2) solid var(--dbm-border-focus);

@@ -723,6 +723,44 @@ a.brand:focus-visible,
   }
 }
 
+/* The same once the bar has collapsed (`collapseBelow`): the links are in the menu, so the actions take the free room again and sit at the end
+   with the menu button. A set that scrolls in the bar (`scroll`) stays, so where one is centred or end-aligned it keeps the room. */
+@media not all and (min-width: 40rem) {
+  .collapseSm .inner:has(.links:is([data-align="center"], [data-align="end"])):not(:has(.scrollLinks:is([data-align="center"], [data-align="end"]))) .actions {
+    margin-inline-start: auto;
+  }
+}
+
+@media not all and (min-width: 48rem) {
+  .collapseMd .inner:has(.links:is([data-align="center"], [data-align="end"])):not(:has(.scrollLinks:is([data-align="center"], [data-align="end"]))) .actions {
+    margin-inline-start: auto;
+  }
+}
+
+@media not all and (min-width: 64rem) {
+  .collapseLg .inner:has(.links:is([data-align="center"], [data-align="end"])):not(:has(.scrollLinks:is([data-align="center"], [data-align="end"]))) .actions {
+    margin-inline-start: auto;
+  }
+}
+
+@media not all and (min-width: 80rem) {
+  .collapseXl .inner:has(.links:is([data-align="center"], [data-align="end"])):not(:has(.scrollLinks:is([data-align="center"], [data-align="end"]))) .actions {
+    margin-inline-start: auto;
+  }
+}
+
+@media not all and (min-width: 96rem) {
+  .collapse2xl .inner:has(.links:is([data-align="center"], [data-align="end"])):not(:has(.scrollLinks:is([data-align="center"], [data-align="end"]))) .actions {
+    margin-inline-start: auto;
+  }
+}
+
+@media not all and (min-width: 120rem) {
+  .collapse3xl .inner:has(.links:is([data-align="center"], [data-align="end"])):not(:has(.scrollLinks:is([data-align="center"], [data-align="end"]))) .actions {
+    margin-inline-start: auto;
+  }
+}
+
 
 /* `linkSize`: the text size, icon size (in the component) and padding of the links in a set, apart from the bar's height. The text steps
    are `Menu`'s own (xs, sm, base, md, lg); the padding is a link bar's, a little wider than a list row's. A set the menu panel copies

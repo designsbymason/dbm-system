@@ -169,4 +169,13 @@ describe("Text", () => {
       },
     );
   });
+
+  it("takes the monospace font and the brand colour from their tokens", () => {
+    render(
+      <Text fontFamily="mono" color="brand">
+        INV-2041
+      </Text>,
+    );
+    expect(screen.getByText("INV-2041")).toHaveStyle({ fontFamily: "var(--dbm-font-family-mono)", color: "var(--dbm-text-brand)" });
+  });
 });

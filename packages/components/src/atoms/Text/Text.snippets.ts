@@ -18,12 +18,12 @@ export const textSnippets = {
   allWeights: `{/* weight: "regular" (default) | "medium" | "semibold" | "bold" */}
 <Text weight="semibold">weight="semibold" — Design builds meaning</Text>`,
 
-  allColors: `{/* color: "primary" (default) | "secondary" | "tertiary" | "disabled" | "link" | "danger" | "warning" |
-    "success" | "info" */}
+  allColors: `{/* color: "primary" (default) | "secondary" | "tertiary" | "disabled" | "link" | "brand" | "danger" |
+    "warning" | "success" | "info" */}
 <Text color="secondary">color="secondary" — Design builds meaning</Text>`,
 
   fontFamily: `{/* fontFamily: "primary" (default, Nunito — body and UI copy) | "secondary" (Lora — long-form editorial
-    reading) */}
+    reading) | "mono" (the system monospace font — an ID, a figure or a version) */}
 <Text fontFamily="secondary">A passage of long-form editorial reading content.</Text>`,
 
   align: `{/* align: "start" (default) | "center" | "end" */}

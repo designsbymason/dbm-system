@@ -143,3 +143,8 @@ Its ends are `TimePicker`s, so it takes that component's fixes ([TimePicker](Tim
 
 **Verified:** the new unit tests and real-browser checks; typing, deleting, pasting and every key the Docs name in Chromium, Firefox and WebKit.
 **Not verified:** a real input method (Chromium's simulated one was used, and Firefox's order of events was written out in a unit test), a phone's keyboard, VoiceOver.
+
+## Audit finding 030: field heights in Firefox and Safari (2026-12-26, approved; stays Finalized)
+**Found and changed:** in the segments of the picker it is built from. Its own code is unchanged.
+**Verified:** every field at every size against a `Button`, in Chromium, Firefox and WebKit (`e2e/browsers.spec.ts`), failing on the old code in all three.
+**Not verified:** Safari itself and a phone.

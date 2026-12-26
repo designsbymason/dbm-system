@@ -1055,6 +1055,64 @@ export const HighlightInteraction: Story = {
   },
 };
 
+/** Rests the real mouse on an element (or away from everything), through the Chrome DevTools Protocol, mapping the test iframe's scale. */
+async function realHover(element: Element | null) {
+  const frame = window.frameElement?.getBoundingClientRect();
+  const scale = frame ? frame.width / window.innerWidth : 1;
+  const rect = element?.getBoundingClientRect();
+  const x = rect ? (frame?.left ?? 0) + (rect.left + rect.width / 2) * scale : 0;
+  const y = rect ? (frame?.top ?? 0) + (rect.top + rect.height / 2) * scale : 0;
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+}
+
+export const HoverInteraction: Story = {
+  name: "A hovered entry takes the tone's subtle fill and the stronger text, as the other navigation does — interaction test",
+  tags: ["!dev"],
+  argTypes: noControls,
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--dbm-space-6)" }}>
+      {(["brand", "neutral"] as const).map((tone) => (
+        <TableOfContents
+          key={tone}
+          tone={tone}
+          aria-label={tone}
+          activeId={`ho-${tone}-b`}
+          onActiveIdChange={() => {}}
+          items={[
+            { id: `ho-${tone}-a`, label: "Other" },
+            { id: `ho-${tone}-b`, label: "Current" },
+          ]}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const probe = document.createElement("span");
+    canvasElement.appendChild(probe);
+    const token = (name: string) => {
+      probe.style.color = `var(--dbm-${name})`;
+      return getComputedStyle(probe).color;
+    };
+    try {
+      for (const tone of ["brand", "neutral"] as const) {
+        const nav = within(within(canvasElement).getByRole("navigation", { name: tone }));
+        const other = nav.getByRole("link", { name: "Other" });
+        const current = nav.getByRole("link", { name: "Current" });
+        await expect(getComputedStyle(other).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+        await realHover(other);
+        await waitFor(() => expect(getComputedStyle(other).backgroundColor, `${tone} fill`).toBe(token(`bg-${tone}-subtle`)));
+        await waitFor(() => expect(getComputedStyle(other).color, `${tone} text`).toBe(token("text-primary")));
+        await realHover(current);
+        await waitFor(() => expect(getComputedStyle(current).backgroundColor, `${tone} current fill`).toBe(token(`bg-${tone}-subtle`)));
+        await expect(getComputedStyle(current).color, `${tone} current text`).toBe(token(tone === "brand" ? "text-brand" : "text-primary"));
+      }
+    } finally {
+      await realHover(null);
+      probe.remove();
+    }
+  },
+};
+
 export const RightToLeftInteraction: Story = {
   name: "Right-to-left marker on the right — interaction test",
   tags: ["!dev"],

@@ -32,6 +32,9 @@ export const badgeSnippets = {
 <Badge variant="solid" tone="warning">Pending</Badge>
 <Badge variant="solid" tone="danger">Failed</Badge>`,
 
+  smallCorners: `{/* rounded is true by default; off, the corners are small */}
+<Badge rounded={false} tone="brand">New</Badge>`,
+
   countWithMax: `{/* A count above max (99 by default) shows as "99+" */}
 <Badge tone="danger">{42}</Badge>
 <Badge tone="danger">{100}</Badge>`,
@@ -77,6 +80,7 @@ export interface BadgePlaygroundSnippetArgs {
   children?: unknown;
   tone?: BadgeTone;
   size?: BadgeSize;
+  rounded?: boolean;
   variant?: BadgeVariant;
   max?: number;
   hideZero?: boolean;
@@ -95,6 +99,7 @@ export function badgePlaygroundSnippet(args: BadgePlaygroundSnippetArgs): string
   const attributes: string[] = [];
   if (args.tone && args.tone !== "danger") attributes.push(`tone="${args.tone}"`);
   if (args.size && args.size !== "md") attributes.push(`size="${args.size}"`);
+  if (args.rounded === false && !args.dot) attributes.push("rounded={false}");
   if (args.variant && args.variant !== "solid") attributes.push(`variant="${args.variant}"`);
   if (args.max !== undefined && args.max !== 99) attributes.push(`max={${args.max}}`);
   if (args.hideZero) attributes.push("hideZero");

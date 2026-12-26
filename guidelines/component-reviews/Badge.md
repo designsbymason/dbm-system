@@ -11,3 +11,7 @@ Same review as the molecules' (standard: `07-storybook-and-documentation-standar
 ## Post-Finalization addition (2026-10-04, at explicit direction) — a `highlight` tone
 
 Adds `tone="highlight"` in all three presentations: `subtle` (`bg.highlight-subtle` / `text.highlight`, 6.64:1 light and 9.08:1 dark), `solid` (`bg.highlight` / `text.on-highlight`, 4.67:1 light and 6.42:1 dark) and `dot` (`bg.highlight`, 4.67:1 against `bg.surface` in light, over the 3:1 non-text floor) for the new yellow scale ([ADR-0042](../adr/0042-yellow-is-an-anchored-scale-with-its-own-light-end-chroma-and-the-highlight-semantic-family.md)). Purely additive, so `Badge` stays Finalized, with a scoped pass over the tone type and its JSDoc (`brand` and `highlight` are the non-status tones), the three class maps and CSS classes, the tone options and both All tones stories, the Show-code comment, the Design tokens table, and a unit test of the tokens in each presentation. Looked at in light (subtle) and dark (solid).
+
+## Audit finding 006: small corners (2026-12-26, approved; stays Finalized)
+**Added:** `rounded`, on by default; `rounded={false}` gives `radius.sm` ([ADR-0294](../adr/0294-tag-and-badge-take-rounded-on-by-default-with-small-corners-when-off-over-a-shape-prop-or-the-buttons-default.md)). Nothing that existed changes, and a badge's `dot` stays round.
+**Figma:** not drawn; listed under `notModelled` in the map.

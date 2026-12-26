@@ -12,6 +12,7 @@ export const propOrder = [
   "children",
   "tone",
   "size",
+  "rounded",
   "variant",
   "max",
   "hideZero",
@@ -91,6 +92,10 @@ import { Badge } from "@dbm-system/components";
 
 <Canvas of={BadgeStories.SolidStatusLabels} />
 
+### Small corners
+
+<Canvas of={BadgeStories.SmallCorners} />
+
 ### Count with max overflow (99+)
 
 <Canvas of={BadgeStories.CountWithMax} />
@@ -163,6 +168,8 @@ import { Badge } from "@dbm-system/components";
 
 - Match `size` to the density of the surrounding UI: `xs`/`sm` for compact lists and tables, `md`
   (the default) for standard content, `lg`/`xl` for higher-emphasis contexts.
+- Keep one shape per view: `rounded={false}` suits status labels in a table or a form, while a count
+  reads best as the default circle or pill. A `dot` is always round.
 - The defaults (`tone="danger"`, `variant="solid"`) suit the most common alerting case (errors,
   unread counts) — override `tone` for other meanings (`brand` for "New"/"Beta", `success`/
   `warning`/`info` for status) and `variant="subtle"` for lower-emphasis inline labels that
@@ -249,6 +256,7 @@ import { Badge } from "@dbm-system/components";
 <TokenRow token="bg.surface" usage="anchor mode's separating ring color" />
 <TokenRow token="border-width.2" usage="anchor mode's separating ring width" />
 <TokenRow token="radius.full" usage="badge shape (circle for one character, pill for more)" />
+<TokenRow token="radius.sm" usage="rounded={false}: the small corners" />
 <TokenRow token="badge.padding-inline.xs–badge.padding-inline.xl" usage="per-size horizontal padding (component-specific — no home on the primitive space scale)" />
 <TokenRow token="badge.size.xs–badge.size.xl" usage="per-size height/min-width diameter (component-specific)" />
 <TokenRow token="space.1–space.5" usage="per-size dot diameter" />

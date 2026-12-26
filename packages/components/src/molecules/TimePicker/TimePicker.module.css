@@ -99,7 +99,8 @@
   line-height: inherit;
   /* A segment is a target of at least 24 by 24 (WCAG 2.5.8). The negative margin keeps the field's height where the text is shorter. */
   margin-block: min(0px, calc((var(--dbm-line-height-tight) * 1em - var(--dbm-space-6)) / 2));
-  min-block-size: var(--dbm-space-6);
+  /* Set, not a minimum: Firefox and WebKit never draw a native input shorter than its font's normal line, which is over 24px at `lg` and `xl`. */
+  block-size: max(var(--dbm-space-6), 1em * var(--dbm-line-height-tight));
   min-inline-size: var(--dbm-space-6);
   outline: none;
   padding: 0;

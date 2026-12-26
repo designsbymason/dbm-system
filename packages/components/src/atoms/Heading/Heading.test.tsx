@@ -351,4 +351,13 @@ describe("Heading", () => {
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
+
+  it("takes the monospace font and the brand colour from their tokens", () => {
+    render(
+      <Heading fontFamily="mono" color="brand">
+        Release 42
+      </Heading>,
+    );
+    expect(screen.getByRole("heading")).toHaveStyle({ fontFamily: "var(--dbm-font-family-mono)", color: "var(--dbm-text-brand)" });
+  });
 });

@@ -28,6 +28,7 @@ export type TextColor =
   | "tertiary"
   | "disabled"
   | "link"
+  | "brand"
   | "danger"
   | "warning"
   | "success"
@@ -36,9 +37,11 @@ export type TextColor =
 /**
  * `primary` is Nunito (UI text); `secondary` is Lora, the token system's
  * editorial/display family — meant for longer-form reading content, which
- * is exactly what body copy set with `Text` often is.
+ * is exactly what body copy set with `Text` often is. `mono` is the
+ * system monospace font, as in `Code`, for text whose characters should line
+ * up.
  */
-export type TextFontFamily = "primary" | "secondary";
+export type TextFontFamily = "primary" | "secondary" | "mono";
 
 export type TextElement = "p" | "span" | "div" | "label" | "legend";
 
@@ -80,13 +83,15 @@ export type TextProps<E extends TextElement = "p"> = {
    */
   weight?: TextWeight;
   /**
-   * Semantic text color.
+   * Semantic text color. `brand` is the theme's own colour, for a short
+   * accent such as an eyebrow or a price; it doesn't mean "link".
    * @default 'primary'
    */
   color?: TextColor;
   /**
    * Font family. `secondary` switches to Lora for editorial/long-form
-   * reading content.
+   * reading content, and `mono` to the system monospace font for an
+   * ID, a figure or a version. It sets the look only: use `Code` for text that is code.
    * @default 'primary'
    */
   fontFamily?: TextFontFamily;

@@ -94,3 +94,9 @@ A disabled inline picker's area is dimmed; a read-only one is not.
 
 ## Audit finding 001: the shadow in a dark theme of any name (2026-12-25, approved; stays Finalized)
 The shadow is the theme's own `shadow.*` token, and no longer depends on the theme's name ([ADR-0287](../adr/0287-each-theme-sets-its-own-shadows-raised-edge-and-colour-scheme-over-components-reading-the-themes-name.md)). The shipped themes look the same.
+
+## Audit finding 030: field heights in Firefox and Safari (2026-12-26, approved; stays Finalized)
+**Found:** its own text input had `Input`'s fault: taller than its line in Firefox and WebKit, and tall letters cut off in Chromium.
+**Changed:** the same set height and negative margin as `Input` ([Input](Input.md)). `TagsInput`'s small difference from `Input`'s height is a recorded decision and stays.
+**Verified:** every field at every size against a `Button`, in Chromium, Firefox and WebKit (`e2e/browsers.spec.ts`), failing on the old code in all three.
+**Not verified:** Safari itself and a phone.

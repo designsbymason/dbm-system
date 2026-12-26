@@ -20,7 +20,7 @@ See `deviations` in the map. Three are worth knowing: a long label is shortened 
 
 ## Not drawn
 
-`xs` and `xl`, hover on a selected tag, a disabled selected tag, the remove glyph's own hover and focus, and the mount and press motion.
+`rounded={false}` (small corners, which would double the set: [ADR-0294](../../adr/0294-tag-and-badge-take-rounded-on-by-default-with-small-corners-when-off-over-a-shape-prop-or-the-buttons-default.md); on an instance, set the corner radius to `radius/sm` by hand), `xs` and `xl`, hover on a selected tag, a disabled selected tag, the remove glyph's own hover and focus, and the mount and press motion.
 
 ## Review
 
@@ -31,3 +31,5 @@ See `deviations` in the map. Three are worth knowing: a long label is shortened 
 2026-11-28 (the maintainer's direction, not a reopened review): prototype interactions: the `default` variants change to `hover` while hovering. Read back; not played, since the API cannot run a prototype.
 
 2026-12-05 (the maintainer's change, not a reopened review): `Components/Tag` renamed `Control/Medium` and `Components/Control` renamed `Control/Strong` ([ADR-0257](../../adr/0257-control-text-is-a-general-role-in-four-groups-in-figma-over-a-text-style-per-control.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.
+
+2026-12-26 (the maintainer's direction, not a reopened review): the spec frame's "Not modelled here" line adds `rounded` and says "13 of 23 props in code". Nothing drawn changed.

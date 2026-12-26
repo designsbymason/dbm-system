@@ -78,7 +78,7 @@ by default a `<p>`, or whatever element `as` specifies (`span`, `div`, `label`, 
 
 <Canvas of={TextStories.AllColors} />
 
-### Font family (primary vs secondary/editorial)
+### Font family (primary, secondary/editorial, mono)
 
 <Canvas of={TextStories.FontFamily} />
 
@@ -113,6 +113,8 @@ by default a `<p>`, or whatever element `as` specifies (`span`, `div`, `label`, 
   text is a real form label (pair it with `htmlFor`).
 - Set `fontFamily="secondary"` for longer-form reading content (an article, a long description)
   where the editorial serif reads better than the UI font.
+- Set `fontFamily="mono"` for an ID, a version or a figure whose characters should line up, and
+  `color="brand"` for a short accent, such as the line above a page's title.
 - Reach for `wrap="balance"` on a short, prominent line (an empty-state message, a card title) where
   an evenly-broken line reads more polished than the browser's default break.
 - Use `truncate` when a line count genuinely needs a hard cap (a card summary, a table cell) —
@@ -131,6 +133,10 @@ by default a `<p>`, or whatever element `as` specifies (`span`, `div`, `label`, 
 - Don't use `color="disabled"` to just mean "less important" — it's a specific, WCAG-exempt
   disabled-state pairing; use `color="tertiary"` or `color="secondary"` for de-emphasized-but-still-
   active text instead.
+- Don't use `fontFamily="mono"` for text that is code — it only changes the look. `Code` and `CodeBlock`
+  render a real `<code>` element.
+- Don't put `color="brand"` on `bg.neutral-subtle-hover` in dark mode, where it is 3.63:1 (Purple) and 3.16:1
+  (Emerald), under 4.5:1. On `bg.surface`, `bg.preview` and `bg.neutral-subtle` it passes in every theme.
 
 </Callout>
 </div>
@@ -210,12 +216,14 @@ by default a `<p>`, or whatever element `as` specifies (`span`, `div`, `label`, 
 <TokenRow token="text.tertiary" usage="color=&quot;tertiary&quot;" />
 <TokenRow token="text.disabled" usage="color=&quot;disabled&quot;" />
 <TokenRow token="text.link" usage="color=&quot;link&quot;" />
+<TokenRow token="text.brand" usage="color=&quot;brand&quot;" />
 <TokenRow token="text.danger" usage="color=&quot;danger&quot;" />
 <TokenRow token="text.warning" usage="color=&quot;warning&quot;" />
 <TokenRow token="text.success" usage="color=&quot;success&quot;" />
 <TokenRow token="text.info" usage="color=&quot;info&quot;" />
 <TokenRow token="font-family.primary" usage="Nunito, the default UI font family" />
 <TokenRow token="font-family.secondary" usage="Lora, via fontFamily=&quot;secondary&quot;" />
+<TokenRow token="font-family.mono" usage="the monospace font stack, via fontFamily=&quot;mono&quot;" />
 <TokenRow token="font-size.xs–font-size.6xl" usage="the full size scale — every size step maps to one token" />
 <TokenRow token="font-weight.regular" usage="weight=&quot;regular&quot; (default)" />
 <TokenRow token="font-weight.medium" usage="weight=&quot;medium&quot;" />

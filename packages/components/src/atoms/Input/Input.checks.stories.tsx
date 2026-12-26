@@ -1,15 +1,22 @@
 import { MagnifyingGlassIcon } from "@dbm-system/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
+import { Button } from "../Button";
 import { Icon } from "../Icon";
 import { Combobox } from "../../organisms/Combobox";
 import { PasswordInput } from "../../molecules/PasswordInput";
 import { SearchInput } from "../../molecules/SearchInput";
+import { ColorPicker } from "../../organisms/ColorPicker";
 import { DatePicker } from "../../organisms/DatePicker";
+import { DateRangePicker } from "../../organisms/DateRangePicker";
+import { MultiSelect } from "../../organisms/MultiSelect";
 import { EditableText } from "../../molecules/EditableText";
+import { NumberInput } from "../../molecules/NumberInput";
+import { PinInput } from "../../molecules/PinInput";
 import { Select } from "../../molecules/Select";
 import { TagsInput } from "../../molecules/TagsInput";
 import { TimePicker } from "../../molecules/TimePicker";
+import { TimeRangePicker } from "../../molecules/TimeRangePicker";
 import { Textarea } from "../Textarea";
 import { Input } from "./Input";
 import type { InputSize } from "./Input.types";
@@ -285,4 +292,127 @@ export const AutoResizeRefits: Story = {
     await waitFor(() => expect(field.clientHeight).toBeGreaterThan(wide));
     await waitFor(fits);
   },
+};
+
+const fruit = [{ value: "a", label: "Apple" }];
+
+// Every one-line control that sits beside a `Button` in a form. `e2e/browsers.spec.ts` measures this story in Firefox and WebKit too: both make a
+// native `<input>` at least as tall as its font's normal line, which Chromium does only for a date or a time.
+const oneLineFields: Record<string, (size: InputSize, label: string) => React.ReactElement> = {
+  input: (size, label) => <Input size={size} aria-label={label} defaultValue="text" />,
+  "input date": (size, label) => <Input size={size} type="date" aria-label={label} />,
+  "input time": (size, label) => <Input size={size} type="time" aria-label={label} />,
+  "input clear": (size, label) => <Input size={size} aria-label={label} defaultValue="text" onClear={() => {}} />,
+  search: (size, label) => <SearchInput size={size} aria-label={label} />,
+  password: (size, label) => <PasswordInput size={size} aria-label={label} />,
+  number: (size, label) => <NumberInput size={size} aria-label={label} defaultValue={3} />,
+  combobox: (size, label) => <Combobox size={size} aria-label={label} options={fruit} />,
+  "date picker": (size, label) => <DatePicker size={size} aria-label={label} />,
+  "date range": (size, label) => <DateRangePicker size={size} aria-label={label} />,
+  "time picker": (size, label) => <TimePicker size={size} aria-label={label} />,
+  "time range": (size, label) => <TimeRangePicker size={size} aria-label={label} />,
+  "color picker": (size, label) => <ColorPicker size={size} aria-label={label} defaultValue="#336699" />,
+  "editable text": (size, label) => <EditableText size={size} aria-label={label} defaultValue="text" />,
+  "editable text open": (size, label) => <EditableText size={size} aria-label={label} defaultValue="text" defaultEditing />,
+  select: (size, label) => (
+    <Select size={size} aria-label={label} placeholder="Pick one">
+      <Select.Option value="a">Apple</Select.Option>
+    </Select>
+  ),
+  "empty select": (size, label) => (
+    <Select size={size} aria-label={label}>
+      <Select.Option value="a">Apple</Select.Option>
+    </Select>
+  ),
+  "empty clearable select": (size, label) => (
+    <Select size={size} aria-label={label} onClear={() => {}}>
+      <Select.Option value="a">Apple</Select.Option>
+    </Select>
+  ),
+};
+
+/** The box a field is drawn in: the outermost element with a border. */
+const boxOf = (element: Element) =>
+  [element, ...Array.from(element.querySelectorAll("*"))].find((each) => {
+    const style = getComputedStyle(each);
+    return parseFloat(style.borderTopWidth) > 0 && style.position !== "absolute" && each.getBoundingClientRect().width > 24;
+  })!;
+
+export const EveryFieldIsAsTallAsAButton: Story = {
+  name: "Every one-line field is as tall as a Button of its size, empty or filled",
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-4)" }}>
+      {sizes.map((size) => (
+        <div key={size} data-size={size} style={{ display: "grid", gap: "var(--dbm-space-1)", justifyItems: "start" }}>
+          <Button size={size}>Save</Button>
+          {Object.entries(oneLineFields).map(([name, render]) => (
+            <div key={name} data-field={name}>
+              {render(size, `${size} ${name}`)}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const size of sizes) {
+      const group = canvasElement.querySelector(`[data-size="${size}"]`)!;
+      const button = group.querySelector("button")!.getBoundingClientRect().height;
+      for (const name of Object.keys(oneLineFields)) {
+        const field = boxOf(group.querySelector(`[data-field="${name}"]`)!);
+        expect(Math.abs(field.getBoundingClientRect().height - button), `${size} ${name}`).toBeLessThan(0.6);
+      }
+    }
+  },
+};
+
+const typedFields = {
+  input: <Input aria-label="input" defaultValue="Å" />,
+  combobox: <Combobox aria-label="combobox" options={fruit} />,
+  "tags input": <TagsInput aria-label="tags input" />,
+  "multi select": <MultiSelect aria-label="multi select" options={fruit} />,
+  "color picker": <ColorPicker aria-label="color picker" defaultValue="#336699" />,
+} as const;
+
+export const TallLettersAreNotCutOff: Story = {
+  name: "A field's input is taller than its font's own line, so the top of a tall letter is never cut off",
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-2)", maxInlineSize: "24rem" }}>
+      {sizes.map((size) => (
+        <div key={size} data-size={size} style={{ display: "grid", gap: "var(--dbm-space-2)" }}>
+          {Object.entries(typedFields).map(([name, field]) => (
+            <div key={name} data-field={name}>
+              <field.type {...(field.props as object)} {...({ size, "aria-label": `${size} ${name}` } as object)} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    for (const input of Array.from(canvasElement.querySelectorAll<HTMLInputElement>('input:not([type="hidden"], [aria-hidden="true"])'))) {
+      const style = getComputedStyle(input);
+      const line = document.createElement("span");
+      Object.assign(line.style, { fontFamily: style.fontFamily, fontSize: style.fontSize, lineHeight: "normal", display: "inline-block" });
+      line.textContent = "Ågjp";
+      canvasElement.append(line);
+      const needed = line.getBoundingClientRect().height;
+      line.remove();
+      expect(input.clientHeight + 0.5, input.getAttribute("aria-label") ?? "input").toBeGreaterThanOrEqual(needed);
+    }
+  },
+};
+
+export const TypedInEveryBrowser: Story = {
+  name: "The fields e2e/browsers.spec.ts types into in Chromium, Firefox and WebKit",
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--dbm-space-4)", justifyItems: "start" }}>
+      <Input aria-label="Name" />
+      <NumberInput aria-label="Amount" />
+      <PinInput aria-label="Code" length={6} />
+      <TimePicker aria-label="Start" />
+      <DatePicker aria-label="Due" format="dmy" />
+    </div>
+  ),
 };

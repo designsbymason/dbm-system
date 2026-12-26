@@ -97,18 +97,19 @@ const meta: Meta<typeof Heading> = {
         "tertiary",
         "disabled",
         "link",
+        "brand",
         "danger",
         "warning",
         "success",
         "info",
       ],
-      description: "Semantic text color.",
+      description: "Semantic text color. brand is the theme's own colour; it doesn't mean \"link\".",
     },
     fontFamily: {
       control: "select",
-      options: ["primary", "secondary"],
+      options: ["primary", "secondary", "mono"],
       description:
-        "Font family. primary switches to Nunito, for UI-dense/enterprise sections that want headings to stay consistent with the rest of the interface rather than the editorial serif.",
+        "Font family. primary switches to Nunito, for UI-dense/enterprise sections that want headings to stay consistent with the rest of the interface rather than the editorial serif, and mono to the system monospace font, for a heading that is an ID, a figure or a version.",
     },
     wrap: {
       control: "select",
@@ -339,7 +340,7 @@ export const AllSizes: Story = {
 };
 
 export const FontFamily: Story = {
-  name: "Font family (secondary/editorial vs primary)",
+  name: "Font family (secondary/editorial, primary, mono)",
   parameters: { docs: { source: { code: headingSnippets.fontFamily } } },
   // `fontFamily` is the deliberate varying axis; `children` is hardcoded
   // per instance to describe each. Everything else stays live and shared.
@@ -360,6 +361,9 @@ export const FontFamily: Story = {
         </Heading>
         <Heading {...args} fontFamily="primary" truncate={parseTruncateArg(args.truncate)}>
           fontFamily=&quot;primary&quot; (Nunito) — UI-dense/enterprise heading.
+        </Heading>
+        <Heading {...args} fontFamily="mono" truncate={parseTruncateArg(args.truncate)}>
+          fontFamily=&quot;mono&quot; (system monospace) — an ID, a figure or a version.
         </Heading>
       </Stack>
     );

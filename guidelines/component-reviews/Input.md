@@ -89,3 +89,9 @@ Real clicks and keys in Chromium. All findings below were approved and fixed the
 Checked after the fixes: unit and story tests of both components and the components that draw them, and a browser check at 320px, in forced colours and with a disabled `fieldset`.
 
 Figma: the set needs no redraw. The spec frame's "Not modelled here" line was updated with approval (19 of 28 to 20 of 29, adding `labels` and the read-only note).
+
+## Audit finding 030: field heights in Firefox and Safari (2026-12-26, approved; stays Finalized)
+**Found:** Firefox and WebKit never draw a native input shorter than its font's normal line, so a field was 4 to 6px taller than a `Button` of its size in Firefox and 2 to 6px in WebKit. In Chromium a `date` or `time` field was 2 to 5px taller, and the tops of tall letters (Å, a Thai vowel mark) were cut off.
+**Changed:** the input has a set height, `space.1` over its line on each side, given back by a negative margin. `SearchInput`, `PasswordInput`, `NumberInput`, `Combobox` and `EditableText` draw with it.
+**Verified:** every field at every size against a `Button`, in Chromium, Firefox and WebKit (`e2e/browsers.spec.ts`), failing on the old code in all three.
+**Not verified:** Safari itself and a phone.

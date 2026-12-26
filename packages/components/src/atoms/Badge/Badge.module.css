@@ -9,6 +9,11 @@
   white-space: nowrap;
 }
 
+/* `rounded={false}`: small corners. After `.root`, whose radius it replaces. */
+.square {
+  border-radius: var(--dbm-radius-sm);
+}
+
 /*
  * Sizes (text/count content). Sixth revision (2026-08-16, at explicit
  * direction — increase the right/left padding back to 6px): every size's

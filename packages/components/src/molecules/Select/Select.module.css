@@ -54,6 +54,8 @@
 
 /* The value's own span (Radix drops a `className` on it): a word longer than the field breaks instead of spilling. */
 .trigger > span {
+  /* One line, even with no text in it (no value and no `placeholder`), so an empty Select is as tall as a filled one. */
+  min-block-size: calc(1em * var(--dbm-line-height-tight));
   min-inline-size: 0;
   overflow-wrap: anywhere;
   text-align: start;

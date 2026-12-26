@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { UserCircleIcon, ShoppingCartIcon } from "@dbm-system/icons";
 import { Badge } from "../../atoms/Badge";
+import { Button } from "../../atoms/Button";
 import { IconButton } from "../../atoms/IconButton";
 import { send } from "../../molecules/CodeBlock/browserProtocol";
 import { Navbar } from "./Navbar";
@@ -2197,5 +2198,85 @@ export const LinksHiddenBelowAStepOnAPhone: Story = {
     await expect(getComputedStyle(nav).display).toBe("none");
     await expect(canvas.queryByRole("button", { name: "Menu" })).toBeNull();
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  },
+};
+
+/** The space between the last control of a bar and the bar's end, and the bar's own padding there. */
+function endGap(bar: Element) {
+  const inner = bar.querySelector("header")!.firstElementChild!.firstElementChild!;
+  const box = inner.getBoundingClientRect();
+  const controls = Array.from(inner.querySelectorAll("a, button"))
+    .map((each) => each.getBoundingClientRect())
+    .filter((rect) => rect.width > 0);
+  const style = getComputedStyle(inner);
+  const gap = style.direction === "rtl" ? Math.min(...controls.map((rect) => rect.left)) - box.left : box.right - Math.max(...controls.map((rect) => rect.right));
+  return { gap, padding: px(style.paddingInlineEnd) };
+}
+
+type CollapseStep = "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+
+const AlignedBars = ({ steps }: { steps: readonly CollapseStep[] }) => (
+  <div style={{ display: "grid", gap: "var(--dbm-space-2)" }}>
+    {steps.flatMap((collapseBelow) =>
+      (["start", "center", "end"] as const).flatMap((align) =>
+        (["ltr", "rtl"] as const).flatMap((dir) =>
+          [false, true].map((inColumns) => {
+            const name = [collapseBelow, align, dir, inColumns ? "columns" : "plain"].join(" ");
+            const parts = (
+              <>
+                <Navbar.Brand href="/">dbM</Navbar.Brand>
+                <Navbar.Links align={align} aria-label={`${name} links`}>
+                  <Navbar.Link href="/work">Work</Navbar.Link>
+                </Navbar.Links>
+                <Navbar.Actions>
+                  <Button size="sm">Hire</Button>
+                </Navbar.Actions>
+              </>
+            );
+            return (
+              <section key={name} aria-label={`${name} bar`} data-bar={name}>
+                <Navbar aria-label={name} collapseBelow={collapseBelow} dir={dir}>
+                  {inColumns ? (
+                    <Navbar.Row columns="balanced" columnsBelow={collapseBelow}>
+                      {parts}
+                    </Navbar.Row>
+                  ) : (
+                    parts
+                  )}
+                </Navbar>
+              </section>
+            );
+          }),
+        ),
+      ),
+    )}
+  </div>
+);
+
+const actionsAreAtTheEnd = async (canvasElement: HTMLElement) => {
+  const bars = Array.from(canvasElement.querySelectorAll("[data-bar]"));
+  await expect(bars.length).toBeGreaterThan(0);
+  for (const bar of bars) {
+    const { gap, padding } = endGap(bar);
+    await expect(Math.abs(gap - padding), `${bar.getAttribute("data-bar")}: ${gap}px of room after the menu button`).toBeLessThan(1);
+  }
+};
+
+export const ActionsAtTheEndOnceTheLinksCollapse: Story = {
+  name: "Once centred or end-aligned links are in the menu, the actions and the menu button sit at the end — layout test",
+  render: () => <AlignedBars steps={["xl", "2xl", "3xl"]} />,
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBeLessThan(1280);
+    await actionsAreAtTheEnd(canvasElement);
+  },
+};
+
+export const ActionsAtTheEndOnAPhone: Story = {
+  name: "On a phone the actions and the menu button sit at the end at every collapse step and alignment — layout test",
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  render: () => <AlignedBars steps={["sm", "md", "lg", "xl", "2xl", "3xl"]} />,
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBeLessThan(640);
+    await actionsAreAtTheEnd(canvasElement);
   },
 };

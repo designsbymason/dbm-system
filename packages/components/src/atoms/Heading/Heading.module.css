@@ -30,6 +30,13 @@
   --heading-trim-end: var(--dbm-heading-trim-secondary-end);
 }
 
+/* No trim tokens for this font, so where `text-box-trim` isn't supported (Firefox) `trim` does nothing with it. Set, so a value can't be inherited. */
+.fontFamilyMono {
+  font-family: var(--dbm-font-family-mono);
+  --heading-trim-start: 0;
+  --heading-trim-end: 0;
+}
+
 .truncate {
   -webkit-box-orient: vertical;
   display: -webkit-box;
@@ -204,6 +211,10 @@
 
 .colorSuccess {
   color: var(--dbm-text-success);
+}
+
+.colorBrand {
+  color: var(--dbm-text-brand);
 }
 
 .colorInfo {

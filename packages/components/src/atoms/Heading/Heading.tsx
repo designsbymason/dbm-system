@@ -92,6 +92,7 @@ const colorClass: Record<TextColor, string | undefined> = {
   tertiary: styles.colorTertiary,
   disabled: styles.colorDisabled,
   link: styles.colorLink,
+  brand: styles.colorBrand,
   danger: styles.colorDanger,
   warning: styles.colorWarning,
   success: styles.colorSuccess,
@@ -101,6 +102,7 @@ const colorClass: Record<TextColor, string | undefined> = {
 const fontFamilyClass: Record<TextFontFamily, string | undefined> = {
   primary: styles.fontFamilyPrimary,
   secondary: styles.fontFamilySecondary,
+  mono: styles.fontFamilyMono,
 };
 
 const HeadingImpl = forwardRef<HTMLElement, HeadingProps<ElementType>>(function Heading(

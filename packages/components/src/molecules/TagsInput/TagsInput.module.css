@@ -137,6 +137,9 @@
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;
+  /* A set height, a little over its line, given back by the margin: see `Input`'s own input. */
+  block-size: calc(1em * var(--dbm-line-height-tight) + 2 * var(--dbm-space-1));
+  margin-block: calc(-1 * var(--dbm-space-1));
   min-inline-size: 0;
   outline: none;
   padding: 0;

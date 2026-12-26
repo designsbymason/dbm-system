@@ -86,3 +86,9 @@ Fixed: a read-only field took pasted tags; "+N more" and "Show less" dropped foc
 In a `Dialog`, Escape on typed text closes the dialog.
 
 Fixed: in a `Dialog`, the first Escape clears the text and the dialog stays open.
+
+## Audit finding 030: field heights in Firefox and Safari (2026-12-26, approved; stays Finalized)
+**Found:** its own text input had `Input`'s fault: taller than its line in Firefox and WebKit, and tall letters cut off in Chromium.
+**Changed:** the same set height and negative margin as `Input` ([Input](Input.md)). `TagsInput`'s small difference from `Input`'s height is a recorded decision and stays.
+**Verified:** every field at every size against a `Button`, in Chromium, Firefox and WebKit (`e2e/browsers.spec.ts`), failing on the old code in all three.
+**Not verified:** Safari itself and a phone.

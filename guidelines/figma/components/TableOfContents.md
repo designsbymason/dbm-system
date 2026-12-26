@@ -34,6 +34,7 @@ The second component of the Navigation batch.
     - at least `space/6` tall, `radius/sm`.
   - **Content:** `space/2` apart: an Icon, the number, the label (`Body/Regular/sm`, `base` or `md`, wrapping) and the `trailing` slot.
   - **Label colours:** `text/secondary` at rest, `text/primary` on hover, and `text/brand` on the current entry.
+  - **Hover:** the link box is filled with `bg/brand-subtle`.
   - **Highlight:** a current entry with `highlightActive` is tinted `bg/brand-subtle`.
   - **Focus:** Link's ring, `border-width/2` `border/focus` at a `space/1` offset round the link box.
   - **Disabled:** `opacity/40` on the link box.
@@ -125,3 +126,5 @@ Not checked: a pixel comparison with Storybook.
 Code Connect reads back as `TableOfContents` at `packages/components/src/molecules/TableOfContents/TableOfContents.tsx` on all 15 variants, with the toggles as `Button`, the dropdown as `Popover` and the carets as `Icon`. `.TableOfContents.Entry` is hidden, so it is not published and has no mapping of its own. Approved by the maintainer 2026-12-02.
 
 2026-12-05 (the maintainer's change, not a reopened review): `Components/TableOfContentsTitle` merged into the shared `Body/Strong` text styles ([ADR-0256](../../adr/0256-medium-semibold-and-underlined-body-text-are-shared-body-roles-in-figma-over-a-text-style-per-component.md)), with the same values, so nothing looks different; every layer was repointed, and the spec frame and recipes name the new styles. Node ids and Code Connect are unchanged.
+
+2026-12-26 (the maintainer's direction, not a reopened review): the link box of the 24 `hover` entries is filled with `bg/brand-subtle`, as the code now does (audit finding 013). Node ids and Code Connect are unchanged.

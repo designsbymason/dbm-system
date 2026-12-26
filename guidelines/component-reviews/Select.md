@@ -700,3 +700,9 @@ The shadow is the theme's own `shadow.*` token, and no longer depends on the the
 **Changed:** the Docs page and the component's own description, which the manifest carries, say to use `Combobox` above about 100 options, and `Select` warns once in development when it opens with more than 500. Props and look are unchanged.
 **Verified:** a unit test of the warning, failing on the old code.
 **Not verified:** a real phone.
+
+## Audit finding 039: an empty Select was shorter (2026-12-26, approved; stays Finalized)
+**Found:** with no value and no `placeholder`, the trigger had no text and lost its line: 28px tall at `md` against 42px.
+**Changed:** the text keeps the height of one line when it is empty, also with `onClear`. Nothing is added for a screen reader to read.
+**Verified:** at every size in Chromium, Firefox and WebKit, failing on the old code.
+**Not verified:** Safari itself and a phone.

@@ -43,5 +43,9 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    // The other two engines run `browsers.spec.ts` alone: what an engine decides (field heights, typed text). The screenshots and the
+    // manager's checks stay in Chromium.
+    { name: "firefox", testMatch: "browsers.spec.ts", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", testMatch: "browsers.spec.ts", use: { ...devices["Desktop Safari"] } },
   ],
 });

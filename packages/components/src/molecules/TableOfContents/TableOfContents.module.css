@@ -131,16 +131,20 @@
 /* `a.…` (element-qualified) so each wins over `Link`'s own colour rules, `:visited` included. A long unbroken
    word can't push the outline wider. */
 a.link,
-a.link:visited,
-a.pill,
-a.pill:visited {
+a.link:visited {
   color: var(--dbm-text-secondary);
   overflow-wrap: anywhere;
 }
 
-a.link:hover,
-a.pill:hover {
+/* The fill the other navigation takes on hover, in the outline's tone. It is faint on its own (1.04 to 1.4:1 against the page), so the text
+   gets stronger too, as `Tabs`' does. */
+a.link:hover {
+  background-color: var(--dbm-bg-brand-subtle);
   color: var(--dbm-text-primary);
+}
+
+.toneNeutral a.link:hover {
+  background-color: var(--dbm-bg-neutral-subtle);
 }
 
 /* The current entry. Its weight doesn't change, so the text never reflows as the outline follows the scroll. */

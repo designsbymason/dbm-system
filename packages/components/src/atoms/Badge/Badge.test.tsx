@@ -464,4 +464,20 @@ describe("Badge", () => {
     );
     expect((await axe(container)).violations).toHaveLength(0);
   });
+
+  it("is a pill by default, has small corners with rounded={false}, and a dot stays round", () => {
+    render(
+      <>
+        <Badge data-testid="pill">New</Badge>
+        <Badge data-testid="square" rounded={false}>
+          New
+        </Badge>
+        <Badge data-testid="dot" dot rounded={false} />
+      </>,
+    );
+    expect(screen.getByTestId("pill")).toHaveStyle({ borderRadius: "var(--dbm-radius-full)" });
+    expect(screen.getByTestId("square")).toHaveStyle({ borderRadius: "var(--dbm-radius-sm)" });
+    expect(screen.getByTestId("square")).not.toHaveAttribute("rounded");
+    expect(screen.getByTestId("dot")).toHaveStyle({ borderRadius: "var(--dbm-radius-full)" });
+  });
 });

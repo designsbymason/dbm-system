@@ -131,7 +131,7 @@ jobs:
   # same setup (workspace build + a real Chromium via Playwright) and a
   # second full checkout/install/build cycle would just duplicate that cost.
   #
-  # This job installs OS packages for Chromium and compares a screenshot
+  # This job installs OS packages for its browsers and compares a screenshot
   # against a baseline, so it is the one job that can notice an OS change. Pin
   # it to one image while GitHub moves `ubuntu-latest` to a new Ubuntu version
   # (guidelines/02-tech-stack-and-structure.md, "Scheduled maintenance").
@@ -156,11 +156,12 @@ jobs:
       - name: Build workspace packages
         run: pnpm build
 
-      - name: Install Playwright browser
+      # Firefox and WebKit run only `e2e/browsers.spec.ts` (field heights, typed text).
+      - name: Install Playwright browsers
         working-directory: packages/components
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      - name: Run visual regression tests
+      - name: Run visual regression and cross-browser tests
         working-directory: packages/components
         run: pnpm test:visual
 

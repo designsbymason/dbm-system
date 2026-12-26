@@ -116,3 +116,8 @@ Fixed: a disabled `fieldset` closes the list, and in a `Dialog` Escape clears ty
 ## Audit finding 031: renamed props (2026-12-26, approved; stays Finalized)
 **Changed:** `loading` is now `isLoading`, and `error` is now `hasLoadError` ([ADR-0293](../adr/0293-a-boolean-that-is-not-html-says-is-or-has-so-loading-becomes-isloading-and-a-list-that-failed-is-hasloaderror-over-keeping-both-names.md)). The behaviour and the look are unchanged. An old name is a type error, and a warning in development.
 **Verified:** by a test that gives each component its old name and its new one.
+
+## Audit finding 030: field heights in Firefox and Safari (2026-12-26, approved; stays Finalized)
+**Found and changed:** in the text input it shares ([Input](Input.md), [TagsInput](TagsInput.md)). Its own code is unchanged. `EditableText` no longer grows when editing starts in Firefox and WebKit.
+**Verified:** every field at every size against a `Button`, in Chromium, Firefox and WebKit (`e2e/browsers.spec.ts`), failing on the old code in all three.
+**Not verified:** Safari itself and a phone.

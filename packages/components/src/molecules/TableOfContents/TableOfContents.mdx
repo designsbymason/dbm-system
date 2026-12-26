@@ -384,7 +384,8 @@ pixels tall at every size.
 is 7.07:1 (Purple) and 5.83:1 (Emerald) in light, 5.32:1 and 4.63:1 in dark there; the `"neutral"` tone is 6.59:1 and
 7.47:1 for entries and 13.53:1 and 9.66:1 for the current one. By default (`highlightActive`), the current entry's text sits on its tone's fill: `text.brand` on `bg.brand-subtle` is
 7.03:1 (Purple) and 5.83:1 (Emerald) in light, 8.29:1 and 7.22:1 in dark; `text.primary` on
-`bg.neutral-subtle` is 13.53:1 and 9.66:1. In dark mode `bg.brand-subtle` is a step darker than the surface and
+`bg.neutral-subtle` is 13.53:1 and 9.66:1. A hovered entry takes its tone's fill too, with `text.primary` on it: at least 13.46:1 in light and
+9.66:1 in dark. In dark mode `bg.brand-subtle` is a step darker than the surface and
 only about 1.1:1 from it, which is why the bar stays the main cue. The track the bars sit on (`border.default`) is a decorative line and isn't held to 3:1.
 
 </Callout>
@@ -447,8 +448,8 @@ only about 1.1:1 from it, which is why the bar stays the main cue. The track the
 <TokenRow token="text.secondary" usage="an entry at rest" />
 <TokenRow token="text.primary" usage="the title; a hovered entry; the current entry in the neutral tone" />
 <TokenRow token="text.brand" usage="the current entry in the brand tone" />
-<TokenRow token="bg.brand-subtle" usage="the current entry's background with highlightActive, brand tone" />
-<TokenRow token="bg.neutral-subtle" usage="the current entry's background with highlightActive, neutral tone" />
+<TokenRow token="bg.brand-subtle" usage="a hovered entry's background, and the current entry's with highlightActive, brand tone" />
+<TokenRow token="bg.neutral-subtle" usage="a hovered entry's background, and the current entry's with highlightActive, neutral tone" />
 <TokenRow token="bg.surface" usage="the bar's background while it is sticky and folded, and the sticky row's, which is also the colour a row's faded ends fade into" />
 <TokenRow token="z-index.sticky" usage="the sticky, folded bar's layer" />
 <TokenRow token="border-width.1" usage="the rule under the sticky, folded bar" />

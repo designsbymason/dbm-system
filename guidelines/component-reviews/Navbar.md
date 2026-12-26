@@ -198,3 +198,8 @@ The shadow is the theme's own `shadow.*` token, and no longer depends on the the
 **Found:** `Navbar` could not be used with its parts in a server file, and with the parts imported by name it was drawn differently there from a client file.
 **Changed:** each part has a name of its own, and `Navbar` recognises its parts through one shared helper ([ADR-0292](../adr/0292-every-part-has-a-name-of-its-own-and-a-parent-recognises-it-through-one-helper-over-dotted-names-only-or-a-server-build.md)). The look and the props are unchanged.
 **Verified:** `check-fresh-app` compares the HTML of the two files with Turbopack and webpack in Chromium, and fails on the old code.
+
+## Audit finding 012: actions not at the end on a phone (2026-12-26, approved; stays Finalized)
+**Found:** with centred or end-aligned links and `collapseBelow`, the actions and the menu button stayed beside the logo once the links were in the menu: 194px of free room after them at 375px wide, and over 1,700px at `3xl`. `hideBelow` had a rule for this and `collapseBelow` did not.
+**Changed:** the same rule for all six `collapseBelow` steps. Links that scroll in the bar stay there, so a centred or end-aligned set of those keeps the room.
+**Verified:** real-browser checks at every step, alignment and direction, with and without `columns`, failing on the old code; Chromium, Firefox and WebKit by hand at `md`.

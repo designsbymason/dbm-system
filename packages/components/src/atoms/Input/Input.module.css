@@ -290,6 +290,12 @@
      own line-height for the Button/Input size-parity math in each
      `.sizeX`'s `padding-block` below. */
   line-height: inherit;
+  /* Its height is set, not left to the browser: Firefox and WebKit never draw a native input shorter than its font's normal line, and
+     Chromium does the same for a date or a time, which made the field taller than a Button of its size. It is `space.1` taller than its
+     line on each side, so the top of a tall letter (an accented capital, a Thai vowel mark) is not cut off, and the negative margin gives
+     that back, so the row is still one line high. `TagsInput`'s and `ColorPicker`'s own inputs do the same. */
+  block-size: calc(1em * var(--dbm-line-height-tight) + 2 * var(--dbm-space-1));
+  margin-block: calc(-1 * var(--dbm-space-1));
   min-width: 0;
   outline: none;
   padding: 0;
