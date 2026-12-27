@@ -1,5 +1,126 @@
 # @dbm-system/components
 
+## 0.6.0
+
+### Minor Changes
+
+- 1c28fcb: Accessibility fixes, most of them for screen readers, high contrast, long words and large text.
+  
+  - **Menus open with VoiceOver's press.** `Menu`, `Menubar` and `Navbar.Group` now open on a click that comes with no pointer or key event, which is also what a voice command and `element.click()` send.
+  - **A `Toast` raised as a dialog closes is read out.** It appears at once and is announced when the dialog has gone. One raised over a dialog that stays open is read too. If you delayed the toast to work around this, you can stop.
+  - **`ref.focus()` works on every form control.** On `Calendar`, `CheckboxGroup`, `ColorPicker`, `DatePicker`, `DateRangePicker`, `EditableText`, `FileUpload`, `RangeSlider`, `RatingInput`, `Slider`, `TimePicker` and `TimeRangePicker` it goes to the first part a person would use, so React Hook Form can focus a field that is wrong. The `ref` still holds the same element.
+  - **The selected item shows in high contrast** in `Radio`, `Tabs`, `EditorTabs` and `Pagination`.
+  - **A word longer than the line breaks** instead of running off a phone's screen, in the components that show text, among them `Card`, `Alert`, `Accordion`, `Checkbox`, `Radio`, the form field parts, `Popover`, `Tooltip`, `Dialog`, `Drawer`, `Timeline` and `Navbar.Brand`.
+  - **`Sidebar` labels are no longer cut** when text is enlarged.
+  - **`Calendar`'s focus ring is drawn another way**, so that VoiceOver reads each date. It looks the same.
+  - **`CommandPalette`, and any dialog that opens on a text field, no longer opens in silence** when a keyboard shortcut opens it. `Dialog`, `AlertDialog` and `Drawer` take focus themselves, then pass it straight to the control that had it before, so a `focusin` listener hears one more event. `CommandPalette` points at a command once the person types or moves.
+  - **Tab works in Safari after a `Tour` or a dialog that opened with the page** closes. It starts from the top of the page.
+  
+  New: `Tabs.List` takes `labels` for its scroll buttons, and `TableToolbar.Filters` takes `labels.close`.
+  
+  `AppShell.Sidebar` is now a region named "Sidebar", so what surrounds the navigation is in a landmark. Translate the name with `labels.region`. A test that finds regions by role will find this one too.
+- 6e2600b: **Breaking: `loading` is now `isLoading`, and `error` on a list is now `hasLoadError`.** Every component now uses the same word for the same thing. Only the names change: the behaviour and the look are the same.
+  
+  | Where | Before | After |
+  |---|---|---|
+  | `Switch`, `Combobox`, `MultiSelect`, `CommandPalette`, `DataTable`, `Table.Body`, `TableToolbar.Summary`, `Timeline`, `Toast`, `Tree` | `loading` | `isLoading` |
+  | `toast({ ... })` and `update(id, { ... })` | `loading: true` | `isLoading: true` |
+  | `Combobox`, `MultiSelect`, `CommandPalette` | `error` | `hasLoadError` |
+  
+  **To upgrade:** run your type check and rename what it reports. In a JavaScript app, look in the browser console: in development each component given an old name says the new one.
+  
+  **Leave these as they are:** `loading` on `Image` and `Avatar`, `toast.promise({ loading, success, error })`, `labels.loading` and `labels.error`, and `loadingRows`, `loadingCount`, `loadingIds` and `loadingLabel`. `hasError` still marks a field as invalid.
+- e7d6ed6: Fields line up with buttons in every browser, and labels and text have a few more options.
+  
+  - **Every one-line field is as tall as a `Button` of its size in Firefox and Safari**, where fields were up to 6px taller. A `date` or `time` `Input` was also too tall in Chrome. If you corrected this with your own CSS, you can remove it.
+  - **Tall letters are no longer cut off** in a text field in Chrome, such as Å or a Thai vowel mark.
+  - **An empty `Select` keeps its height** when it has no value and no `placeholder`.
+  - **`Navbar` puts its actions and menu button at the end** once centred or end-aligned links have collapsed into the menu.
+  - **A `TableOfContents` entry has a background on hover**, as the other navigation does.
+  - New: `Text` and `Heading` take `fontFamily="mono"` and `color="brand"`.
+  - New: `Tag` and `Badge` take `rounded`. It is `true` by default, and `rounded={false}` gives small corners.
+- 02eabcb: The manifest tells an agent more, and the MCP server finds more. Nothing was removed or renamed.
+  
+  - Each component's file defines the types its props name, in `types`: every field of `DataTableColumn`, `TourStep` or `DialogLabels`, with its type, default and description.
+  - Allowed values inside `Responsive<…>` are listed. `"valueType": "number"` says the listed values are numbers, so `level` takes `2` and not `"2"`.
+  - `keywords` holds other words for a component. A search for "snackbar", "modal", "chip" or "data grid", or a plural, finds the right one, and a search that finds nothing says what to do next.
+  - `dbm_get_component` takes `type`, and a part's full name such as `Navbar.Link`. `dbm_get_tokens` takes a token as `color.bg.brand`. A category, group or component that does not exist is an error that lists the valid ones, not an empty list.
+  - Every example compiles, and a check keeps it so.
+  - `Tour`'s entry in the Figma map names values and props that exist.
+  - The descriptions of `Slider`'s `id` and `data-testid` say they are on the thumb, and those of `Button`'s and `IconButton`'s `variant` say `tertiary` is the quietest.
+- 2f5644f: **Breaking:** the token `--dbm-bg-canvas` is renamed `--dbm-bg-preview`. It is the fill behind a component demo, and its old name read like the page's background, which is `--dbm-bg-surface`.
+  
+  To upgrade, search your code for `--dbm-bg-canvas`. Where it colours a page, use `--dbm-bg-surface`. Anywhere else, use `--dbm-bg-preview`, which has the same values.
+  
+  Also in this release:
+  
+  - New: `@dbm-system/components/base.css`, optional styles for the page itself (no margin, and the theme's background, text colour and font). Without them a dark theme leaves the page white. Import it beside `styles.css`; any rule of yours for `body` wins over it.
+  - `ThemeProvider` with `mode="system"` no longer fades from light to dark when the page loads. The guides now show a small script that avoids the flash of light altogether.
+  - `tokens.json` says what `--dbm-bg-surface` and `--dbm-bg-preview` are for.
+  - The setup guides are corrected for Next.js, Astro and right-to-left pages, and a new guide covers unit tests in jsdom.
+- 94e93de: A brand of your own, in one CSS file.
+  
+  - **New: `@dbm-system/tokens/css/custom-theme.css`** holds the shared tokens and a default for every theme token, light and dark. Import it and set only what differs, about a dozen tokens. The new guide, "Create your own theme", has an example and the contrast to check.
+  - **`ThemeProvider` takes any `brand` name** and still suggests `purple` and `emerald`. In TypeScript, `useTheme().brand` can now be any string: code that passes it to something typed `"purple" | "emerald"` needs a check.
+  - **A dark theme can have any name.** Shadows, the edge of an elevated `Card` and the browser's scrollbars depended on a name ending in `-dark`. Each theme now sets them: `--dbm-shadow-xs` to `--dbm-shadow-xl`, `--dbm-border-raised` and `--dbm-color-scheme`. The shipped themes look the same. A dark theme of your own whose name does not end in `-dark` needs these tokens added.
+  - **A theme copied from an older version keeps working.** A theme token it does not know has a fallback, so a link in a selected table row keeps its colour.
+  - **Nested `ThemeProvider`s show the innermost theme**, whichever mounts or changes first, and hand back the outer one's current theme.
+  - **`CodeBlock` uses the mono font token**, as `Code` and `Kbd` do.
+  - A theme may set the font families and corner radii; the guide lists which.
+
+### Patch Changes
+
+- 02eabcb: Each package ships its `CHANGELOG.md`, so you, or an agent doing an upgrade, can read what changed and how to migrate without leaving the project.
+- ce35ac9: `AGENTS.md` now names the exceptions to its two general rules. For `size`, it lists the components with fewer steps, another default or a scale of their own. For state, it says that text fields take the native `onChange`, and that `Checkbox`, `Radio`, `Switch` and the menus' `CheckboxItem` take `checked`, `defaultChecked` and `onCheckedChange`.
+  
+  The README says the components are built to meet WCAG 2.2 AA and links to the known exceptions, instead of stating it as achieved.
+- 2f82e41: Lighter pages in Next.js and Astro, and a smaller package.
+  
+  - **New: every component has a path of its own**, such as `@dbm-system/components/Button`. Use it in a Next.js server file and for an Astro component with a `client:` directive. There the main import made a page download components it did not use: a Next.js page with one `Button` could carry 121 KB of gzipped JavaScript and now carries 4 KB, and Astro sent the whole library. Everywhere else keep `import { Button } from "@dbm-system/components"`, which is unchanged. The Frameworks guide has a table of which to use.
+  - **The package is 18 MB on disk instead of 25 MB.** It no longer ships source maps for the CommonJS file and the stylesheet.
+  - **`Select` warns in development when it opens with more than 500 options.** It draws them all, which is slow on a phone. Use `Combobox` for more than about 100.
+  - The docs state the stylesheet's size: about 67 KB gzipped, whichever components you use.
+  - The Icons guide and the icons README say how much a Next.js page downloads when server files use many icons, and how to keep it small.
+- c059bf2: Icons work everywhere the components do. A Next.js server file can import an icon, render it and pass it as a prop (`<Button leadingIcon={PlusIcon}>`), `require()` loads both packages in Node instead of crashing, and TypeScript finds every icon under `nodenext` and `node16`. Every name is still there, and app bundles don't grow. The installed package is larger (about 8 MB), because its CommonJS file now includes Phosphor. If you re-exported icons from a `"use client"` file to work around this, you can import them directly again.
+- c159012: The examples in the types, the manifest and the Figma map use invented names. The app is "dbM" in the `AppShell` and `PageShell` examples, and `Blockquote`'s example no longer misquotes a real person. No component changed.
+- 3460c5e: Pickers work inside a `Dialog` or a `Drawer` again in a new install. Since 17 December 2026 a new install got two versions of some shared Radix packages, so `Combobox`, `MultiSelect`, `DatePicker`, `ColorPicker` and `Popover` could not be used there, `Select` could not be used with the keyboard, and Escape closed the whole dialog. Every Radix dependency is now an exact version. If you pinned `@radix-ui` packages in your own `overrides` to work around this, you can remove them.
+- 6e2600b: Parts work in Next.js server files, and types that fit more apps.
+  
+  - **New: every part has a name of its own**, such as `CardHeader` for `Card.Header`. Use it in a Next.js server file, where `Card.Header` fails with "Element type is invalid". Everywhere else both names work and are the same component. The Frameworks guide has an example.
+  - **A component with parts looks the same from a server file as from a client file.** `Navbar`, `Splitter`, `Stepper`, `Timeline`, `Carousel` and others look for their own parts, and could not find them there.
+  - **`Link` and `Breadcrumb.Link` need no `href` with `asChild`**, since the router's link inside holds the address: `<Link asChild><RouterLink to="/docs">Docs</RouterLink></Link>`. Without `asChild`, `href` is still required.
+  - **The types pass with `exactOptionalPropertyTypes` and library checking on.** `AppShell`, `PageShell` and `PageHeader` failed.
+  - The component manifest gives each part's own name, and the MCP server finds a part by either name.
+- ec3bb62: The time and date pickers read what you type correctly.
+  
+  - **`TimePicker` and `TimeRangePicker` no longer lose a digit.** Typing `130` in a 12-hour field gives 01:30; it gave 01:00.
+  - **All four read digits written with an input method once.** Composing `12` could give 11 in the first segment and more digits in the next.
+  - **`DatePicker` and `DateRangePicker` clear a segment when a phone keyboard deletes it without a key press, or with Cut.** They ignored both.
+  - **Date segments are at least 24 by 24 pixels**, as time segments are, so a date field is a few pixels wider at sizes `xs` to `md`.
+  - **`DateRangePicker`'s dash** dims with a disabled pair and goes with the end date where the pair wraps. With `showPicker={false}` there is no empty status region.
+  - **Escape closes `TimeRangePicker`'s shared panel from the end time too.** With `openOnFocus` and a half-typed end time, it stayed open.
+- 4d80f6a: `PinInput` keeps every character you type.
+  
+  - **Characters typed right after the field gets focus are no longer lost**, which made automated sign-in tests fail now and then.
+  - **A code typed with an input method is written once.** Full-width digits from a Japanese keyboard could come out doubled.
+  - **Backspace goes back a cell each time.** In the middle of a code, a second press used to delete the character after.
+  - **Shift with Left or Home selects to the left in Firefox**, as it did in other browsers.
+  - An emoji works as a `placeholder`.
+- 9c3e0b3: A responsive value affects only the component it is set on. A `Stack`, `Grid`, `GridItem`, `List`, `Container`, `Bleed`, `DescriptionList` or `Divider` nested inside another of its kind used to take the outer one's responsive values over its own, so a column inside a row that stacks on phones became a row too. A nested `Grid` or `GridItem` that left a prop unset also took the outer one's plain value, and so did a responsive value with no `base`. If a layout of yours relied on that, set the prop on the inner component. If you repeated a value at every breakpoint to work around it, you can go back to the plain value.
+- 8d4d9f1: Right-to-left, digits and translation.
+  
+  - **Right-to-left follows `dir` in every build.** In an app built with Vite 8 or Next.js 16, arrows, sliders, switches, fades and drawers mirrored by the page's `lang` and not by `dir`, so an English page with `dir="rtl"` was half mirrored. They now follow the nearest `dir`.
+  - **A full-screen `Dialog` and `ImageViewer` keep clear of a phone's notch in right-to-left pages.** On a phone held sideways, the space for the notch was on the wrong side.
+  - **`PinInput` takes digits of any script.** Arabic, Persian and full-width digits, typed or pasted, are written as 0 to 9 in the field and in the value. A character rewritten in the middle of a full code no longer sends the caret to the end.
+  - **New: `LabelsProvider`** translates the words components write themselves, once for the whole app: `<LabelsProvider labels={{ Dialog: { close: "Fermer" } }} formatNumber={format}>`. The parts inside a component follow, such as the calendar in a `DatePicker`. A component's own `labels` and `formatNumber` still win. See the new guide, "Translate your app".
+- 177d8f6: Works with Tailwind 4, under a strict content security policy, and in forms without JavaScript.
+  
+  - **New: `@dbm-system/components/styles.layer.css`**, for Tailwind 4. Import it in place of `styles.css` and a class such as `bg-red-500` on a component wins. `styles.css` is unchanged and stays the one to use with Tailwind 3 or plain CSS.
+  - **`base.css` gives way to a utility class on `<body>`.**
+  - **Under `style-src 'self'`** the page no longer scrolls behind an open dialog, and `ScrollArea` and the `Select` list no longer show the browser's scrollbar. The Frameworks guide has a full policy.
+  - **`Select`, `Slider` and `RangeSlider` send their value from a form with JavaScript off**, or sent before it has loaded. A required `Select` with a value no longer stops such a form.
+  - **A `disabled` `Slider` or `RangeSlider` no longer sends its value with the form**, as a native disabled field does not. If your server relied on it, send the value in a hidden input of your own.
+
 ## 0.5.0
 
 ### Minor Changes

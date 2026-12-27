@@ -1,5 +1,11 @@
 # @dbm-system/utils
 
+## 0.6.0
+
+### Patch Changes
+
+- 02eabcb: Each package ships its `CHANGELOG.md`, so you, or an agent doing an upgrade, can read what changed and how to migrate without leaving the project.
+
 ## 0.5.0
 
 No changes in this release.
