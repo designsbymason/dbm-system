@@ -140,7 +140,7 @@ try {
   await page.waitForTimeout(1200);
   await page.locator("#start").scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  for (const name of ["npm", "yarn", "pnpm"]) {
+  for (const name of ["npm", "yarn", "bun", "pnpm"]) {
     await page.getByRole("tab", { name, exact: true }).last().click();
   }
   const modeButton = page.getByRole("button", { name: /(light|dark) mode/i }).first();
