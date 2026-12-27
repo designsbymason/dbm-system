@@ -1,6 +1,6 @@
 # 0261 — The Figma library has its own version, starting at 1.0.0, and each version records the code version it was drawn against, over sharing the npm version
 
-**Status:** Accepted · **Date:** 2026-12-08
+**Status:** Accepted · **Date:** 2026-12-08 · **Amended 2026-12-27** — one exception recorded, version 1.2.0; the decision itself is unchanged
 
 ## Context
 
@@ -13,6 +13,7 @@ The Figma library is versioned on its own, in semantic form, and the first track
 - **A version is cut at each library publish.** Its number is the one on the cover's top line and the heading of its Changelog entry.
 - **Each Changelog entry records the `@dbm-system/components` version it was drawn against** ("Matches `@dbm-system/components` 0.4.0"), the date, and what changed in the file. That line is the baseline `/figma-drift` compares from.
 - **What the number means:** a major version for a change that breaks a designer's work (a property renamed or removed, a component replaced, a variable renamed); a minor version for a component, property, value or page added; a patch for a correction that changes no property or name (a spacing, a label, a description).
+  *(Amended 2026-12-27: version 1.2.0 is an exception, by the maintainer's decision. It renames a variable, `bg/canvas` to `bg/preview`, and the property `loading` to `isLoading` on five components, which this rule makes a major version. Both were renamed in place, not replaced. The rule stands for later versions.)*
 - The version no longer follows `package.json`; the command that publishes (`/figma-publish`) takes the number from the maintainer.
 
 ## Alternatives considered

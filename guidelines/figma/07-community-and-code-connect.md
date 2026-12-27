@@ -4,7 +4,7 @@ What we have decided, what is recommended and what is not yet verified about pub
 
 ## The Community file
 
-**Published 2026-12-08** (version 1.0.0, MIT; 1.1.0 since). Whether library mode was available, and whether a mapping reaches a Community copy, are still unverified.
+**Published 2026-12-08** (version 1.0.0, MIT; 1.2.0 since 2026-12-27). Whether library mode was available, and whether a mapping reaches a Community copy, are still unverified.
 
 | Point | Status |
 |---|---|
