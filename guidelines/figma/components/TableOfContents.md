@@ -107,7 +107,7 @@ Checked on the two sets:
 - **Slots:** the `trailing` slot's Badge preference.
 - **Interactions:** the 48 hover interactions on the `default` entries.
 - **Defaults:** each matches the code's.
-- **Configuration:** the descriptions and documentation links, the Section fill bound to `bg/canvas`, and no layer outside the Section, which sits between Breadcrumb and Tabs, 400 px apart.
+- **Configuration:** the descriptions and documentation links, the Section fill bound to `bg/preview`, and no layer outside the Section, which sits between Breadcrumb and Tabs, 400 px apart.
 - **Spec frame:** no matrix cell overflows, and the Badge reached the first entry's slot in the example.
 - **Components page:** the row links to `Spec: TableOfContents`, Drawn, 61 of 91.
 

@@ -83,7 +83,7 @@ Checked on the set:
 - **Values:** heights of 39, 42 and 54 px, padding, radius and segment widths against the code.
 - **Interactions:** the 6 hover interactions.
 - **Themes:** 30 text layers in each of the four modes, none under 4.5:1 (the lowest is 4.7:1, in `purple-light`).
-- **Configuration:** the description, documentation link and Section fill bound to `bg/canvas`.
+- **Configuration:** the description, documentation link and Section fill bound to `bg/preview`.
 - **Components page:** the row links to `Spec: DatePicker`, Drawn, 74 of 87.
 
 Code Connect is mapped by the maintainer once the file is published.

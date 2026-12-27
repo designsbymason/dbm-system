@@ -4,7 +4,7 @@ What we have decided, what is recommended and what is not yet verified about pub
 
 ## The Community file
 
-**Published 2026-12-08** (version 1.0.0, MIT). Whether library mode was available, and whether a mapping reaches a Community copy, are still unverified.
+**Published 2026-12-08** (version 1.0.0, MIT; 1.1.0 since). Whether library mode was available, and whether a mapping reaches a Community copy, are still unverified.
 
 | Point | Status |
 |---|---|
@@ -22,8 +22,8 @@ Code Connect links a Figma component to a code component with a prop mapping, so
 
 - **How it is used here (decided, ADR-0243):** mappings are entered by hand in Figma's Code Connect screen, one per drawn component, as the path of its source file and its name; nothing is sent through MCP, no `*.figma.tsx` file is committed and no token is stored. The prop mapping stays in the map.
 - **Nothing secret travels.** A mapping holds the component name, the import path (`@dbm-system/components`) and the prop mapping, all public. What stays private is the access token and the working file's key.
-- **What reaches people who install the packages:** nothing today, because the mappings live in the Figma file, not in the package. **Recommended:** ship the name-based map with `@dbm-system/components` and serve it from the MCP server, so an agent working from a copy of our library translates its designs correctly with no Figma plan needed. It changes a published package, so it needs its own ADR and a changeset; it is a row in [open-items.md](../open-items.md).
-- **Layering (recommended):** the map shipped with the package works for everyone; Code Connect is an optional layer for those whose plan allows it.
+- **What reaches people who install the packages:** the name-based map, shipped with `@dbm-system/components` and served by the MCP server ([ADR-0244](../adr/0244-the-figma-map-ships-in-the-components-package-and-the-mcp-server-serves-it-over-leaving-it-in-the-repository-or-adding-it-to-the-manifest.md)), so an agent working from a copy of our library translates its designs correctly with no Figma plan needed. The Code Connect mappings live in the Figma file, not in the package.
+- **Layering:** the map shipped with the package works for everyone; Code Connect is an optional layer for those whose plan allows it.
 
 ## Verified: what the plan allows
 
@@ -55,7 +55,7 @@ Code Connect links a Figma component to a code component with a prop mapping, so
 ## Order of work
 
 1. Done: Card is drawn and the pilot review gate is held (2026-11-22).
-2. Done: the file is published to the team library, the MCP route is refused, the Code Connect UI saves mappings that MCP reads, and a file that uses the library shows them (above). Every drawn component is mapped by path and name (all 36, each read back with `get_code_connect_map` when it was approved); a new component is mapped the same way when it is drawn.
+2. Done: the file is published to the team library, the MCP route is refused, the Code Connect UI saves mappings that MCP reads, and a file that uses the library shows them (above). Every drawn component is mapped by path and name (each read back with `get_code_connect_map` when it was approved); a new component is mapped the same way when it is drawn.
 3. Done: ADR-0243 supersedes ADR-0241 (no `/figma-connect`; mappings are entered by hand), and ADR-0244 decides that the map ships in the components package and the MCP server serves it.
 4. Done (2026-12-08): ADR-0244 is built. The components build copies the map to `dist/figma-map.json` after `check-figma-map` passes, the package exports it as `@dbm-system/components/figma-map.json`, and `@dbm-system/mcp` serves it with `dbm_get_figma_map`; the changeset ships it in the next release.
 5. Done: Phases 5 to 7, the atoms, molecules and organisms: all 87 drawable components are approved and mapped (the list is in [components/README.md](./components/README.md)).

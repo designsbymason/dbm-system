@@ -87,7 +87,7 @@ Checked on the two sets:
 - **Interactions:** the 16 hover interactions on the `default` days.
 - **Defaults:** both match the code's.
 - **Size:** 294 by 333 px, the code's seven 42 px days wide.
-- **Configuration:** the descriptions and documentation links, the Section fill bound to `bg/canvas` between ButtonGroup and Checkbox, 400 px apart, and no visible layer outside it (the hidden legends and footers of the lower variants sit below it).
+- **Configuration:** the descriptions and documentation links, the Section fill bound to `bg/preview` between ButtonGroup and Checkbox, 400 px apart, and no visible layer outside it (the hidden legends and footers of the lower variants sit below it).
 - **Spec frame:** no matrix cell overflows.
 - **Components page:** the row links to `Spec: Calendar`, Drawn, 64 of 91.
 

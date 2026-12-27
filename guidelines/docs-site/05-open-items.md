@@ -12,7 +12,7 @@ Recorded here so they are not re-asked; the detail is in the file named.
 
 | Item | Decision | Where |
 |---|---|---|
-| Where the docs live | Storybook; the website is the home page, the 404 and the agent files | [ADR-0220](../adr/0220-the-docs-website-is-the-home-page-only-and-storybook-is-the-documentation-with-a-header-that-links-into-it-and-search-over-its-index-over-docs-pages-on-the-website.md) |
+| Where the docs live | Storybook; the website is the home page, the 404, the accessibility and legal pages and the agent files | [ADR-0220](../adr/0220-the-docs-website-is-the-home-page-only-and-storybook-is-the-documentation-with-a-header-that-links-into-it-and-search-over-its-index-over-docs-pages-on-the-website.md) |
 | Storybook's sidebar | Getting started, Guides, Foundations, Components (the Index first, then every component alphabetically, no tier or category groups), and Templates (its own Index first), all but Getting started collapsed on load; no component address changes | [02-structure.md](./02-structure.md) §2 |
 | The header | Logo and version; Docs and Foundations menus and a Components link into Storybook; search, mode, GitHub (Storybook is in the Docs menu and the phone panel). On the home page only | [02-structure.md](./02-structure.md) §1 |
 | Search | `CommandPalette` over Storybook's `index.json`; Pagefind goes | [ADR-0220](../adr/0220-the-docs-website-is-the-home-page-only-and-storybook-is-the-documentation-with-a-header-that-links-into-it-and-search-over-its-index-over-docs-pages-on-the-website.md) |
@@ -47,5 +47,5 @@ None about the website. Open items about the design system and the published pac
 ## 4. Gaps this plan depends on
 
 - **Phase 8 outputs:** all built and shipped: the manifest and its split files, the publish pipeline (the packages are on npm with provenance) and the consumer stylesheet and token loading ([ADR-0175](../adr/0175-a-consumer-imports-an-explicit-stylesheet-and-one-bundled-theme-file-and-supplies-the-fonts-over-implicit-css-or-shipped-fonts.md)).
-- **Search engines and Storybook:** its pages render with JavaScript inside an iframe, so indexing is partial until the plain-text copies exist (S4).
+- **Search engines and Storybook:** its pages render with JavaScript inside an iframe, so indexing may be partial; the plain-text copies (`02-structure.md` §6) make the content readable either way.
 - **No analytics** means no reader numbers. A later change needs a new ADR.

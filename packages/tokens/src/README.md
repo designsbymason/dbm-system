@@ -1,4 +1,4 @@
-Token JSON files live here (built out in Phase 2; corrected 2026-08-12 — this file previously described them as "not yet in place," which stopped being true back in Phase 2). Structure, per `guidelines/03-token-system-spec.md`:
+The token JSON files. Structure, per `guidelines/03-token-system-spec.md`:
 
 ```
 src/
@@ -16,6 +16,7 @@ src/
 │   ├── purple-dark.json
 │   ├── emerald-light.json
 │   └── emerald-dark.json
+├── theme-fallbacks.json  # a fallback for each semantic token added after a theme could have been written without it (ADR-0287)
 └── component/            # one file per component that needs a scale of its own (avatar.json, badge.json, ...)
 ```
 

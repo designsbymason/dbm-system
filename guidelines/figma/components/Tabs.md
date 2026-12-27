@@ -112,7 +112,7 @@ Checked on the two sets:
 - **Exposure and slots:** the 315 tabs are not exposed (ADR-0260), and the 63 panel slots are unclipped and merged into one `panel` property.
 - **Interactions:** the 48 hover interactions on the `default` tabs.
 - **Defaults:** each matches the code's.
-- **Configuration:** the descriptions and documentation links, the Section fill bound to `bg/canvas`, and no layer outside the Section.
+- **Configuration:** the descriptions and documentation links, the Section fill bound to `bg/preview`, and no layer outside the Section.
 - **Spec frame:** no matrix cell overflows; the Properties rows, 11 recipes and the starter examples are in place.
 - **Components page:** the Tabs row links to `Spec: Tabs`, Drawn, 60 of 91.
 

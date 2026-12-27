@@ -11,7 +11,7 @@ A component is drawn when it has something to see: **87 of the 121 components** 
 Not drawn, and listed on the Components page's table of what is not drawn, with the reason:
 
 - **Templates:** `AppShell` and `PageShell`.
-- **Non-visual utilities:** `ClientOnly`, `DirectionProvider`, `FocusTrap`, `Portal`, `ThemeProvider`, `VisuallyHidden`.
+- **Non-visual utilities:** `ClientOnly`, `DirectionProvider`, `FocusTrap`, `LabelsProvider`, `Portal`, `ThemeProvider`, `VisuallyHidden`.
 - **Layout primitives:** `Box`, `Stack`, `Grid`, `GridItem`, `Center`, `Container`, `Bleed`, `Affix`, `AspectRatio`, `Spacer`. Figma expresses these as auto layout, so the Layout page explains them as patterns.
 - **Behaviour only:** `Collapse`, `SkipLink` (a link that shows only while it has keyboard focus) and `BackToTop` (a rounded `IconButton` with an up arrow, fixed to a corner and shown once the page is scrolled; its recipe is in the table, [ADR-0247](../adr/0247-backtotop-is-not-drawn-and-is-a-rounded-iconbutton-with-an-up-arrow-over-drawing-it-as-a-component.md)).
 - **Provided as styles:** `Backdrop`, as the paint styles `Backdrop/20`, `40`, `60` and `80` and the effect style `Backdrop/blur` ([ADR-0246](../adr/0246-skiplink-is-not-drawn-and-backdrop-is-provided-as-figma-styles-over-drawing-either-as-a-component.md)).

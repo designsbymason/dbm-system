@@ -20,7 +20,7 @@ An agentic React component library: accessible, token-driven and fully typed, wi
 ## Why DBM System
 
 - **Built for agents as well as people.** Every component has full TypeScript types, JSDoc and a snippet for each example. The package ships a machine-readable manifest of every component, an index of every design token and an `AGENTS.md` usage guide, and a read-only MCP server a coding agent can ask, so it works from structured facts instead of guessing.
-- **Token-driven theming.** One semantic token layer carries two brands, Purple and Emerald, each in light and dark. Switching a theme changes no component code.
+- **Token-driven theming.** One semantic token layer carries two brands, Purple and Emerald, each in light and dark, and a shipped base file lets you [add a brand of your own](https://dbm-system.com/storybook/?path=/docs/guides-create-your-own-theme--docs). Switching a theme changes no component code.
 - **Accessible by default.** WCAG 2.2 AA is the goal for every component: contrast, keyboard navigation, focus states and ARIA, with automated checks on each one. The known exceptions are listed in the [Accessibility guide](https://dbm-system.com/storybook/?path=/docs/guides-accessibility--docs).
 - **Responsive and right-to-left.** Every component works across the whole breakpoint scale and in both text directions.
 - **A small dependency surface.** Radix UI Primitives for interaction and Phosphor Icons, nothing else at runtime. Animation is plain CSS driven by motion tokens.
@@ -33,10 +33,11 @@ An agentic React component library: accessible, token-driven and fully typed, wi
 pnpm add @dbm-system/components @dbm-system/tokens @dbm-system/icons
 ```
 
-React 18 or newer is a peer dependency, and the last two versions of Chrome, Edge, Firefox and Safari are supported. Import the stylesheet and one theme once, in your app's entry, and choose the theme on the root element:
+React 18 or newer is a peer dependency, and the last two versions of Chrome, Edge, Firefox and Safari are supported. Import the stylesheets and one theme once, in your app's entry, and choose the theme on the root element:
 
 ```ts
 import "@dbm-system/components/styles.css";
+import "@dbm-system/components/base.css"; // optional: the page's background, text colour and font
 import "@dbm-system/tokens/css/purple-light.bundled.css";
 ```
 

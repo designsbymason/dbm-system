@@ -45,6 +45,7 @@ Every menu link goes into Storybook in the same tab. The menus are on the home p
 | `/404` | Not found, with search | Astro |
 | `/accessibility`, `/privacy`, `/terms` | The accessibility statement for the site, the Privacy Policy and the Terms of Use ([ADR-0224](../adr/0224-the-website-carries-a-privacy-policy-and-terms-of-use-as-two-pages-of-its-own-over-putting-them-in-storybook-or-leaving-them-out.md)) | Astro, plain prose in `src/pages/` |
 | `/AGENTS.md`, `/manifest.json`, `/llms.txt`, `/llms-full.txt` and `/docs/<id>.md` | The agent files (§6) | Generated at assembly by `apps/docs/scripts/generate-agent-files.mjs`, not committed; published whether or not the home page is live |
+| `/third-party-licenses.txt` | The license notices of what the site contains ([ADR-0295](../adr/0295-the-website-publishes-one-license-file-generated-from-what-its-builds-contain-over-keeping-the-notices-in-each-script-or-a-list-kept-by-hand.md)), linked from the Terms of Use | Generated at assembly by `apps/docs/scripts/generate-licenses.mjs`, not committed |
 | `/sitemap.xml`, `/robots.txt` | §12 | Generated at assembly by `apps/docs/scripts/assemble-seo.mjs` from Storybook's own (it leaves out a root page marked `noindex`); not committed |
 | `/storybook/` | The documentation | The `storybook-static` build |
 
@@ -55,12 +56,12 @@ A version path (`/v1/…`) is added from 1.0; until then the site is the latest 
 | Group | Pages |
 |---|---|
 | **Getting started** | Introduction · Installation · Quick start · Frameworks · AI agents · MCP server · Changelog (generated from the packages' `CHANGELOG.md` at build) · FAQ |
-| **Guides** | Theming · Create your own theme · Accessibility (with the statement: what components are built to do, how it is checked, the known exceptions, browsers, how to report) · Responsive · Translate your app · Right-to-left · Composition patterns · Hooks and utilities · Icons |
+| **Guides** | Theming · Create your own theme · Accessibility (with the statement: what components are built to do, how it is checked, the known exceptions, browsers, how to report) · Responsive · Translate your app · Right-to-left · Hooks and utilities · Composition patterns · Icons · Testing your app · Figma library |
 | **Foundations** | Overview · Color · Typography · Spacing · Radius · Shadows · Motion · Icon sizes · Miscellaneous · Breakpoints |
 | **Components** | **Index** (the Components table) first, then every component alphabetically by name (the two application shells included), a part under its component; tier and category are in `componentCatalog.json` and the Index table, not in the sidebar ([ADR-0225](../adr/0225-storybooks-sidebar-lists-every-component-alphabetically-in-one-group-and-a-catalog-holds-tier-and-category-over-tier-and-category-groups-in-the-story-title.md)); no component address changes |
 | **Templates** | **Index** (the Templates table, which lists the two application shells with an asterisk and the example pages) first, then the example pages alphabetically, with no sub-groups; the shells themselves are in Components ([ADR-0226](../adr/0226-the-application-shells-are-components-in-the-template-tier-and-the-manifest-lists-helpers-apart-over-keeping-the-shells-in-templates-and-counting-helpers-as-components.md)) |
 
-The order is set in `preview.tsx`'s `storySort` (`07-storybook-and-documentation-standards.md` §11). Each group's **Index** holds its table, the Components one the components and the Templates one the templates (the `ComponentIndex` block over `index.json`, with a `section`); every group but Getting started starts collapsed in the sidebar; the home page's All components section shows the same data from the manifest. A page whose address changes keeps a short "moved" page at the old one, since static Pages cannot redirect.
+The order is set in `preview.tsx`'s `storySort` (`07-storybook-and-documentation-standards.md` §11). Each group's **Index** holds its table, the Components one the components and the Templates one the templates (the `ComponentIndex` block over `index.json`, with a `section`); every group but Getting started starts collapsed in the sidebar; the home page's All components section shows the same data from the manifest. A page whose address changes keeps no page at the old one ([04-content-inventory.md](./04-content-inventory.md) §4).
 
 ## 3. Design direction: "an annotated instrument"
 
@@ -162,7 +163,7 @@ apps/
       styles/              Site-only CSS on DBM tokens
     brand/                 The round logo (`logo-round-brand.svg`), the source of the icons
     public/                The icons (`favicon.svg`, `favicon.ico`, the Apple touch icon, two app icons), the web manifest and the share image, all written by `scripts/generate-brand-assets.mjs` and committed
-    scripts/               The scoped token themes, the agent files (`generate-agent-files.mjs`, `agent-files/`) and their check, the link check, the accessibility scan, the local server
+    scripts/               The scoped token themes, the agent files (`generate-agent-files.mjs`, `agent-files/`) and their check, the license file (`generate-licenses.mjs`, `licenses/`), the gates (§11), the local server
 packages/components/
   src/guides/              Storybook's Getting started and Guides pages (MDX)
   src/foundations/         Storybook's Foundations pages
@@ -171,7 +172,7 @@ packages/components/
   workflows/pages.yml      The combined build and deploy
 ```
 
-Generated files (`apps/docs/dist/`, `apps/docs/.astro/`, the copied manifest, the agent files) are gitignored; see [06-gitignore-and-private-notes.md](./06-gitignore-and-private-notes.md).
+Generated files (`apps/docs/dist/`, `apps/docs/.astro/`, the assembled `_artifact/` with the agent files and the license file) are gitignored; see [06-gitignore-and-private-notes.md](./06-gitignore-and-private-notes.md).
 
 ## 9. Build and deploy
 

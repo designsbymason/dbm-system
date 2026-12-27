@@ -52,7 +52,7 @@ Built; see the table above and [02-structure.md](./02-structure.md) §1.
 
 ### S3 — Home page
 
-Built from [03-landing-page-brief.md](./03-landing-page-brief.md) section by section over review rounds, with expressive motion ([ADR-0222](../adr/0222-the-home-pages-motion-is-expressive-with-motion-allowed-for-pointer-and-spring-interaction-over-the-restrained-motion-of-the-first-direction.md)); the maintainer called it done on 2026-11-17. The site goes live at the root when `PUBLISH_DOCS_SITE` is turned on.
+Built from [03-landing-page-brief.md](./03-landing-page-brief.md) section by section over review rounds, with expressive motion ([ADR-0222](../adr/0222-the-home-pages-motion-is-expressive-with-motion-allowed-for-pointer-and-spring-interaction-over-the-restrained-motion-of-the-first-direction.md)); the maintainer called it done on 2026-11-17. It is live at the root.
 
 ### S4 — Agent files
 
@@ -60,10 +60,7 @@ Built: `/manifest.json`, `llms.txt`, `llms-full.txt` and a Markdown copy of each
 
 ## 4. What blocks what
 
-- S1 (built) waited on nothing. S2's menus and search point at S1's pages.
-- S3 needs S2's header and the All components data; its sections link into S1's pages.
-- S4 reads S1's MDX, so it follows S1; it may run beside S3.
-- The site's M1 pages stay until S2 removes them; their content is already in Storybook (S1), so nothing disappears in between.
+- Every milestone is built, so nothing in the plan waits on another.
 - A change to a DBM component or token found while building waits on the maintainer's confirmation.
 
 ## 5. Risks

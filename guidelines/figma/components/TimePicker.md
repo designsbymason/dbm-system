@@ -85,7 +85,7 @@ Checked on the two sets:
 - **Exposure:** the panel's Wheels is exposed in every variant (the Popover instance, Picker, was replaced by an own Panel frame on 2026-12-06 at the maintainer's request, in all 144 variants; the spec frame's Panel row, Anatomy line 6 and Built from follow).
 - **Interactions:** the 24 hover interactions on the `default` variants.
 - **Defaults:** both match the code's.
-- **Configuration:** the description and documentation link, the Section fill bound to `bg/canvas` between Textarea and ToggleGroup, 400 px apart, and no visible layer outside it.
+- **Configuration:** the description and documentation link, the Section fill bound to `bg/preview` between Textarea and ToggleGroup, 400 px apart, and no visible layer outside it.
 - **Spec frame:** no matrix cell overflows.
 - **Components page:** the row links to `Spec: TimePicker`, Drawn, 63 of 91.
 

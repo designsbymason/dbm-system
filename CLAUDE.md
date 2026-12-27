@@ -1,7 +1,7 @@
 # DBM System
 
 ## What this is
-An agentic React component library built for both AI coding agents and human developers to compose web and enterprise applications quickly, consistently, and accessibly — token-driven, with a strong TypeScript + JSDoc contract so agents can work against a structured, predictable API (canonical wording: `guidelines/01-vision-and-goals.md` §1). Published to npm under the `@dbm-system/*` scope (MIT licensed), the five public packages (the four libraries and the MCP server) at one version, through the release workflow in `RELEASING.md`; the API is pre-1.0 (`guidelines/01-vision-and-goals.md` §13, Phase 8). Also home to the documentation: Storybook, hosted at dbm-system.com/storybook/, and a website with the home page and the agent files (`guidelines/docs-site/`). A Figma component library, derived from the same tokens, is a separate deliverable, published at its own version, 1.0.0 (Phase 11; plan, status and upkeep in `guidelines/figma/`).
+An agentic React component library built for both AI coding agents and human developers to compose web and enterprise applications quickly, consistently, and accessibly — token-driven, with a strong TypeScript + JSDoc contract so agents can work against a structured, predictable API (canonical wording: `guidelines/01-vision-and-goals.md` §1). Published to npm under the `@dbm-system/*` scope (MIT licensed), the five public packages (the four libraries and the MCP server) at one version, through the release workflow in `RELEASING.md`; the API is pre-1.0 (`guidelines/01-vision-and-goals.md` §13, Phase 8). Also home to the documentation: Storybook, hosted at dbm-system.com/storybook/, and a website with the home page and the agent files (`guidelines/docs-site/`). A Figma component library, derived from the same tokens, is a separate deliverable, published at its own version, 1.1.0 (Phase 11; plan, status and upkeep in `guidelines/figma/`).
 
 **Before making any structural or architectural change, check `guidelines/` — don't assume or re-derive decisions that are already made there.**
 
@@ -41,7 +41,8 @@ apps/
                      ADR-0220). Built and checked on every push and live at dbm-system.com (the
                      PUBLISH_DOCS_SITE switch in pages.yml; "false" puts the placeholder from
                      .github/pages/ back at the root). Also writes the agent files at assembly (a Markdown copy of each Docs page,
-                     llms.txt, llms-full.txt), published either way
+                     llms.txt, llms-full.txt), published either way, and the site's
+                     third-party-licenses.txt (ADR-0295)
   storybook/        Wrapper for the public Storybook build (currently a stub; the build is already
                      published at dbm-system.com/storybook/ by .github/workflows/pages.yml — the
                      Storybook actually used today lives in packages/components/.storybook/,

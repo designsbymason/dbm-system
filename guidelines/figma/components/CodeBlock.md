@@ -81,7 +81,7 @@ Checked on the set:
 - **Bindings:** no unbound fill, stroke, radius or text colour on its 152 layers, including every coloured range. Every text is on a text style. The one unbound spacing is the 47 px top padding of the 6 headerless variants, a `calc()` in the code.
 - **Exposure:** the 32 exposed buttons.
 - **Defaults:** the default variant matches the code's.
-- **Configuration:** the description and documentation link, the Section fill bound to `bg/canvas`, and no layer outside the Section. The Typography row is re-laid with 400 px gaps, the earlier Sections moving from 200 px gaps.
+- **Configuration:** the description and documentation link, the Section fill bound to `bg/preview`, and no layer outside the Section. The Typography row is re-laid with 400 px gaps, the earlier Sections moving from 200 px gaps.
 - **Spec frame:** no matrix cell overflows.
 - **Components page:** the row links to `Spec: CodeBlock`, Drawn, 62 of 91.
 
