@@ -108,6 +108,8 @@ try {
       // In CI, yarn 4 refuses an install that would write a lockfile, which is the point here.
       YARN_ENABLE_IMMUTABLE_INSTALLS: "false",
       YARN_ENABLE_TELEMETRY: "0",
+      // Yarn 4 passes over a version published in the last 24 hours, so on the day of a release it would install the one before.
+      ...(published ? { YARN_NPM_MINIMAL_AGE_GATE: "0" } : {}),
       BUN_INSTALL_CACHE_DIR: cache,
     };
     const call = ([program, ...first], rest) => run(program, [...first, ...rest], { cwd: app, env, maxBuffer: 1 << 26 });
