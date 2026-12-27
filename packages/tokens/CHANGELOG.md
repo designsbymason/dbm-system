@@ -1,5 +1,33 @@
 # @dbm-system/tokens
 
+## 0.6.0
+
+### Minor Changes
+
+- 2f5644f: **Breaking:** the token `--dbm-bg-canvas` is renamed `--dbm-bg-preview`. It is the fill behind a component demo, and its old name read like the page's background, which is `--dbm-bg-surface`.
+  
+  To upgrade, search your code for `--dbm-bg-canvas`. Where it colours a page, use `--dbm-bg-surface`. Anywhere else, use `--dbm-bg-preview`, which has the same values.
+  
+  Also in this release:
+  
+  - New: `@dbm-system/components/base.css`, optional styles for the page itself (no margin, and the theme's background, text colour and font). Without them a dark theme leaves the page white. Import it beside `styles.css`; any rule of yours for `body` wins over it.
+  - `ThemeProvider` with `mode="system"` no longer fades from light to dark when the page loads. The guides now show a small script that avoids the flash of light altogether.
+  - `tokens.json` says what `--dbm-bg-surface` and `--dbm-bg-preview` are for.
+  - The setup guides are corrected for Next.js, Astro and right-to-left pages, and a new guide covers unit tests in jsdom.
+- 94e93de: A brand of your own, in one CSS file.
+  
+  - **New: `@dbm-system/tokens/css/custom-theme.css`** holds the shared tokens and a default for every theme token, light and dark. Import it and set only what differs, about a dozen tokens. The new guide, "Create your own theme", has an example and the contrast to check.
+  - **`ThemeProvider` takes any `brand` name** and still suggests `purple` and `emerald`. In TypeScript, `useTheme().brand` can now be any string: code that passes it to something typed `"purple" | "emerald"` needs a check.
+  - **A dark theme can have any name.** Shadows, the edge of an elevated `Card` and the browser's scrollbars depended on a name ending in `-dark`. Each theme now sets them: `--dbm-shadow-xs` to `--dbm-shadow-xl`, `--dbm-border-raised` and `--dbm-color-scheme`. The shipped themes look the same. A dark theme of your own whose name does not end in `-dark` needs these tokens added.
+  - **A theme copied from an older version keeps working.** A theme token it does not know has a fallback, so a link in a selected table row keeps its colour.
+  - **Nested `ThemeProvider`s show the innermost theme**, whichever mounts or changes first, and hand back the outer one's current theme.
+  - **`CodeBlock` uses the mono font token**, as `Code` and `Kbd` do.
+  - A theme may set the font families and corner radii; the guide lists which.
+
+### Patch Changes
+
+- 02eabcb: Each package ships its `CHANGELOG.md`, so you, or an agent doing an upgrade, can read what changed and how to migrate without leaving the project.
+
 ## 0.5.0
 
 ### Minor Changes
