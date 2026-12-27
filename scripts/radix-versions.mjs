@@ -1,6 +1,6 @@
 /**
- * Reads Radix versions out of a pnpm lockfile and a package.json, for `check-radix-single-copy` (this repository's lockfile) and
- * `check-fresh-app` (the lockfile a new install writes). Why one version of each matters: guidelines/02-tech-stack-and-structure.md
+ * Reads Radix versions out of a lockfile and a package.json, for `check-radix-single-copy` (this repository's lockfile) and
+ * `check-fresh-app` and `check-package-managers` (the lockfile a new install writes). Why one version of each matters: guidelines/02-tech-stack-and-structure.md
  * §3.2 (step 4), ADR-0052 and ADR-0273.
  */
 
@@ -12,6 +12,21 @@ export function radixVersions(lock) {
   for (const [, name, version] of section.matchAll(/^ {2}'?(@radix-ui\/[a-z-]+)@(\d[^':(]*)'?:/gm)) {
     versions.set(name, [...new Set([...(versions.get(name) ?? []), version])].sort());
   }
+  return versions;
+}
+
+/** The same from the lockfile npm (`package-lock.json`), yarn 1 and 4 (`yarn.lock`) or Bun (`bun.lock`) writes, for `check-package-managers`. */
+export function radixVersionsIn(lockfile, text) {
+  const found =
+    lockfile === "package-lock.json"
+      ? Object.entries(JSON.parse(text).packages).map(([path, entry]) => [path.match(/(?:^|\/)node_modules\/(@radix-ui\/[a-z-]+)$/)?.[1], entry.version])
+      : lockfile === "yarn.lock"
+        ? // `"@radix-ui/react-slot@1.3.3":` then `  version "1.3.3"` (yarn 1) or `  version: 1.3.3` (yarn 4).
+          [...text.matchAll(/^"?(@radix-ui\/[a-z-]+)@[^\n]*:\n {2}version:? "?([^"\n]+)"?$/gm)].map(([, name, version]) => [name, version])
+        : // `"@radix-ui/react-slot": ["@radix-ui/react-slot@1.3.3", …`, and `"parent/@radix-ui/react-slot"` for a second copy.
+          [...text.matchAll(/\["(@radix-ui\/[a-z-]+)@([^"]+)"/g)].map(([, name, version]) => [name, version]);
+  const versions = new Map();
+  for (const [name, version] of found) if (name) versions.set(name, [...new Set([...(versions.get(name) ?? []), version])].sort());
   return versions;
 }
 
