@@ -19,7 +19,7 @@ const modes = [...new Set(themes.map((theme) => theme.split("-")[1]))];
 const title = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 /**
- * What the "Start in three steps" snippets import: the components' stylesheet and the first theme's bundled file, named from the packages
+ * What the "Start in three steps" snippets import: the components' stylesheet, the page's base styles and the first theme's bundled file, named from the packages
  * themselves. The files are looked for in the built packages, so a rename or a missing build fails here and not on a reader's machine.
  */
 const theme = themes[0] as string;
@@ -31,6 +31,7 @@ function inPackages(file: string, namedBy: string) {
   }
 }
 inPackages(`components/dist/index.css`, "the home page's steps");
+inPackages(`components/dist/base.css`, "the home page's steps");
 inPackages(`tokens/build/css/${theme}.bundled.css`, "the home page's steps");
 
 // "What your agent reads" names each file with the package it is in, which an agent needs to find it.
@@ -53,10 +54,11 @@ export const facts = {
   brands: brands.map(title),
   modes,
   themes,
-  /** The first theme, and the import lines for the stylesheet and that theme's file. */
+  /** The first theme, and the import lines for the two stylesheets and that theme's file. */
   install: {
     theme,
     stylesheet: `${components.name}/styles.css`,
+    baseStylesheet: `${components.name}/base.css`,
     themeFile: `${tokensPackage.name}/css/${theme}.bundled.css`,
   },
   /** The files an agent reads, each named with its package. */

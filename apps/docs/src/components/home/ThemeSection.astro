@@ -4,6 +4,7 @@
 // scrolls (the page's second scroll moment); otherwise the four sit side by side. The themes are the
 // token files themselves, re-scoped to a wrapper at build (scripts/scoped-themes.mjs).
 import "../../styles/generated/scoped-themes.css";
+import { customTheme } from "../../data/site";
 import { facts, tokenValues } from "./facts";
 import { ThemeComposition } from "./ThemeComposition";
 import { ThemeSwitcher } from "./ThemeSwitcher";
@@ -34,6 +35,7 @@ const label = (theme: string) => {
           <h2 id="themes-heading" class="display themes__title">Change the theme, not the components</h2>
           <p class="lede">
             {`Every component reads the same semantic tokens. Load another theme file and the whole interface follows: ${facts.brands.length} brands, each in light and dark, and not one component changed.`}
+            {" "}You can also <a href={customTheme.href}>create your own theme</a>.
           </p>
           <div class="themes__switch">
             <ThemeSwitcher client:visible themes={facts.themes} brands={brands} modes={modes} />
@@ -92,6 +94,17 @@ const label = (theme: string) => {
 </section>
 
 <style>
+  .themes__text .lede a {
+    color: var(--dbm-text-link);
+    text-underline-offset: 0.2em;
+  }
+
+  .themes__text .lede a:focus-visible {
+    outline: 2px solid var(--dbm-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--dbm-radius-xs);
+  }
+
   .themes {
     background: var(--site-sheet);
   }

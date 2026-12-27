@@ -9,7 +9,7 @@ import { accessibility } from "../data/site";
 <Legal
   title="Accessibility"
   description="The accessibility standard DBM System's website and documentation aim for, what is checked and what is not, and how to report a problem."
-  updated="18 December 2026"
+  updated="27 December 2026"
 >
   <p>
     We want everyone to be able to use this website and the documentation in Storybook, whatever they use to read it. This
@@ -58,8 +58,9 @@ import { accessibility } from "../data/site";
     </li>
     <li>
       Every example in the documentation is run through the same tool in a real browser, in all four colour themes, and
-      checked for fitting a screen 320 pixels wide. Each interactive component is tested for its keyboard and focus
-      behaviour.
+      checked for fitting a screen 320 pixels wide. A few exceptions are listed: disabled text, and a hidden focus helper in
+      one navigation example. The documentation pages around the examples are checked for fitting 320 pixels, but not
+      scanned with axe. Each interactive component is tested for its keyboard and focus behaviour.
     </li>
     <li>
       Each component is also reviewed against a written checklist before it is called finished, and pages are checked by
@@ -69,9 +70,8 @@ import { accessibility } from "../data/site";
 
   <h2>What we have not checked</h2>
   <p>
-    Automated tools find only part of what can go wrong. We have not yet tested with a range of screen readers, on every
-    browser and real device, or in Windows high-contrast mode on a real machine (we emulate forced-colours mode in a
-    browser).
+    Automated tools find only part of what can go wrong, and our checks by hand cover only some screen readers, browsers and
+    devices. If something does not work with yours, please <a href="#tell-us">tell us</a>.
   </p>
 
   <h2>Known exceptions</h2>
@@ -80,13 +80,18 @@ import { accessibility } from "../data/site";
   </p>
   <ul>
     <li>
-      <strong>Tracks.</strong> The tracks of sliders, progress bars and scrollbars are lighter in both modes than the 3:1
-      that WCAG 1.4.11 asks for. We treat them as decoration, because the thumb, the fill or the label carries the meaning,
+      <strong>Tracks.</strong> The tracks of sliders, progress bars and scrollbars have less contrast in both modes than
+      the 3:1 that WCAG 1.4.11 asks for. We treat them as decoration, because the thumb, the fill or the label carries the meaning,
       but a strict reading of the guideline may disagree.
     </li>
     <li>
       <strong>Optional effects.</strong> The optional fade effects of the Carousel dim the text on a slide below the level
       for text while it is dimmed. They are off unless you turn them on.
+    </li>
+    <li>
+      <strong>Decoration.</strong> Default borders, decorative accents and subtle fills, and loading placeholders are fainter
+      than 3:1. We treat them as decoration, because none of them
+      identifies a control or its state, but here too a strict reading may disagree.
     </li>
   </ul>
   <p>
@@ -99,10 +104,10 @@ import { accessibility } from "../data/site";
     The last two versions of Chrome, Edge, Firefox and Safari, on desktop and mobile. Internet Explorer is not supported.
   </p>
 
-  <h2>Tell us about a problem</h2>
+  <h2 id="tell-us">Tell us about a problem</h2>
   <p>
     If something here is hard to use with your setup, please
-    <a href="https://github.com/designsbymason/dbm-system/issues">open an issue on GitHub</a> and tell us the page, what you
+    {" "}<a href="https://github.com/designsbymason/dbm-system/issues">open an issue on GitHub</a> and tell us the page, what you
     were trying to do, and which browser and assistive technology you use. We treat accessibility problems as bugs and will
     say what we can do about yours. Issues are public, so please keep personal information out of them.
   </p>

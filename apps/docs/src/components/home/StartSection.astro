@@ -1,5 +1,5 @@
 ---
-// Section 7 (03-landing-page-brief.md §3): install, import the stylesheet and a theme, render a component. Real code, each with a copy
+// Section 7 (03-landing-page-brief.md §3): install, import the stylesheets and a theme, render a component. Real code, each with a copy
 // button. The package-manager tabs are the hero's, so a choice made there is the choice here.
 import { installation } from "../../data/site";
 import { CodeStep } from "./CodeStep";
@@ -9,6 +9,7 @@ import { StartActions } from "./StartActions";
 
 // The package names and the first theme come from the packages (facts.ts), so a snippet cannot name something that no longer exists.
 const imports = `import "${facts.install.stylesheet}";
+import "${facts.install.baseStylesheet}";
 import "${facts.install.themeFile}";`;
 const html = `<html data-theme="${facts.install.theme}">`;
 const render = `import { Button } from "@dbm-system/components";
@@ -22,7 +23,7 @@ export function Example() {
   <div class="grid-12">
     <div class="start__text">
       <h2 id="start-heading" class="display start__title">Start in three steps</h2>
-      <p class="lede">Install the packages, import the stylesheet and one theme, then render a component.</p>
+      <p class="lede">Install the packages, import the stylesheets and one theme, then render a component.</p>
       <div class="start__actions">
         <StartActions />
       </div>
@@ -33,8 +34,8 @@ export function Example() {
         <InstallLine client:visible copyLabel="Copy install command" />
       </li>
       <li class="start__step">
-        <h3>Import the stylesheet and a theme</h3>
-        <CodeStep client:visible code={imports} language="ts" label="Import the stylesheet and a theme" copyLabel="Copy the stylesheet imports" />
+        <h3>Import the stylesheets and a theme</h3>
+        <CodeStep client:visible code={imports} language="ts" label="Import the stylesheets and a theme" copyLabel="Copy the stylesheet imports" />
         <p>Then choose the theme on the root element:</p>
         <CodeStep client:visible code={html} language="html" label="Choose the theme" copyLabel="Copy the theme attribute" />
       </li>
