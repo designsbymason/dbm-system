@@ -72,8 +72,8 @@ export async function startNext({ nextBin, nextApp, env }) {
   return { url, output, stop: () => server.kill("SIGKILL") };
 }
 
-/** Generated ids differ between two pages, and React's own comments say how the HTML was sent; neither is what a person gets. */
-const comparable = (html) => html.replace(/_[Rr]_[a-z0-9]*_[a-z0-9]*|radix-[^" ]*/g, "ID").replace(/<!--.*?-->/g, "");
+/** Generated ids differ between two pages, and are not what a person gets. */
+const comparable = (html) => html.replace(/_[Rr]_[a-z0-9]*_[a-z0-9]*|radix-[^" ]*/g, "ID");
 
 /** Reads both pages once they have hydrated and gives what is wrong: a component whose HTML differs, and any error the browser reported. */
 export async function comparePartPages(browser, url) {
@@ -85,7 +85,20 @@ export async function comparePartPages(browser, url) {
     page.on("console", (message) => message.type() === "error" && report(message.text()));
     await page.goto(`${url}/parts/${side}`);
     await page.waitForLoadState("networkidle");
-    const snapshot = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-case]")].map((section) => [section.dataset.case, section.innerHTML])));
+    // React's own comments say how the HTML was sent, so they are left out, on a copy: React still needs them in the page.
+    const snapshot = () =>
+      page.evaluate(() =>
+        Object.fromEntries(
+          [...document.querySelectorAll("[data-case]")].map((section) => {
+            const copy = section.cloneNode(true);
+            const comments = document.createTreeWalker(copy, NodeFilter.SHOW_COMMENT);
+            const found = [];
+            while (comments.nextNode()) found.push(comments.currentNode);
+            for (const comment of found) comment.remove();
+            return [section.dataset.case, copy.innerHTML];
+          }),
+        ),
+      );
     // Some components measure themselves after hydrating, so the HTML is read once it has stopped changing.
     let last = JSON.stringify(await snapshot());
     for (let still = 0, attempt = 0; still < 3 && attempt < 40; attempt += 1) {

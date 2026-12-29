@@ -747,18 +747,20 @@ createRoot(document.getElementById("root")).render(<><Dialog><Dialog.Trigger asC
     const policyStats = await new Promise((resolve, reject) => webpack({ mode: "production", context: app, entry: "./policy-webpack.js", output: { path: join(app, "out"), filename: "policy-webpack.js" }, performance: { hints: false } }, (error, result) => (error ? reject(error) : resolve(result))));
     if (policyStats.hasErrors()) fail(`the webpack build of the policy page failed: ${policyStats.toString({ all: false, errors: true })}`);
     const sheet = packageSheets.map((path) => readFileSync(path.replace("layer.css", "index.css"), "utf8")).join("\n");
+    const policyScripts = ["policy", "policy-nonce", "policy-webpack"];
     const policyServer = createHttpServer((request, response) => {
       const { pathname, searchParams } = new URL(request.url, "http://localhost");
       if (pathname.endsWith(".js")) return response.setHeader("content-type", "text/javascript").end(readFileSync(join(app, "out", pathname.slice(1))));
       if (pathname.endsWith(".css")) return response.setHeader("content-type", "text/css").end(sheet);
-      const script = searchParams.get("script") ?? "policy";
+      const script = policyScripts.find((name) => name === searchParams.get("script"));
+      if (!script) return response.writeHead(404).end();
       response.setHeader("content-type", "text/html");
       response.setHeader("content-security-policy", script === "policy" ? "default-src 'none'; script-src 'self'; style-src 'self'" : guidePolicy.replace("NONCE", "abc123"));
       response.end(`<!doctype html><html lang="en" data-theme="purple-light"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="csp-nonce" content="abc123"><link rel="stylesheet" href="page.css"></head><body><div id="root"></div><script src="${script}.js"></script></body></html>`);
     });
-    await new Promise((resolve) => policyServer.listen(0, resolve));
+    await new Promise((resolve) => policyServer.listen(0, "127.0.0.1", resolve));
     try {
-      for (const script of ["policy", "policy-nonce", "policy-webpack"]) {
+      for (const script of policyScripts) {
         const strict = await browser.newPage();
         const strictErrors = [];
         strict.on("pageerror", (error) => strictErrors.push(error.message));
@@ -766,7 +768,7 @@ createRoot(document.getElementById("root")).render(<><Dialog><Dialog.Trigger asC
           window.blocked = [];
           document.addEventListener("securitypolicyviolation", (event) => event.effectiveDirective.startsWith("style") && window.blocked.push(event.effectiveDirective));
         });
-        await strict.goto(`http://localhost:${policyServer.address().port}/?script=${script}`);
+        await strict.goto(`http://127.0.0.1:${policyServer.address().port}/?script=${script}`);
         const open = strict.getByRole("button", { name: "Open" });
         await open.click();
         await strict.getByRole("dialog").waitFor();
