@@ -1,6 +1,7 @@
-import { Badge, Button, Checkbox, CheckboxGroup, DataTable, SearchInput, TableToolbar } from "@dbm-system/components";
+import { Badge, Checkbox, CheckboxGroup, DataTable, SearchInput, TableToolbar } from "@dbm-system/components";
 import type { DataTableColumn } from "@dbm-system/components";
-import { useEffect, useId, useRef, useState } from "react";
+import { useScrollEdges } from "@dbm-system/utils";
+import { useCallback, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { ComponentRow, TierName } from "./componentRows";
 import styles from "./ComponentTable.module.css";
@@ -11,8 +12,8 @@ const TIERS: TierName[] = ["Atom", "Molecule", "Organism", "Template"];
 /** The inventory's categories in the order the documentation lists them. */
 const CATEGORY_ORDER = ["Layout", "Typography", "Inputs", "Data Display", "Navigation", "Feedback", "Overlay", "Media", "Utility", "Shells"];
 
-/** The rows the compact first view holds before "Show all". */
-const COMPACT_HEIGHT = "26rem";
+/** The table's height, the same whatever the rows (a filter that leaves two, or none, does not shrink it); the rows scroll inside it. */
+const HEIGHT = "26rem";
 
 const columns: DataTableColumn<ComponentRow>[] = [
   {
@@ -70,7 +71,8 @@ function ChoiceFilter({
   return (
     <div className={styles.filtergroup}>
       <span className={styles.filterlabel} id={`${id}-label`}>
-        {name}:
+        {name}
+        <span className={styles.colon}>:</span>
       </span>
       <TableToolbar.Filter
         id={`${id}-button`}
@@ -99,17 +101,19 @@ function ChoiceFilter({
 
 /**
  * The home page's table of every component and shell: name, tier, category and one line, each name linking to its Docs page in
- * Storybook. It starts compact and shows everything on request; searching or filtering shows every match. The rows arrive as props
- * read at build, so the table is in the page's HTML before any script runs.
+ * Storybook. Every row is in a box of one height that scrolls, with a fade at its bottom edge while there are rows below. The rows
+ * arrive as props read at build, so the table is in the page's HTML before any script runs.
  */
 export function ComponentTable({ rows }: { rows: ComponentRow[] }) {
   const [query, setQuery] = useState("");
   const [tiers, setTiers] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [expanded, setExpanded] = useState(false);
-  /** The height the table has with every row showing, kept while a filter narrows it, so nothing below it moves. */
-  const [fullHeight, setFullHeight] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
+  const container = useRef<HTMLElement | null>(null);
+  const box = useCallback((node: HTMLDivElement | null) => {
+    container.current = node?.querySelector<HTMLElement>('[class*="Table_container"]') ?? null;
+  }, []);
+  // Whether there are rows below the ones in view, which is when the bottom edge fades.
+  const { overflowEnd } = useScrollEdges(container, "vertical", { itemSelector: "tbody tr" });
 
   const present = new Set(rows.map((row) => row.category));
   const categoryOptions = CATEGORY_ORDER.filter((category) => present.has(category));
@@ -123,20 +127,9 @@ export function ComponentTable({ rows }: { rows: ComponentRow[] }) {
       (needle === "" || row.name.toLowerCase().includes(needle) || row.description.toLowerCase().includes(needle)),
   );
   const filtering = needle !== "" || tiers.length > 0 || categories.length > 0;
-  // The compact view is a box of one height whatever the rows (a filter that leaves two rows, or none, does not shrink it); the full view
-  // is as tall as every row, and while a filter narrows it keeps that height.
-  const bounded = !expanded;
-
-  useEffect(() => {
-    if (!expanded || filtering) return;
-    const container = box.current?.querySelector<HTMLElement>('[class*="Table_container"]');
-    if (container) setFullHeight(container.offsetHeight);
-  }, [expanded, filtering, rows.length]);
-
-  const held = bounded ? COMPACT_HEIGHT : filtering ? `${fullHeight}px` : "0px";
 
   return (
-    <div className={styles.table} ref={box} style={{ "--table-min": held } as CSSProperties}>
+    <div className={styles.table} ref={box} data-more-below={overflowEnd ? "" : undefined} style={{ "--table-height": HEIGHT } as CSSProperties}>
       <DataTable
         aria-label="Components"
         columns={columns}
@@ -144,8 +137,8 @@ export function ComponentTable({ rows }: { rows: ComponentRow[] }) {
         getRowId={(row) => row.name}
         tone="brand"
         striped
-        stickyHeader={bounded}
-        maxHeight={bounded ? COMPACT_HEIGHT : undefined}
+        stickyHeader
+        maxHeight={HEIGHT}
         defaultSort={[{ columnId: "name", direction: "ascending" }]}
         emptyState="No component matches. Try a shorter search or clear a filter."
       >
@@ -174,12 +167,6 @@ export function ComponentTable({ rows }: { rows: ComponentRow[] }) {
           </TableToolbar.Row>
         </DataTable.Toolbar>
       </DataTable>
-      {/* Kept in place (and out of the tab order) while a filter is on, so what is below the table does not move. */}
-      <div className={styles.more} style={{ visibility: filtering ? "hidden" : "visible" }}>
-        <Button variant="secondary" size="sm" aria-expanded={expanded} onClick={() => setExpanded((open) => !open)}>
-          {expanded ? "Show fewer" : `Show all ${rows.length}`}
-        </Button>
-      </div>
     </div>
   );
 }

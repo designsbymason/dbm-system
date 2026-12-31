@@ -16,3 +16,24 @@
   font-size: var(--dbm-font-size-sm);
   min-inline-size: var(--dbm-space-12);
 }
+
+/* On a phone each label is above its buttons, and the two groups share a row. */
+@media not all and (min-width: 768px) {
+  .controls {
+    flex-wrap: nowrap;
+    gap: var(--dbm-space-4);
+  }
+
+  .group {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--dbm-space-1);
+  }
+}
+
+/* Under 360px the two groups only fit a row with less room inside each button (WCAG 1.4.10). */
+@media not all and (min-width: 360px) {
+  .group.group [role="radio"] {
+    padding-inline: var(--dbm-space-3);
+  }
+}

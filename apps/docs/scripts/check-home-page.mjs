@@ -11,7 +11,8 @@
  * - the theme section: it steps through the themes as the page scrolls, Purple light first in light mode and Purple dark first in dark
  *   mode, and the scroll timelines of that and of the hero's tilt are applied;
  * - reduced motion: the section is static and complete, and its Brand and Mode controls pick one composition and follow the page's mode;
- * - a phone: the bar holds the menu and search buttons before the wordmark and GitHub and Figma after it, none over another, also at 320px; search opens and
+ * - the components list: it holds every component and scrolls inside its box, with a fade at the bottom until the last one is in view;
+ * - a phone: the action buttons are as wide as the column; the two table filters share a row, and so do the Brand and Mode controls; the bar holds the menu and search buttons before the wordmark and Figma and GitHub after it, none over another, also at 320px; search opens and
  *   gives focus back; the menu panel's Mode control sets and remembers the mode; the menu panel opens with the Docs groups, its Storybook button opens Storybook's Introduction, and the page does not scroll sideways;
  * - the first load: no console error, no failed request, no preloaded font left unused.
  *
@@ -140,6 +141,21 @@ await scenario("the search", {}, async (page) => {
   await page.waitForURL(/\/storybook\/\?path=/, { timeout: 8000 });
 });
 
+await scenario("the components list", {}, async (page) => {
+  await open(page);
+  await page.locator("#components").scrollIntoViewIfNeeded();
+  const total = Number(/(\d+) components/.exec(await page.locator("#components").innerText())?.[1]);
+  await settles(() => page.locator("#components tbody tr").count(), total, "the rows in the list");
+  const list = page.locator('#components [class*="Table_container"]');
+  const fade = () => list.evaluate((el) => getComputedStyle(el, "::after").opacity);
+  assert(await list.evaluate((el) => el.scrollHeight > el.clientHeight * 2), "the list does not scroll inside its box");
+  await settles(fade, "1", "the fade at the top of the list");
+  await list.hover();
+  await page.mouse.wheel(0, 100000);
+  await settles(() => list.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1), true, "the list scrolled to its end");
+  await settles(fade, "0", "the fade at the end of the list");
+});
+
 await scenario("the theme section in light mode", {}, async (page) => {
   await open(page);
   await page.waitForTimeout(500);
@@ -183,8 +199,27 @@ await scenario("a phone", { viewport: { width: 375, height: 812 }, hasTouch: tru
         .map((part) => ({ name: (part.getAttribute("aria-label") ?? "").replace(/ v[\d.]+.*/, ""), left: part.getBoundingClientRect().left, right: part.getBoundingClientRect().right })),
     );
     const names = bar.map((part) => part.name).join(", ");
-    assert(names === "Menu, Search, DBM System, DBM System on GitHub, DBM System Figma library", `the bar at ${width}px holds ${names}`);
+    assert(names === "Menu, Search, DBM System, DBM System Figma library, DBM System on GitHub", `the bar at ${width}px holds ${names}`);
+    const gap = (i) => Math.round(bar[i + 1].left - bar[i].right);
+    assert(gap(0) === gap(3), `at ${width}px the gap after the menu button is ${gap(0)}px and the one between Figma and GitHub is ${gap(3)}px`);
     assert(bar.every((part, i) => part.left >= (i === 0 ? 0 : bar[i - 1].right - 0.5) && part.right <= width), `parts of the bar overlap or leave the screen at ${width}px`);
+  }
+  for (const name of ["Get started", "Browse components", "Open in Figma Community", "Quick start", "Guides"]) {
+    const widths = await page.locator("main").getByRole("link", { name }).first().evaluate((link) => [link.getBoundingClientRect().width, link.parentElement.closest("div").getBoundingClientRect().width]);
+    assert(Math.abs(widths[0] - widths[1]) < 1 && widths[0] > 300, `"${name}" is ${widths[0]}px wide in ${widths[1]}px on a phone`);
+  }
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    const pairs = await page.evaluate(() => {
+      const boxes = (parts) => parts.map((part) => part.getBoundingClientRect()).map(({ left, right, top }) => ({ left, right, top }));
+      return {
+        "the Tier and Category filters": boxes([...document.querySelectorAll('#components button[aria-labelledby*="-label"]')]),
+        "the Brand and Mode controls": boxes([...document.querySelectorAll("[data-themes-controls] [role=radiogroup]")]),
+      };
+    });
+    for (const [what, [first, second]] of Object.entries(pairs)) {
+      assert(first && second && Math.abs(first.top - second.top) < 1 && first.right < second.left && second.right <= width - 15, `${what} are not on one row at ${width}px: ${JSON.stringify([first, second])}`);
+    }
   }
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByRole("combobox", { name: /search/i }).waitFor({ timeout: 8000 });

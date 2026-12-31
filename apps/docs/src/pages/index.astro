@@ -82,6 +82,14 @@ import Marketing from "../layouts/Marketing.astro";
     gap: var(--dbm-space-3) var(--dbm-space-5);
   }
 
+  /* On a phone the buttons are stacked, each as wide as the column. */
+  @media not all and (min-width: 768px) {
+    .hero__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
   /* Below the text on a phone and a tablet, with room above it, so the page of the manual never sits against the actions. */
   .hero__visual {
     grid-column: 1 / -1;

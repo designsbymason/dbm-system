@@ -8,7 +8,7 @@ import { figmaCommunityHref } from "../../data/site";
  */
 export function FigmaActions() {
   return (
-    <Button size="lg" leadingIcon={FigmaLogoIcon} asChild>
+    <Button size="lg" className="action" leadingIcon={FigmaLogoIcon} asChild>
       <a href={figmaCommunityHref} target="_blank" rel="noopener noreferrer">
         Open in Figma Community<span className="visually-hidden"> (opens in a new tab)</span>
       </a>

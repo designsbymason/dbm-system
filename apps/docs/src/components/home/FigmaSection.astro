@@ -123,6 +123,14 @@ const code = { title: "Code", Icon: CodeIcon, detail: "Typed React components, w
     margin-block-start: var(--dbm-space-2);
   }
 
+  /* On a phone the button is as wide as the column. */
+  @media not all and (min-width: 768px) {
+    .figma__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
   /* Under 360px the button is wider than the column at its own padding (WCAG 1.4.10). */
   @media not all and (min-width: 360px) {
     .figma__actions > :global(a) {

@@ -81,6 +81,14 @@ export function Example() {
     margin-block-start: var(--dbm-space-2);
   }
 
+  /* On a phone the buttons are stacked, each as wide as the column. */
+  @media not all and (min-width: 768px) {
+    .start__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
   .start__steps {
     list-style: none;
     margin: 0;

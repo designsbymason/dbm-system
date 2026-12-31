@@ -8,10 +8,10 @@ import { allComponents, introduction } from "../../data/site";
 export function HeroActions() {
   return (
     <>
-      <Button size="lg" asChild>
+      <Button size="lg" className="action" asChild>
         <a href={introduction.href}>Get started</a>
       </Button>
-      <Button size="lg" variant="secondary" asChild>
+      <Button size="lg" className="action" variant="secondary" asChild>
         <a href={allComponents.href}>Browse components</a>
       </Button>
     </>

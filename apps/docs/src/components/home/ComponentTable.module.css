@@ -64,11 +64,40 @@
 }
 
 /* The table keeps one height whether every row or none match, and its scroll area always reserves room for the scrollbar, so nothing
-   below it moves and no column narrows when one appears. `--table-min` is set by the component: the compact box's height, the full
-   height held while a filter narrows it, or nothing for the full view. */
+   below it moves and no column narrows when one appears. `--table-height` is set by the component. A link reached with the keyboard is
+   scrolled clear of the pinned header and of the fade. */
 .table :global([class*="Table_container"]) {
-  min-block-size: var(--table-min, 0px);
+  --table-fade: var(--dbm-space-16);
+  min-block-size: var(--table-height);
+  scroll-padding-block: var(--dbm-space-12) var(--table-fade);
   scrollbar-gutter: stable;
+}
+
+/* The fade that says there is more below: stuck to the bottom of the scroll area, over the rows and clear of the scrollbar, taking no room
+   of its own. It goes once the last row is in view. */
+.table :global([class*="Table_container"])::after {
+  background: linear-gradient(to top, var(--dbm-bg-surface), transparent);
+  block-size: var(--table-fade);
+  content: "";
+  display: block;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  margin-block-start: calc(-1 * var(--table-fade));
+  opacity: 0;
+  pointer-events: none;
+  position: sticky;
+  transition: opacity var(--dbm-motion-duration-fast) var(--dbm-motion-easing-standard);
+}
+
+.table[data-more-below] :global([class*="Table_container"])::after {
+  opacity: 1;
+}
+
+/* Forced colours keep a gradient's own colours, which would not match the page. */
+@media (forced-colors: active) {
+  .table :global([class*="Table_container"])::after {
+    display: none;
+  }
 }
 
 /* The brand text colour, not the link blue: the blue measures 4.49:1 on the striped rows in the light themes. */
@@ -88,12 +117,6 @@
   border-radius: var(--dbm-radius-xs);
 }
 
-.more {
-  display: flex;
-  justify-content: center;
-  margin-block-start: var(--dbm-space-4);
-}
-
 /* A phone: below the table's own minimum width each row stacks, the name with its tier badge, then the category, then the description, so
    nothing is cut off and nothing needs a sideways swipe. The column headers (and so the sort buttons) are kept for assistive technology
    but not drawn; the list stays in name order. */
@@ -111,6 +134,21 @@
     inline-size: 1px;
     overflow: hidden;
     position: absolute;
+  }
+
+  /* In place of the column headers, one bar in their colours, pinned as they are. It is drawn only: the table is already named
+     "Components" for assistive technology, which also still has the headers. */
+  .table :global([class*="Table_container"])::before {
+    background-color: var(--dbm-bg-brand);
+    color: var(--dbm-text-on-brand);
+    content: "Components";
+    content: "Components" / "";
+    display: block;
+    font-weight: var(--dbm-font-weight-semibold);
+    inset-block-start: 0;
+    padding: var(--dbm-space-3) var(--dbm-space-4);
+    position: sticky;
+    z-index: 1;
   }
 
   .table tbody tr {
@@ -171,17 +209,51 @@
     flex: 1 0 100%;
   }
 
-  /* Each filter takes a row of its own, its label a fixed width so the two buttons line up. */
+  /* The two filters share a row, half each. */
   .filtergroup {
-    flex: 1 0 100%;
+    flex: 1 1 0;
+    min-inline-size: 0;
   }
 
   .filterlabel {
     flex: none;
-    min-inline-size: 5rem;
   }
 
   .filtergroup .filter {
     flex: 1 1 auto;
+  }
+}
+
+/* A phone: half a row is too narrow for a label beside its button, so each label is above it. */
+@container (max-width: 39.99rem) {
+  .table .row {
+    column-gap: var(--dbm-space-3);
+  }
+
+  .filtergroup {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--dbm-space-1);
+  }
+
+  .filterlabel {
+    font-size: var(--dbm-font-size-sm);
+  }
+
+  .colon {
+    display: none;
+  }
+
+  /* The button's width is set inline for the wide layout. */
+  .filtergroup .filter {
+    inline-size: 100% !important;
+  }
+}
+
+/* The narrowest phones: less room inside each filter's button, so the longest choice ("Data Display") stays on one line. */
+@container (max-width: 20.49rem) {
+  .filtergroup .filter {
+    gap: var(--dbm-space-1);
+    padding-inline: var(--dbm-space-2);
   }
 }

@@ -32,7 +32,7 @@ function GithubLink() {
 
 const figmaLabel = "DBM System Figma library";
 
-/** The Figma library as a tertiary icon button after GitHub, with an accessible name and a tooltip. */
+/** The Figma library as a tertiary icon button before GitHub, with an accessible name and a tooltip. */
 function FigmaLink() {
   return (
     <IconButton asChild icon={FigmaLogoIcon} aria-label={figmaLabel} tooltip="Figma library" variant="tertiary" size="md">
@@ -44,8 +44,8 @@ function FigmaLink() {
 /**
  * The home page's header (guidelines/docs-site/02-structure.md §1, ADR-0220), a frosted bar that sticks. From `lg` it is three
  * columns: the wordmark and the version at the start, the Docs and Foundations menus and the Components link centred, and the
- * icon buttons (search, mode, GitHub, Figma) at the end. Below `lg` it is three columns too, the menu button with search, the
- * wordmark (centred), and GitHub with Figma; the mode is a Light and Dark control at the top of the menu panel. The menus become expandable groups in the menu panel, and after Components, below a divider,
+ * icon buttons (search, mode, Figma, GitHub) at the end. Below `lg` it is three columns too, the menu button with search, the
+ * wordmark (centred), and Figma with GitHub; the mode is a Light and Dark control at the top of the menu panel. The menus become expandable groups in the menu panel, and after Components, below a divider,
  * Storybook, GitHub and the Figma library are links with a leading icon (and the external mark when they leave the site). The columns below `lg` are `Navbar.Row`'s own, so the wordmark is centred however
  * wide the two sides are. No link in the bar or its menus carries the external mark (`external={false}`): on the development server they are
  * absolute, because Storybook is on another port, and `NavigationMenu.Link` would otherwise open them in a new tab with an icon.
@@ -125,10 +125,10 @@ export function SiteHeader({ version, placements }: SiteHeaderProps) {
             <ModeToggle />
           </Navbar.Action>
           <Navbar.Action>
-            <GithubLink />
+            <FigmaLink />
           </Navbar.Action>
           <Navbar.Action>
-            <FigmaLink />
+            <GithubLink />
           </Navbar.Action>
         </Navbar.Actions>
       </Navbar.Row>

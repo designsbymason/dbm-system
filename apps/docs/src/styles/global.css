@@ -205,6 +205,16 @@ html[data-mode-transition] ::view-transition-new(root) {
 
 /* ---------- Utilities ---------- */
 
+/* A section's action buttons are `lg`, and `md` on a phone, where they are as wide as the column. `Button` takes one size, so this sets
+   what differs between the two, from the tokens `md` uses. */
+@media not all and (min-width: 768px) {
+  .action.action {
+    font-size: var(--dbm-font-size-base);
+    padding-block: calc(var(--dbm-space-3) - var(--button-border-inset, 0px));
+    padding-inline: var(--dbm-space-5);
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

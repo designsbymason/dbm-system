@@ -8,10 +8,10 @@ import { quickStart, theming } from "../../data/site";
 export function StartActions() {
   return (
     <>
-      <Button size="lg" asChild>
+      <Button size="lg" className="action" asChild>
         <a href={quickStart.href}>Quick start</a>
       </Button>
-      <Button size="lg" variant="secondary" asChild>
+      <Button size="lg" className="action" variant="secondary" asChild>
         <a href={theming.href}>Guides</a>
       </Button>
     </>
