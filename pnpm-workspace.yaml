@@ -31,10 +31,14 @@ overrides:
   # GHSA-3g3m-2fjr-6pw4: glob's AbortSignal cancellation bypass allows post-timeout filesystem traversal, vulnerable
   # `>=9.0.0 <=14.0.1`, patched in 14.0.2; flagged by `pnpm audit` in CI on 2026-10-31. Reached only through
   # `style-dictionary`'s `@bundled-es-modules/glob` and Storybook's docgen plugin (dev/build-only, never shipped). Capped at
-  # `<15.0.0` as the other overrides are. The two consumers declare `^13`, so this is a major bump: the whole pipeline was run on it.
+  # the next major as the other overrides are. The two consumers declare `^13`, so this is a major bump: the whole pipeline was run on it.
   # GHSA-qxr8-q827-836c: glob's `ignore` patterns lack the braceExpandMax limit applied to `pattern`, vulnerable `>=13.0.5 <=14.0.5`,
   # patched in 14.0.6; flagged by `pnpm audit` on 2026-12-01. Same two dev/build-only paths, same cap, so the floor moves to 14.0.6.
-  glob: ">=14.0.6 <15.0.0"
+  # GHSA-ph72-6qx5-m2gq (moderate, patched in 15.0.5), GHSA-w4g8-mp59-hhc3 (low, patched in 15.0.14), GHSA-hp5p-9wvv-f553 and
+  # GHSA-c2rc-mfgr-7g6v (moderate, patched in 14.0.8 and 14.0.9): `ignore` patterns bypassed; flagged by `pnpm audit` in CI on 2026-12-31.
+  # The first two have no fix in the 14 line, so the floor moves to 15.0.14 and the cap to `<16.0.0`: another major past what the two
+  # consumers declare, so the whole pipeline was run on it and the token build's output compared (identical).
+  glob: ">=15.0.14 <16.0.0"
   # GHSA-ghv9-86vm-4v8m: cross-spawn's command injection on Windows when spawning batch files, vulnerable `>=7.0.0 <7.1.0`, patched in
   # 7.1.0; flagged by `pnpm audit` on 2026-12-01. Reached through ESLint and the MCP client's dev dependencies (never shipped). Capped at
   # `<8.0.0`: the consumers declare `^7`, and 8.0.0 has not been checked against them.
@@ -50,13 +54,21 @@ overrides:
   # GHSA-3924-r96c-gp9w (a proto key bypasses the cache-key weighting of the shared matcher cache, low, vulnerable `>=11.0.6 <=11.0.9`,
   # patched in 11.0.10, the latest release); flagged by `pnpm audit` on 2026-12-05. Same dev-only consumers, so the floor moves to 11.0.10,
   # and the copy `glob@14` asks for with `^11.0.5` (style-dictionary and Storybook's docgen plugin, dev-only) gets the same floor and cap.
-  "minimatch@^10": ">=11.0.10 <12.0.0"
-  "minimatch@^11": ">=11.0.10 <12.0.0"
+  # GHSA-p9q2-3w37-w9wr, GHSA-69rp-mmxg-f33g and GHSA-x3pc-7mcg-p4r2 (moderate: compile-time CPU and cache memory), GHSA-49wm-jrhm-7jr8 and
+  # GHSA-2mvf-44v5-7m6v (low: cache poisoning), all patched by 11.0.25; flagged by `pnpm audit` in CI on 2026-12-31. Same
+  # dev-only consumers, so the floor moves to 11.0.25.
+  "minimatch@^10": ">=11.0.25 <12.0.0"
+  "minimatch@^11": ">=11.0.25 <12.0.0"
+  # GHSA-69rp-mmxg-f33g again, in the matcher minimatch 11 depends on: vulnerable `>=1.0.1 <=1.1.10`, patched in 1.1.11. Reached only through
+  # minimatch, which declares `^1`. Flagged by `pnpm audit` in CI on 2026-12-31.
+  "@isaacs/nonrecursive-glob-match": ">=1.1.11 <2.0.0"
   # GHSA-37g9-w4hg-h9qr: ws's memory exhaustion via unbounded automatic pong responses, high, vulnerable `>=8.0.0 <8.23.0`, patched in
   # 8.23.0; flagged by `pnpm audit` on 2026-12-03. Reached only through Storybook and Vitest's browser runner (dev and test only, never
   # shipped); both declare `^8`, so this stays within their range. An override rather than `pnpm update --depth Infinity`, which also
   # re-resolved the ESLint plugins' peers. Capped at `<9.0.0` as the other overrides are.
-  ws: ">=8.23.0 <9.0.0"
+  # GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr (patched in 8.23.2), GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (patched in 8.23.4), all
+  # high, denial of service; flagged by `pnpm audit` in CI on 2026-12-31. Same dev/test-only consumers, so the floor moves to 8.23.4.
+  ws: ">=8.23.4 <9.0.0"
   # GHSA-rfgr-cjwv-66j6: regex denial of service in node-semver (moderate): vulnerable `>=6.0.0 <6.3.2` and `>=7.0.0 <7.8.6`, patched in 6.3.2 and
   # 7.8.6; flagged by `pnpm audit` on 2026-12-18. Two majors are in the tree, so one key each: the 6.x copy is reached through
   # `@babel/core`, `eslint-plugin-react` and `node-exports-info`, the 7.x copy through `@arethetypeswrong`, `@changesets`,
