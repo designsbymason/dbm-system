@@ -1,0 +1,14 @@
+/* The label starts where "Docs" does below it, and the control ends where the groups' carets do. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dbm-space-2) var(--dbm-space-3);
+  padding-inline: var(--dbm-space-3);
+}
+
+.label {
+  color: var(--dbm-text-secondary);
+  font-weight: var(--dbm-font-weight-semibold);
+}

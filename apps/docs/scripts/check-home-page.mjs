@@ -11,7 +11,8 @@
  * - the theme section: it steps through the themes as the page scrolls, Purple light first in light mode and Purple dark first in dark
  *   mode, and the scroll timelines of that and of the hero's tilt are applied;
  * - reduced motion: the section is static and complete, and its Brand and Mode controls pick one composition and follow the page's mode;
- * - a phone: the menu panel opens with the Docs groups, its Storybook button opens Storybook's Introduction, and the page does not scroll sideways;
+ * - a phone: the bar holds the menu and search buttons before the wordmark and GitHub and Figma after it, none over another, also at 320px; search opens and
+ *   gives focus back; the menu panel's Mode control sets and remembers the mode; the menu panel opens with the Docs groups, its Storybook button opens Storybook's Introduction, and the page does not scroll sideways;
  * - the first load: no console error, no failed request, no preloaded font left unused.
  *
  *   node scripts/check-home-page.mjs [root]
@@ -174,7 +175,25 @@ await scenario("reduced motion", { reducedMotion: "reduce" }, async (page) => {
 
 await scenario("a phone", { viewport: { width: 375, height: 812 }, hasTouch: true }, async (page) => {
   await open(page);
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    const bar = await page.evaluate(() =>
+      [...document.querySelectorAll("header a, header button")]
+        .filter((part) => part.checkVisibility())
+        .map((part) => ({ name: (part.getAttribute("aria-label") ?? "").replace(/ v[\d.]+.*/, ""), left: part.getBoundingClientRect().left, right: part.getBoundingClientRect().right })),
+    );
+    const names = bar.map((part) => part.name).join(", ");
+    assert(names === "Menu, Search, DBM System, DBM System on GitHub, DBM System Figma library", `the bar at ${width}px holds ${names}`);
+    assert(bar.every((part, i) => part.left >= (i === 0 ? 0 : bar[i - 1].right - 0.5) && part.right <= width), `parts of the bar overlap or leave the screen at ${width}px`);
+  }
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("combobox", { name: /search/i }).waitFor({ timeout: 8000 });
+  await page.keyboard.press("Escape");
+  await settles(() => page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Search", "focus after the search closes");
   await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("dialog").getByRole("radiogroup", { name: "Mode" }).getByRole("radio", { name: "Dark" }).click();
+  await settles(() => themeOf(page), { mode: "dark", theme: "purple-dark" }, "after the menu panel's Mode control");
+  assert((await page.evaluate(() => localStorage.getItem("dbm-mode"))) === "dark", "the menu panel's choice is not remembered under dbm-mode");
   await page.getByRole("link", { name: "Introduction" }).first().waitFor({ state: "visible", timeout: 5000 }).catch(async () => {
     await page.getByRole("button", { name: "Docs" }).first().click();
     await page.getByRole("link", { name: "Introduction" }).first().waitFor({ state: "visible", timeout: 5000 });

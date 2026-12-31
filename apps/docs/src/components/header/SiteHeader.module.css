@@ -58,7 +58,21 @@
   gap: var(--dbm-space-1);
 }
 
-/* Under 360px the two icon buttons stick out of the bar: the columns close up and the buttons touch (WCAG 1.4.10). */
+/* Search beside the menu button is the phone bar's; from `lg` search is in the group at the end. */
+@media (min-width: 1024px) {
+  .startActions.startActions {
+    display: none;
+  }
+}
+
+/* Below `lg` the two at the start sit as close as the two at the end (the column's own gap is wider), so the sides mirror each other. */
+@media not all and (min-width: 1024px) {
+  .row.row .startActions.startActions {
+    margin-inline-start: calc(var(--dbm-space-1) - var(--dbm-space-2));
+  }
+}
+
+/* Under 360px the icon buttons stick out of the bar: the columns close up and each side's buttons touch (WCAG 1.4.10). */
 @media not all and (min-width: 360px) {
   .row.row > div {
     column-gap: var(--dbm-space-1);
@@ -67,16 +81,25 @@
   .actions.actions {
     gap: 0;
   }
+
+  .row.row .startActions.startActions {
+    margin-inline-start: calc(-1 * var(--dbm-space-2));
+  }
+
+  /* The start pair sticks out towards the edge of the screen, as the end pair does, not over the wordmark. */
+  .row.row > div > :has(> .startActions) {
+    justify-content: flex-end;
+  }
 }
 
-/* The divider and the three tool links (Storybook, GitHub, the Figma library) live in the phone menu only; the bar has icon buttons for two of them. */
+/* The mode control, the dividers and the three tool links (Storybook, GitHub, the Figma library) live in the phone menu only. */
 @media (min-width: 1024px) {
   .panelOnly.panelOnly {
     display: none;
   }
 }
 
-/* In the phone menu the line between the navigation links and the tool links has room above and below it. */
+/* In the phone menu the lines around the navigation links (under the mode control, above the tool links) have room above and below them. */
 .panelDivider.panelDivider {
   margin-block: var(--dbm-space-4);
 }

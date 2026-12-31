@@ -1,4 +1,6 @@
 // The reader's mode: light or dark, one key on the origin, shared with Storybook (ADR-0214, ADR-0223).
+import { useSyncExternalStore } from "react";
+
 export type SiteMode = "light" | "dark";
 
 export const MODE_KEY = "dbm-mode";
@@ -26,6 +28,32 @@ export function readMode(): SiteMode {
     // Storage can be blocked; the first visit's light applies.
   }
   return "light";
+}
+
+/** Calls back whenever the page's mode changes. */
+function subscribe(changed: () => void) {
+  const observer = new MutationObserver(changed);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
+  return () => observer.disconnect();
+}
+
+/**
+ * The page's mode, read from `<html>` (which the inline script sets before the first paint) rather than kept by the control that
+ * changed it: the bar's button and the menu panel's control are two controls of one mode, so each has to see what the other did.
+ * It is light in the server's HTML and while that is hydrated.
+ */
+export function useSiteMode(): SiteMode {
+  return useSyncExternalStore<SiteMode>(
+    subscribe,
+    () => (document.documentElement.dataset.mode === "dark" ? "dark" : "light"),
+    () => "light",
+  );
+}
+
+/** The middle of a control, where the new mode's reveal starts. */
+export function centerOf(element: Element | null) {
+  const box = element?.getBoundingClientRect();
+  return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : undefined;
 }
 
 /** Applies a mode, with a short reveal from `origin` when the browser and the reader allow motion. */

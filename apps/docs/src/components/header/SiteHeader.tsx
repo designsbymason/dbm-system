@@ -1,10 +1,13 @@
 import { Badge, Divider, IconButton, Navbar, NavigationMenu } from "@dbm-system/components";
+import type { CommandPaletteController } from "@dbm-system/components";
 import { BookOpenTextIcon, FigmaLogoIcon, GithubLogoIcon } from "@dbm-system/icons";
+import { useRef } from "react";
 import { allComponents, docsGroups, docsPage, figmaCommunityHref, foundationsLinks } from "../../data/site";
 import { Wordmark } from "../Wordmark";
+import { ModeChoice } from "./ModeChoice";
 import { ModeToggle } from "./ModeToggle";
 import type { Placements } from "./searchIndex";
-import { SiteSearch } from "./SiteSearch";
+import { SearchButton, SiteSearch } from "./SiteSearch";
 import styles from "./SiteHeader.module.css";
 
 const githubHref = "https://github.com/designsbymason/dbm-system";
@@ -41,17 +44,22 @@ function FigmaLink() {
 /**
  * The home page's header (guidelines/docs-site/02-structure.md §1, ADR-0220), a frosted bar that sticks. From `lg` it is three
  * columns: the wordmark and the version at the start, the Docs and Foundations menus and the Components link centred, and the
- * icon buttons (search, mode, GitHub, Figma) at the end. Below `lg` it is three columns too, the menu button, the wordmark
- * (centred), and search with the mode toggle; the menus become expandable groups in the menu panel, and after Components, below a divider,
+ * icon buttons (search, mode, GitHub, Figma) at the end. Below `lg` it is three columns too, the menu button with search, the
+ * wordmark (centred), and GitHub with Figma; the mode is a Light and Dark control at the top of the menu panel. The menus become expandable groups in the menu panel, and after Components, below a divider,
  * Storybook, GitHub and the Figma library are links with a leading icon (and the external mark when they leave the site). The columns below `lg` are `Navbar.Row`'s own, so the wordmark is centred however
  * wide the two sides are. No link in the bar or its menus carries the external mark (`external={false}`): on the development server they are
  * absolute, because Storybook is on another port, and `NavigationMenu.Link` would otherwise open them in a new tab with an icon.
  */
 export function SiteHeader({ version, placements }: SiteHeaderProps) {
+  const search = useRef<CommandPaletteController>(null);
+
   return (
     <Navbar sticky variant="frosted" collapseBelow="lg">
       <Navbar.Row columns="balanced" columnsBelow="lg" className={styles.row}>
         <Navbar.MenuButton column="start" variant="tertiary" />
+        <Navbar.Actions column="start" className={styles.startActions}>
+          <SearchButton controllerRef={search} />
+        </Navbar.Actions>
         <Navbar.Brand href="/" column="center" aria-label={`DBM System v${version}, home`} className={styles.brand}>
           <Wordmark className={styles.logo} />
           <Badge tone="brand" variant="subtle" className={styles.version}>{`v${version}`}</Badge>
@@ -59,6 +67,12 @@ export function SiteHeader({ version, placements }: SiteHeaderProps) {
         <Navbar.Links aria-label="Main" className={styles.links}>
           <NavigationMenu viewport={false} panelAlign="center">
             <NavigationMenu.List>
+              <NavigationMenu.Item className={styles.panelOnly}>
+                <ModeChoice />
+              </NavigationMenu.Item>
+              <NavigationMenu.Item className={`${styles.panelOnly} ${styles.panelDivider}`}>
+                <Divider />
+              </NavigationMenu.Item>
               <NavigationMenu.Item value="docs">
                 <NavigationMenu.Trigger>Docs</NavigationMenu.Trigger>
                 <NavigationMenu.Content layout="columns" className={`${styles.menuPanel} ${styles.docsPanel}`}>
@@ -104,16 +118,16 @@ export function SiteHeader({ version, placements }: SiteHeaderProps) {
           </NavigationMenu>
         </Navbar.Links>
         <Navbar.Actions column="end" className={styles.actions}>
-          <Navbar.Action>
-            <SiteSearch placements={placements} />
+          <Navbar.Action hideBelow="lg">
+            <SiteSearch placements={placements} controllerRef={search} />
           </Navbar.Action>
-          <Navbar.Action>
+          <Navbar.Action hideBelow="lg">
             <ModeToggle />
           </Navbar.Action>
-          <Navbar.Action hideBelow="lg">
+          <Navbar.Action>
             <GithubLink />
           </Navbar.Action>
-          <Navbar.Action hideBelow="lg">
+          <Navbar.Action>
             <FigmaLink />
           </Navbar.Action>
         </Navbar.Actions>

@@ -1,7 +1,8 @@
 import { CommandPalette, IconButton } from "@dbm-system/components";
-import type { CommandItem } from "@dbm-system/components";
+import type { CommandItem, CommandPaletteController } from "@dbm-system/components";
 import { MagnifyingGlassIcon } from "@dbm-system/icons";
 import { useRef, useState } from "react";
+import type { RefObject } from "react";
 import { storybookHref } from "../../data/site";
 import { find, prepare } from "./searchIndex";
 import type { IndexEntry, Placements, Searchable } from "./searchIndex";
@@ -18,9 +19,10 @@ const unavailable = import.meta.env.DEV ? "Start Storybook (pnpm storybook) to s
  * fetched once, when the palette first opens. ⌘K or Ctrl K opens it from anywhere. On the development server it reads the Storybook
  * development server instead (see `storybookBase`), and says so when that is not running. `placements` gives each component's tier and
  * category (from the manifest), so a result reads "Atoms › Inputs" however Storybook groups the component. Its trigger is an icon button, and below `lg` the palette
- * opens as a bottom sheet.
+ * opens as a bottom sheet. There is one palette on the page, so ⌘K is registered once: `controllerRef` lets the phone bar's own button
+ * (`SearchButton`) open it.
  */
-export function SiteSearch({ placements }: { placements: Placements }) {
+export function SiteSearch({ placements, controllerRef }: { placements: Placements; controllerRef: RefObject<CommandPaletteController | null> }) {
   const [results, setResults] = useState<CommandItem[]>([]);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -58,6 +60,7 @@ export function SiteSearch({ placements }: { placements: Placements }) {
   return (
     <CommandPalette
       aria-label="Search the documentation"
+      controllerRef={controllerRef}
       commands={results}
       filter={false}
       isLoading={loading}
@@ -79,6 +82,25 @@ export function SiteSearch({ placements }: { placements: Placements }) {
           data-site-search
         />
       }
+    />
+  );
+}
+
+/** The search button beside the menu button below `lg`: it opens the one palette, which gives focus back to it on closing. */
+export function SearchButton({ controllerRef }: { controllerRef: RefObject<CommandPaletteController | null> }) {
+  return (
+    <IconButton
+      icon={MagnifyingGlassIcon}
+      aria-label="Search"
+      aria-haspopup="dialog"
+      tooltip="Search"
+      variant="tertiary"
+      size="md"
+      onClick={(event) => {
+        // Safari does not focus a pressed button, and the palette returns focus to what had it.
+        event.currentTarget.focus();
+        controllerRef.current?.open();
+      }}
     />
   );
 }
