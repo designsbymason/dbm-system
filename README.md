@@ -61,23 +61,19 @@ The components' fonts (Nunito and Lora), the other themes and runtime theme swit
 
 An agent building with the library should start here:
 
-| Read | For |
-|---|---|
-| [`AGENTS.md`](./packages/components/AGENTS.md) | The rules for using the library, with a list of every component |
-| `@dbm-system/components/manifest/index.json` | Every component in one small file, with the path of its full description |
-| `@dbm-system/tokens/tokens.json` | Every design token, its value in each theme and which components use it |
-| [`@dbm-system/mcp`](./packages/mcp) | A read-only MCP server the agent can ask instead of reading the files: which components exist, what a prop accepts, which token to use. Add it with `claude mcp add dbm-system -- npx -y @dbm-system/mcp`; the [MCP server page](https://dbm-system.com/storybook/?path=/docs/getting-started-mcp-server--docs) covers other clients |
-| [`dbm-system.com/llms.txt`](https://dbm-system.com/llms.txt) | For an agent that has not installed the packages: an index of the documentation, each page as Markdown (`manifest.json` and `AGENTS.md` are served at the same root) |
+- **[`AGENTS.md`](./packages/components/AGENTS.md)**<br>The rules for using the library, with a list of every component
+- **`@dbm-system/components/manifest/index.json`**<br>Every component in one small file, with the path of its full description
+- **`@dbm-system/tokens/tokens.json`**<br>Every design token, its value in each theme and which components use it
+- **[`@dbm-system/mcp`](./packages/mcp)**<br>A read-only MCP server the agent can ask instead of reading the files: which components exist, what a prop accepts, which token to use. Add it with `claude mcp add dbm-system -- npx -y @dbm-system/mcp`; the [MCP server page](https://dbm-system.com/storybook/?path=/docs/getting-started-mcp-server--docs) covers other clients
+- **[`dbm-system.com/llms.txt`](https://dbm-system.com/llms.txt)**<br>For an agent that has not installed the packages: an index of the documentation, each page as Markdown (`manifest.json` and `AGENTS.md` are served at the same root)
 
 ## Packages
 
 The packages are published under the `@dbm-system` npm scope and share one version. An app installs three of them:
 
-| Package | What it is |
-|---|---|
-| [`@dbm-system/components`](./packages/components) | The component library, its stylesheet and the manifest |
-| [`@dbm-system/tokens`](./packages/tokens) | The design tokens: theme CSS, typed constants and the token index |
-| [`@dbm-system/icons`](./packages/icons) | The typed Phosphor icon set |
+- **[`@dbm-system/components`](./packages/components)**<br>The component library, its stylesheet and the manifest
+- **[`@dbm-system/tokens`](./packages/tokens)**<br>The design tokens: theme CSS, typed constants and the token index
+- **[`@dbm-system/icons`](./packages/icons)**<br>The typed Phosphor icon set
 
 [`@dbm-system/mcp`](./packages/mcp) is the MCP server: your coding agent runs it with `npx`, and an app does not install it. [`@dbm-system/utils`](./packages/utils) is published because the components depend on it; an app does not install it. The manifest generator, the ESLint config and the TypeScript config are private tools of this repository.
 
